@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset id="fieldsetProcessoOutorga">
+		<p:panelGrid id="panelEtapaProcesso">
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Tipo de Processo"/>
+				</p:column>
+				<p:column>
+					<h:outputText styleClass="form_output" value="#{processoTransferenciaOutorgaMB.model.tipoProcesso.nome}"/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column colspan="2" style="padding:0;">
+					<p:panelGrid id="panelProcessoASerTransferido" rendered="#{not processoTransferenciaOutorgaMB.model.isPersistent()}">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Informe o número do processo que deseja transferir"/>
+							</p:column>
+							<p:column rendered="#{not processoTransferenciaOutorgaMB.isDesabilitarNumeroProcessoTransferido()}">
+								<p:autoComplete id="attr_processoASerTransferido"
+												value="#{processoTransferenciaOutorgaMB.numeroProcessoASerTransferido}" size="50" minQueryLength="12"
+												maxlength="50" title="Informe o número completo do Processo que deseja transferir Ex: 0009999/2018"
+												completeMethod="#{processoTransferenciaOutorgaMB.searchProcessoASerTransferido}"
+												var="numero" itemLabel="#{numero}" itemValue="#{numero}">
+									<p:ajax event="itemSelect" update=":principal:tabView:panelEtapaProcesso" listener="#{processoTransferenciaOutorgaMB.handleSelectProcessoASerTransferido}" process="@this"/>
+								</p:autoComplete>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+
+					<p:panelGrid id="panelLimparProcessoASerTransferido" rendered="#{not processoTransferenciaOutorgaMB.model.isPersistent() and not empty processoTransferenciaOutorgaMB.numeroProcessoASerTransferido}">
+						<p:row>
+							<p:column styleClass="form_label"/>
+							<p:column styleClass="form_output">
+								<p:commandButton value="Limpar" id="limparProcessoASerTransferido" widgetVar="btnLimparProcessoASerTransferido"
+												 actionListener="#{processoTransferenciaOutorgaMB.limparProcessoASerTransferido	}" styleClass="button_detail"
+												 process=":principal:tabView:panelEtapaProcesso" update=":principal:tabView"/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+
+					<p:fieldset id="fieldsetDadosProcessoASerTransferido" legend="Detalhes do Processo que deseja Transferir" style="margin-top:5px;" rendered="#{not empty processoTransferenciaOutorgaMB.model.processoOutorgaTransferido}">
+						<p:panelGrid id="panelDadosProcessoASerTransferido" style="background-color:#E1E1E1;">
+
+							<p:row rendered="#{processoTransferenciaOutorgaMB.model.isPersistent()}">
+								<p:column styleClass="form_label"><h:outputLabel value="Número do Processo"/></p:column>
+								<p:column colspan="2">
+									<h:outputText value="#{processoTransferenciaOutorgaMB.model.processoOutorgaTransferido.numero}" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Tipo de Processo" />
+								</p:column>
+								<p:column colspan="2">
+									<h:outputText value="#{processoTransferenciaOutorgaMB.model.processoOutorgaTransferido.tipoProcesso.nome}" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Requerente" />
+								</p:column>
+								<p:column colspan="2">
+									<h:outputText value="#{processoTransferenciaOutorgaMB.model.processoOutorgaTransferido.requerente.nomePessoa}" />
+								</p:column>
+							</p:row>
+
+						</p:panelGrid>
+
+						<p:outputPanel id="dataTableProcessoDeclaracao"
+									   style="background-color:#E1E1E1;padding:0 4px; border-left:1px solid #B9B9B9; border-right: 1px solid #B9B9B9; border-bottom: 1px solid #B9B9B9;">
+							<p:spacer height="5px" />
+							<p:dataTable value="#{processoTransferenciaOutorgaMB.model.processoOutorgaTransferido.outorgaDeclaracoesUso}" var="processoDeclaracao"
+										 styleClass="scroll left" emptyMessage="Nenhum registro encontrado." style="background-color:#E1E1E1;padding:0 4px;">
+
+								<p:column headerText="Número" >
+									<h:outputText value="#{processoDeclaracao.declaracaoUso.numero}" style="margin-right:8px;"/>
+								</p:column>
+
+								<p:column headerText="Ponto de Interferência" >
+									<h:outputText value="#{processoDeclaracao.declaracaoUso.tipoPontoInterferencia.valor}" />
+								</p:column>
+
+								<p:column headerText="Finalidade de Uso" >
+									<h:outputText value="#{processoDeclaracao.declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(processoDeclaracao.declaracaoUso.tipoPontoInterferencia)}" />
+								</p:column>
+
+							</p:dataTable>
+						</p:outputPanel>
+
+					</p:fieldset>
+
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+		
+	</p:fieldset>
+
+</ui:composition>

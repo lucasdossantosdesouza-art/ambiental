@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="pageHead">
+		<style type="text/css"> 
+			#uploadDocumentoAlteracaoPanel {
+				visibility: hidden;	
+			}
+		</style>
+	</ui:define>
+	
+	<p:fieldset id="fieldSetDocumentosAtuais" legend="Documentos Atuais">
+		<h:panelGroup layout="block" rendered="#{pessoaFisicaMB.listPessoaDocumento().isEmpty()}">
+			Nenhum registro encontrado.
+		</h:panelGroup>
+		<p:panelGrid id="panelPessoaDocumento">
+			<c:forEach items="#{pessoaFisicaMB.listPessoaDocumento()}" var="pessoaDoc" varStatus="status"> 
+				<p:row>
+					<p:column styleClass="detail_label" style="width: 80%"><h:outputLabel value="#{pessoaDoc.documento.nome}" /></p:column>
+					
+					<p:column styleClass="detail_label" style="width: 10%">
+						<p:commandButton value="Visualizar"
+							icon="pos-11-8"
+							title="Visualizar o Documento"
+							process="@this"
+							oncomplete="widgetViewInterno.show();"
+							update="dialogViewInterno">
+							<f:setPropertyActionListener value="#{pessoaDoc.arquivo}" target="#{relacaoPessoaMB.arquivoSelected}"/>
+						</p:commandButton>
+						
+					</p:column>
+					
+					<p:column styleClass="detail_label" style="width: 10%">
+						<p:commandButton value="Alterar" 
+							icon="pos-16-8"
+							title="Alterar Documento"
+							process="@this"
+							action="#{pessoaDocumentoMB.preparaAlteracaoDocumento(pessoaDoc)}"
+							oncomplete="widgetUploadAlteracao.show()">
+							</p:commandButton>
+					</p:column>
+					
+				</p:row>
+			</c:forEach>
+		</p:panelGrid>
+		
+	</p:fieldset>
+	
+	<ui:include src="/main/pessoafisica/includes/dialoguploaddocumentoalteracao.xhtml" />
+	<ui:include src="/main/pessoafisica/includes/dialogviewdocumentointerno.xhtml" />
+	
+</ui:composition>
+	

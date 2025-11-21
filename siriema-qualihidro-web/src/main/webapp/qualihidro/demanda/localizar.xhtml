@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_DEMANDA',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{demandaLocalizarMB.viewFilter}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{demandaLocalizarMB.clearFilters}" update="panelLocalizarDemanda" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{demandaLocalizarMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Demanda</ui:define>
+
+	<ui:define name="corpo">
+	
+		<p:panel id="panelLocalizarDemanda" styleClass="box-panel">
+			<p:fieldset legend="Localizar Demanda">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+					<p:column>
+						<p:inputText value="#{demandaLocalizarMB.filters['nome']}" size="80" maxlength="255"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Demanda"/></p:column>
+					<p:column>
+						<h:selectOneMenu value="#{demandaLocalizarMB.filters['tipoDemanda']}" title="Tipo de Demanda" converter="tipoDemandaConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" />
+							<f:selectItems value="#{tipoDemandaMB.list}" var="tipoDemanda" itemLabel="#{tipoDemanda.valor}" itemValue="#{tipoDemanda}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Grupos de Parâmetros"/></p:column>
+					<p:column>
+						<p:pickList id="pickListGrupoParametro" value="#{demandaLocalizarMB.grupoParametrosDualList}" style="margin:0;"  
+		    	            var="grupoParametro" itemLabel="#{grupoParametro.nome} (#{grupoParametro.matriz.nome})" itemValue="#{grupoParametro}"
+		    	            showSourceFilter="true"  showTargetFilter="false" filterMatchMode="contains" 
+		    	            converter="grupoParametrosPickConverter" >
+		    	            
+		    	            <p:ajax event="transfer" listener="#{demandaLocalizarMB.onTransferGrupoParametro}" process="pickListGrupoParametro" update="pickListGrupoParametro"/>
+		    	            
+		    	        </p:pickList>
+					</p:column>
+				</p:row>
+	
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="tipoPessoa" value="#{demandaLocalizarMB.tipoPessoa}" title="Selecione o tipo de Identificação.">
+							<f:selectItem id="identCpf" itemLabel="CPF" itemValue="CPF" />
+							<f:selectItem id="identCNPJ" itemLabel="CNPJ" itemValue="CNPJ" />
+							<f:selectItem id="identPass" itemLabel="PASSAPORTE" itemValue="PASSAPORTE" />
+							<p:ajax update="identificacaoCliente" event="change"/>
+						</h:selectOneMenu>
+						<p:inputText id="identificacaoCliente" value="#{demandaLocalizarMB.filters['identificacaoCliente']}"
+							styleClass="#{ demandaLocalizarMB.tipoPessoa == 'CPF' ? 'cpf' : demandaLocalizarMB.tipoPessoa == 'cnpj' ? 'maskCNPJ' : empty demandaLocalizarMB.tipoPessoa ? 'cpf' : '' }"
+							size="30" title="Digite o número de identificação do Cliente"/>
+					</p:column>
+				</p:row>
+	
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome do Cliente" /></p:column>
+					<p:column>
+						<p:inputText value="#{demandaLocalizarMB.filters['nomeCliente']}" size="80" maxlength="255"/>
+					</p:column>
+				</p:row>
+	
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Pontos de Monitoramento" /></p:column>
+					<p:column>
+						<p:panelGrid id="pontoMonitoramentosPanel" columns="1" styleClass="panel-clear" columnClasses="no-padding">
+							<p:panelGrid id="pontoMonitoramentosPesquisa" columns="5" styleClass="panel-clear" columnClasses="no-padding">
+								<h:panelGroup>
+									<h:outputText value="Número" styleClass="small"/><br/>
+									<p:inputText value="#{demandaLocalizarMB.filtersPontoMonitoramento['numero']}" size="10" maxlength="30"
+										title="Digite o número do Ponto de Monitoramento para a pesquisa."/>
+								</h:panelGroup>
+								<h:panelGroup>
+									<h:outputText value="CódigÓRGÃO AMBIENTAL" styleClass="small"/><br/>
+									<p:inputText value="#{demandaLocalizarMB.filtersPontoMonitoramento['codigoIMASUL']}" size="10" maxlength="30" 
+										title="Digite o códigÓRGÃO AMBIENTAL do Ponto de Monitoramento para a pesquisa."/>
+								</h:panelGroup>
+								<h:panelGroup>
+									<h:outputText value="Município" styleClass="small"/><br/>
+									<h:selectOneMenu value="#{demandaLocalizarMB.filtersPontoMonitoramento['municipioLocalizacaoPonto']}" converter="municipioConverter" immediate="false">
+										<f:selectItem itemLabel="Selecione ..." itemValue="" />
+										<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+									</h:selectOneMenu>
+								</h:panelGroup>
+							 	<p:commandButton icon="ui-icon pos-13-13" actionListener="#{demandaLocalizarMB.getPontoMonitoramentosDualList}" process="pontoMonitoramentosPanel" 
+							 		update="pontoMonitoramentosPesquisa, pickListPontoMonitoramento" style="margin-top:13px"/>
+								<p:commandButton icon="ui-icon pos-3-13" actionListener="#{demandaLocalizarMB.clearPontoMonitoramentos}" 
+									update="pontoMonitoramentosPanel" 
+									process="pontoMonitoramentosPesquisa" style="margin-top:13px"/>
+							</p:panelGrid>
+							<p:pickList id="pickListPontoMonitoramento" value="#{demandaLocalizarMB.pontoMonitoramentosDualList}" style="margin:0;"  
+			    	            var="pontoMonitoramento" itemLabel="#{pontoMonitoramento.numeroECodigoImasul}" 
+			    	            itemValue="#{pontoMonitoramento}" converter="pontoMonitoramentoPickConverter" >
+			    	            
+			    	            <p:ajax event="transfer" listener="#{demandaLocalizarMB.onTransferPontoMonitoramento}" process="pickListPontoMonitoramento" update="pickListPontoMonitoramento"/>
+			    	            
+			    	         </p:pickList>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

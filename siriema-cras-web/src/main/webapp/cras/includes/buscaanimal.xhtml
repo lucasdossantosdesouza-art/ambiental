@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">	
+
+			<p:row>
+				<p:column styleClass="form_label" style="background:#E9E9E9"><h:outputLabel value="Data de Entrada" /></p:column>
+				<p:column style="background:#E9E9E9">
+					<p:calendar id="attr_dataEntrada" value="#{manejoAnimalMB.filters['admissaoAnimal.dataEntrada']}" styleClass="mask_calendar"
+						pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"/>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column style="background:#E9E9E9" styleClass="form_label"><h:outputLabel value="Recinto Atual"/></p:column>
+				<p:column style="background:#E9E9E9">
+					<h:selectOneMenu id="attr_recintoAdmissao" value="#{manejoAnimalMB.filters['propriedadesAnimal.recintoAtual']}" title="Recinto Inicial" 
+						converter="recintoAnimalConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{recintoAnimalMB.listOrderedBy('nome')}" var="recintoAnimal" itemLabel="#{recintoAnimal.nome}" itemValue="#{recintoAnimal}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column style="background:#E9E9E9" styleClass="form_label"><h:outputLabel value="Espécie"/></p:column>
+				<p:column style="background:#E9E9E9">			
+					<p:autoComplete value="#{manejoAnimalMB.filters['especieAnimal']}" immediate="false" 
+						completeMethod="#{especieAnimalMB.autoCompleteByNomeVulgar}" converter="especieNomeVulgarConverter"
+						forceSelection="true" size="80" minQueryLength="3" var="especieNomeVulgar"
+						itemLabel="#{especieNomeVulgar.nomeCompleto}" itemValue="#{especieNomeVulgar}">
+					</p:autoComplete>
+				</p:column>
+			</p:row>
+
+
+			<p:row>
+				<p:column style="background:#E9E9E9" styleClass="form_label"><h:outputLabel value="Marcação" /></p:column>
+				<p:column style="background:#E9E9E9">
+					<p:inputText id="attr_numeroMarcacao" value="#{manejoAnimalMB.filters['propriedadesAnimal.numeroMarcacao']}"
+						size="30" maxlength="30" title="Número da Marcação de identificação do Animal." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column style="background:#E9E9E9" styleClass="form_label"><h:outputLabel value="RG" /></p:column>
+				<p:column style="background:#E9E9E9">
+					<p:inputText id="attr_numeroRegistro" value="#{manejoAnimalMB.filters['id']}"
+						size="30" maxlength="30" title="Número da Marcação de identificação do Animal." />
+				</p:column>
+			</p:row>
+			
+			
+			
+			<p:row>
+				<p:column style="background:#E9E9E9" styleClass="form_label"><h:outputLabel value=""/></p:column>
+				<p:column style="background:#E9E9E9">
+					<p:commandButton value="Filtrar" actionListener="#{manejoAnimalMB.searchAnimal}" update=":principal:animalList" process=":principal:buscaAnimalPanel"/>
+					<h:inputHidden id="attr_presenteCRAS" value="#{presenteCRAS}" />
+				</p:column>
+			</p:row>			
+				
+</ui:composition>
+	

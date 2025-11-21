@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_METODOLOGIACALCULO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{metodologiaCalculoMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{metodologiaCalculoMB.clearFilters}" 
+					update="localizarTermoPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{metodologiaCalculoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Condicionante Geral de Outorga</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" id="localizarTermoPanel">
+		<p:fieldset>
+			<p:panelGrid>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+					<p:column>
+						<p:inputTextarea style="width: 100%" rows="6" cols="73" id="attr_descricao" title="Descrição"  value="#{metodologiaCalculoMB.filters['descricao']}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Situação" /></p:column>
+					<p:column>	
+						<p:pickList value="#{metodologiaCalculoMB.situacaoMetodologiaCalculoDualList}" var="situacao" style="margin:0;"
+							converter="situacaoCondicionanteGeralOutorgaPickConverter" itemLabel="#{situacao.valor}" 
+							itemValue="#{situacao}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+		</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoTransferenciaCotas" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ce7a44c8-bdb2-4c95-a3fb-3f88569b5680">
+	<property name="ireport.zoom" value="1.4641000000000068"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="86"/>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\SIRIEMA\\siriema\\siriema-car-web\\src\\main\\webapp\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<parameter name="IdContaCorrentePessoaOrigem" class="java.lang.Integer"/>
+	<parameter name="IdContaCorrenteCarOrigem" class="java.lang.Integer"/>
+	<parameter name="IdContaCorrentePessoaDestino" class="java.lang.Integer"/>
+	<parameter name="numeroTransferencia" class="java.lang.Integer"/>
+	<parameter name="IdCar" class="java.lang.Integer"/>
+	<parameter name="IdCarOrigem" class="java.lang.Integer"/>
+	<parameter name="numeroTransferenciaOrigem" class="java.lang.Integer"/>
+	<parameter name="numeroTransferenciaAnterior" class="java.lang.Integer"/>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT 1 as nome]]>
+	</queryString>
+	<field name="nome" class="java.lang.Integer"/>
+	<detail>
+		<band height="215" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="1dd0a565-308d-43e2-86f2-cb1ba6f00c2c" x="0" y="105" width="555" height="22" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="2" y="4" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="456" y="4" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="b792d6fa-5728-4ff0-a293-c03fd8085981" x="102" y="4" width="349" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA["\n"
++$P{secretaria}+
+"\nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b3282c0c-6a4b-42a8-99fb-c74dfd241c4f" mode="Opaque" x="0" y="127" width="555" height="88" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<box topPadding="10" leftPadding="10" bottomPadding="3" rightPadding="10">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Top" markup="none">
+					<font size="9"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA["O ÓRGÃO AMBIENTAL, entidade vinculada à " +$P{secretaria}+", no uso das atribuições que lhe confere a Lei Nº 90/1980, e de acordo com a Lei Federal Nº 12.651 DE 25 DE MAIO DE 2012, o Decreto Estadual N° 13.977 de 05 de JUNHO DE 2014, suas alterações e a Resolução SEMAC N° 11 DE 15 DE JULHO DE 2014 e suas alterações, EXPEDE o presente TÍTULO DE COTAS DE RESERVA AMBIENTAL ESTADUAL, conforme as condições abaixo:"]]></textFieldExpression>
+			</textField>
+			<textField pattern="0000000">
+				<reportElement uuid="2d3cad1c-5567-40e5-9326-b73ce561376d" x="496" y="104" width="62" height="22"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[String.format("%07d", $P{numeroTransferencia})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="fb2e1aa2-4d36-4438-9456-edd50460f4ca" x="2" y="104" width="493" height="22" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="12" isBold="false" isItalic="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[TERMO DE TRANSFERÊNCIA DE COTAS DE RESERVA AMBIENTAL ESTADUAL Nº: ]]></text>
+			</staticText>
+		</band>
+		<band height="21">
+			<subreport>
+				<reportElement uuid="6124456d-22cb-4f25-a5fd-8dd1955b6922" x="0" y="0" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="IdContaCorrenteCarOrigem">
+					<subreportParameterExpression><![CDATA[$P{IdContaCorrenteCarOrigem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroTransferenciaOrigem">
+					<subreportParameterExpression><![CDATA[$P{numeroTransferenciaOrigem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="IdContaCorrentePessoaDestino">
+					<subreportParameterExpression><![CDATA[$P{IdContaCorrentePessoaDestino}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroTransferenciaAnterior">
+					<subreportParameterExpression><![CDATA[$P{numeroTransferenciaAnterior}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTransferenciaCotas_subDadosTransferencia_subTcraeCarOrigem.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="e946e40d-a156-4a23-a4d0-09f51b95e25a" isPrintRepeatedValues="false" x="0" y="0" width="555" height="20" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$P{IdContaCorrentePessoaOrigem} != null]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="numeroTransferenciaOrigem">
+					<subreportParameterExpression><![CDATA[$P{numeroTransferenciaOrigem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="IdContaCorrentePessoaDestino">
+					<subreportParameterExpression><![CDATA[$P{IdContaCorrentePessoaDestino}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroTransferenciaAnterior">
+					<subreportParameterExpression><![CDATA[$P{numeroTransferenciaAnterior}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="IdContaCorrentePessoaOrigem">
+					<subreportParameterExpression><![CDATA[$P{IdContaCorrentePessoaOrigem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTransferenciaCotas_subDadosTransferencia_subPessoaOrigem.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="18">
+			<subreport>
+				<reportElement uuid="117d5b93-eab9-4bf0-8fb3-542d8ee9e1ad" isPrintRepeatedValues="false" x="0" y="-2" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="IdCar">
+					<subreportParameterExpression><![CDATA[$P{IdCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTransferenciaCotas_subDadosImovelDetentorCotas.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21">
+			<subreport>
+				<reportElement uuid="3efae6ba-54c3-4cad-a827-3a46f7dd0a01" isPrintRepeatedValues="false" x="0" y="1" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="IdCarOrigem">
+					<subreportParameterExpression><![CDATA[$P{IdCarOrigem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTransferenciaCotas_subDadosTransmitenteCotas_subCarOrigem.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="a73b06c2-8274-4371-9eb2-8be167feb55d" isPrintRepeatedValues="false" x="0" y="0" width="555" height="20" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$P{IdContaCorrentePessoaOrigem} != null]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="IdContaCorrentePessoaOrigem">
+					<subreportParameterExpression><![CDATA[$P{IdContaCorrentePessoaOrigem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTransferenciaCotas_subDadosTransmitenteCotas_subPessoaOrigem.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="18">
+			<subreport>
+				<reportElement uuid="a3683e15-588c-4818-92d5-c315a68b977c" isPrintRepeatedValues="false" x="0" y="-2" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="IdContaCorrentePessoaDestino">
+					<subreportParameterExpression><![CDATA[$P{IdContaCorrentePessoaDestino}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTransferenciaCotas_subDadosAdquirenteCotas.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="4f3e22b6-2fbe-4bcc-a5d0-8a7b750b3d7d" x="0" y="0" width="555" height="20"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTransferenciaCotas_subObservacao.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="a6bfe46c-1843-454f-a5aa-2a18c03727a1" x="0" y="0" width="555" height="20"/>
+				<subreportParameter name="usuarioImpressao">
+					<subreportParameterExpression><![CDATA[$P{usuarioImpressao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroTransferencia">
+					<subreportParameterExpression><![CDATA[$P{numeroTransferencia}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SERVER_NAME">
+					<subreportParameterExpression><![CDATA[$P{SERVER_NAME}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTransferenciaCotas_subAssinatura.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="20">
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="251" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="267" y="0" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

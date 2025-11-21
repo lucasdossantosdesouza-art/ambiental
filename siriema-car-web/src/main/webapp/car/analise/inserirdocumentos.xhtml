@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+<!-- 	<ui:define name="security"> -->
+<!-- 		<f:event type="preRenderView" listener="#{securityMB.check('OPCOES_PAUTA_PROCESSO',false,'INSERT')}" /> -->
+<!-- 	</ui:define> -->
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Fechar" icon="icon-cancelar" type="push" immediate="true"
+					action="#{analiseCarMB.cancel}" widgetVar="cancelar" 
+					onclick="disableButton(cancelar)" oncomplete="enableButton(cancelar);"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Documentos</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset id="panelDocumentos">
+				<p:fieldset styleClass="gray-panel">
+					<p:panelGrid id="panelGridDocumentos">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+							<p:column>
+								<p:inputTextarea id="attr_descricao" value="#{analiseCarMB.documentoTecnicoCar.descricao}"
+									 rows="4" cols="80" maxlength="250" title="Descrição do documento."/><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Documento" /></p:column>
+							<p:column>
+								<sgi:autoFileUpload prependId="uploadArquivoDocumento"
+									listener="#{analiseCarMB.uploadArquivoDocumento}"
+									value="#{analiseCarMB.documentoTecnicoCar.arquivo}"
+									allowTypes="/\.(pdf|PDF|gif|GIF|jpe?g|JPE?G|png|PNG)$/" required="true"
+									invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG." />
+							</p:column>
+						</p:row>
+						
+						<p:row >
+							<p:column />
+							<p:column>
+								<p:commandButton value="Adicionar" id="adicionarDocumento" widgetVar="btnAddDocumento"
+									actionListener="#{analiseCarMB.addDocumentoCar}" styleClass="button_detail" 
+									process=":principal:panelDocumentos" update=":principal:panelDocumentos"/>	
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+				
+				<p:outputPanel id="panelTableDocumentos">
+					<p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+						value="#{analiseCarMB.model.documentosTecnicoCar}" var="documento">
+		
+				        <p:columnGroup type="header">
+				            <p:row>
+				                <p:column headerText="" />
+				                <p:column style="text-align:center;width: 111px;">
+				                	<f:facet name="header">
+				                	 	<p:commandButton value="Galeria" style="width: 111px; font-size: 0.9em;" update=":principal:dialogGaleriaDocumento"
+				                	 		actionListener="#{analiseCarMB.visualizarGaleriaDocumentosTecnicosCar}" 
+											oncomplete="widgetGaleriaDocumento.show();"/>
+				                	 </f:facet>
+				                </p:column>
+				            </p:row>
+		
+							<p:row>
+								<p:column headerText="Descrição" />
+								<p:column headerText="Opções" style="width: 111px;" />
+							</p:row>
+						</p:columnGroup>
+						
+						<p:column headerText="Descrição">
+							<h:outputText value="#{documento.descricao}" />
+						</p:column>
+						
+						<p:column headerText="Opções" styleClass="center">
+							<p:commandButton icon="pos-11-8" title="visualizar" update=":principal:dialogViewDocumento" 
+							 	oncomplete="widgetViewDocumento.show();" >
+							 	<f:setPropertyActionListener target="#{analiseCarMB.caminhoArquivoVisualizador}" value="#{documento.arquivo}"/>
+							</p:commandButton>
+							
+							<p:spacer width="5" />
+						
+							<p:commandButton icon="pos-6-9" title="remover" update=":principal:panelDocumentos"
+								actionListener="#{analiseCarMB.removerDocumentoCar(documento)}"/>
+						</p:column>
+					</p:dataTable>
+				</p:outputPanel>
+			</p:fieldset>
+		</p:panel>
+		
+		<ui:include src="/main/components/dialogviewdocumento.xhtml" >
+			<ui:param name="bean" value="#{analiseCarMB}" />
+		</ui:include>
+		
+		<ui:include src="/main/components/dialoggaleriadocumento.xhtml" >
+			<ui:param name="bean" value="#{analiseCarMB}" />
+		</ui:include>
+	</ui:define>
+	
+</ui:composition>
+	

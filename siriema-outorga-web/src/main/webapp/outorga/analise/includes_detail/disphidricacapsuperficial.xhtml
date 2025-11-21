@@ -1,0 +1,657 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:outputPanel rendered="#{declaracaoUso.tipoPontoInterferencia == 'CAPTACAOSUPERFICIAL'}">
+		<p:fieldset legend="Memória de Cálculo" rendered="#{not analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoReprovada}">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Data envio fila de processamento:" />
+					</p:column>
+					<p:column >
+						<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].dataEnvioFilaFMT}" />
+					</p:column>
+
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Data retorno fila de processamento:" />
+					</p:column>
+					<p:column >
+						<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].dataRetornoFilaFMT}" />
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Status na fila:" />
+					</p:column>
+					<p:column >
+						<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].statusFilaFMT}" />
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Arquivo Shape da Área de Drenagem" /></p:column>
+					<p:column>
+						<sgi:autoFileUpload
+							prependId="upload-#{declaracaoUso.numero}"
+							listener="#{analiseOutorgaMB.uploadArquivoAreaDrenagem}"
+							value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].arquivoAreaDrenagem}"
+							allowTypes="/\.zip$/i"
+							invalidTypeMessage="O formato do arquivo deve ser ZIP."
+							uploadAttribute="#{declaracaoUso.numero}" required="false" 
+							renderUpload="false"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Projeção" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].projecaoArquivoAreaDrenagem.nome}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" style="background-color: #F0F0F0">
+						<h:outputLabel value="Área de Drenagem" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].areaDrenagem}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText value=" km²" />
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column styleClass="detail_label" style="background-color: #F0F0F0">
+						<h:outputLabel value="Vazão do ponto (q95)" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferenciaNoPonto}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText value=" L/s.km² ou " />
+						
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferenciaNoPonto*3.6}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText value=" m³/h.km²" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" style="background-color: #f0f0f0">
+						<h:outputLabel value="Vazão de Referência (Q95)" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferencia}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText value=" L/s ou " />
+						
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferencia*3.6}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText value=" m³/h" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" style="background-color: #f0f0f0">
+						<h:outputLabel value="Vazao requerida (Qrec)" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoRequerida}"
+							styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText value=" L/s" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" style="background-color: #f0f0f0">
+						<h:outputLabel value="Vazao disponível individual" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoDisponivelIndividual}"
+							styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText value=" L/s" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" style="background-color: #f0f0f0">
+						<h:outputLabel value="Comprometimento Individual" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].comprometimentoIndividual}"
+							styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText value=" %" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column colspan="2">
+						<p:fieldset legend="Comprometimento Coletivo">
+							<p:panelGrid style="border-bottom:1pt solid E1E1E1;">
+								<p:row>
+									<p:column styleClass="detail_label"
+										style="background-color: #F0F0F0;">
+										<h:outputText value="Vazão Indisponível total"
+											style="font-size:11px;float:left;" />
+									</p:column>
+									<p:column>
+										<h:outputText
+											value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].somaVazaoIndisponivelMontante} L/s">
+											<f:convertNumber locale="pt_BR" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</p:column>
+								</p:row>
+
+								<p:row>
+									<p:column styleClass="detail_label"
+										style="background-color: #F0F0F0;">
+										<h:outputText value="Índice Quantitativo (%)"
+											style="font-size:11px;float:left;" />
+									</p:column>
+									<p:column>
+										<h:outputText
+											style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoColetivoQuantitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso]))};"
+											value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].comprometimentoColetivoQuantitativo == null? '---' : analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].comprometimentoColetivoQuantitativo}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+										<h:outputText style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoColetivoQuantitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso]))};" value=" %" />
+									</p:column>
+								</p:row>
+
+								<p:row>
+									<p:column styleClass="detail_label"
+										style="background-color: #F0F0F0;">
+										<h:outputText value="Verificação Qualitativa"
+											style="font-size:11px;float:left;" />
+									</p:column>
+									<p:column>
+										<h:outputText
+											rendered="#{analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"
+											style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso]))};" value="Disponível" />
+										<h:outputText
+											rendered="#{not analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"
+											style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso]))};"
+											value="Indisponível" />
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:fieldset>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+	
+			<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+				rendered="#{not analiseOutorgaMB.vazaoSuficienteCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;"/>
+				<p:spacer width="5"/>
+				
+				Vazão insuficiente para essa Captação Superficial.
+			</h:panelGroup>
+			
+			<h:panelGroup layout="block" styleClass="greenbox" style="padding:8px 5px !important;"
+				rendered="#{analiseOutorgaMB.vazaoSuficienteCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_ok.png" cache="true" style="opacity: 0.8; width: 16px; height: 16px;"/>
+				<p:spacer width="5"/>
+				Vazão suficiente para essa Captação Superficial.
+			</h:panelGroup>
+		</p:fieldset>
+		
+		
+		<p:layout style="width:99.9%; height: 458px;" rendered="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoReprovada}">
+		    <p:layoutUnit header="Memória de Cálculo Automática" position="west" resizable="false" size="49%" style="opacity: 0.72" gutter="30">
+		        <p:panelGrid>
+					<p:row>
+						<p:column styleClass="disphidrica_label"><h:outputLabel value="Arquivo Shape da Área de Drenagem" /></p:column>
+						<p:column>
+							<sgi:autoFileUpload
+								prependId="upload-#{declaracaoUso.numero}"
+								listener="#{analiseOutorgaMB.uploadArquivoAreaDrenagem}"
+								value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].arquivoAreaDrenagem}"
+								allowTypes="/\.zip$/i"
+								invalidTypeMessage="O formato do arquivo deve ser ZIP."
+								uploadAttribute="#{declaracaoUso.numero}" required="false" 
+								renderUpload="false"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label"><h:outputLabel value="Projeção" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].projecaoArquivoAreaDrenagem.nome}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #F0F0F0">
+							<h:outputLabel value="Área de Drenagem" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].areaDrenagem}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row >
+						<p:column styleClass="disphidrica_label" style="background-color: #F0F0F0">
+							<h:outputLabel value="Vazão do ponto (q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferenciaNoPonto}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s.km² ou " />
+							
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferenciaNoPonto*3.6}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" m³/h.km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazão de Referência (Q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferencia}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s ou " />
+							
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferencia*3.6}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" m³/h" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazao requerida (Qrec)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoRequerida}"
+								styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazao disponível individual" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoDisponivelIndividual}"
+								styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Comprometimento Individual" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].comprometimentoIndividual}"
+								styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" %" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2">
+							<p:fieldset legend="Comprometimento Coletivo">
+								<p:panelGrid >
+									
+									<p:row>
+										<p:column styleClass="form_label" style="background-color: #F0F0F0;"><h:outputText value="Vazão Remanescente (Qrem)"
+												style="font-size:11px;float:left;" /></p:column>
+										<p:column>
+											<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoRemanescente}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											<h:outputText  styleClass="label_fade" value="L/s" />
+										</p:column>
+									</p:row>
+									
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Vazão Indisponível total"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoIndisponivel}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											<h:outputText  styleClass="label_fade" value="L/s" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Índice Quantitativo (%)"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].comprometimentoColetivoQuantitativo}"
+												maxlength="50">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											<h:outputText style="background-color: #FFFFFF !important; color: #B5B5B5 !important;"
+												value=" %" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Verificação Qualitativa" style="font-size:11px;float:left;" />
+											<h:outputLabel id="verifQualitativaManual0#{c.index}">  
+						       					<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+						       				</h:outputLabel>
+											<p:tooltip for="verifQualitativaManual0#{c.index}" showEffect="fade" hideEffect="fade" style="width:600px; background-color : #FFFFCC">
+								    			<h:outputText escape="false" value="Disponível se a Vazão Indisponível Total &lt;= Qrem." />
+							    			</p:tooltip>
+										</p:column>
+										<p:column>
+											<p:outputPanel>
+												<h:outputText rendered="#{analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"
+												styleClass="vazaoSuficienteBarramento" value="Disponível" />
+												
+												<h:outputText rendered="#{not analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}"
+												styleClass="vazaoInsuficienteBarramento" value="Indisponível" />
+											</p:outputPanel>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:fieldset>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+	
+				<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+					rendered="#{not analiseOutorgaMB.vazaoSuficienteCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+					<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;"/>
+					<p:spacer width="5"/>
+					
+					Vazão insuficiente para essa Captação Superficial.
+				</h:panelGroup>
+				
+				<h:panelGroup layout="block" styleClass="greenbox" style="padding:8px 5px !important;"
+					rendered="#{analiseOutorgaMB.vazaoSuficienteCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso])}">
+					<p:graphicImage value="/resources/img/icon_ok.png" cache="true" style="opacity: 0.8; width: 16px; height: 16px;"/>
+					<p:spacer width="5"/>
+					Vazão suficiente para essa Captação Superficial.
+				</h:panelGroup>
+		    </p:layoutUnit>
+		 
+		    <p:layoutUnit header="Memória de Cálculo Manual" resizable="false" size="51%" position="center">
+		        <p:panelGrid>
+					<p:row>
+						<p:column styleClass="disphidrica_label"><h:outputLabel value="Arquivo Shape da Área de Drenagem" /></p:column>
+						<p:column>
+							<sgi:autoFileUpload
+								prependId="upload-#{declaracaoUso.numero}"
+								listener="#{analiseOutorgaMB.uploadArquivoAreaDrenagem}"
+								value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].arquivoAreaDrenagem}"
+								allowTypes="/\.zip$/i"
+								invalidTypeMessage="O formato do arquivo deve ser ZIP."
+								uploadAttribute="#{declaracaoUso.numero}" required="false" 
+								renderUpload="false"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label"><h:outputLabel value="Projeção" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].projecaoArquivoAreaDrenagem.nome}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #F0F0F0">
+							<h:outputLabel value="Área de Drenagem" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].areaDrenagem}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #F0F0F0">
+							<h:outputLabel value="Vazão do ponto (q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferenciaNoPonto}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s.km² ou " />
+							
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].vazaoReferenciaNoPonto*3.6}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" m³/h.km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazão de Referência (Q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.vazaoReferencia}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s ou " />
+							
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.vazaoReferencia*3.6}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" m³/h" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazao requerida (Qrec)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.vazaoRequerida}"
+								styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazao disponível individual" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.vazaoDisponivelIndividual}"
+								styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="disphidrica_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Comprometimento Individual" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.comprometimentoIndividual}"
+								styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" %" styleClass="#{analiseOutorgaMB.styleClassDHCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2">
+							<p:fieldset legend="Comprometimento Coletivo" id="field-reprovar-cs-#{declaracaoUso.numero}">
+								<p:panelGrid >
+									
+									<p:row>
+										<p:column styleClass="form_label" style="background-color: #F0F0F0;"><h:outputText value="Vazão Remanescente (Qrem)"
+												style="font-size:11px;float:left;" /></p:column>
+										<p:column>
+											<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.vazaoRemanescente}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											<h:outputText  styleClass="label_fade" value="L/s" />
+										</p:column>
+									</p:row>
+									
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Vazão Indisponível total"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.vazaoIndisponivel}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											<h:outputText  styleClass="label_fade" value="L/s" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Índice Quantitativo (%)"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.comprometimentoColetivoQuantitativo}"
+												maxlength="50">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											<h:outputText style="background-color: #FFFFFF !important; color: #B5B5B5 !important;"
+												value=" %" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Verificação Qualitativa" style="font-size:11px;float:left;" />
+											<h:outputLabel id="verifQualitativaManual1#{c.index}">  
+						       					<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+						       				</h:outputLabel>
+											<p:tooltip for="verifQualitativaManual1#{c.index}" showEffect="fade" hideEffect="fade" style="width:600px; background-color : #FFFFCC">
+								    			<h:outputText escape="false" value="Disponível se a Vazão Indisponível Total &lt;= Qrem." />
+							    			</p:tooltip>
+										</p:column>
+										<p:column>
+											<p:outputPanel>
+												<h:outputText rendered="#{analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}"
+												styleClass="vazaoSuficienteBarramento" value="Disponível" />
+												
+												<h:outputText rendered="#{not analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}"
+												styleClass="vazaoInsuficienteBarramento" value="Indisponível" />
+											</p:outputPanel>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:fieldset>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+	
+				<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+					rendered="#{not analiseOutorgaMB.vazaoSuficienteCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}">
+					<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;"/>
+					<p:spacer width="5"/>
+					Vazão insuficiente para essa Captação Superficial.
+				</h:panelGroup>
+				
+				<h:panelGroup layout="block" styleClass="greenbox" style="padding:8px 5px !important;"
+					rendered="#{analiseOutorgaMB.vazaoSuficienteCaptacaoSuperficialDetail(analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual)}">
+					<p:graphicImage value="/resources/img/icon_ok.png" cache="true" style="opacity: 0.8; width: 16px; height: 16px;"/>
+					<p:spacer width="5"/>
+					Vazão suficiente para essa Captação Superficial.
+				</h:panelGroup>
+		    </p:layoutUnit>
+		</p:layout>
+		
+		<p:spacer height="16" rendered="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoReprovada}"/>
+		
+		<p:fieldset legend="Memória de Cálculo Manual" rendered="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoReprovada}">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Metodologia de Cálculo" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.metodologiaCalculo.descricao}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Considerações" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.consideracoes}"/>
+					</p:column>
+				</p:row>
+			
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Planilha de Cálculo" /></p:column>
+					<p:column>
+						<sgi:autoFileUpload
+								prependId="upload-planilha-#{declaracaoUso.numero}"
+								listener="#{analiseOutorgaMB.uploadPlanilhaCalculoBarramento}"
+								value="#{analiseOutorgaMB.memoriaCalculoCaptacaoSuperficialMap[declaracaoUso].memoriaCalculoManual.planilhaCalculo}"
+								allowTypes="/\.(xls|xlsx)$/i"
+								invalidTypeMessage="O formato do arquivo deve ser XLS ou XLSX."
+								uploadAttribute="#{declaracaoUso.numero}" required="false"
+								renderUpload="false" />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:spacer height="8" />
+	</p:outputPanel>
+</ui:composition>
+	

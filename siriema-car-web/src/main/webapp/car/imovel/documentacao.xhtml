@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="inscricao.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CAR',false, imovelCarMB.regraAtual)}"/>
+	</ui:define>
+
+	<p:messages id="mensagem" autoUpdate="true" globalOnly="false" closable="true" escape="false" />
+
+	<ui:define name="etapaDocumentacao">
+		
+		<ui:include src="includes/documentacao.xhtml"/>
+		
+		<ui:include src="includes/dialog_cadastropessoa.xhtml"/>
+		
+		<h:panelGroup layout="block" style="margin-top:8px;margin-left:4px;">				
+			<p:commandButton value="Voltar" styleClass="car-navegacao"
+				actionListener="#{imovelCarMB.model.setPassoAtual(imovelCarMB.tabDocumentacao-1)}"
+				action="#{imovelCarMB.saveDocumentacao}"
+				process="tabView:etapaDocumentacao"
+				icon="pos-7-2" iconPos="left"/>
+				
+			<p:spacer width="4" />
+			
+			<p:commandButton rendered="#{imovelCarMB.model.tipoRetificacao == null or
+			 							 imovelCarMB.model.tipoRetificacao eq 'TOTAL'}"
+							 value="Avançar" styleClass="car-navegacao"
+				actionListener="#{imovelCarMB.model.setPassoAtual(imovelCarMB.tabAreasDoImovel)}"
+				action="#{imovelCarMB.saveDocumentacao}"
+				process="tabView:etapaDocumentacao"
+			 	icon="pos-3-2" iconPos="right"/>
+
+			<p:commandButton rendered="#{imovelCarMB.model.tipoRetificacao != null and
+			 						     imovelCarMB.model.tipoRetificacao eq 'DOCUMENTAL'}"
+				 			 value="Avançar" styleClass="car-navegacao"
+				 actionListener="#{imovelCarMB.model.setPassoAtual(imovelCarMB.tabResumo)}"
+				 action="#{imovelCarMB.saveDocumentacao}"
+				 process="tabView:etapaDocumentacao"
+				 icon="pos-3-2" iconPos="right"/>
+			 </h:panelGroup>			
+	</ui:define>
+</ui:composition>	

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:dialog id="dialogEdit" header="Editar Bem Apreendido" widgetVar="dialogBemApreendidoEdit"
+			  resizable="false"	dynamic="true" modal="true"	height="250" width="800">
+
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskMoney.js"/>
+		<script type="text/javascript">
+            function mascaraMonetaria() {
+                $(".real").maskMoney({
+                    showSymbol: false,
+                    decimal: ",",
+                    thousands: ".",
+                    allowZero : true
+                });
+            }
+
+            $(document).ready(function () {
+                mascaraMonetaria();
+            });
+		</script>
+			
+			<p:messages for=":principal:dialogEdit" autoUpdate="true" closable="true" />
+
+			<p:toolbar id="toolbarEdit">
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Salvar" icon="icon-gravar" action="#{bemApreendidoMB.save}"
+						update=":principal:datatableBensApreendidos :principal:attr_valorTotalBemAprendido"
+						process=":principal:panelBensApreendidos :principal:attr_valorTotalBemAprendido"
+						oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) dialogBemApreendidoEdit.hide();">
+					</p:commandButton>
+					<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+						oncomplete="dialogBemApreendidoEdit.hide()"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+
+
+			<p:fieldset>
+				<p:panelGrid id="panelGriddialogBemApreendidoEdit" columns="2">
+
+
+					<h:outputLabel value="Tipo do Bem"/>
+					<p:row>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoBemApreendidoDialog" value="#{bemApreendidoMB.tipoBemApreendido}"
+								title="Tipo do Bem Apreendido" hideNoSelectionOption="true" converter="tipoBemApreendidoConverter"
+								required="false" requiredMessage="Tipo do Bem Apreendido - Preenchimento obrigatório." style="width: 25%">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoBemApreendidoMB.list}" var="tipoBemApreendido" itemLabel="#{tipoBemApreendido.valor}" itemValue="#{tipoBemApreendido}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+
+						<p:column>
+							<h:outputLabel value="Quantidade  " style="margin-left: 2.9%;margin-right: 1%"/>
+							<p:column>
+								<p:inputText id="attr_quantidadeDialog" value="#{bemApreendidoMB.quantidade}"
+											 styleClass="mask_number"
+											 title="Quantidade do Bem Apreendido."
+											 required="false" requiredMessage="Quantidade - Preenchimento obrigatório." style="width: 12%">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+								</p:inputText><sgi:requiredField/>
+							</p:column>
+						</p:column>
+
+						<p:column>
+							<h:outputLabel value="Unidade  " style="margin-left:2.9%;margin-right: 1%"/>
+							<p:column>
+								<h:selectOneMenu id="attr_unidadeDialog"
+												 value="#{bemApreendidoMB.unidade}"
+												 title="Unidade do Bem Apreendido" hideNoSelectionOption="true"
+												 required="false" requiredMessage="Unidadde - Preenchimento obrigatório."
+												 converter="unidadeConverter" style="width: 25%">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+									<f:selectItems value="#{unidadeMB.list}" var="unidade"
+												   itemLabel="#{unidade.nome}"
+												   itemValue="#{unidade}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:column>
+					</p:row>
+
+					<h:outputLabel value="Situação"/>
+					<p:column>
+						<p:inputText id="attr_situacaoDialog"
+									 value="#{bemApreendidoMB.situacao}"
+									 title="Situação do Bem Apreendido." style="width: 93%"/>
+					</p:column>
+
+					<h:outputLabel value="Valor de Avaliação"/>
+					<p:column>
+						<p:inputText id="attr_valorAvaliacaoDialog" styleClass="real"
+									 onchange="mascaraMonetaria()"
+									 value="#{bemApreendidoMB.valorAvaliacao}"
+									 title="Valor de Avaliação do Bem Apreendido." style="width: 93%">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+						</p:inputText>
+					</p:column>
+
+					<h:outputLabel value="Descrição"/>
+					<p:column>
+						<p:inputTextarea id="attr_descricaoDialog" value="#{bemApreendidoMB.descricao}"
+										 title="Descrição do Bem Apreendido."
+										 required="false"
+										 requiredMessage="Descrição - Preenchimento obrigatório." style="width: 93%"/><sgi:requiredField/>
+					</p:column>
+			
+				</p:panelGrid>
+			</p:fieldset>
+ 	</p:dialog>
+	
+</ui:composition>

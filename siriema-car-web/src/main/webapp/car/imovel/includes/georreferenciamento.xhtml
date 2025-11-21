@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<script type="text/javascript">
+		$( document ).ready(function() {
+			if($("[id$='geoSelectTipoAreaDocumento']").val()=="RESERVA_PARTICULAR_DE_PATRIMONIO_NATURAL_RPPN"){
+				$("[id*='geoRPPN']").show();
+			} else {
+				$("[id*='geoRPPN']").hide();
+			}
+			
+		});
+		function tipoArea(){
+			if($("[id$='geoSelectTipoAreaDocumento']").val()=="RESERVA_PARTICULAR_DE_PATRIMONIO_NATURAL_RPPN"){
+				$("[id*='geoRPPN']").show();
+			} else {
+				$("[id*='geoRPPN']").hide();
+			}
+		};
+		
+	</script>
+
+	<p:fieldset id="panelAreasImovel">
+		<h:panelGroup styleClass="warnbox" layout="block">
+			Apresentar arquivo comprimido em formato ZIP, contendo os arquivos shape do projeto do imóvel.
+		</h:panelGroup>
+		<p:fieldset styleClass="gray-panel">
+
+			<p:panelGrid>
+
+				<p:row>
+					<ui:remove>
+					<p:column style="width:60%">
+						<p:panelGrid id="detalheShapeFilePanel">
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Arquivo do Projeto (.zip)" />
+								</p:column>
+								<p:column>
+									<sgi:autoFileUpload
+										prependId="uploadArquivoGeorreferenciamento"
+										listener="#{imovelCarMB.uploadArquivoGeorreferenciamento}"
+										value="#{imovelCarMB.model.arquivoGeorreferenciamento}"
+										allowTypes="/\.zip$/i"
+										invalidTypeMessage="O formato do arquivo deve ser ZIP."
+										onStart="disableButton(btnProcessarGeorreferenciamento)"
+										onComplete="enableButton(btnProcessarGeorreferenciamento)"
+										required="true" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Projeção" />
+								</p:column>
+								<p:column>
+									<h:selectOneMenu id="attr_projecao"
+										value="#{imovelCarMB.model.projecaoGeorreferenciamento}"
+										title="Projeção" converter="projecaoConverter">
+										<f:selectItem itemLabel="Selecione ..." itemValue="" />
+										<f:selectItems value="#{imovelCarMB.projecoes}" var="projecao"
+											itemLabel="#{projecao.nome}" itemValue="#{projecao}" />
+									</h:selectOneMenu>
+									<sgi:requiredField />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column colspan="2">
+									<p:commandButton value="Processar" type="push"
+										styleClass="button_detail"
+										widgetVar="btnProcessarGeorreferenciamento"
+										actionListener="#{imovelCarMB.processaGeorreferenciamento}"
+										process=":principal:tabView:panelAreasImovel"
+										update=":principal:tabView">
+									</p:commandButton>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+				</ui:remove>
+
+					<p:column rendered="#{imovelCarMB.isShapeProcessado()}">
+						<p:row>
+							<p:column>
+								<h:commandLink id="botaoVisualizarMapa"
+											   target="_blank"
+											   ajax="false"
+											   actionListener="#{imovelCarMB.viewDesenhoCar}">
+									<h:graphicImage value="/resources/img/icon_map_view.png"
+													title="Mapa do Imóvel"
+													alt="Mapa do Imovel"/>
+								</h:commandLink>
+
+								<br/>
+
+								<!--h:commandLink id="linkVisualizarMapaSisla"
+											   onclick="dysplayMapaImovel('#{imovelCarMB.model.id}', '#{initParam['sisla.properties.URL']}')">
+									<h:outputText value="ou se preferir acesse o SISLA"/>
+								</h:commandLink!-->
+
+							</p:column>
+						</p:row>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+
+		</p:fieldset>
+
+		<p:spacer height="8" />
+
+		<ui:include src="georreferenciamento_areasimovel.xhtml" />
+
+	</p:fieldset>
+
+	<p:spacer height="8" />
+
+	<p:spacer height="8" rendered="#{imovelCarMB.possuiContaCorrenteCompensacaoCRAE}"/>
+
+	<p:outputPanel id="doacaoTCRLC"
+		rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_PARA_CONSTITUICAO_DE_RESERVA_LEGAL_EM_CONDOMINIO']) > 0.0}">
+		<p:fieldset
+			legend="Reserva Legal em Condomínio ou Coletiva">
+			<p:fieldset styleClass="gray-panel">
+
+				<!-- Saldo Aqui -->
+				<p:panelGrid id="painelDoacaoTCRLC">
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="CAR beneficiado" />
+						</p:column>
+						<p:column>
+							<p:inputText id="attr_carCompensacaoBeneficiado2"
+								value="#{imovelCarMB.numeroCarBeneficiado}" size="50"
+								maxlength="50" title="CAR do Imóvel que receberá o Título." />
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Área (hectares)" />
+						</p:column>
+						<p:column>
+							<p:inputText id="attr_tamanhoAreaCompensacaoDoacao2"
+								value="#{imovelCarMB.areaTCRLCBeneficiado}"
+								styleClass="mask_number" size="14" maxlength="16"
+								title="Tamanho da Área em hectare (ha).">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4"
+									maxFractionDigits="4" />
+							</p:inputText>
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column></p:column>
+						<p:column>
+							<p:commandButton value="Adicionar" id="adicionarDoacaoTCRLC"
+								actionListener="#{imovelCarMB.addMovimentacaoDoacaoTCRLC}"
+								styleClass="button_detail" widgetVar="btnAdicionarDoacaoTCRLC"
+								process=":principal:tabView:doacaoTCRLC"
+								update=":principal:tabView:doacaoTCRLC" />
+								
+							<p:spacer width="10"/>
+							
+							<p:commandButton id="btnSaldoTCRLC" icon="ui-icon-clipboard" value="Saldo Disponível" styleClass="button_detail" type="button"/>
+								
+							<p:overlayPanel id="saldoTCRLCPanel" for="btnSaldoTCRLC" hideEffect="fade" style="background: #ffffff !important; opacity: 1 !important;">
+						        <p:dataTable value="#{imovelCarMB.saldoCompensacaoCarTCRLC}" 
+									var="saldo" styleClass="scroll left"
+									emptyMessage="Nenhum registro adicionado.">
+									
+									<p:column headerText="Saldo" styleClass="center">
+										<h:outputText value="#{saldo}" >
+											<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+										</h:outputText>
+									</p:column>
+								</p:dataTable>
+						    </p:overlayPanel>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+
+			<p:dataTable id="doacoesTCRLCTable"
+				value="#{imovelCarMB.movimentacoesDoacaoTCRLC}"
+				var="movimentacoesDoacaoTCRLC" styleClass="scroll left"
+				emptyMessage="Nenhum registro adicionado.">
+
+				<p:column headerText="Car Beneficiado" styleClass="center"
+					style="width:45px;">
+					<h:outputText value="#{movimentacoesDoacaoTCRLC.carDestino.numero}" />
+				</p:column>
+				
+				<p:column headerText="Tamanho da Área(ha)" styleClass="center"
+					style="width:45px;">
+					<h:outputText value="#{movimentacoesDoacaoTCRLC.valor}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+									maxFractionDigits="4" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="Opções" styleClass="center"
+					style="width:45px;">
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="Remover"
+							update=":principal:tabView:doacoesTCRLCTable,:principal:tabView:saldoTCRLCPanel" immediate="true"
+							actionListener="#{imovelCarMB.removeMovimentacaoDoacaoTCRLC(movimentacoesDoacaoTCRLC)}"/>
+					</p:column>
+				</p:column>
+			</p:dataTable>
+		</p:fieldset>
+	</p:outputPanel>
+
+	<p:spacer height="8" />
+
+	<p:outputPanel id="documentosComprobatorios">
+		<p:fieldset legend="Documentos comprobatórios">
+			<h:panelGroup styleClass="warnbox" layout="block">
+				Caso tenha identificado no arquivo shape áreas de Servidão Administrativa ou Servidão Ambiental, adicione aqui os documentos comprobatórios.
+		</h:panelGroup>
+			<p:fieldset styleClass="gray-panel">
+				<p:panelGrid id="painelDocumentosComprobatorios">
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Tipo de Área" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu
+								value="#{imovelCarMB.documentoComprobatorioCar.tipoArea}"
+								title="Tipo de Área"
+								converter="tipoAreaDocumentoComprobatorioConverter"
+								id="geoSelectTipoAreaDocumento" onchange="tipoArea();">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""
+									noSelectionOption="true" />
+								<f:selectItems value="#{tipoAreaDocumentoComprobatorioMB.list}"
+									var="tipoArea" itemLabel="#{tipoArea.valor}"
+									itemValue="#{tipoArea}" />
+
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Documento" />
+						</p:column>
+						<p:column>
+							<sgi:autoFileUpload prependId="uploadDocumentoComprobatorio"
+								listener="#{imovelCarMB.uploadDocumentoComprobatorio}"
+								value="#{imovelCarMB.documentoComprobatorioCar.arquivo}"
+								allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+								invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+								onStart="disableButton(btnAdicionarDocumentoComprobatorio)"
+								onComplete="enableButton(btnAdicionarDocumentoComprobatorio)"
+								required="false" />
+						</p:column>
+					</p:row>
+
+
+					<p:row>
+						<p:column />
+						<p:column>
+							<p:commandButton value="Adicionar"
+								id="adicionarDocumentoComprobatorio" styleClass="button_detail"
+								widgetVar="btnAdicionarDocumentoComprobatorio"
+								actionListener="#{imovelCarMB.addDocumentoComprobatorioCar}"
+								process=":principal:tabView:painelDocumentosComprobatorios"
+								update=":principal:tabView:documentosComprobatorios" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+
+			<p:outputPanel id="documentosComprobatoriosTable"
+				style="width:100%;float:left;">
+				<p:dataTable var="documentoComprobatorioCar"
+					value="#{imovelCarMB.listDocumentoComprobatorioCar}"
+					emptyMessage="Nenhum documento adicionado.">
+
+					<p:column headerText="Tipo de Área">
+						<h:outputText value="#{documentoComprobatorioCar.tipoArea.valor}" />
+					</p:column>
+
+					<p:column headerText="Documento">
+						<h:outputLink value="#{documentoComprobatorioCar.arquivo}"
+							target="_blank">
+							<h:outputText value="Baixar" />
+						</h:outputLink>
+					</p:column>
+
+					<p:column styleClass="center" style="width:20px;">
+						<p:commandButton icon="pos-6-9" title="remover"
+							update=":principal:tabView:documentosComprobatoriosTable"
+							immediate="true"
+							actionListener="#{imovelCarMB.deleteDocumentoComprobatorioCar(documentoComprobatorioCar)}" />
+					</p:column>
+
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+	</p:outputPanel>
+
+	<p:spacer height="8" />
+
+	<p:fieldset legend="Responsável Técnico">
+		<h:panelGroup styleClass="warnbox" layout="block">
+			Informe o responsável técnico pelo mapa do projeto do imóvel.
+		</h:panelGroup>
+
+		<p:fieldset styleClass="gray-panel" id="cadastroTecnico">
+			<p:panelGrid id="panelResponsavelTecnico">
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Responsável Técnico " />
+					</p:column>
+					<p:column>
+						<p:inplace
+							label="#{empty imovelCarMB.responsavelTecnico.pessoa ? 'Selecione uma pessoa ...' : imovelCarMB.responsavelTecnico.pessoa.nomeCompleto }"
+							effect="none" editor="true" saveLabel="Modificar"
+							cancelLabel="Cancelar">
+							<p:ajax event="save"
+								listener="#{imovelCarMB.autoCompleteResponsavelTecnico}"
+								update="cadastroTecnico" />
+							<h:panelGroup layout="block" styleClass="form_column">
+								<p:inputText id="attr_cpf"
+									styleClass="cpf select-responsaveltecnico" size="20"
+									maxlength="14" value="#{imovelCarMB.cpfTecnico}" />
+							</h:panelGroup>
+						</p:inplace>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Documento ART" />
+					</p:column>
+					<p:column>
+						<sgi:autoFileUpload prependId="uploadArquivoResponsavelTecnico"
+							listener="#{imovelCarMB.uploadArquivoResponsavelTecnico}"
+							value="#{imovelCarMB.responsavelTecnico.arquivoComprovante}"
+							allowTypes="/\.(pdf|gif|jpe?g|png)$/"
+							invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG." />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			<p:remoteCommand name="buscarResponsavelTecnico"
+				actionListener="#{imovelCarMB.autoCompleteResponsavelTecnico}"
+				process="cadastroTecnico" update="cadastroTecnico" />
+		</p:fieldset>
+	</p:fieldset>
+
+	<p:confirmDialog widgetVar="widgetAlertTCRAEcomMovimentacaoAtivaOuSituacaoTcraeRegular" header="Atenção" width="350" closable="false" severity="alert">
+		<h:outputStylesheet>
+			.ui-confirm-dialog-message{
+				display: initial;
+			}
+		</h:outputStylesheet>
+
+		<f:facet name="message">
+			O novo arquivo shape foi processado com sucesso, mas devido a um TCRAE aprovado OU
+			às transações de compensação de reserva legal vinculadas ao seu CAR, o shape de Área
+			para Constituição de CRAE processado anteriormente foi recuperado e salvo
+			juntamente ao novo shape. Se deseja excluir a área de TCRAE do imóvel, é necessário que,
+			antes de processar novamente o novo shape, solicite ao Órgão Ambiental o cancelamento de todas
+			as transações existentes.
+		</f:facet>
+		<p:commandButton value="Fechar"  oncomplete="PF('widgetAlertTCRAEcomMovimentacaoAtivaOuSituacaoTcraeRegular').hide();"  update=":principal:tabView:panelAreasImovel"/>
+	</p:confirmDialog>
+
+	<p:confirmDialog widgetVar="widgetAlertAreaTcraeForaDoImovel" header="Atenção" width="350" closable="false" severity="alert">
+		<h:outputStylesheet>
+			.ui-confirm-dialog-message{
+				display: initial;
+			}
+		</h:outputStylesheet>
+
+		<f:facet name="message">
+			Devido às transações de compensação de reserva legal vinculadas ao seu CAR,
+			o shape de Área para Constituição de CRAE processado anteriormente
+			foi recuperado e por este motivo você não pode adicionar um novo shape que não
+			contemple esta Área para Constituição de CRAE recuperada, ou seja, o perímetro do imóvel
+			deve envolver o TCRAE recuperado. Se deseja excluir a área de TCRAE do imóvel, é
+			necessário que antes de processar novamente o novo shape, solicite ao Órgão Ambiental o
+			cancelamento de todas as transações existentes.
+		</f:facet>
+		<p:commandButton value="Fechar"  oncomplete="PF('widgetAlertAreaTcraeForaDoImovel').hide();"  update=":principal:tabView:panelAreasImovel"/>
+	</p:confirmDialog>
+
+
+</ui:composition>

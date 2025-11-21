@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:include src="/ceurh/pontointerferencia/detail.xhtml">
+		<ui:param name="pontoInterferenciaMB" value="#{lancamentoMB}" />
+	</ui:include>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Usuário já faz uso da água? " /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.usaAgua ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?" /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.possuiLicensaAutorizacao.valor}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Corpo D'água" /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.corpoDagua.nome}" rendered="#{not lancamentoMB.showDescricaoCorpoDagua}" />
+			<h:outputText value="#{lancamentoMB.model.descricaoCorpoDagua}" rendered="#{lancamentoMB.showDescricaoCorpoDagua}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{not empty lancamentoMB.model.corpoDagua.codigoOtto}">
+		<p:column styleClass="detail_label"><h:outputLabel value="Código Otto"/></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.corpoDagua.codigoOtto}"/>
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Bacia" /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.bacia.nome}" />
+		</p:column>
+	</p:row>
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)" /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.subBacia.nome}" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Margem do Corpo Hídrico" /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.margemLancamento.valor}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="O Lançamento é realizado em um Barramento?" /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.captarDeBarramento ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="O Barramento em que está sendo realizado o Lançamento é do mesmo Requerente?" /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.barramentoMesmoRequerente ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{not lancamentoMB.model.barramentoMesmoRequerente}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Nome do Reservatório" /></p:column>
+		<p:column>
+			<h:outputText value="#{lancamentoMB.model.nomeReservatorio}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{lancamentoMB.model.barramentoMesmoRequerente}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Declaração de Uso do Barramento" /></p:column>
+		<p:column>
+			<p:commandLink oncomplete="doPopup('/ceurh/declaracaouso/interno/simpleDetail.xhtml?id=#{lancamentoMB.model.durhBarramento.id}',800,500,1)" 
+						title="Detalhes do Empreendimento"> 
+						<h:outputText value="#{lancamentoMB.model.durhBarramento.numero}" style="margin-right:8px;" />		
+					</p:commandLink>
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{declaracaoUsoMB.isTecnico}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Soma das Vazões de Captação no Ponto"/></p:column>
+		<p:column>
+ 			<p:column>
+				<h:outputText value="#{declaracaoUsoMB.somaVazoesFormatado}"/>
+			</p:column>
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{declaracaoUsoMB.isTecnico}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Outras Declarações de Uso encontradas no Ponto" /></p:column>
+		<p:column>
+			<p:dataList value="#{declaracaoUsoMB.somaVazaoDeclaracoesSemModel}" var="declaracao"
+				styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+					<p:commandLink oncomplete="doPopup('/ceurh/declaracaouso/interno/simpleDetail.xhtml?id=#{declaracao.id}',800,500,1)" 
+						title="Detalhes da Declaração de Uso" type="link"> 
+						<h:outputText value="#{declaracao.numero}" style="margin-right:8px;" />		
+					</p:commandLink>		
+			</p:dataList>
+		</p:column>
+	</p:row>
+	<p:row rendered="#{(declaracaoUsoMB.existeParametrosQualidade or declaracaoUsoMB.existeTipoTratamento) and declaracaoUsoMB.isDetailAnalise}">
+			<p:column colspan="2">
+			<p:fieldset legend="Parâmetros de Qualidade"  rendered="#{declaracaoUsoMB.existeParametrosQualidade}" >
+				<p:panelGrid style="border-bottom:1pt solid E1E1E1;">
+					<p:row rendered="#{declaracaoUsoMB.model.finalidadeUso.dbo !=null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="DBO 5,20 (mg/L)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoUsoMB.model.finalidadeUso.dbo}" />
+						</p:column>
+					</p:row>
+					<p:row
+						rendered="#{declaracaoUsoMB.model.finalidadeUso.temperatura !=null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Temperatura (°C)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{declaracaoUsoMB.model.finalidadeUso.temperatura}" /> °C
+					</p:column>
+					</p:row>
+
+					<p:row
+						rendered="#{declaracaoUsoMB.model.finalidadeUso.nitrogenioAmoniacalTotal!=null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{declaracaoUsoMB.model.finalidadeUso.nitrogenioAmoniacalTotal}" />
+						</p:column>
+					</p:row>
+
+					<p:row
+						rendered="#{declaracaoUsoMB.model.finalidadeUso.fosforoTotal!=null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Fósforo Total (mgP/L)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{declaracaoUsoMB.model.finalidadeUso.fosforoTotal}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				</p:fieldset>
+				<p:fieldset legend="Tipo de Tratamento"  rendered="#{declaracaoUsoMB.existeTipoTratamento}" >
+					<p:panelGrid>
+						<p:row
+							rendered="#{declaracaoUsoMB.model.finalidadeUso.tipoTratamento.nome != null}">
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Tipo de Tratamento" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{declaracaoUsoMB.model.finalidadeUso.tipoTratamento.nome }" />
+							</p:column>
+						</p:row>
+						<p:row
+							rendered="#{declaracaoUsoMB.model.finalidadeUso.mediaDbo!=null}">
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="DBO 5,20 (mg/L)" />
+								<br />
+								<h:outputText value="Média de Remoção (%)"
+									style="font-size:11px;float:left;" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{declaracaoUsoMB.model.finalidadeUso.mediaDbo}" /> %
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{declaracaoUsoMB.model.finalidadeUso.mediaTemperatura!=null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Temperatura (°C)" />
+							<br/>
+							<h:outputText value="Média de Remoção (%)" style="font-size:11px;float:left;"/></p:column>
+							<p:column>
+								<h:outputText value="#{declaracaoUsoMB.model.finalidadeUso.mediaTemperatura}"/> %
+							</p:column>
+						</p:row>
+
+						<p:row
+							rendered="#{declaracaoUsoMB.model.finalidadeUso.mediaNitrogenioAmoniacalTotal!=null}">
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" />
+								<br />
+								<h:outputText value="Média de Remoção (%)"
+									style="font-size:11px;float:left;" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{declaracaoUsoMB.model.finalidadeUso.mediaNitrogenioAmoniacalTotal}" /> %
+						</p:column>
+						</p:row>
+
+						<p:row
+							rendered="#{declaracaoUsoMB.model.finalidadeUso.mediaFosforoTotal!=null}">
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Fósforo Total (mgP/L)" />
+								<br />
+								<h:outputText value="Média de Remoção (%)"
+									style="font-size:11px;float:left;" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{declaracaoUsoMB.model.finalidadeUso.mediaFosforoTotal}" /> %
+					</p:column>
+					</p:row>
+					</p:panelGrid>
+			</p:fieldset>
+		</p:column>
+	</p:row>
+
+</ui:composition>

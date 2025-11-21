@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core">
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar"  immediate="true"
+								 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning)
+								 {PF('widgetSalvarTrocaParticipe').show();}"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar" immediate="true"
+								 action="#{imovelCarMB.cancel}"
+								  widgetVar="fechar" onclick="disableButton(fechar)" />
+			</p:toolbarGroup>
+		</p:toolbar>
+
+        <p:confirmDialog id="confirmSalvar" widgetVar="widgetSalvarTrocaParticipe" header="Confirmar Salvar"
+                         severity="alert">
+            <f:facet name="message">
+				Atenção! Tem certeza que deseja realizar as alterações?
+                <p:separator style="visibility:hidden" />
+				<h:panelGroup rendered="#{!imovelCarMB.validaAlteracaoMatriculaDocumentoPropriedadeImovel()}" styleClass="warnbox" layout="block">
+					Houve uma mudança no número(s) da(s) matrícula(s), é necessário também o ajuste da Área do Perímetro das Matrículas Individualizadas do <br/>
+					arquivo shape, para que seja alterado o número da matrícula contido neste arquivo.
+
+
+				</h:panelGroup>
+            </f:facet>
+
+            <p:commandButton value="Sim" icon="pos-5-10"
+                             action="#{imovelCarMB.salvarTrocaParticipes}"
+                             oncomplete="widgetSalvarTrocaParticipe.hide()"
+							 update="proprietariosTable, documentosTable"/>
+            <p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+                             onclick="widgetSalvarTrocaParticipe.hide()" />
+        </p:confirmDialog>
+    </ui:define>
+
+	<ui:define name="corpo">
+		<p:fieldset legend="Alteração de Partícipes do CAR">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Número do CAR" /></p:column>
+					<p:column>
+						<h:outputText value="#{empty imovelCarMB.model.numero ? '---' : imovelCarMB.model.numero}" styleClass="form_output"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Nome do Imóvel" /></p:column>
+					<p:column>
+						<h:outputText value="#{imovelCarMB.model.imovel.nome}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Situação do CAR" /></p:column>
+					<p:column>
+						<h:outputText value="#{imovelCarMB.model.situacaoCar.valor}"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+
+		<ui:include src="includes/procurador.xhtml"/>
+
+        <ui:include src="includes/proprietario_troca_participes.xhtml"/>
+
+	</ui:define>
+</ui:composition>	

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="portariaOutorga_SubUsuariosComplementares.jasper" language="groovy" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="a72a524a-bfff-4335-a587-3b3c6ae188da">
+	<property name="ireport.zoom" value="1.1000000000000012"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="portaria_OutorgaId" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT declaracao.numero as numero, pessoa.nomePessoa nomeInteressado, pessoa.cpf,
+       (SELECT value FROM x_sys_cfg AS sys
+         LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+       WHERE name = 'NOME.SECRETARIA') as secretaria
+FROM f_InteressadoDeclaracaoUso as interessadoDeclaracaoUso INNER JOIN f_pessoa as pessoa ON interessadoDeclaracaoUso.interessado_id = pessoa.pkpessoa
+  INNER JOIN f_DeclaracaoUso declaracao ON interessadoDeclaracaoUso.durh_id = declaracao.id
+  INNER JOIN f_ProcessoOutorgaDeclaracaoUso podu ON declaracao.id = podu.declaracaoUso_id
+  INNER JOIN f_PortariaOutorga po ON po.outorga_id = podu.processoOutorga_id
+  where po.id=$P{portaria_OutorgaId}
+order by declaracao.numero,nomeInteressado, pessoa.cpf]]>
+	</queryString>
+	<field name="numero" class="java.lang.String"/>
+	<field name="nomeInteressado" class="java.lang.String"/>
+	<field name="cpf" class="java.lang.String"/>
+	<field name="secretaria" class="java.lang.String"/>
+	<group name="numeroDURHGrupo" isStartNewPage="true" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{numero}]]></groupExpression>
+		<groupHeader>
+			<band height="40">
+				<staticText>
+					<reportElement uuid="a0f2fcfc-d715-47a4-b4d0-45cbdcf69b69" mode="Opaque" x="6" y="20" width="341" height="20" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					</box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+					<text><![CDATA[Nome]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="a1819c72-5a4b-4133-af06-d3275229739b" mode="Opaque" x="347" y="20" width="212" height="20" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					</box>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+					<text><![CDATA[CPF]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true">
+					<reportElement uuid="1420ec0a-da00-4134-9acc-5896fa4d45e8" mode="Opaque" x="6" y="0" width="553" height="20" isPrintWhenDetailOverflows="true" printWhenGroupChanges="numeroDURHGrupo" backcolor="#DFDEDE"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font fontName="SansSerif" size="9" isBold="true" isItalic="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[" USUÁRIOS COMPLEMENTARES DA DECLARAÇÃO DE USO Nº: "+$F{numero}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<pageHeader>
+		<band height="99" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="30fa8f5a-03b6-4e7a-8a42-3dd0f0051950" x="120" y="60" width="433" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+					<paragraph rightIndent="10"/>
+				</textElement>
+				<text><![CDATA[ANEXO I - CERTIFICADO DA DECLARAÇÃO DE USO DE RECURSOS HÍDRICOS]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="9dd2e043-9423-4864-a1de-d8c66cbcc07c" x="121" y="14" width="432" height="41" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n" + $F{secretaria} + "\nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="a6d57ff9-d08a-4b51-88ac-520676216579" x="6" y="2" width="114" height="97"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<line>
+				<reportElement uuid="509e7ea9-5a77-4b90-a4c9-9c3fb391e2f3" x="0" y="86" width="554" height="1" forecolor="#C0C0C0" backcolor="#FFFFFF"/>
+			</line>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement uuid="d3b62db0-9324-4c8b-97ea-fdbc71843150" x="6" y="0" width="341" height="20"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeInteressado}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c7382f00-9740-4ec2-992b-de4d75770e04" x="347" y="0" width="212" height="20"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cpf}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

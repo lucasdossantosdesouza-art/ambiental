@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP', false, 'VIEW')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbarMenuOficio">
+
+            <p:toolbarGroup align="left" >
+                <ui:include src="opcoes/menu_visao.xhtml" />
+
+                <p:commandButton icon="icon-assumir" value="Assumir"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ASSUMIR_OFICIO_MP')}"
+                                 type="push" actionListener="#{oficioMinisterioPublicoInternoMB.validaOficioSelecionado}"
+                                 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error &amp;&amp; !args.info){ widgetAssumir.toggle();} enableButton(assumir)"
+                                 widgetVar="assumir"  onclick="disableButton(assumir)" update="assumirOficioPanel"/>
+            </p:toolbarGroup>
+
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Detalhes" type="push"
+                                 icon="icon-visualizar" action="#{detalhesAnaliseMB.viewDetalhesInterno}"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}">
+                </p:commandButton>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Pauta Geral</ui:define>
+        <ui:define name="corpo">
+
+            <ui:include src="assumir.xhtml" />
+
+            <p:outputPanel id="datapanelPanel">
+                <p:dataTable id="table_pauta_geral" widgetVar="datatableWidget"
+                         value="#{oficioMinisterioPublicoInternoMB.listOficios}" var="oficio"
+                         selectionMode="single" selection="#{oficioMinisterioPublicoInternoMB.model}"
+                         first="#{preferenciaMB.first}"
+                         rowKey="#{oficio.id}"
+                         rowsPerPageTemplate="10,25,50,100" paginator="true" paginatorAlwaysVisible="true"
+                         paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks}
+                            {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         emptyMessage="Nenhum registro encontrado.">
+
+                <p:column headerText="Numeração" sortBy="#{oficio.numero}"
+                          style="text-align:center; width:100px">
+                    <h:outputText value="#{oficio.numero}" />
+                </p:column>
+
+                <p:column headerText="Número Ofício"
+                          style="text-align:center; width:100px" sortBy="#{oficio.numeroOficio}">
+                    <h:graphicImage rendered="#{oficioMinisterioPublicoInternoMB.mostrarDiligencia(oficio)}" alt="Ofício em Diligência."
+                                    value="#{request.contextPath}/resources/img/icon_atencao.png" style="margin-right:4px;"  />
+                    <h:outputText value="#{oficio.numeroOficio}" />
+                </p:column>
+
+                <p:column headerText="Data Cadastro" sortBy="#{oficio.situacaoOficio}"
+                          style="text-align:center; width:100px">
+                    <h:outputText value="#{oficio.dataCriacao}">
+                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Situação" sortBy="#{oficio.situacaoOficio}"
+                          style="text-align:center; width:100px">
+                    <h:outputText value="#{oficio.situacaoOficio.valor}" />
+                </p:column>
+
+                <p:column headerText="Etapa Atual" sortBy="#{oficio.tramitacaoAtual.etapa.nome}"
+                              style="text-align:center; width:100px">
+                    <h:outputText value="#{oficio.tramitacaoAtual.etapa.nome == null ? '----' : oficio.tramitacaoAtual.etapa.nome}" />
+                </p:column>
+
+                <p:column headerText="Dias Decorridos"
+                    style="text-align:center; width:100px;">
+                    <h:outputText id="dias_#{oficio.id}" value="#{oficioMinisterioPublicoInternoMB.calculaTempoDecorridoCriacao(oficio)}" />
+                </p:column>
+
+            </p:dataTable>
+        </p:outputPanel>
+    </ui:define>
+
+</ui:composition>

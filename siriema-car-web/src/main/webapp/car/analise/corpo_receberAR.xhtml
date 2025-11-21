@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número do Car" /></p:column>
+					<p:column>
+						<h:outputText value="#{car.numero}" styleClass="form_output"/>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{car.situacaoCar == 'PENDENTE'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Número Ofício" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.oficioPendenciaSelecionado.numero}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número do objeto" /></p:column>
+					<p:column>
+						<p:inputText id="attr_numeroObj" value="#{bean.numeroCorreio}"
+							size="20" maxlength="200" title="Número do objeto dos Correios"/><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Data de recebimento" /></p:column>
+					<p:column>
+						<p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data do Recebimento - A data informada não é válida."
+									pattern="dd/MM/yyyy" maxlength="10" id="attr_dataRecebimento"
+									maxdate="today" yearRange="c-100:c" value="#{bean.dataRecebimentoAR}" >
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+						</p:calendar><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="AR Digitalizado" /></p:column>
+					<p:column>
+						<sgi:autoFileUpload
+							prependId="uploadAR"
+							listener="#{analiseCarMB.uploadAR}"
+							value="#{bean.arquivoARDigitalizado}"
+							allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+							invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+							required="true" />
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+		</p:fieldset>
+</ui:composition>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tituloCotas_subAssinatura" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="78c163ec-9470-4e4b-9b09-c6a25167d426">
+	<property name="ireport.zoom" value="1.3310000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idCar" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[DECLARE @data AS DATETIME;
+SET @data = GETDATE();
+SET LANGUAGE Português
+SELECT TOP 1 CONCAT('Campo Grande, ',CAST(DAY(@data) AS INTEGER),' de ', DATENAME(MONTH, @data), ' de ', CAST(YEAR(@data) AS INTEGER), '.') AS local_data,
+	p.nome AS nome_proprietario
+FROM dbo.f_CAR AS c
+	LEFT JOIN dbo.f_DocumentoPropriedadeImovel AS di ON di.cAR_id = c.id
+	LEFT JOIN dbo.f_DocumentoPropriedadePessoa AS dp ON dp.documentoPropriedadeImovel_id = di.id
+	LEFT JOIN dbo.f_pessoa AS p ON p.pkpessoa = dp.pessoa_id
+WHERE
+	c.id = $P{idCar}]]>
+	</queryString>
+	<field name="local_data" class="java.lang.String"/>
+	<field name="nome_proprietario" class="java.lang.String"/>
+	<detail>
+		<band height="127" splitType="Stretch">
+			<textField>
+				<reportElement uuid="94a83dbc-1e5f-4a05-b8f3-dd085d1b83fe" x="27" y="32" width="501" height="15" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="5"/>
+				<textElement>
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{local_data}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="16381bf0-3e2c-4720-a085-611fe59f6786" x="143" y="70" width="235" height="15" isPrintInFirstWholeBand="true"/>
+				<textElement textAlignment="Center">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["____________________________________________"]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="d841e431-c0b4-4cfe-98b5-26fe3f683077" x="143" y="85" width="235" height="18" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{nome_proprietario}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

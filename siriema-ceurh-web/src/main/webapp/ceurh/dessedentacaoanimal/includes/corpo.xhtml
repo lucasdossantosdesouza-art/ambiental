@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Dados da Finalidade" styleClass="inner_fieldset">
+		<p:panelGrid id="dessedentacaoAnimalPanel">
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_reusoAgua" value="#{dessedentacaoAnimalMB.model.reusoAgua}" 
+						title="Identifica se a Dessedentação Animal faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and not empty declaracaoUsoMB.listDeclaracoesUsoOrigem}">
+				<p:column styleClass="form_label"><h:outputLabel value="DURH de Origem"/></p:column>
+				<p:column >
+					<h:selectOneMenu value="#{declaracaoUsoMB.model.durhOrigem}"
+						title="DURH de Origem" converter="declaracaoUsoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{declaracaoUsoMB.listDeclaracoesUsoOrigem}" var="declaracao" itemLabel="#{declaracao.numero} - #{declaracao.tipoPontoInterferencia.valor}" itemValue="#{declaracao}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:fieldset legend="Dados da Dessedentação">
+
+		<p:panelGrid id="dessedentacaoAnimalTipoEspeciePanel">
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Tipos de Espécie" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipoEspecie" value="#{dessedentacaoAnimalMB.dessedentacaoAnimalTipoEspecie.tipoEspecie}" 
+						title="Tipo de espécie que utiliza a água para dessedentação animal." 
+						required="false" requiredMessage="Tipos de Espécie - Preenchimento obrigatório" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{tipoEspecieMB.list}" var="tipoEspecie" itemLabel="#{tipoEspecie.nome}" itemValue="#{tipoEspecie}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column><h:outputLabel value="Tipos de Espécie"/></p:column>
+				<p:column>
+					<p:pickList value="#{dessedentacaoAnimalMB.tipoEspecieDualList}" var="tipoEspecie" converter="tipoEspeciePickConverter"
+						style="margin:0;" itemLabel="#{tipoEspecie.nome}" itemValue="#{tipoEspecie}" filterMatchMode="contains"
+						required="true" requiredMessage="Tipos de Espécie - Preenchimento obrigatório" >
+						<f:facet name="sourceCaption">Disponíveis</f:facet>
+						<f:facet name="targetCaption">Selecionados</f:facet>
+					</p:pickList><sgi:requiredField/>
+				</p:column>
+			</p:row>
+				
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Quantidade" /></p:column>
+				<p:column>
+					<p:inputText value="#{dessedentacaoAnimalMB.dessedentacaoAnimalTipoEspecie.quantidade}" styleClass="mask_number"
+						size="20" maxlength="20" title="Quantidade de Animais deste Tipo de Espécie." 
+						required="false" requiredMessage="Quantidade - Preenchimento obrigatório" /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+	
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Consumo (l/cab. dia)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_consumo" value="#{dessedentacaoAnimalMB.dessedentacaoAnimalTipoEspecie.consumo}" styleClass="mask_number"
+						size="20" maxlength="20" title="Consumo de litros de água por Animal." 
+						required="false" requiredMessage="Consumo - Preenchimento obrigatório" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">	
+				<p:column styleClass="form_label"><h:outputLabel value="" /></p:column>
+				<p:column>
+					<p:commandButton value="Adicionar Espécie" id="adicionar" action="#{dessedentacaoAnimalMB.addRow}" process=":principal:dessedentacaoAnimalTipoEspeciePanel" update=":principal:dessedentacaoAnimalTipoEspeciePanel :principal:dessedentacaoAnimalTipoEspecieDataTable"/>
+				</p:column>
+			</p:row>
+	
+		</p:panelGrid>
+		
+		<p:outputPanel id="dessedentacaoAnimalTipoEspecieDataTable" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+			<p:dataTable value="#{dessedentacaoAnimalMB.listCollector}" emptyMessage="Nenhum registro encontrado." styleClass="centertable"
+				var="dessedentacaoAnimalTipoEspecie">
+				
+				<p:column headerText="Tipo de Espécie" sortBy="#{dessedentacaoAnimalTipoEspecie.tipoEspecie.nome}" 
+					rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<h:outputText value="#{dessedentacaoAnimalTipoEspecie.tipoEspecie.nome}" />
+					<f:facet name="footer" >
+						Total  
+            		</f:facet>
+				</p:column>
+				
+				<p:column headerText="Tipo de Espécie" sortBy="#{dessedentacaoAnimalTipoEspecie.tipoEspecie.nome}" 
+					rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<h:outputText value="#{dessedentacaoAnimalTipoEspecie.tipoEspecie.nome}" />
+				</p:column>
+								
+				<p:column headerText="Quantidade" sortBy="#{dessedentacaoAnimalTipoEspecie.quantidade}" 
+					rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<h:outputText value="#{dessedentacaoAnimalTipoEspecie.quantidade}"/>
+					<f:facet name="footer">
+						<h:outputText value="#{dessedentacaoAnimalMB.somaQuantidade}"/>
+            		</f:facet>
+				</p:column>
+		
+				<p:column headerText="Consumo (l/cab. dia)" sortBy="#{dessedentacaoAnimalTipoEspecie.consumo}" 
+					rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<h:outputText value="#{dessedentacaoAnimalTipoEspecie.consumo}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+					
+					<f:facet name="footer">
+						<h:outputText value="#{dessedentacaoAnimalMB.somaConsumo}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</f:facet>
+				</p:column>
+		
+				<p:column headerText="Total (l/dia)" sortBy="#{dessedentacaoAnimalTipoEspecie.total}" 
+					rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<h:outputText value="#{dessedentacaoAnimalTipoEspecie.total}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+					
+					<f:facet name="footer">
+						<h:outputText value="#{dessedentacaoAnimalMB.totalConsumoGeral}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</f:facet>
+				</p:column>				
+
+				<p:column styleClass="remover">
+					<p:commandLink update=":principal:dessedentacaoAnimalTipoEspecieDataTable" styleClass="ui-icon pos-3-13"
+					process=":principal:dessedentacaoAnimalTipoEspecieDataTable" actionListener="#{dessedentacaoAnimalMB.deleteRow(dessedentacaoAnimalTipoEspecie)}" />
+				</p:column>
+
+			</p:dataTable>
+	</p:outputPanel>
+	
+	</p:fieldset>
+	
+	<p:fieldset legend="Caracterização do Efluente Bruto" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+		
+		
+		<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Atenção: Informar somente os valores dos parâmetros estimados no seu Empreendimento.
+			</h:panelGroup>
+			
+		<p:fieldset legend="Parâmetro de Qualidade"  style="margin-top:10px;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{dessedentacaoAnimalMB.model.dbo}" styleClass="mask_number"
+								required="true" requiredMessage="DBO - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>	
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{dessedentacaoAnimalMB.model.temperatura}" size="10" 
+								required="true" requiredMessage="Temperatura - Preenchimento Obrigatório." 
+								styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{dessedentacaoAnimalMB.model.nitrogenioAmoniacalTotal}" styleClass="mask_number"
+								 required="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}" 
+								 requiredMessage="Nitrogênio Amoniacal Total - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField display="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}"  />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{dessedentacaoAnimalMB.model.fosforoTotal}" size="10" styleClass="mask_number" 
+								 required="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}" 
+								 requiredMessage="Fósforo Total - Preenchimento Obrigatório.">
+								 <f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField display="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		
+		<p:fieldset legend="Tipo de Tratamento"  style="margin-top:15px;">
+			<p:panelGrid id="panelTipoTratamento">
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Tratamento" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoTratamentoEfluente" value="#{dessedentacaoAnimalMB.model.tipoTratamento}"
+							title="Tipo de Tratamento utilizado no Efluente lançado no Ponto de Interferência."
+							required="true" requiredMessage="Tipo de Tratamento - Preenchimento obrigatório">
+							<f:selectItem itemLabel="Selecione o tipo de tratamento ..." itemValue="" />
+							<f:selectItems value="#{tipoTratamentoEfluenteMB.list}" var="tipoTratamentoEfluente" 
+								itemLabel="#{tipoTratamentoEfluente.nome}" itemValue="#{tipoTratamentoEfluente}" />
+								<p:ajax event="change" process="attr_tipoTratamentoEfluente" update="panelTipoTratamento"/>
+						</h:selectOneMenu>
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and dessedentacaoAnimalMB.model.tipoTratamento.nome == 'OUTRO'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+					<p:column>
+						<p:inputText value="#{dessedentacaoAnimalMB.model.descricaoTipoTratamento}" 
+							size="50" maxlength="255" title="Descreva qual o tipo de tratamento." required="true" requiredMessage="Descrição - Preenchimento Obrigatório."/><sgi:requiredField />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:spacer height="10"/>
+			
+			<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Favor informar a eficiência Média de Remoção (%) para os paramentos abaixo:
+			</h:panelGroup>
+			
+			<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{dessedentacaoAnimalMB.model.mediaDbo}" styleClass="mask_number"
+								required="true" requiredMessage="DBO - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{dessedentacaoAnimalMB.model.mediaTemperatura}" size="10" 
+								required="true" requiredMessage="Temperatura - Preenchimento Obrigatório." 
+								styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{dessedentacaoAnimalMB.model.mediaNitrogenioAmoniacalTotal}" styleClass="mask_number"
+								required="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}" 
+								requiredMessage="Nitrogênio Amoniacal Total - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %<sgi:requiredField display="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}"  />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{dessedentacaoAnimalMB.model.mediaFosforoTotal}" size="10" styleClass="mask_number" 
+								 required="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}" 
+								 requiredMessage="Fósforo Total - Preenchimento Obrigatório.">
+								 <f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+							<sgi:requiredField display="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+	</p:fieldset>			
+</ui:composition>

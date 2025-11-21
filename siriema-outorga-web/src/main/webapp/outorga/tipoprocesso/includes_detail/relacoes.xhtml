@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset >
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Tipos de Usuários" />
+				</p:column>
+				<p:column styleClass="panel-wrapper">
+					<p:dataTable
+						value="#{tipoProcessoOutorgaMB.model.configuracaoUsoOutorgas}"
+						var="configuracaoUsoOutorga"
+						emptyMessage="Nenhum registro encontrado">
+						<p:columnGroup type="header">
+							<p:row>
+								<p:column rowspan="2" headerText="Faz Uso de Água" />
+								<p:column rowspan="3" headerText="Possui Licença/Autorização"/>
+							</p:row>
+						</p:columnGroup>
+
+						<p:column style="text-align:center;">
+							<h:outputText
+								value="#{configuracaoUsoOutorga.usaAgua ? 'Sim' : 'Não'}" />
+						</p:column>
+
+						<p:column style="text-align:center;">
+							<h:outputText
+								value="#{configuracaoUsoOutorga.possuiLicencaAutorizacaoParaUsoDeAgua.valor}" />
+						</p:column>
+					</p:dataTable>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:spacer height="8px" />
+	
+	<p:fieldset >
+		<h:panelGroup layout="block" styleClass="infobox">
+			Tipo(s) de Processo(s) que são Pré-requisito(s) para esse Tipo de Processo de Outorga: 
+		</h:panelGroup>
+		
+		<p:outputPanel id="dataTableDependencia">
+			<p:dataTable value="#{tipoProcessoOutorgaMB.listDependenciaTipoProcessoOutorga}" var="dependencia" 
+				styleClass="scroll left" emptyMessage="Não existem registros associados.">
+	     		
+				<p:column headerText="Tipo de Processo de Outorga" >
+					<h:outputText value="#{dependencia.tipoProcessoOutorgaDependente.nome}"/>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+</ui:composition>

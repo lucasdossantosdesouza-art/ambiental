@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ADMISSAOANIMAL',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{admissaoAnimalMB}" value="#{admissaoAnimalMB.model.id}" valueNew="Nova"/>
+				
+				<p:separator/>
+				
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push" styleClass="#{admissaoAnimalMB.filters.isEmpty() ? '' : 'activated'}"
+					action="#{admissaoAnimalMB.viewFilter}"/>
+					
+				<p:separator/>
+					
+				<p:commandButton id="imprimirTermo" icon="icon-imprimir" value="Imprimir Termo"
+					actionListener="#{admissaoAnimalMB.validateImpressaoTermo}" update="dialogImpressaoTermo"
+					oncomplete="if (args &amp;&amp; !args.warning) confirmationImprimirTermo.show()"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'IMPRIMIR')}"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Admissões de Animais</ui:define>
+
+	<ui:define name="corpo">
+    	<p:confirmDialog id="dialogImpressaoTermo" header="Imprimir Termo de Depósito e Guarda de Animais" 
+			severity="alert" widgetVar="confirmationImprimirTermo">  
+			<f:facet name="message">
+				Deseja imprimir o Termo da Admissão de Animais?
+				<p:separator style="visibility:hidden" />Número da Admissão: #{admissaoAnimalMB.model.id}
+			</f:facet>
+                  
+        	<p:commandButton value="Confirmar" update="messages" onclick="this.form.target='_blank';confirmationImprimirTermo.hide();"  
+                    action="#{admissaoAnimalMB.imprimirTermoAdmissao}" ajax="false" />  
+        	<p:commandButton value="Cancelar" onclick="confirmationImprimirTermo.hide();" type="button" />
+    	</p:confirmDialog>	
+	
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{admissaoAnimalMB.lazyList}" var="admissaoAnimal" 
+			selectionMode="single" selection="#{admissaoAnimalMB.model}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			lazy="true" first="#{preferenciaMB.first}"
+ 			sortBy="#{empty preferenciaMB.sortBy ? 'id' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado.">
+			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+			
+			<p:column sortBy="#{admissaoAnimal.id}" styleClass="center" >
+				<f:facet name="header">
+ 					<h:outputText value="Número"/>
+ 				</f:facet>
+				<h:outputText value="#{admissaoAnimal.id}"/>
+			</p:column>
+			
+			<p:column sortBy="#{admissaoAnimal.dataEntrada}" styleClass="center">
+				<f:facet name="header">
+ 					<h:outputText value="Data"/>
+ 				</f:facet>
+				<h:outputText value="#{admissaoAnimal.dataEntrada}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column sortBy="#{admissaoAnimal.tipoProcedencia.nome}" styleClass="center">
+				<f:facet name="header">
+ 					<h:outputText value="Procedência"/>
+ 				</f:facet>
+				<h:outputText value="#{admissaoAnimal.tipoProcedencia.nome}" />
+			</p:column>
+			
+			<p:column sortBy="#{admissaoAnimal.orgaoProcedencia.nome}" styleClass="center">
+				<f:facet name="header">
+ 					<h:outputText value="Órgão de Procedência"/>
+ 				</f:facet>
+				<h:outputText value="#{admissaoAnimal.orgaoProcedencia.nome}" />
+			</p:column>
+			
+			<p:column sortBy="#{admissaoAnimal.municipioApreensao.nome}" styleClass="center">
+				<f:facet name="header">
+ 					<h:outputText value="Local de Apreensão"/>
+ 				</f:facet>
+				<h:outputText value="#{not empty admissaoAnimal.municipioApreensao ? admissaoAnimal.municipioApreensao.nomeCompleto : '---'}" />
+			</p:column>
+			
+			<p:column sortBy="#{admissaoAnimal.tecnicoRecebimento.nome}" styleClass="center" >
+				<f:facet name="header">
+ 					<h:outputText value="Técnico de Recebimento"/>
+ 				</f:facet>
+				<h:outputText value="#{admissaoAnimal.tecnicoRecebimento.nome}" />
+			</p:column>
+						
+			<f:facet name="footer">
+				Total de #{admissaoAnimalMB.lazyList.rowCount} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

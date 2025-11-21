@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+
+	<p:fieldset id="panelDocumentos">
+
+		<p:panelGrid rendered="#{not empty solicitacaoServicoExternoMB.model.id}">
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Tipo de Solitação" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{solicitacaoServicoExternoMB.model.tipoSolicitacao.valor}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+		<p:panelGrid>
+
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Número CAR" />
+				</p:column>
+				<p:column rendered="#{empty solicitacaoServicoExternoMB.model.id}">
+					<p:inputText id="attr_numero" required="true"  requiredMessage="O campo Número do CAR não pode ser vazio." placeholder="CARMS0000000"
+								 size="21" maxlength="12" value="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.carOrigem}"/><sgi:requiredField/>
+					<h:outputLabel id="dicaNumeroCar">
+						<p:graphicImage value="/resources/img/icon_question.svg" style="margin:0 4px;"/>
+					</h:outputLabel>
+					<p:tooltip for="dicaNumeroCar" value="Número completo com 12 caracteres. Ex.: CARMS0000000" showEffect="fade" hideEffect="fade"
+							   style="width:300px; background-color : #FFFFCC" />
+				</p:column>
+
+				<p:column rendered="#{not empty solicitacaoServicoExternoMB.model.id}">
+					<p:outputLabel value="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.carOrigem}"/>
+				</p:column>
+
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Fator Motivador do Cancelamento" />
+				</p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_condicaoAnalise" value="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.condicaoAnaliseSicar}" title="Fator Motivador do Cancelamento" required="true"
+									 requiredMessage="Fator Motivador Cancelamento - Preenchimento obrigatório." converter="condicaoAnaliseSicarConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue=""/>
+						<f:selectItems value="#{solicitacaoServicoExternoMB.grupoCancelados}" var="condicaoAnalise" itemLabel="#{condicaoAnalise.descricao}" itemValue="#{condicaoAnalise}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Descrição da Solicitação"/>
+				</p:column>
+				<p:column>
+					<p:inputTextarea id="attr_descricao" maxlength="1499" required="true" requiredMessage="Descrição da Solicitação - Preenchimento obrigatório."
+									 value="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.descricaoSolicitacao}" rows="10" style="margin:0px;
+					  width:423px;"
+									 cols="50"/><sgi:requiredField/>
+
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+		<p:fieldset legend="Anexar Documentos" style="margin:0px;">
+			<p:panelGrid>
+				<p:row>
+					<p:column colspan="2" style="padding:0 0 6px;">
+						<h:panelGroup styleClass="infobox" layout="block">
+							Atenção! Para os documentos que exigem assinatura, é necessário reconhecimento em
+							cartório das assinaturas de todos os proprietários do imóvel. Uma procuração devidamente assinada será aceita como alternativa.
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição do Documento" /></p:column>
+					<p:column>
+						<p:inputText id="attr_nome_doc" value="#{solicitacaoServicoExternoMB.documento.descricao}"
+									 size="50" maxlength="100" title="Nome do documento."/><sgi:requiredField/>
+
+					</p:column>
+
+				</p:row>
+
+				<p:row>
+					<p:column />
+					<p:column>
+						<h:panelGroup id="panelUpload" >
+							<sgi:autoFileUpload prependId="uploadArquivoDocumento"
+												listener="#{solicitacaoServicoExternoMB.uploadArquivoDocumento}"
+												value="#{solicitacaoServicoExternoMB.documento.arquivo}"
+												allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+												invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG." />
+						</h:panelGroup>
+					</p:column>
+
+				</p:row>
+
+				<p:row >
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarDocumento" widgetVar="btnAddDocumento"
+										 actionListener="#{solicitacaoServicoExternoMB.addDocumento}" styleClass="button_detail"
+										 process="@this :principal:panelUpload :principal:attr_nome_doc"
+										 update="@this :principal:panelTableDocumentos :principal:panelUpload :principal:attr_nome_doc"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<p:outputPanel id="panelTableDocumentos">
+				<p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+							 value="#{solicitacaoServicoExternoMB.model.documentos}" var="documento">
+
+					<p:columnGroup type="header">
+						<p:row>
+							<p:column />
+							<p:column style="text-align:center;width: 111px;">
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column headerText="Descrição" />
+							<p:column headerText="Opções" style="width: 111px;" />
+						</p:row>
+					</p:columnGroup>
+
+					<p:column headerText="Descrição">
+						<h:outputText value="#{documento.descricao}" />
+					</p:column>
+
+					<p:column headerText="Opções" styleClass="center">
+						<p:commandButton icon="pos-11-8" title="visualizar" update=":principal:viewDialogViewdocumento"
+										 oncomplete="widgetViewDocumento.show();" process="@this">
+							<f:setPropertyActionListener target="#{solicitacaoServicoExternoMB.caminhoArquivoVisualizador}" value="#{documento.arquivo}" />
+						</p:commandButton>
+
+						<p:spacer width="5" />
+
+						<p:commandButton icon="pos-6-9" title="remover" update=":principal:confirmExclusaoDocumentoSolicitacao"
+										 oncomplete="widgetExclusaoDocumentoSolicitacao.show();" immediate="true">
+							<f:setPropertyActionListener
+									target="#{solicitacaoServicoExternoMB.documento}"
+									value="#{documento}"/>
+						</p:commandButton>
+					</p:column>
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+	</p:fieldset>
+	<p:confirmDialog id="confirmExclusaoDocumentoSolicitacao" widgetVar="widgetExclusaoDocumentoSolicitacao"
+					 header="Confirmar Exclusão"
+					 severity="alert">
+		<f:facet name="message">
+			Deseja realmente excluir o documento selecionado?
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10"
+						 action="#{solicitacaoServicoExternoMB.removerDocumento}"
+						 oncomplete="widgetExclusaoDocumentoSolicitacao.hide()"
+						 process="@this" update="tableDocumentos"/>
+		<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+						 onclick="widgetExclusaoDocumentoSolicitacao.hide()"/>
+	</p:confirmDialog>
+
+	<h:panelGroup id="viewDialogViewdocumento">
+		<ui:include src="/solicitacao/externo/dialogs/dialogviewdocumento.xhtml" >
+			<ui:param name="bean" value="#{solicitacaoServicoExternoMB}" />
+		</ui:include>
+	</h:panelGroup>
+	<h:panelGroup id="viewDialogGaleriaDocumento">
+		<ui:include src="/solicitacao/externo/dialogs/dialoggaleriadocumento.xhtml" >
+			<ui:param name="bean" value="#{solicitacaoServicoExternoMB}" />
+		</ui:include>
+	</h:panelGroup>
+
+</ui:composition>

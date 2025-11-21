@@ -1,0 +1,125 @@
+﻿<div>
+    <div class="modal-body">
+        <form class="form-horizontal">
+            <div class="form-group">
+                <label for="inputLayer" class="col-sm-2 control-label">Camada</label>
+                <div class="col-sm-10">
+                    <select id="inputLayer" data-bind="options: sortedLayers(), value: selectedLayer, optionsText: 'name', event: { change: layerSelectionChanged }" class="form-control"></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="inputMethod" class="col-sm-2 control-label">Método</label>
+                <div class="col-sm-10">
+                    <select id="inputMethod" class="form-control" data-bind="value: selectedMethod">
+                        <option value="SELECTION_NEW">Criar nova seleção.</option>
+                        <option value="SELECTION_ADD">Adicionar à seleção existente.</option>
+                        <option value="SELECTION_SUBTRACT">Remover da seleção atual.</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-sm-12">
+                    <div class="col-sm-2">
+                        <a href="#" rel="drawExtent" title="Extent" class="drawExtent">Extent</a>
+                    </div>
+                    <div class="col-sm-2">
+                        <a href="#" rel="drawPoligon" title="Poligono" class="drawPoligon">Poligono</a>
+                    </div>
+                    <div class="col-sm-2">
+                        <a href="#" rel="drawPoligonHand" title="Poligono mão livre" class="drawPoligonHand">Poligono mão livre</a>
+                    </div>
+                    <div class="col-sm-2">
+                        <a href="#" rel="drawLine" title="Linha" class="drawLine">Linha</a>
+                    </div>
+                    <div class="col-sm-2">
+                        <a href="#" rel="drawLineHand" title="Linha mão livre" class="drawLineHand">Linha mão livre</a>
+                    </div>
+                    <div class="col-sm-2">
+                        <a href="#" rel="drawPoint" title="Ponto" class="drawPoint">Ponto</a>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-sm-12">
+                    <select multiple class="form-control" data-bind="options: selectedLayer().fields, optionsText: 'alias', optionsValue: 'name', value: selectedAttribute, event: { dblclick: updateQueryText }"></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-sm-6">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="=">=</button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="<>"><></button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="Like">Like</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value=">">></button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value=">=">>=</button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="And">And</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="<"><</button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="<="><=</button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="Or">Or</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="_">_</button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="%">%</button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="()">()</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="Not">Not</button>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: updateQueryText" value="Is">Is</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <select multiple="true" class="form-control" data-bind="options: uniqueValues, event: { dblclick: updateQueryText }"></select>
+                    <button type="submit" class="btn btn-default btn-sm searchWidgetButtonQuery" data-bind="click: getUniqueValues, enable: selectedAttribute()">Exibir valores únicos</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-sm-12">
+                    <label style="margin-top: 4px;">SELECT * FROM  </label>
+                    <span style="text-transform: uppercase" data-bind="text: selectedLayer().name"></span>
+                    <label style="margin-top: 4px;"> WHERE:</label>
+
+                    <textarea id="textWhere" class="textWhere" style="height: 80px; width: 100%" data-bind="textInput: queryText()"></textarea>
+                </div>
+                <div class="col-sm-12">
+                    <button type="button" class="btn btn-default btn-sm" data-bind="click: checkQuery" style="float: right">Verificar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-bind="click: clearForm">Limpar</button>
+        <button type="button" class="btn btn-primary" data-bind="click: apply, enable: queryText().length > 0">Aplicar</button>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Análise de Empreendimento">
+		<p:panelGrid id="memoriaCalculo#{c.index}">
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Tipo de Finalidade de Uso" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUso.tipoPontoInterferencia)}"/>
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Planilha" />
+				</p:column>
+				<p:column>
+					<sgi:autoFileUpload id="id-file-#{declaracaoUso.numero}"
+						prependId="upload-#{declaracaoUso.numero}"
+						listener="#{analiseOutorgaMB.uploadMemoriaCalculo}"
+						value="#{analiseOutorgaMB.memoriaCalculoEmpreendimentoMap[declaracaoUso].planilha}"
+						allowTypes="/\.(xls|xlsx)$/i"
+						invalidTypeMessage="O formato do arquivo deve ser XLS."
+						uploadAttribute="#{declaracaoUso.numero}" required="false"
+						renderUpload="false" />
+				</p:column>
+			</p:row>
+
+			<p:row title="Considerações sobre a memória de cálculo." 
+				rendered="#{analiseOutorgaMB.memoriaCalculoEmpreendimentoMap[declaracaoUso].descricao != null}">
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Considerações" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{analiseOutorgaMB.memoriaCalculoEmpreendimentoMap[declaracaoUso].descricao}"
+																					title="Considerações sobre a memória de cálculo." />
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>
+	

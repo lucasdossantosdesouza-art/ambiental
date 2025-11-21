@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset id="fieldsetDeclaracaoUso">
+		<p:panelGrid id="panelEtapaDeclaracaoUso">
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Processo"/></p:column>
+				<p:column rendered="#{empty processoOutorgaMB.listProcessoOutorgaDeclaracaoUso and not processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+					<h:selectOneMenu id="attr_tipoProcessoOutorga" value="#{processoOutorgaMB.model.tipoProcesso}" title="Tipo Processo" hideNoSelectionOption="true" 
+						converter="tipoProcessoOutorgaConverter" disabled="#{processoOutorgaMB.model.situacaoOutorga eq 'RECUSADO'}">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{tipoProcessoOutorgaMB.listExceptOrderedBy('nome')}" var="tipoProcesso" itemLabel="#{tipoProcesso.nome}" itemValue="#{tipoProcesso}"/>
+						<p:ajax process="attr_tipoProcessoOutorga" listener="#{processoOutorgaMB.listarProcessosOutorgasPreRequisito}"
+								update="panelEtapaDeclaracaoUso processoPreventivaDlg :principal:tabView" event="change"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+				<p:column rendered="#{not empty processoOutorgaMB.listProcessoOutorgaDeclaracaoUso or processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+					<h:outputText styleClass="form_output" value="#{processoOutorgaMB.model.tipoProcesso.nome}"/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column>
+					<h:outputLabel value="Possui número de processo no SPI - Sistema de Protocolo Integrado?" styleClass="form_output" />
+				</p:column>
+				<p:column>
+					<p:selectOneRadio id="attr_possuiNumeroProcessoSPI" value="#{processoOutorgaMB.model.possuiProtocoloSPI}"
+									  required="true" requiredMessage="Possui número de processo no SPI - Preenchimento obrigatório.">
+						<f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+						<f:selectItem itemLabel="Não" itemValue="#{false}"/>
+						<p:ajax  process="attr_possuiNumeroProcessoSPI" listener="#{processoOutorgaMB.atualizarNumeroProtocoloSPI}"
+								 event="change" update="panelEtapaDeclaracaoUso"/>
+					</p:selectOneRadio>
+				</p:column>
+			</p:row>
+			<p:row rendered="#{processoOutorgaMB.model.possuiProtocoloSPI != null and processoOutorgaMB.model.possuiProtocoloSPI}">
+				<p:column>
+					<h:outputLabel value="Informe o número do protocolo" styleClass="form_output" />
+				</p:column>
+				<p:column>
+					<h:inputText value="#{processoOutorgaMB.model.numeroProtocoloSPI}">
+						<p:ajax event="blur" process="@this" update="panelEtapaDeclaracaoUso"/>
+					</h:inputText>
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{(processoOutorgaMB.model.tipoProcesso != null and not empty processoOutorgaMB.listProcessosOutorgasPreRequisito
+						and !processoOutorgaMB.isProcessoRenovacao()) or processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+				<p:column colspan="2" style="padding:0;">
+					<p:panelGrid id="panelPreRequisito">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Informe o número do processo deferido anteriormente"/>
+							</p:column>
+							<p:column style="width:250px" rendered="#{not processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+							<p:inputText id="attr_preRequisito" value="#{processoOutorgaMB.model.processoOutorgaPreventiva.numero}"
+										 size="30" maxlength="200" title="Número do processo deferido anteriormente." disabled="true" /><sgi:requiredField/>
+							</p:column>
+							<p:column rendered="#{not processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+								<p:commandButton icon="ui-icon-search" id="procurarPreventiva"
+												 type="button" onclick="preventivaWdg.show()"/>
+							</p:column>
+							<p:column rendered="#{processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+								<h:outputText styleClass="form_output" value="#{processoOutorgaMB.model.processoOutorgaPreventiva.numero}"/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{(processoOutorgaMB.model.tipoProcesso != null and
+					not empty processoOutorgaMB.listProcessosOutorgasPreRequisito and processoOutorgaMB.isProcessoRenovacao())
+					or processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+				<p:column colspan="2" style="padding:0;">
+					<p:panelGrid id="panelRenovacao">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Informe o número do processo a ser renovado"/>
+							</p:column>
+							<p:column style="width:250px" rendered="#{not processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+								<p:inputText id="attr_Renovacao" value="#{processoOutorgaMB.model.processoOutorgaRenovacao.numero}"
+										 size="30" maxlength="200" title="Número do processo deferido anteriormente." disabled="true" /><sgi:requiredField/>
+							</p:column>
+							<p:column rendered="#{not processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+								<p:commandButton icon="ui-icon-search" id="procurarProcesso"
+												 type="button" onclick="preventivaWdg.show()"/>
+							</p:column>
+							<p:column rendered="#{processoOutorgaMB.isDesabilitarTipoProcessoENumeroPreRequisito()}">
+								<h:outputText styleClass="form_output" value="#{processoOutorgaMB.model.processoOutorgaRenovacao.numero}"/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			<p:row rendered="#{processoOutorgaMB.processoOutorgaPreRequisito != null and not empty processoOutorgaMB.listProcessosOutorgasPreRequisito}">
+				<p:column colspan="2">
+					<h:outputText id="attr_msgAlertPreventiva" styleClass="warnbox" style="padding:5px 12px;" value="As DURHs não anexadas, perderão o Direito de Uso da Outorga Preventiva solicitada."/>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{processoOutorgaMB.model.tipoProcesso != null and processoOutorgaMB.model.tipoProcesso.tipoRelatorio eq 'AUTORIZACAOPARADESATIVACAODEPOCOTUBULAR'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo da Desativação do Poço"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipoDesativacaoPoco" value="#{processoOutorgaMB.model.tipoDesativacaoPoco}" title="Tipo da Desativação do Poço" hideNoSelectionOption="true" required="true" requiredMessage="Tipo da Desativação do Poço - Preenchimento obrigatório." 
+						converter="tipoDesativacaoPocoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{tipoDesativacaoPocoMB.list}" var="tipoDesativacaoPoco" itemLabel="#{tipoDesativacaoPoco.valor}" itemValue="#{tipoDesativacaoPoco}"/>
+						<p:ajax process="attr_tipoDesativacaoPoco" update="attr_tipoDesativacaoPoco" event="change"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2" style="padding:0;">
+					<p:panelGrid id="panelDeclaracaoUso" style="background-color:#E1E1E1;">
+						<p:row rendered="#{processoOutorgaMB.model.situacaoOutorga != 'EM_RETIFICACAO' and processoOutorgaMB.model.situacaoOutorga != 'RECUSADO'
+										  and processoOutorgaMB.model.tipoProcesso.sigla != 'RENOV'}">
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Número da Declaração de Uso"/>
+								<h:outputLabel id="dicaDURH"><p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/></h:outputLabel>
+								<p:tooltip for="dicaDURH" showEffect="fade" hideEffect="fade" style="width:400px; background-color:#FFFFCC; text-align: justify;">
+									<h:outputText escape="false" value="As DURHs vinculadas à Portaria de Outorga Preventiva devem estar vinculadas no processo de Outorga de Direito de Uso. Caso, por algum motivo, haja a desistência de um ou mais pontos de interferência (DURHs vinculadas), a mesma perde seu objeto e será cancelada no ato de deferimento deste processo."/>
+								</p:tooltip>
+							</p:column>
+							<p:column style="width:250px">
+								<p:inputText id="attr_declaracao3" value="#{processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.numero}"
+												size="30" maxlength="200" title="Numero da Declaração de uso Selecionada." disabled="true" /><sgi:requiredField/>	
+							</p:column>
+							<p:column>
+								<p:commandButton icon="ui-icon-search" id="procurarDeclaracaoUso" rendered="#{processoOutorgaMB.verificaSePossuiPreRequisitoRenovacao()}"
+									type="button" onclick="declaracaoUsoWdg.show()"/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.tipoPontoInterferencia}">
+							<p:column styleClass="form_label"><h:outputLabel value="Tipo de Ponto de Interferência"/></p:column>
+							<p:column colspan="2">
+								<h:outputText value="#{processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.tipoPontoInterferencia.valor}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.tipoFinalidadeUso}">
+							<p:column styleClass="form_label"><h:outputLabel value="Finalidade de Uso"/></p:column>
+							<p:column colspan="2">
+								<h:outputText value="#{processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.tipoPontoInterferencia)}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.requerente}">
+							<p:column styleClass="form_label"><h:outputLabel value="Requerente"/></p:column>
+							<p:column colspan="2">
+								<h:outputText value="#{processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.requerente.numeroIdentificacao} - 
+								#{processoOutorgaMB.processoOutorgaDeclaracaoUso.declaracaoUso.requerente.nomePessoa}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{processoOutorgaMB.model.situacaoOutorga != 'EM_RETIFICACAO' and processoOutorgaMB.model.situacaoOutorga != 'RECUSADO'
+										 and processoOutorgaMB.model.tipoProcesso.sigla != 'RENOV'}" >
+							<p:column />
+							<p:column>
+								<p:commandButton value="Adicionar" id="adicionarProcessoOutorgaDeclaracaoUso" widgetVar="btnProcessoOutorgaDeclaracaoUso"
+									actionListener="#{processoOutorgaMB.addProcessoOutorgaDeclaracaoUso}" styleClass="button_detail" 
+									process=":principal:tabView:panelEtapaDeclaracaoUso" update=":principal:tabView"/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+
+					<p:outputPanel id="dataTableProcessoDeclaracao" 
+						style="background-color:#E1E1E1;padding:0 4px; border-left:1px solid #B9B9B9; border-right: 1px solid #B9B9B9; border-bottom: 1px solid #B9B9B9;">
+						<p:spacer height="5px" />		
+						<p:dataTable value="#{processoOutorgaMB.listProcessoOutorgaDeclaracaoUso}" var="processoDeclaracao" 
+							styleClass="scroll left" emptyMessage="Nenhum registro encontrado." style="background-color:#E1E1E1;padding:0 4px;">
+				     				
+							<p:column headerText="Número" >
+								<h:commandLink onclick="doPopup('/ceurh/declaracaouso/interno/simpleDetail.xhtml?id=#{processoDeclaracao.declaracaoUso.id}',800,500,1)"
+									title="Detalhes do Empreendimento">
+									<h:outputText value="#{processoDeclaracao.declaracaoUso.numero}" style="margin-right:8px;"/>
+								</h:commandLink>
+							</p:column>
+
+							<p:column headerText="Ponto de Interferência" >
+								<h:outputText value="#{processoDeclaracao.declaracaoUso.tipoPontoInterferencia.valor}" />
+							</p:column>
+
+							<p:column headerText="Finalidade de Uso" >
+								<h:outputText value="#{processoDeclaracao.declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(processoDeclaracao.declaracaoUso.tipoPontoInterferencia)}" />
+							</p:column>
+
+							<p:column headerText="Opções" styleClass="center" style="width:90px;" rendered="#{processoOutorgaMB.renderedExcluirDURH()}">
+								<p:column styleClass="remover">
+									<p:commandButton icon="pos-6-9" title="remover" immediate="true" update=":principal:tabView:dataTableProcessoDeclaracao :principal:tabView:panelEtapaDeclaracaoUso"
+										 actionListener="#{processoOutorgaMB.deleteProcessoOutorgaDeclaracaoUso(processoDeclaracao)}"/>
+								</p:column>
+							</p:column>
+
+							<p:column headerText="Opções" styleClass="center" style="width:90px;" rendered="#{processoOutorgaMB.model.situacaoOutorga == 'EM_RETIFICACAO' and processoOutorgaMB.model.situacaoOutorga != 'RECUSADO'
+																											 and not processoOutorgaMB.model.tipoProcesso.sigla == 'RENOV' }">
+								<p:column styleClass="editar">
+									<p:commandButton icon="pos-5-8" title="Editar" type="push" ajax="false"
+													 action="#{processoOutorgaMB.editDURH(processoDeclaracao)}"/>
+								</p:column>
+							</p:column>
+
+						</p:dataTable>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+	</p:fieldset>
+	
+	<p:dialog id="declaracaoUsoDlg" widgetVar="declaracaoUsoWdg" modal="true"
+			header="Localizar Declaração de Uso" 
+			closable="true" closeOnEscape="true"
+			resizable="true" width="800" minWidth="400">
+			
+			<p:messages for="componentMessages" globalOnly="false" autoUpdate="true" closable="true" />
+			
+			<h:panelGroup styleClass="infobox" layout="block" 
+				rendered="#{processoOutorgaMB.perfilCadastrante == processoOutorgaMB.perfilRequerente 
+										and empty processoOutorgaMB.listDeclaracoesEncontradas}">
+				Não existem Declarações de Uso Sujeitas a Outorga.
+			</h:panelGroup>
+
+	 		<p:fieldset rendered="#{processoOutorgaMB.perfilCadastrante == processoOutorgaMB.perfilProcurador}">
+				<p:panelGrid id="searchDeclaracaoUsoPanel">
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Identificação da Pessoa" /></p:column>
+						<p:column>
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Tipo" styleClass="small" /><br/>
+								<h:selectOneMenu id="attr_tipoIdentificacaoPessoa" onchange="changeMask(this);" >
+									<f:selectItem itemLabel="CPF" itemValue="cpf" />
+									<f:selectItem itemLabel="CNPJ" itemValue="cnpj" />
+								</h:selectOneMenu>
+							</h:panelGroup>
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Número" styleClass="small" /><br/>
+								<p:inputText id="attr_numeroIdentificacaoPessoa" value="#{processoOutorgaMB.filters['documento']}" styleClass="cpf"
+									size="20" maxlength="14" title="CPF da Pessoa."/><sgi:requiredField/>
+							</h:panelGroup>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Número da Declaração de Uso" /></p:column>
+						<p:column>
+							<p:inputText id="attr_findByDeclaracao" value="#{processoOutorgaMB.declaracaoUsoFind}"
+								size="30" maxlength="200" title="Número da Declaração de Uso." />
+						</p:column>
+					</p:row>
+											
+					<p:row>
+						<p:column styleClass="form_label"></p:column>
+						<p:column>
+							<p:commandButton value="Localizar" id="localizar"
+								action="#{processoOutorgaMB.searchListDeclaracoes}"
+								process="searchDeclaracaoUsoPanel"
+								update="searchDeclaracaoUsoPanel searchDeclaracaoUsoTable" />
+						</p:column>
+					</p:row>
+	
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:outputPanel id="searchDeclaracaoUsoTable" >
+				<p:dataTable value="#{processoOutorgaMB.listDeclaracoesEncontradas}" var="declaracao" 
+					selectionMode="single" rowKey="#{declaracao.id}" emptyMessage="Nenhuma declaração encontrada." widgetVar="declaracaoTable"
+					paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rendered="#{not empty processoOutorgaMB.listDeclaracoesEncontradas}"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+	
+					<p:column headerText="Número" style="width: 100px;" styleClass="center">
+						<h:outputText value="#{declaracao.numero}" />
+					</p:column>
+					
+					<p:column headerText="Ponto de Interferência" styleClass="center">
+						<h:outputText value="#{declaracao.tipoPontoInterferencia.valor}" />
+					</p:column>
+					
+					<p:column headerText="Finalidade de Uso" styleClass="center">
+						<h:outputText value="#{declaracao.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+							? declaracao.tipoFinalidadeUso.valorAlternativo : declaracao.tipoFinalidadeUso.valor}" />
+					</p:column>
+					
+					<p:column headerText="Requerente" style="width: 40%">
+							<h:outputText value="#{declaracao.requerente.numeroIdentificacao} - #{declaracao.requerente.nomePessoa}" />
+					</p:column>
+
+					<p:ajax event="rowSelect" listener="#{processoOutorgaMB.atualizaProcessoOutorgaDeclaracaoUso}" 
+						oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){declaracaoUsoWdg.hide();}" 
+						update=":principal:tabView:panelDeclaracaoUso" />
+				</p:dataTable>
+			</p:outputPanel>
+		</p:dialog>
+
+	<p:dialog id="processoPreventivaDlg" widgetVar="preventivaWdg" modal="true"
+			  header="Localizar Processo de Outorga Anterior"
+			  closable="true" closeOnEscape="true"
+			  resizable="true" width="800" minWidth="400">
+		<p:messages for="componentMessages" globalOnly="false" autoUpdate="true" closable="true" />
+		<h:panelGroup styleClass="infobox" layout="block"
+					  rendered="#{processoOutorgaMB.perfilCadastrante == processoOutorgaMB.perfilRequerente
+										and empty processoOutorgaMB.listProcessosOutorgasPreRequisito}">
+			Não foi encontrado Processo de Outorga anterior.
+		</h:panelGroup>
+		<p:fieldset rendered="#{processoOutorgaMB.perfilCadastrante == processoOutorgaMB.perfilProcurador}">
+			<p:panelGrid id="searchprocessoPreventivaPanel">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Identificação da Pessoa" /></p:column>
+					<p:column>
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Tipo" styleClass="small" /><br/>
+							<h:selectOneMenu id="attr_tipoIdentificacaoPessoaPrev" onchange="changeMask(this);" >
+								<f:selectItem itemLabel="CPF" itemValue="cpf" />
+								<f:selectItem itemLabel="CNPJ" itemValue="cnpj" />
+							</h:selectOneMenu>
+						</h:panelGroup>
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Número" styleClass="small" /><br/>
+							<p:inputText id="attr_numeroIdentificacaoPessoaPrev" value="#{processoOutorgaMB.filters['documento']}" styleClass="cpf"
+										 size="20" maxlength="14" title="CPF da Pessoa."/><sgi:requiredField/>
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número da Preventiva" /></p:column>
+					<p:column>
+						<p:inputText id="attr_findByPreventiva" value="#{processoOutorgaMB.filters['numeroProcesso']}"
+									 size="30" maxlength="200" title="Número da Preventiva." />
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label"></p:column>
+					<p:column>
+						<p:commandButton value="Localizar" id="localizarPrev"
+										 action="#{processoOutorgaMB.filtrarPesquisaProcessoOutorgaPreRequisitoProcurador}"
+										 process="searchprocessoPreventivaPanel"
+										 update="searchprocessoPreventivaPanel searchPreventivaTable" />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		<p:outputPanel id="searchPreventivaTable" >
+			<p:dataTable value="#{processoOutorgaMB.listProcessosOutorgasPreRequisito}" var="preventiva"
+						 selectionMode="single" rowKey="#{preventiva.id}" emptyMessage="Não foi encontrado Processo de Outorga Preventiva." widgetVar="declaracaoPrevTable"
+						 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rendered="#{not empty processoOutorgaMB.listProcessosOutorgasPreRequisito}"
+						 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+				<p:column headerText="Número" style="width: 100px;" styleClass="center">
+					<h:outputText value="#{preventiva.numero}" />
+				</p:column>
+				<p:column headerText="Tipo de Processo" style="width: 35%">
+					<h:outputText value="#{preventiva.tipoProcesso.nome}" />
+				</p:column>
+				<p:column headerText="Requerente" style="width: 35%">
+					<h:outputText value="#{preventiva.requerente.numeroIdentificacao} - #{preventiva.requerente.nomePessoa}" />
+				</p:column>
+				<p:ajax event="rowSelect" listener="#{processoOutorgaMB.atualizarProcessoOutorgaPreRequisito}"
+						oncomplete="if(args&amp;&amp;!args.error){preventivaWdg.hide();}"
+						update=":principal:tabView:panelEtapaDeclaracaoUso :principal:tabView:declaracaoUsoDlg" />
+			</p:dataTable>
+		</p:outputPanel>
+	</p:dialog>
+</ui:composition>

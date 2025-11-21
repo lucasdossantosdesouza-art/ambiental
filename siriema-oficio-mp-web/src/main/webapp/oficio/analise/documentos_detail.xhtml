@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{documentosAnexadosMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Análise de Processo - #{oficioMinisterioPublicoInternoMB.model.numero}</ui:define>
+
+	<ui:define name="corpo" >
+		<ui:insert name="breadcrumb">
+			<p:breadCrumb styleClass="breadcrumb">
+				<p:menuitem value="Análise de Processo - Ofício do Ministério Público" title="Análise de Processo - Ofício do Ministério Público"
+							 style="opacity: 0.6;"/>
+				<p:menuitem value="Anexos" disabled="true" style="opacity: 0.6;" />
+		   		<p:menuitem value="Detalhes do Anexo" disabled="true" style="opacity: 10;" />
+		   	</p:breadCrumb>
+	   	</ui:insert>
+		
+		<p:panel styleClass="box-panel">
+	
+			<p:fieldset>
+				<p:panelGrid>
+			
+					<p:row>
+						<p:column styleClass="detail_label" >
+							<h:outputLabel value="Modelo de Documento" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{documentosAnexadosMB.documentoAnexo.nomeModeloDocumento}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Documento Digitalizado" /></p:column>
+						<p:column>
+							<p:commandButton value="Visualizar" icon="pos-11-8" update=":principal:dialogViewDocumento" 
+								style="font-size:0.9em" oncomplete="widgetViewDocumento.show();">
+								<f:setPropertyActionListener
+									target="#{documentosAnexadosMB.caminhoArquivoVisualizador}"
+									value="#{documentosAnexadosMB.documentoAnexo.arquivo}" />
+							</p:commandButton>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Descrição" /></p:column>
+						<p:column>
+							<h:outputText value="#{empty documentosAnexadosMB.documentoAnexo.descricao ? '--'
+																	: documentosAnexadosMB.documentoAnexo.descricao}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" >
+							<h:outputLabel value="Foi Anexado na Análise Técnica?" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{documentosAnexadosMB.documentoAnexo.inseridoNaAnalise ? 'Sim' : 'Não'}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+		
+		<ui:include src="includes/dialogviewdocumento.xhtml" >
+			<ui:param name="bean" value="#{documentosAnexadosMB}" />
+		</ui:include>
+	</ui:define>
+			
+</ui:composition>
+	

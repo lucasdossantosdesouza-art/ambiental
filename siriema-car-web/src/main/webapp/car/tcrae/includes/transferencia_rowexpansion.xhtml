@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:of="http://omnifaces.org/functions">
+    <p:rowExpansion>
+        <p:panelGrid id="panelTransferenciaCotasRowExpansion">
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Número Trasferência"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{tcraeCarMB.getNumeroRelatorio(transferencia.numero)}"/>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Bioma"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.contaCorrenteCarOrigem.bioma.nome}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferencia.saldo != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Quantidade de Cotas"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.saldo}">
+                        <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Duração"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.contaCorrenteCarOrigem.tcraeCar.prazoVigenciaTCRAE != null ?
+                        (transferencia.contaCorrenteCarOrigem.tcraeCar.prazoVigenciaTCRAE.toString()).concat(' anos') :
+                        transferencia.contaCorrenteCarOrigem.tcraeCar.temporariedadeTCRAE.valor}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{not empty transferencia.contaCorrenteCarOrigem.tcraeCar.dataVencimento}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data de Vencimento"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.contaCorrenteCarOrigem.tcraeCar.dataVencimento}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Situação"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.situacaoTransferencia.valor}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferencia.dataAceiteRecusa != null and (transferencia.situacaoTransferencia == 'ACEITA'
+                or transferencia.situacaoTransferencia == 'RECUSADA')}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data do Aceite ou Recusa"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.dataAceiteRecusa}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE.dataCriacao != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data de Criação"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.dataCriacao}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE.dataHoraAprovacao != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data de Aprovação"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.dataHoraAprovacao}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE.responsavelAprovacao.nomePessoa != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Técnico responsável pela Aprovação;"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.responsavelAprovacao.nomePessoa}"/>
+                </p:column>
+            </p:row>
+
+            <p:row rendered="#{transferencia.motivoRecusa != null and transferencia.situacaoTransferencia == 'RECUSADA'}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Motivo da Recusa"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.motivoRecusa}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{(transferencia.tecnicoResponsavelAceiteRecusaTransferencia == null and (transferencia.situacaoTransferencia == 'ACEITA'
+                or transferencia.situacaoTransferencia == 'RECUSADA'))}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Responsável pelo Aceite ou Recusa"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.responsavelAceiteRecusa.nomePessoa}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{(transferencia.situacaoTransferencia == 'RECUSADA'
+						or transferencia.situacaoTransferencia == 'ACEITA')
+						and (transferencia.tecnicoResponsavelAceiteRecusaTransferencia != null)}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Técnico responsável pelo Aceite ou Recusa"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferencia.tecnicoResponsavelAceiteRecusaTransferencia.nomePessoa}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferencia.caminhoSolicitacao != null or transferencia.caminhoTermo != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Documentos"/>
+                </p:column>
+                <p:column>
+                    <p:commandButton rendered="#{transferencia.caminhoSolicitacao != null}"
+                                 action="#{transferenciaCotasMB.imprimirSolicitacaoTransferenciaCotas(transferencia)}"
+                                 title="Imprimir Solicitação de Transferência de Cotas de Reserva Ambiental Estadual"
+                                 icon="icon-imprimir" ajax="false" onclick="$('#principal').prop('target','_blank');"/>
+                    <p:commandButton rendered="#{transferencia.caminhoSolicitacao != null}" icon="icon-inserir"
+                                 oncomplete="widgetViewDocumento.show()" update="panelTransferenciaCotasRowExpansion"
+                                 title="Imprimir Solicitação de Transferência de Cotas de Reserva Ambiental Estadual Assinado">
+                        <f:setPropertyActionListener target="#{transferenciaCotasMB.caminhoArquivoVisualizador}"
+                                                     value="#{transferencia.caminhoSolicitacao}"/>
+                    </p:commandButton>
+                    <p:commandButton rendered="#{transferencia.caminhoTermo != null}"
+                                 action="#{transferenciaCotasMB.imprimirTermoTransferenciaCotas(transferencia)}"
+                                 title="Imprimir Termo de Transferência de Cotas de Reserva Ambiental Estadual"
+                                 icon="icon-imprimir" ajax="false" onclick="$('#principal').prop('target','_blank');"/>
+                    <p:commandButton rendered="#{transferencia.caminhoTermo != null}" icon="icon-inserir"
+                                 oncomplete="widgetViewDocumento.show()" update="panelTransferenciaCotasRowExpansion"
+                                 title="Imprimir Termo de Transferência de Cotas de Reserva Ambiental Estadual Assinado">
+                        <f:setPropertyActionListener target="#{transferenciaCotasMB.caminhoArquivoVisualizador}"
+                                                     value="#{transferencia.caminhoTermo}"/>
+                    </p:commandButton>
+                    <ui:include src="../includes_detail/dialogviewdocumento.xhtml">
+                        <ui:param name="bean" value="#{transferenciaCotasMB}" />
+                    </ui:include>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+    </p:rowExpansion>
+</ui:composition>

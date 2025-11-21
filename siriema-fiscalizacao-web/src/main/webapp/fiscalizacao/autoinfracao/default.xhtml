@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView"
+			listener="#{securityMB.check('MOD_AUTOINFRACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{autoInfracaoMB}"
+					value="#{autoInfracaoMB.model.numero}" showDelete="false" />
+
+				<p:commandButton value="Excluir" id="excluirButton"
+					icon="icon-excluir" update="confirmExclusao"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE')}"
+					action="#{autoInfracaoMB.validarExclusao}"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){if (args &amp;&amp; !args.warning) widgetExclusao.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+
+				<p:separator />
+
+				<p:commandButton value="Cancelar" icon="icon-recusar" type="push"
+					update="dialogCancelar" id="cancelarAutoInfracao"
+					action="#{autoInfracaoMB.validarCancelar}"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR')}"
+					oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error) cancelar.show()" />
+
+				<p:commandButton value="Tornar Nulo/Válido" icon="icon-anular"
+					update="tornarNulo"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){if (args &amp;&amp; !args.warning) widgetNulo.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'TORNARNULO')}" />
+
+				<p:separator />
+
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					action="#{autoInfracaoMB.viewFilter}" />
+
+				<p:separator rendered="#{not autoInfracaoMB.filters.isEmpty()}" />
+				
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir"
+					update="datatablePanel, toolbar"
+					actionListener="#{autoInfracaoMB.clearFilters}"
+					rendered="#{not autoInfracaoMB.filters.isEmpty()}" />
+				
+				<p:separator rendered="#{autoInfracaoMB.renderedClearFilters()}" />
+
+				<p:commandButton value="Imprimir" icon="icon-imprimir" update="datatable"
+					oncomplete="if (args &amp;&amp; !args.error &amp;&amp; !args.warning){ $('#principal').prop('target','_blank'); $('#impressaoAutoInfracao')[0].onclick(); }"
+					action="#{autoInfracaoMB.validarImpressaoAuto}" />
+				<p:commandLink id="impressaoAutoInfracao"
+					action="#{autoInfracaoMB.imprimirAutoInfracao}" process="@none"
+					ajax="false" target="_blank" />
+
+				<p:commandButton value="Enviar Email" icon="icon-email" update="datatable"
+								 action="#{autoInfracaoMB.enviarEmailAuto}"/>
+
+				<p:commandButton value="Cobrança" icon="pos-11-9" type="push"
+					action="#{autoInfracaoMB.viewCobranca}"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'EMITIRBOLETO')}" />
+
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+
+		<p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao"
+			header="Confirmar Exclusão" severity="alert">
+			<f:facet name="message">
+				Deseja realmente excluir o registro selecionado?
+				<p:separator style="visibility:hidden" />#{autoInfracaoMB.model.numero}
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+				update=":principal:#{datatable.targetId}"
+				action="#{autoInfracaoMB.delete}" oncomplete="widgetExclusao.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push"
+				immediate="true" onclick="widgetExclusao.hide()" />
+		</p:confirmDialog>
+
+		<p:confirmDialog id="dialogCancelar" header="Confirmar Cancelamento"
+			severity="alert" widgetVar="cancelar">
+			<f:facet name="message">
+				Deseja realmente cancelar o Auto de Infração selecionado?
+				<p:separator style="visibility:hidden" />#{autoInfracaoMB.model.numero}
+			</f:facet>
+			<p:commandButton value="Sim" update="messages"
+				onclick="cancelar.hide()" action="#{autoInfracaoMB.cancelar}"
+				ajax="false" />
+			<p:commandButton value="Não" onclick="cancelar.hide()" type="button" />
+		</p:confirmDialog>
+
+		<p:confirmDialog id="tornarNulo" widgetVar="widgetNulo"
+			header="Confirmação" severity="alert">
+			<f:facet name="message">
+				<c:choose>
+					<c:when test="#{not autoInfracaoMB.model.nulo}">
+						Deseja realmente tornar nulo o registro selecionado?
+						<p:separator style="visibility:hidden" />
+						<strong>#{autoInfracaoMB.model.numero}</strong>
+						<br />
+						<br />
+						<em>*Os boletos emitidos que não estejam pagos serão
+							cancelados.</em>
+					</c:when>
+					<c:otherwise>
+						Deseja realmente tornar válido o registro selecionado?
+						<p:separator style="visibility:hidden" />
+						<strong>#{autoInfracaoMB.model.numero}</strong>
+						<br />
+						<br />
+					</c:otherwise>
+				</c:choose>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+				action="#{autoInfracaoMB.tornarNulo}"
+				update=":principal:datatablePanel" oncomplete="widgetNulo.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push"
+				immediate="true" onclick="widgetNulo.hide()" />
+		</p:confirmDialog>
+
+	</ui:define>
+
+	<ui:define name="titulo">Autos de Infração</ui:define>
+
+	<ui:define name="corpo">
+		<style>
+div.ui-dt-c {
+	padding-left: 3.8px !important;
+}
+</style>
+
+		<p:outputPanel id="datatablePanel">
+			<p:dataTable id="datatable" widgetVar="datatableWidget"
+				value="#{autoInfracaoMB.lazyList}" var="autoInfracao"
+				styleClass="scroll left" selectionMode="single"
+				selection="#{autoInfracaoMB.model}" rowKey="#{autoInfracao.id}"
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10"
+				rowsPerPageTemplate="10,25,50,100" lazy="true"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+				first="#{preferenciaMB.first}"
+				emptyMessage="Nenhum registro encontrado.">
+
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}" />
+
+				<p:column styleClass="toggler">
+					<p:rowToggler />
+				</p:column>
+
+				<p:column headerText="Número" sortBy="#{autoInfracao.numero}"
+					width="100">
+					<h:outputText value="#{autoInfracao.numero}" />
+				</p:column>
+
+				<p:column headerText="Data de Emissão"
+					sortBy="#{autoInfracao.dataHoraEmissao}" width="75">
+					<h:outputText value="#{autoInfracao.dataHoraEmissao}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="CPF/CNPJ"
+					sortBy="#{autoInfracao.laudoConstatacao.fiscalizacao.pessoaFiscalizada.numeroIdentificacao}"
+					width="105">
+					<h:outputText
+						value="#{autoInfracao.laudoConstatacao.fiscalizacao.pessoaFiscalizada.numeroIdentificacao}" />
+				</p:column>
+
+				<p:column headerText="Pessoa Autuada"
+					sortBy="#{autoInfracao.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomePessoa}">
+					<h:outputText
+						value="#{autoInfracao.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomePessoa}" />
+				</p:column>
+
+				<p:column headerText="Valor Total de Multa"
+					sortBy="#{autoInfracao.valorMultaAtual}" width="120"
+					rendered="#{autoInfracao.valorMultaAtual != null}">
+					<h:outputText
+						value="#{autoInfracaoMB.formatedUnidade(autoInfracao.unidadeValorMultaAtual)}"
+						rendered="#{autoInfracao.tipo eq 'MULTA'}" />
+
+					<h:outputText value="#{autoInfracao.valorMultaAtual}"
+						rendered="#{autoInfracao.tipo eq 'MULTA'}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2"
+							maxFractionDigits="2" />
+					</h:outputText>
+
+					<h:outputText value="-" rendered="#{autoInfracao.tipo ne 'MULTA'}" />
+				</p:column>
+
+				<p:column headerText="Valor Total de Multa"
+					sortBy="#{autoInfracao.valorMulta}" width="120"
+					rendered="#{autoInfracao.valorMultaAtual == null}">
+					<h:outputText
+						value="#{autoInfracaoMB.formatedUnidade(autoInfracao.unidadeValorMulta)}"
+						rendered="#{autoInfracao.tipo eq 'MULTA'}" />
+
+					<h:outputText value="#{autoInfracao.valorMulta}"
+						rendered="#{autoInfracao.tipo eq 'MULTA'}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2"
+							maxFractionDigits="2" />
+					</h:outputText>
+
+					<h:outputText value="-"
+						rendered="#{(autoInfracao.tipo ne 'MULTA') or (autoInfracao.valorMultaAtual == null and autoInfracao.valorMulta == null)}" />
+				</p:column>
+
+				<p:column headerText="Situação"
+					sortBy="#{autoInfracao.situacao.nome}" width="50">
+					<h:outputText value="#{autoInfracao.situacao.nome}" />
+				</p:column>
+
+				<p:column headerText="Situação do Pagamento"
+					sortBy="#{autoInfracao.situacaoPagamento.valor}"
+					styleClass="center tipoDesituacao">
+					<h:outputText value="#{autoInfracao.situacaoPagamento.valor}"
+						style="#{autoInfracaoMB.getStyleColorValorDefault(autoInfracao.situacaoPagamento)}" />
+				</p:column>
+
+				<p:column headerText="Encaminhado por email" sortBy="#{autoInfracao.dataDeDisponibilizacaoPorEmail}" width="70">
+					<h:graphicImage rendered="#{autoInfracao.dataDeDisponibilizacaoPorEmail != null}"
+									alt="Foi enviado por email."
+									title="#{autoInfracao.dadosDoEnvioDoEmail}"
+									value="#{request.contextPath}/resources/img/icon_email_monocromatico.png"
+									style="margin-left: 20px; margin-right: 20px;"/>
+				</p:column>
+
+				<p:rowExpansion>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Técnicos Responsáveis:" />
+							</p:column>
+							<p:column>
+								<p:dataList id="dataList"
+									value="#{autoInfracaoMB.getTecnicosResponsaveis(autoInfracao)}"
+									var="autoTecnico" styleClass="scroll left"
+									emptyMessage="Nenhum registro encontrado.">
+
+									<h:outputText value="#{autoTecnico.tecnico.nome}" />
+								</p:dataList>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:rowExpansion>
+
+				<f:facet name="footer">
+				Total de #{autoInfracaoMB.lazyList.rowCount} registros.
+			</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+	</ui:define>
+
+</ui:composition>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_OFICIO_MP',false,'VIEW')}" />
+	</ui:define>
+		
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{oficioMinisterioPublicoMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir" actionListener="#{oficioMinisterioPublicoMB.clearFilters}"
+					rendered="#{!oficioMinisterioPublicoMB.filters.isEmpty()}" update="toolbar, localizarPanel" process="@this"/>
+				<p:separator /> 
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{oficioMinisterioPublicoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Localizar Ofício Ministério Público</ui:define>
+			
+	<ui:define name="corpo">
+		<p:fieldset>
+			<p:panelGrid id="localizarPanel">
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Númeração" />
+					</p:column>
+					<p:column>	
+						<p:inputText id="attr_numero" title="Número" value="#{oficioMinisterioPublicoMB.filters['numero']}" />
+					</p:column>
+				</p:row>
+			
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Número do Ofício" />
+					</p:column>
+					<p:column>
+						<p:inputText id="attr_numeroOficio" title="Número do Ofício do Ministério Público"  value="#{oficioMinisterioPublicoMB.filters['numeroOficio']}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Período" />
+					</p:column>
+					<p:column>
+						<p:calendar id="attr_dataCriacaoInicio" styleClass="mask_calendar" value="#{oficioMinisterioPublicoMB.filters['dataCriacao1']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Início - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar id="attr_dataCriacaoFim" styleClass="mask_calendar" value="#{oficioMinisterioPublicoMB.filters['dataCriacao2']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data Final - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Situação" />
+					</p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_situacaoOficio" title="Situação" converter="situacaoOficioMPConverter" value="#{oficioMinisterioPublicoMB.situacaoOficio}">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{oficioMinisterioPublicoMB.listSituacaoOficioMp}" var="situacao" itemLabel="#{situacao.valor}" itemValue="#{situacao}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+		</p:fieldset>
+	</ui:define>
+	
+</ui:composition>
+	
+
+

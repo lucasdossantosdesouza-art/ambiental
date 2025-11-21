@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_DECLARACAOATIVIDADEISENTAS',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{declaracaoAtividadeIsentasMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes de Declaração de Atividade Isenta</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+	
+			<p:fieldset>
+				<p:panelGrid>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Número"/></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoAtividadeIsentasMB.model.numero}/" />
+							<h:outputText value="#{declaracaoAtividadeIsentasMB.model.dataDeclaracao}" >
+								<f:convertDateTime pattern = "yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Código"/></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoAtividadeIsentasMB.model.atividadeIsentas.codigo}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Atividade Isenta" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoAtividadeIsentasMB.model.atividadeIsentas.nome}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Pessoa" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoAtividadeIsentasMB.model.pessoa.nomeCompleto}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Status" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoAtividadeIsentasMB.model.statusDeclaracao.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Emissão" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoAtividadeIsentasMB.model.dataDeclaracao}" >
+								<f:convertDateTime pattern = "dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Código de Segurança"/></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoAtividadeIsentasMB.model.codigoSeguranca}"/>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

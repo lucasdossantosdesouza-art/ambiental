@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:of="http://omnifaces.org/functions"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<style>
+		.grid-multicheck tr {
+			height: 32px !important;
+		}
+
+		.fieldset-legend {
+			background: #F0F0F0;
+			border-color:#DADADA;
+			border-style:dotted;
+			border-width:1px 1px 0;
+			margin-bottom:30px;
+		}
+		.gridSemBorda tr, .gridSemBorda td {
+			border: none !important;
+		}
+	</style>
+
+	<p:fieldset legend="Passivo de APP">
+
+		<c:choose>
+			<c:when test="#{not imovelCarMB.isShapeProcessado()}">
+				<h:panelGroup styleClass="warnbox" layout="block">
+					O passivo de APP somente pode ser calculado após a inclusão do arquivo Shape.
+				</h:panelGroup>
+			</c:when>
+
+			<c:when test="#{imovelCarMB.isShapeProcessado() and not imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp}">
+				<h:panelGroup styleClass="greenbox" layout="block" rendered="#{imovelCarMB.isShapeProcessado() and not imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp}">
+					O Imóvel não possui passivo de Área de Preservação Permanente (APP)
+				</h:panelGroup>
+			</c:when>
+		</c:choose>
+
+		<p:panel id="panelPassivoAPP" style="margin-left:5%;width:75%;" rendered="#{imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp}">
+			<p:panelGrid>
+				<p:row>
+					<p:column>
+						<h:outputText value="Quantidade de Módulos Fiscais utilizada para o cálculo:"/>
+					</p:column>
+					<p:column style="padding-right:12px; text-align:right; width:10%">
+						<h:outputText value="#{imovelCarMB.model.imovel.quantidadeModulosFiscaisParaCalculoRecuperacaoApp}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column>
+						<h:outputText value="Área de Recomposição de APP sobreposta a Área de Uso Consolidada (ha):"/>
+					</p:column>
+					<p:column style="padding-right:12px; text-align:right; width:10%">
+						<h:outputText value="#{imovelCarMB.model.sobreposicaoAreaImovel.areaRecomposicaoAUCSobreApp}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column>
+						<h:outputText value="Área de Recomposição de APP degradada (ha):"/>
+					</p:column>
+					<p:column style="padding-right:12px; text-align:right; width:10%">
+						<h:outputText value="#{imovelCarMB.model.sobreposicaoAreaImovel.areaRecomposicaoAPPDegradada}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="label_detail_total">
+						<h:outputText value="Total da Área a ser recomposta (ha):" style="font-weight:bold;"/>
+					</p:column>
+					<p:column styleClass="label_detail_total" style="padding-right:12px; text-align:right; width:10%">
+						<h:outputText value="#{imovelCarMB.model.sobreposicaoAreaImovel.areaRecomposicaoAPPDegradada + imovelCarMB.model.sobreposicaoAreaImovel.areaRecomposicaoAUCSobreApp}" style="font-weight:bold;">
+							<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="label_detail_total">
+						<h:outputText value="Área Total exigida para recomposição(ha):" style="color:#008000; font-weight:bold;"/>
+					</p:column>
+					<p:column styleClass="label_detail_total" style="padding-right:12px; text-align:right; width:10%">
+						<h:outputText value="#{imovelCarMB.getAreaDeRecomposicaoDeApp()}" style="color:#008000; font-weight:bold;">
+							<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+
+			</p:panelGrid>
+		</p:panel>
+
+		<p:column rendered="#{imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp}">
+			<p:panel id="panelPassivoAPPBotaoSisla" style="width:18%;float:right;position:relative;top:-172px;border:none;">
+				<h:commandLink id="botaoVisualizarMapa"
+							   target="_blank"
+							   ajax="false"
+							   actionListener="#{imovelCarMB.viewDesenhoCar}">
+					<h:graphicImage value="/resources/img/icon_map_view.png"
+									title="Mapa do Imóvel"
+									alt="Mapa do Imovel"/>
+				</h:commandLink>
+                <br/>
+				<!--p:commandLink id="botaoVisualizarMapaPassivoApp" rendered="#{not empty imovelCarMB.model.arquivoGeorreferenciamento}"
+							   onclick="dysplayMapaAreaRecomposicao('#{imovelCarMB.model.id}', '#{initParam['sisla.properties.URL']}')" >
+					<h:outputText value="ou se preferir acesse o SISLA"/>
+				</p:commandLink!-->
+
+
+			</p:panel>
+		</p:column>
+	</p:fieldset>
+	<p:spacer height="2px"/>
+
+	<p:fieldset legend="Passivo de Reserva Legal" >
+
+		<h:panelGroup styleClass="warnbox" layout="block" rendered="#{not imovelCarMB.isShapeProcessado()}">
+			O passivo de Reserva Legal somente pode ser calculado após a inclusão do arquivo Shape.
+		</h:panelGroup>
+
+		<p:outputPanel id="panelVerificaDeficit" rendered="#{imovelCarMB.isShapeProcessado() and imovelCarMB.deveCalcularDeficitReservaLegal}">
+			<p:panel id="panelPassivoReservaLegal">
+				<p:panelGrid>
+					<p:row>
+						<p:column>
+							<h:outputText value="Área de Reserva Legal exigida por lei (ha):" style="color:#008000; font-weight:bold;" />
+						</p:column>
+						<p:column style="padding-right:12px; text-align:right; width:10%">
+							<h:outputText value="#{imovelCarMB.areaReservaLegalExigidaLei}" style="color:#008000; font-weight:bold;">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column>
+							<h:outputText value="Área de Reserva Legal aprovada e averbada em matrícula (ha):" />
+						</p:column>
+						<p:column style="padding-right:12px; text-align:right; width:10%">
+							<h:outputText value="#{imovelCarMB.totalAreaReservaLegalAprovada}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column>
+							<h:outputText value="Área proposta para constituição de Reserva Legal (ha):" />
+						</p:column>
+						<p:column style="padding-right:12px; text-align:right; width:10%">
+							<h:outputText value="#{imovelCarMB.totalAreaReservaLegalPosposta}" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="label_detail_total">
+							<h:outputText value="Déficit de Reserva Legal (ha):" style="font-weight:bold;"/>
+						</p:column>
+						<p:column styleClass="label_detail_total" style="padding-right:12px; text-align:right; width:10%">
+							<h:outputText value="#{imovelCarMB.deficitReservaLegal}" style="font-weight:bold;">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:panel>
+		</p:outputPanel>
+
+		<h:panelGroup styleClass="greenbox" layout="block" rendered="#{imovelCarMB.isShapeProcessado() and not imovelCarMB.model.regularizacaoPassivoRL.possuiPassivoRL}">
+			O Imóvel não possui passivo de Reserva Legal.
+		</h:panelGroup>
+	</p:fieldset>
+
+	<p:spacer height="8"/>
+
+	<p:fieldset id="painelOutrosPassivos" legend="Outros Passivos">
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label" style="width:40%">
+						<h:outputLabel value="O Imóvel possui multas em aberto relativas a supressão irregular de APP, Reserva Legal ou Área de Uso Restrito?" />
+					</p:column>
+					<p:column>
+						<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+							<p:selectOneRadio id="attr_possuiMultasEmAberto" value="#{imovelCarMB.model.possuiMultasEmAberto}" styleClass="form_radio"
+											  onchange="onChangeToggle(this,'render_multas')"
+											  title="Identifica se o Imóvel possui possui multas em aberto relativas a supressão irregular de APP, Reserva Legal ou Área de Uso Restrito." >
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</p:selectOneRadio><sgi:requiredField/>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+
+		<p:fieldset id="render_multas" style="margin-bottom:12px;" styleClass="light-panel #{imovelCarMB.model.possuiMultasEmAberto ? 'rendered-show' : 'rendered-hide'}">
+			<p:panelGrid id="panelInfracaoCar" style="margin:0 auto; width:inherit;">
+				<p:row>
+					<p:column>
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Órgão Emissor do Auto de Infração" styleClass="small" /><br/>
+							<h:selectOneMenu id="attr_orgaoAutoInfracao" value="#{imovelCarMB.passivoInfracaoCar.orgao}" title="Órgão Emissor do Auto de Infração"
+											 converter="orgaoConverter" style="width:230px;" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+							</h:selectOneMenu>
+						</h:panelGroup>
+
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Número do Auto de Infração" styleClass="small" /><br/>
+							<p:inputText id="attr_numeroAutoInfracao" value="#{imovelCarMB.passivoInfracaoCar.numero}"
+										 size="25" maxlength="50" title="Número do Auto de Infração." >
+							</p:inputText>
+						</h:panelGroup>
+
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Ano de Emissão" styleClass="small" /><br/>
+							<p:inputText id="attr_AnoAutoInfracao" value="#{imovelCarMB.passivoInfracaoCar.anoEmissao}"
+										 size="20" maxlength="4" title="Número do Auto de Infração." styleClass="mask_number" >
+							</p:inputText>
+						</h:panelGroup>
+
+						<h:panelGroup layout="block" styleClass="form_column">
+							<p:commandButton value="Adicionar" id="adicionarInfracaoCar" style="font-size:0.9em;margin-top: 12px;"
+											 actionListener="#{imovelCarMB.addPassivoInfracaoCar}"
+											 process=":principal:tabView:panelInfracaoCar"
+											 update=":principal:tabView:infracaoCarTable :principal:tabView:panelInfracaoCar" />
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<p:outputPanel id="infracaoCarTable">
+				<p:dataTable value="#{imovelCarMB.listPassivoInfracaoCar}" var="passivoInfracaoCar"
+							 emptyMessage="Nenhum registro adicionado.">
+					<p:column headerText="Órgão Emissor" styleClass="center">
+						<h:outputText value="#{passivoInfracaoCar.orgao.nome}" />
+					</p:column>
+
+					<p:column headerText="Número do Auto de Infração" styleClass="center">
+						<h:outputText value="#{passivoInfracaoCar.numero}" />
+					</p:column>
+
+					<p:column headerText="Ano de Emissão" styleClass="center">
+						<h:outputText value="#{passivoInfracaoCar.anoEmissao}" />
+					</p:column>
+
+					<p:column headerText="Opções" styleClass="center" style="width:20px;">
+						<p:column styleClass="remover">
+							<p:commandButton icon="pos-6-9" title="remover" update=":principal:tabView:infracaoCarTable"
+											 immediate="true" actionListener="#{imovelCarMB.deletePassivoInfracaoCar(passivoInfracaoCar)}"/>
+						</p:column>
+					</p:column>
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label" style="width:40%">
+						<h:outputLabel value="Existe algum Termo de Ajuste de Conduta (TAC) aprovado referente a passivos do Imóvel?" />
+					</p:column>
+					<p:column>
+						<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+							<p:selectOneRadio id="attr_possuiTermoAjuste" value="#{imovelCarMB.model.existeTermoAjusteConduta}" styleClass="form_radio"
+											  onchange="onChangeToggle(this,'render_tac')"
+											  title="Identifica se Existe algum Termo de Ajuste de Conduta (TAC) aprovado referente a passivos do Imóvel." >
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</p:selectOneRadio><sgi:requiredField/>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+
+		<p:panelGrid id="render_tac" styleClass="#{imovelCarMB.model.existeTermoAjusteConduta ? 'rendered-show' : 'rendered-hide'}">
+			<p:row>
+				<p:column styleClass="form_label" style="width:30%;"><h:outputLabel value="Órgão Emissor"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_orgaoTermoAjuste" value="#{imovelCarMB.termoAjusteConduta.orgao}" title="Órgão Emissor"
+									 converter="orgaoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Assinatura" /></p:column>
+				<p:column>
+					<p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data de Assinatura - A data informada não é válida."
+								pattern="dd/MM/yyyy" maxlength="10" id="attr_dataAssinaturaTermoAjuste"
+								maxdate="today" yearRange="c-100:c" value="#{imovelCarMB.termoAjusteConduta.dataAssinatura}" >
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Encerramento" /></p:column>
+				<p:column>
+					<p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data de Encerramento - A data informada não é válida."
+								pattern="dd/MM/yyyy" maxlength="10" id="attr_dataEncerramentoTermoAjuste"
+								yearRange="c-100:c+100" value="#{imovelCarMB.termoAjusteConduta.dataEncerramento}">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:spacer height="8"/>
+
+	<p:fieldset legend="Regularização de Passivo" id="panelRegularizacaoPassivo">
+		<p:panelGrid styleClass="greenbox">
+			<p:row>
+				<p:column styleClass="form_label" style="width:42%;">
+					<h:outputLabel value="Possui interesse em aderir ao Programa de Regularização Ambiental (PRA)?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+						<p:selectOneRadio id="attr_aderirPrograma" value="#{imovelCarMB.model.aderirPrograma}" styleClass="form_radio"
+										  title="Identifica se o proprietário possui interesse em aderir ao Programa de Regularização Ambiental (PRA)">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							<p:ajax update="panelRegularizacaoPassivo" process="@this"/>
+						</p:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+		<p:spacer height="8"/>
+
+		<p:outputPanel rendered="#{imovelCarMB.model.aderirPrograma != null}">
+			<p:fieldset id="panelRegularizacaoAPP" legend="Regularização de APP" styleClass="gray-panel" rendered="#{imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp or imovelCarMB.model.hasRegularizacaoPassivoAPPSelecionada()}">
+				<p:panelGrid style="margin-top:0px !important;">
+					<p:row>
+						<p:column styleClass="form_label" style="width: 30%; font-size: 11px">
+							<p:outputLabel value="Alternativas pretendidas para regularização do Passivo de APP"/>
+						</p:column>
+						<p:column>
+							<p:panelGrid style="border-collapse: separate;" styleClass="grid-multicheck">
+								<p:row>
+									<p:column style="width: 3px;">
+										<p:selectBooleanCheckbox value="#{imovelCarMB.regularizacaoPassivoApp.regeracaoVegetacaoNativa}" >
+											<p:ajax update="panelRegularizacaoAPP" process="@this"/>
+										</p:selectBooleanCheckbox>
+									</p:column>
+									<p:column >
+										<h:outputText value="Regeneração da vegetação nativa" />
+									</p:column>
+								</p:row>
+								<p:row>
+									<p:column style="width: 3px;">
+										<p:selectBooleanCheckbox value="#{imovelCarMB.regularizacaoPassivoApp.recomposicao}" >
+											<p:ajax update="panelRegularizacaoAPP" process="@this"/>
+										</p:selectBooleanCheckbox>
+									</p:column>
+									<p:column >
+										<h:outputText value="Recomposição" />
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+
+			</p:fieldset>
+
+			<p:spacer height="8"/>
+
+			<p:fieldset id="panelRegularizacaoRL" legend="Regularização de Reserva Legal" styleClass="gray-panel"
+						rendered="#{imovelCarMB.model.regularizacaoPassivoRL.possuiPassivoRL or imovelCarMB.imovelPossuiRLEmOutroImovelCondominioEPossuiMenosDeQuatroModulosFiscais() or imovelCarMB.model.hasRegularizacaoPassivoRLSelecionada()}">
+				<p:panelGrid style="margin-top:0px !important;">
+					<p:row>
+						<p:column styleClass="form_label" style="width: 30%; font-size: 11px">
+							<p:outputLabel value="Alternativas pretendidas para regularização do Passivo de Reserva Legal"/>
+						</p:column>
+						<p:column>
+							<p:panelGrid style="border-collapse: separate;" styleClass="grid-multicheck">
+								<p:row>
+									<p:column style="width: 3px;">
+										<p:selectBooleanCheckbox value="#{imovelCarMB.regularizacaoPassivoRL.regeracaoVegetacaoNativa}" >
+											<p:ajax update="panelRegularizacaoRL" process="@this"/>
+										</p:selectBooleanCheckbox>
+									</p:column>
+									<p:column >
+										<h:outputText value="Regeneração da vegetação nativa" />
+									</p:column>
+								</p:row>
+
+								<p:row>
+									<p:column style="width: 3px;">
+										<p:selectBooleanCheckbox value="#{imovelCarMB.regularizacaoPassivoRL.recomposicao}" >
+											<p:ajax update="panelRegularizacaoRL" process="@this"/>
+
+										</p:selectBooleanCheckbox>
+									</p:column>
+									<p:column >
+										<h:outputText value="Recomposição" />
+									</p:column>
+								</p:row>
+
+								<p:row>
+									<p:column style="width: 3px;">
+										<p:selectBooleanCheckbox value="#{imovelCarMB.regularizacaoPassivoRL.compensacao}" >
+											<p:ajax update="panelRegularizacaoRL, painelAlternativaCompensacao" process="@this"/>
+										</p:selectBooleanCheckbox>
+									</p:column>
+									<p:column >
+										<h:outputText value="#{imovelCarMB.imovelPossuiRLEmOutroImovelCondominio() ? 'Compensação ou Reserva Legal em Condomínio' : 'Compensação'}"/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+
+				<h:panelGroup styleClass="warnbox" layout="block"
+							  rendered="#{(imovelCarMB.regularizacaoPassivoRL.regeracaoVegetacaoNativa
+							 or imovelCarMB.regularizacaoPassivoRL.recomposicao
+							 or imovelCarMB.regularizacaoPassivoRL.compensacao
+							 or imovelCarMB.imovelPossuiRLEmOutroImovelCondominio())
+							 and not imovelCarMB.isImovelPossuiMenosOuIgualQuatroModulosFiscais()
+							 	and imovelCarMB.model.aderirPrograma}">
+
+				</h:panelGroup>
+
+				<p:fieldset id="painelAlternativaCompensacao" style="background: #F7F7F7; border-color: #E1E1E1;" rendered="#{imovelCarMB.possuiCompensacoes()}">
+					<p:panelGrid>
+						<p:row>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.imovelPossuiRLEmOutroImovelCondominio() or imovelCarMB.tipoAlternativaCompensacaoCar eq 'TITULO_DE_RESERVA_LEGAL_EM_CONDOMINIO_OU_COLETIVO' ? 'Alternativa de Compensação ou Condomínio' : 'Alternativa de Compensação'}"/>
+							</p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_tipoAlternativaCompensacaoCar" value="#{imovelCarMB.tipoAlternativaCompensacaoCar}" style="text-overflow:ellipsis;width:400px;"
+												 title="Alternativa de Compensação" hideNoSelectionOption="true" converter="tipoAlternativaCompensacaoCarConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{imovelCarMB.regularizacaoPassivoRL != null and imovelCarMB.regularizacaoPassivoRL.compensacao != null and imovelCarMB.regularizacaoPassivoRL.compensacao ? tipoAlternativaCompensacaoCarMB.listCompensacao : tipoAlternativaCompensacaoCarMB.list}" var="tipoAlternativaCompensacaoCar" itemLabel="#{tipoAlternativaCompensacaoCar.valor}" itemValue="#{tipoAlternativaCompensacaoCar}"/>
+									<p:ajax event="change" listener="#{imovelCarMB.reseteNumeroCar}" update="painelAlternativaCompensacao"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+
+
+				</p:fieldset>
+			</p:fieldset>
+		</p:outputPanel>
+	</p:fieldset>
+
+	<p:spacer height="8"/>
+
+
+	<p:spacer height="3"/>
+</ui:composition>

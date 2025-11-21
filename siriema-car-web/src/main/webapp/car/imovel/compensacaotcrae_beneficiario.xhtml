@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:h="http://java.sun.com/jsf/html">
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton id="btnSolicitacao" rendered="#{imovelCarMB.possuiTransacaoMovimentacaoCompensacaoPendente() and imovelCarMB.model.situacaoCar == 'PENDENTE'}"
+								 value="Salvar" icon="icon-gravar"  immediate="true" update="@all"
+								 action="#{imovelCarMB.salvarSolicitacaoDeCompensacaoBeneficiario()}"/>
+
+				<p:commandButton id="btnSalvarSolicitacaoEDocumentoPropriedade" rendered="#{imovelCarMB.possuiSolicitacaoCancelamentoTcraeAguardandoDocumentacao()}"
+								 value="Salvar" icon="icon-gravar"  immediate="true" update="@all"
+								 action="#{imovelCarMB.salvarTermoDeCancelamentoCompensacaoBeneficiario()}"/>
+
+				<p:commandButton id="btnTermo" rendered="#{imovelCarMB.possuiTransacaoMovimentacaoCompensacaoAguardandoDocumentacao() and imovelCarMB.model.situacaoCar == 'APROVADO'}"
+								 action="#{imovelCarMB.validarTransacaoBeneficiario()}"
+								 value="Salvar" icon="icon-gravar"  immediate="true"
+								 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){dlg_confirma.show()}"/>
+
+
+				<p:confirmDialog id="dlg" widgetVar="dlg_confirma" header="Confirmação Termo Compensação de Reserva Legal" modal="true" >
+					<f:facet name="message">
+						Confirma o envio do termo de Compensação de Reserva Legal regularizado e a atualização da(s) matrícula(s) do
+						<p:separator style="visibility:hidden" />#{imovelCarMB.model.numero}?
+						<br/>
+						Atenção! Ao confirmar essa ação não será possível realizar alterações.
+					</f:facet>
+					<p:commandButton id="buttonSim" value="Sim" immediate="true"
+									 action="#{imovelCarMB.salvarCompensacaoBeneficiario()}"
+									 oncomplete="dlg_confirma.hide()" update="@all"/>
+					<p:commandButton id="buttonNao" value="Não" immediate="true"
+									 oncomplete="dlg_confirma.hide()" />
+				</p:confirmDialog>
+
+				<p:commandButton value="Fechar" icon="icon-cancelar"  immediate="true"
+								 action="#{imovelCarMB.cancel()}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+
+
+	<ui:define name="corpo">
+		<p:tabView id="tabView">
+			<p:tab title="Transações">
+				<ui:include src="includes/transacoestcrae_beneficiario.xhtml" id="idTransacaoBeneficiarioTabInclude"/>
+			</p:tab>
+			<p:tab title="Documentação" id="idDocumentacaoBeneficiarioTab">
+
+				<c:set var="podeEditarImoveisInscritosNoCAR" value="#{
+					imovelCarMB.possuiTransacaoMovimentacaoCompensacaoAguardandoDocumentacao() or
+					imovelCarMB.possuiSolicitacaoCancelamentoTcraeAguardandoDocumentacao()}"   />
+
+				<c:if test = "#{podeEditarImoveisInscritosNoCAR}">
+					<ui:include src="includes/documentacaotcrae_beneficiario.xhtml" id="idDocumentacaoBeneficiarioTabInclude"/>
+				</c:if>
+				<c:if test = "#{!podeEditarImoveisInscritosNoCAR}">
+					<ui:include src="/car/analise/includes_detail/documentoPropriedadeImovelCompensacao.xhtml"/>
+				</c:if>
+
+			</p:tab>
+		</p:tabView>
+
+		<ui:include src="includes/transacoestcrae_documentacao_beneficiario.xhtml">
+			<ui:param name="bean" value="#{imovelCarMB}"/>
+		</ui:include>
+
+		<ui:include src="includes/transacoestcrae_cancelamento_tcrae.xhtml">
+			<ui:param name="bean" value="#{imovelCarMB}"/>
+		</ui:include>
+
+		<p:commandLink id="imprimirSolicitacaoCompromissoInstituicaoCota" action="#{imovelCarMB.baixarSolicitacaoCompensacao}"
+					   process="@none" ajax="false" target="_blank" />
+
+		<p:commandLink id="imprimirTermoCompromissoInstituicaoCota" action="#{imovelCarMB.imprimeTermoCompensacao}"
+					   process="@none" ajax="false" target="_blank" />
+
+		<p:commandLink id="imprimirSolicitacaoCancelamentoTCRAE" action="#{imovelCarMB.imprimeRelatorioSolicitacaoCancelamento}"
+					   process="@none" ajax="false" target="_blank" />
+
+		<p:commandLink id="imprimirTermoCancelamentoTCRAE" action="#{imovelCarMB.imprimirTermoCancelamentoTcrae}"
+					   process="@none" ajax="false" target="_blank" />
+
+		<p:remoteCommand name="salvarTermoCancelamento" action="#{imovelCarMB.validarTermoCancelamentoTCRAE}"
+						 oncomplete="widgetViewCancelamentoTransacoesTCRAE.hide();"/>
+
+		<p:confirmDialog id="dlg_cancelamento" widgetVar="widgetCancelamento" header="Solicitação de Cancelamento de Compensação de Reserva Legal"  >
+			<f:facet name="message">
+				Deseja realmente enviar a Solicitação de Cancelamento desta compensação?
+			</f:facet>
+			<p:commandButton id="yes" value="Sim" immediate="true"
+							 actionListener="#{imovelCarMB.salvarSolicitacaoCancelamentoTCRAE}"
+							 oncomplete="dlg_confirma.hide()" update="@all"/>
+			<p:commandButton id="no" value="Não" immediate="true"
+							 oncomplete="widgetCancelamento.hide();"/>
+		</p:confirmDialog>
+
+	</ui:define>
+</ui:composition>

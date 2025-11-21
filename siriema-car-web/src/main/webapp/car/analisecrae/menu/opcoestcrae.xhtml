@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:p="http://primefaces.org/ui">
+
+    <p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+                     rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW') and tcraeCarMB.isSearch}"
+                     action="#{tcraeCarMB.viewDetailAnaliseTCRAE}"/>
+    <p:commandButton value="Localizar" icon="icon-localizar" action="#{tcraeCarMB.lazySearch}" rendered="#{not tcraeCarMB.isSearch}"/>
+    <p:commandButton value="Limpar Filtro" icon="icon-excluir" actionListener="#{tcraeCarMB.clearFiltersAnaliseTCRAE}"
+                     rendered="#{not tcraeCarMB.isSearch}" update="localizarTCRAEPanel"/>
+    <p:commandButton value="Fechar" icon="icon-cancelar" action="#{tcraeCarMB.redirectDefaulCRAE}" rendered="#{tcraeCarMB.isSearch}"
+                     actionListener="#{tcraeCarMB.clearFiltersAnaliseTCRAE}"/>
+</ui:composition>

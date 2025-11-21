@@ -1,0 +1,670 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ImpactoAmbiental" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="72"/>
+	<parameter name="REPORT_PATH" class="java.lang.String">
+		<defaultValueExpression><![CDATA["D:\\Projetos\\Siriema\\trunk\\www\\florestal\\Reports"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pkImpactoAmbiental" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[Select p.nome as responsavel, p.cpf, i.*,
+case
+  when i.nomeRequerente is not null then i.nomeRequerente
+  when req.nome is not null then req.nome
+  when req.razaosocial is not null then req.razaosocial
+end nomeRequerenteRelatorio,
+case
+  when i.fkrequerente is null then i.idRequerente
+  when req.cpf is not null then req.cpf
+  when req.cnpj is not null then req.cnpj
+end idRequerenteRelatorio,
+case
+	when i.tipoEmpreendimento = 0 then 'Obras lineares de infra-estrutura consideradas de utilidade pública'
+	when i.tipoEmpreendimento = 1 then 'Supressão Vegetal'
+	when i.tipoEmpreendimento = 2 then 'Outros...'
+end descricaoTipoEmpreendimento
+From f_impactoambiental i inner join f_pessoa p on i.fkPessoa = p.pkpessoa
+      left outer join f_pessoa as req
+		on req.pkpessoa = i.fkrequerente
+Where i.pkImpactoAmbiental = $P{pkImpactoAmbiental}]]>
+	</queryString>
+	<field name="responsavel" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="cpf" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="pkImpactoAmbiental" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="tipoEmpreendimento" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="valorInvestimento" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="numeroProcesso" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoA1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoA2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoA3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoA4" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoA5" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB1_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB1_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB4" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB4_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB4_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB4_3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB4_4" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB4_5" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_1_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_1_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_1_3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_1_4" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_1_5" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_1_6" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_1_7" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_2_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_2_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_2_3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_2_4" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_2_5" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_2_6" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB5_3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_2_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_2_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_2_3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_2_4" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_2_5" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_2_6" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_3_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB6_3_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoB7" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoC1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoC2_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoC2_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoC2_3" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoC2_4" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoC2_5" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoD1_1" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="questaoD1_2" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="dataCadastro" class="java.sql.Timestamp">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="fkPessoa" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="fkRequerente" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="nomeRequerente" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="idRequerente" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="nomeRequerenteRelatorio" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="idRequerenteRelatorio" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="descricaoTipoEmpreendimento" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<title>
+		<band height="136" splitType="Stretch">
+			<staticText>
+				<reportElement x="171" y="31" width="373" height="35"/>
+				<textElement>
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[GERÊNCIA DE LICENCIAMENTO AMBIENTAL
+MANIFESTAÇÃO TÉCNICA DE GRAU DE IMPACTO AMBIENTAL]]></text>
+			</staticText>
+			<image>
+				<reportElement x="9" y="6" width="132" height="86"/>
+				<imageExpression><![CDATA[$P{REPORT_PATH} + File.separator + "imgs"+File.separator +"logo.png"]]></imageExpression>
+			</image>
+			<line>
+				<reportElement x="9" y="101" width="522" height="1"/>
+			</line>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="154" splitType="Stretch">
+			<staticText>
+				<reportElement x="9" y="0" width="71" height="20"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Processo nº:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="9" y="25" width="71" height="20"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Requerente:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="9" y="50" width="71" height="20"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Atividade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="344" y="25" width="58" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CPF/CNPJ:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="9" y="75" width="546" height="53"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[Grau de Impacto Ambiental
+Conforme análise pela metodologia proposta no Decreto 12.909/2009, modificado pelo Decreto 10.006/2010 e Resolução SEMAC 10/2010, o grau de impacto (GI) do empreendimento em análise alcançou o seguinte coeficiente:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="9" y="133" width="25" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[GI:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="81" y="0" width="159" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroProcesso}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="81" y="50" width="472" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{descricaoTipoEmpreendimento}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+				<reportElement x="403" y="25" width="150" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{idRequerenteRelatorio}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000">
+				<reportElement x="34" y="133" width="100" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(Integer.valueOf(0).equals($F{tipoEmpreendimento}))?($F{questaoA1}+$F{questaoA2}+$F{questaoA3}+$F{questaoA4}+
+$F{questaoA5}+$F{questaoB1_1}+$F{questaoB1_2}+$F{questaoB2}+
+$F{questaoB3}+$F{questaoB4}+$F{questaoB5_1}+$F{questaoB5_2}+
+$F{questaoB5_3}+$F{questaoB6}+$F{questaoB7}+$F{questaoC1}+
+$F{questaoC2_1}+$F{questaoC2_2}+$F{questaoC2_3}+$F{questaoC2_4}+
+$F{questaoC2_5}+$F{questaoD1_1}+$F{questaoD1_2})*0.5d:$F{questaoA1}+$F{questaoA2}+$F{questaoA3}+$F{questaoA4}+
+$F{questaoA5}+$F{questaoB1_1}+$F{questaoB1_2}+$F{questaoB2}+
+$F{questaoB3}+$F{questaoB4}+$F{questaoB5_1}+$F{questaoB5_2}+
+$F{questaoB5_3}+$F{questaoB6}+$F{questaoB7}+$F{questaoC1}+
+$F{questaoC2_1}+$F{questaoC2_2}+$F{questaoC2_3}+$F{questaoC2_4}+
+$F{questaoC2_5}+$F{questaoD1_1}+$F{questaoD1_2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="82" y="26" width="240" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeRequerenteRelatorio}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="431" splitType="Immediate">
+			<staticText>
+				<reportElement x="9" y="1" width="268" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="false"/>
+				</textElement>
+				<text><![CDATA[O valor citado está composto pelos seguintes valores:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="9" y="20" width="162" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[- Componente Localização (A) =]]></text>
+			</staticText>
+			<textField pattern="###0.000">
+				<reportElement x="172" y="20" width="49" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoA1}+$F{questaoA2}+$F{questaoA3}+$F{questaoA4}+$F{questaoA5}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="21" y="40" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="false"/>
+				</textElement>
+				<text><![CDATA[A1:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="21" y="60" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[A2:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="21" y="80" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[A3:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="21" y="100" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[A4:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="21" y="120" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[A5:]]></text>
+			</staticText>
+			<textField pattern="###0.000">
+				<reportElement x="40" y="40" width="94" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoA1}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000">
+				<reportElement x="40" y="60" width="94" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoA2}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000">
+				<reportElement x="40" y="120" width="94" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoA5}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000">
+				<reportElement x="40" y="80" width="94" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoA3}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000">
+				<reportElement x="40" y="100" width="94" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoA4}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="9" y="143" width="195" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[- Componente Fatores Ambientais (B) =]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="21" y="243" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[B5:]]></text>
+			</staticText>
+			<textField pattern="###0.000">
+				<reportElement x="205" y="143" width="49" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoB1_1}+$F{questaoB1_2}+$F{questaoB2}+$F{questaoB3}+
+$F{questaoB4}+$F{questaoB5_1}+$F{questaoB5_2}+$F{questaoB5_3}+$F{questaoB6}+
+$F{questaoB7}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="21" y="163" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="false"/>
+				</textElement>
+				<text><![CDATA[B1:]]></text>
+			</staticText>
+			<textField pattern="###0.000" isBlankWhenNull="true">
+				<reportElement x="40" y="163" width="94" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoB1_1}+$F{questaoB1_2}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000" isBlankWhenNull="true">
+				<reportElement x="40" y="223" width="95" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoB4}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000" isBlankWhenNull="true">
+				<reportElement x="40" y="183" width="94" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoB2}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="21" y="183" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[B2:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="21" y="223" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[B4:]]></text>
+			</staticText>
+			<textField pattern="###0.000" isBlankWhenNull="true">
+				<reportElement x="40" y="243" width="95" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoB5_1}+$F{questaoB5_2}+$F{questaoB5_3}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000" isBlankWhenNull="true">
+				<reportElement x="40" y="203" width="95" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoB3}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="21" y="203" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[B3:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="21" y="263" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[B6:]]></text>
+			</staticText>
+			<textField pattern="###0.000" isBlankWhenNull="true">
+				<reportElement x="39" y="263" width="95" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoB6}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="21" y="283" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[B7:]]></text>
+			</staticText>
+			<textField pattern="###0.000" isBlankWhenNull="true">
+				<reportElement x="39" y="283" width="95" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoB7}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="9" y="304" width="231" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[- Componente Sociocultural e Econômico (C) =]]></text>
+			</staticText>
+			<textField pattern="###0.000">
+				<reportElement x="241" y="304" width="49" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoC1}+$F{questaoC2_1}+$F{questaoC2_2}+$F{questaoC2_3}+
+$F{questaoC2_4}+$F{questaoC2_5}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000">
+				<reportElement x="39" y="324" width="69" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoC1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="20" y="324" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="false"/>
+				</textElement>
+				<text><![CDATA[C1:]]></text>
+			</staticText>
+			<textField pattern="###0.000">
+				<reportElement x="38" y="344" width="69" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoC2_1}+$F{questaoC2_2}+$F{questaoC2_3}+$F{questaoC2_4}+$F{questaoC2_5}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="19" y="344" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="false"/>
+				</textElement>
+				<text><![CDATA[C2:]]></text>
+			</staticText>
+			<textField pattern="###0.000">
+				<reportElement x="225" y="365" width="49" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoD1_1}+$F{questaoD1_2}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="9" y="365" width="215" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[- Componente Natureza dos Impactos (D) =]]></text>
+			</staticText>
+			<textField pattern="###0.000">
+				<reportElement x="37" y="385" width="69" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoD1_1}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="18" y="385" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Ab:]]></text>
+			</staticText>
+			<textField pattern="###0.000">
+				<reportElement x="36" y="405" width="69" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{questaoD1_2}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="17" y="405" width="18" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="false"/>
+				</textElement>
+				<text><![CDATA[T:]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="77" splitType="Stretch">
+			<staticText>
+				<reportElement x="17" y="0" width="34" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[Data:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="51" y="0" width="100" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{dataCadastro}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="18" y="57" width="186" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<text><![CDATA[ASSINATURA DO RESPONSÁVEL:]]></text>
+			</staticText>
+			<line>
+				<reportElement x="4" y="53" width="350" height="1"/>
+			</line>
+			<textField>
+				<reportElement x="205" y="57" width="100" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{responsavel}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

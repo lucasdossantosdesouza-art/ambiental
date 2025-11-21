@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RodapeLicenca_GRFSub" pageWidth="595" pageHeight="842" columnWidth="550" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isFloatColumnFooter="true" uuid="c060652e-af14-41d8-80fc-d28e0ee927c4">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/desenvolvimento/Dev/Projetos/siriema/siriema-gpla-web/src/main/webapp/reports/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pkLicenca" class="java.lang.String"/>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<parameter name="assinaturaDigital" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT  dbo.f_licenca.codigoSeguranca
+FROM     dbo.f_licenca
+WHERE  (dbo.f_licenca.pkLicenca = $P{pkLicenca})]]>
+	</queryString>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="64" splitType="Prevent">
+			<staticText>
+				<reportElement uuid="20760d14-26e3-4c60-9697-0dc4f531bd73" positionType="Float" x="150" y="35" width="255" height="19"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[ANDRÉ BORGES BARROS DE ARAÚJO
+Diretor Presidente do ÓRGÃO AMBIENTAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="20760d14-26e3-4c60-9697-0dc4f531bd73" positionType="Float" x="150" y="54" width="255" height="10">
+					<printWhenExpression><![CDATA[$P{assinaturaDigital}]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Assinado Digitalmente]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e4a3f850-ccb1-4279-84bf-4be581305b24" x="150" y="24" width="255" height="11"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(!$P{assinaturaDigital}) ? "_____________________________________________"
+: ""]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

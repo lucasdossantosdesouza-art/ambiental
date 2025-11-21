@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui">
+
+	<script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskedinput.min.js" />
+	<script type="text/javascript">
+	    /*<![CDATA[*/
+	        /*
+		    var masks = ['000.000.000-009', '00.000.000/0000-00'],
+			    maskHandler = function(val, e, el, options) {
+			        var mask = (val.length < 15) ? masks[0] : masks[1];
+			        el.mask(mask, options);
+			    };
+
+		    $('.numeroIdentificacao').mask(maskHandler, {
+		        onKeyPress: maskHandler
+		    }).keyup();
+		    */
+	    /*]]>*/
+	</script>
+
+
+	<p:panel styleClass="box-panel">
+		<p:fieldset rendered="#{not analiseCarMB.isSearch}">
+			<p:panelGrid id="localizarPanelDocumentacaoTCRAE">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número do CAR" /></p:column>
+					<p:column><p:inputText title="Número do CAR"  value="#{analiseCarMB.filters['numero']}"/></p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Documento" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_formaPagamento"
+										 value="#{analiseCarMB.filters['tipoDocumento']}"
+										 title="Tipo de Documento"
+										 hideNoSelectionOption="true">
+							<f:selectItem itemLabel="Selecione ..." itemValue=""/>
+							<f:selectItems value="#{analiseCarMB.codigosDocumentosTCRAECARParaAnalisarDocumentacao}" var="codigo"
+										   itemLabel="#{codigo.descricaoReduzida}" itemValue="#{codigo}"  />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome do Imóvel" /></p:column>
+					<p:column><p:inputText style="width: 60%;"
+										   title="Nome do Imóvel" value="#{analiseCarMB.filters['nome']}" maxlength="150"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número do Documento" /></p:column>
+					<p:column>
+						<p:inputText title="Número do Documento" value="#{analiseCarMB.filters['numeroRelatorio']}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Partícipe"/></p:column>
+					<p:column>
+						<p:fieldset>
+							<p:panelGrid id ="panelClientes">
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação do Partícipe"/></p:column>
+									<p:column>
+										<h:selectOneRadio id="attr_tipoPessoa" value="#{analiseCarMB.filters['tipoIdentificacao']}" title="Pessoa">
+											<f:selectItem itemLabel="CPF" itemValue="CPF"/>
+											<f:selectItem itemLabel="CNPJ" itemValue="CNPJ" />
+											<p:ajax update="panelClientes"/>
+										</h:selectOneRadio>
+									</p:column>
+								</p:row>
+								<p:row rendered="#{analiseCarMB.filters['tipoIdentificacao'] == 'CPF'}">
+									<p:column styleClass="form_label"><h:outputLabel value="CPF" /></p:column>
+									<p:column>
+										<p:inputMask value="#{analiseCarMB.filters['numeroIdentificacao']}" mask="999.999.999-99"/>
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{analiseCarMB.filters['tipoIdentificacao'] == 'CNPJ'}">
+									<p:column styleClass="form_label"><h:outputLabel value="CNPJ" /></p:column>
+									<p:column>
+										<p:inputMask value="#{analiseCarMB.filters['numeroIdentificacao']}" mask="99.999.999/9999-99"/>
+									</p:column>
+								</p:row>
+								<p:row rendered="#{not empty analiseCarMB.filters['tipoIdentificacao']}" id="nomeParticipe">
+									<p:column styleClass="form_label"><h:outputLabel value="Nome do Partícipe" /></p:column>
+									<p:column>
+										<p:inputText title="Nome do Partícipe"
+													 value="#{analiseCarMB.filters['nomeParticipe']}"/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:fieldset>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+
+        <p:outputPanel id="panelDataTableSearchDocumentacaoTCRAE" rendered="#{analiseCarMB.isSearch}">
+			<p:dataTable id="dataTableSearchDocumentacaoTCRAE" widgetVar="datatableSearchWidgetDocumentacaoTCRAE" value="#{analiseCarMB.lazyList}" var="analiseCar"
+				selectionMode="single" selection="#{analiseCarMB.model}" rowKey="#{analiseCar.tipoDocumento != null ? analiseCar.numeroRelatorio : analiseCar.id+analiseCar.tipoDocumento.hashCode()}"
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+	 			lazy="true" first="#{preferenciaMB.first}"
+	 			sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+	 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+	 			emptyMessage="Nenhum registro encontrado.">
+
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+				<p:column headerText="Número do Documento"  sortBy="#{analiseCar.numeroRelatorio}" styleClass="center" style="height: 29px;width: 81.967px;">
+					<h:outputText value="#{analiseCar.numeroRelatorio}" />
+				</p:column>
+
+				<p:column headerText="Tipo do Documento"  sortBy="#{analiseCar.tipoDocumento}" styleClass="center">
+					<h:outputText value="#{analiseCar.tipoDocumento}" />
+				</p:column>
+
+				<p:column headerText="Identificação do Solicitante" sortBy="#{analiseCar.imovel.nome}" style="width: 313.3px;" >
+					<h:outputText value="#{analiseCar.imovel.nome}- #{analiseCar.numero}" rendered="#{!(analiseCar.tipoDocumento eq 'Termo de Transferência')}"/>
+					<h:outputText value="#{analiseCar.numeroIdentificacao} - #{analiseCar.nomeIdentificacao}" rendered="#{analiseCar.tipoDocumento eq 'Termo de Transferência'}">
+					</h:outputText>
+
+				</p:column>
+
+				<p:column headerText="Situção"  styleClass="center" >
+					<h:outputText value="#{analiseCar.situacaoAnalise}" />
+				</p:column>
+
+				<f:facet name="footer">
+					Total de #{analiseCarMB.lazyList.rowCount} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:panel>
+</ui:composition>

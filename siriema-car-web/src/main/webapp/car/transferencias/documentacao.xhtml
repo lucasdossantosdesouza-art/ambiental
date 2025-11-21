@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton id="btnDocumentacaoCARParaPessoa" value="Salvar" icon="icon-gravar"
+                                 rendered="#{transferenciaCotasMB.carregaBotaoSalvarDocumentacaoTransferencia and
+                                 transferenciaCotasMB.model.tipoTransferencia == 'ORIGEM_CAR'}"
+                                 immediate="true" action="#{transferenciaCotasMB.salvarRelatoriosTransferenciaCotasCARParaPessoa}"/>
+                <p:commandButton id="btnDocumentacaoPessoaParaPessoa" value="Salvar" icon="icon-gravar" immediate="true"
+                                 rendered="#{transferenciaCotasMB.carregaBotaoSalvarDocumentacaoTransferencia and
+                                 transferenciaCotasMB.model.tipoTransferencia == 'ORIGEM_PESSOA'}"
+                                 action="#{transferenciaCotasMB.salvarRelatoriosTransferenciaCotasPessoaParaPessoa}"/>
+                <p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar"
+                                 immediate="true" action="#{transferenciaCotasMB.cancel}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        <p:commandLink id="imprimirSolicitacaoTransferenciaCotasId" action="#{transferenciaCotasMB.imprimirSolicitacaoTransferenciaCotas(transferenciaCotasMB.model)}"
+                       process="@none" ajax="false" target="_blank" />
+        <p:commandLink id="imprimirTermoTransferenciaCotas" action="#{transferenciaCotasMB.imprimirTermoTransferenciaCotas(transferenciaCotasMB.model)}"
+                       process="@none" ajax="false" target="_blank" />
+    </ui:define>
+
+    <ui:define name="titulo">Documentação</ui:define>
+
+    <ui:define name="corpo">
+        <p:panel styleClass="box-panel">
+            <p:fieldset legend="Solicitação de Transferência de Cotas de Reserva Ambiental Estadual"
+                        rendered="#{transferenciaCotasMB.model.tipoTransferencia == 'ORIGEM_CAR'}">
+                <ui:include src="includes/documentosolicitacaotransferencia.xhtml"/>
+            </p:fieldset>
+
+            <ui:include src="includes/documentotermotransferencia.xhtml">
+                <ui:param name="titlePanelTermo" value="#{transferenciaCotasMB.titlePanelTermoByTipoTransferencia()}"/>
+            </ui:include>
+        </p:panel>
+    </ui:define>
+</ui:composition>

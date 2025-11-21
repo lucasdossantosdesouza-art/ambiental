@@ -1,0 +1,954 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core" xmlns:c="http://java.sun.com/jsp/jstl/core" xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich" xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+
+		<p:confirmDialog id="confirmaValidarPerimetroAprovar" widgetVar="widgetValidarPerimetro" header="Confirma Validação de Perímetro"
+						 rendered="#{analiseCarMB.verificaPossuiConflitoProcessado()}"
+						 update="dataUltimaVerificacaoConflitoFMT"
+						 message="Já existe verificação de conflito de perímetro para este CAR no dia #{analiseCarMB.dataUltimaVerificacaoConflitoFMT}.
+				Deseja validar conflito de perímetro novamente?	Obs: O CAR será enviado para uma fila de validação de conflito de perímetro, aguarde uns instantes para que seja processado,
+ e logo mais uma mensagem será exibida com o retorno do processamento." severity="alert" width="650">
+
+			<p:commandButton value="Confirmar" icon="pos-5-10"
+							 oncomplete="widgetValidarPerimetro.hide();"
+							 update="dataUltimaVerificacaoConflitoFMTAprovar"
+							 rendered="#{analiseCarMB.segundosAtual eq 0}"
+							 actionListener="#{analiseCarMB.atualizarProgresso(1,0,1000)}"/>
+			<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+							 onclick="widgetValidarPerimetro.hide()" />
+		</p:confirmDialog>
+		<p:panelGrid id="dadosGerais" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Dados Gerais</p:column>
+				</p:row>
+			</f:facet>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Número do CAR" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.model.numero}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Situação do CAR" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.model.situacaoCar.valor}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Pessoa Cadastrante" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputText value="#{analiseCarMB.model.pessoaCadastrante.nomeCompleto}" style="color: #008000; font-size:0.9em" styleClass="form_output" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Data de Inscrição" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputText value="#{empty analiseCarMB.model.dataInicio ? '---' : analiseCarMB.model.dataInicio}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Situação de Pagamento do CAR" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputText value="#{analiseCarMB.model.situacaoPagamento.valor}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Etapa Atual" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputText value="#{analiseCarMB.model.tramitacaoAtual.etapa.nome}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Nome do imóvel" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputText value="#{analiseCarMB.model.imovel.nome}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Nome do município" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputText value="#{analiseCarMB.model.imovel.municipio.nome}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área foi consolidada antes de julho de 2008?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputText value="#{analiseCarMB.listaVerificacoes.areaConsolidada ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+
+		<p:spacer height="8" />
+
+		<p:panelGrid id="documentos" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Documentos</p:column>
+				</p:row>
+			</f:facet>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Denominação constante na matricula coincide com a informada?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.isdenominacao ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Denominação" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.denominacao}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Matricula(s) / Documento(s) de posse" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.matricula}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Imóvel é certificado pelo INCRA?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.certificadoIncra ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.certificadoIncra}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Número da matrícula de Certificação" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.numeroMatriculaCertificacao}"/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Imóvel possui Titulo de Cota de Reserva Legal aprovado?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.tituloCotaRL ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.tituloCotaRL}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel  value="Número do Título da Cota"/>
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.numeroTituloCota}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="A Reserva Legal do Imóvel está submetida à legislação de qual período?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.periodoRL.valor}" />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+
+		<p:spacer height="8" />
+
+		<p:panelGrid id="areas_imovel" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Áreas do Imóvel</p:column>
+				</p:row>
+			</f:facet>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área total" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.imovelAreaTotal}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área remanescente de vegetação nativa" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.imovelAreaRemanescente}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Biomas"/>
+				</p:column>
+				<p:column styleClass="detail_label">
+					<p:dataList value="#{analiseCarMB.biomaTarget}" var="bioma" type="ordered">
+       					<h:outputLabel value="#{bioma.nome}"/>
+   				 </p:dataList>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="A área remanescente de vegetação nativa 
+									informada pelo declarante, confere com área existente analisada?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaRemanescenteConfereAnalisada ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{!analiseCarMB.listaVerificacoes.areaRemanescenteConfereAnalisada}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Informe a área (ha)" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaRemanescenteVegetacaoNativa}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Todos os Recursos Hídricos informados 
+								pelo declarante conferem com os existentes na área analisada?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.recursoHidrico ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{!analiseCarMB.listaVerificacoes.recursoHidrico}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Quantidade de Recursos Hídricos ocultados pelo declarante" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.quantidadeRecursoHidricoOcultado}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Morros/Encostas/Escarpas foram identificados?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.morros ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Foi informado pelo declarante da existência de classes: 
+								áreas de inclinação 25º a 45º, Topo de Morro ou Tabuleiro?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.possuiAreaInclinacao ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O imóvel está inserido em UC's?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.inseridoUC ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.inseridoUC}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Em quais UC's?"/>
+				</p:column>
+				<p:column styleClass="detail_label">
+					<p:dataList value="#{analiseCarMB.unidadeConservacaoTarget}" var="unidadeConservacaoTarget" type="ordered">
+       					<h:outputLabel value="#{unidadeConservacaoTarget.nome}"/>
+   				 </p:dataList>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O imóvel está inserido em Z.A.?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.inseridoZA ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.inseridoZA}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Em quais Zonas de Amortecimento?"/>
+				</p:column>
+				<p:column styleClass="detail_label">
+					<p:dataList value="#{analiseCarMB.zonaAmortecimentoTarget}" var="zonaAmortecimentoTarget" type="ordered">
+       					<h:outputLabel value="#{zonaAmortecimentoTarget.nome}"/>
+   				 </p:dataList>
+				</p:column>
+			</p:row>
+			
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O imóvel está inserido em terras indígenas?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.inseridoTerrasIndigenas ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.inseridoTerrasIndigenas}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Em quais Terras Indígenas?"/>
+				</p:column>
+				<p:column styleClass="detail_label">
+					<p:dataList value="#{analiseCarMB.terraIndigenaTarget}" var="terraIndigenaTarget" type="ordered">
+       					<h:outputLabel value="#{terraIndigenaTarget}"/>
+   				 </p:dataList>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O imóvel possui área de uso consolidado ?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.possuiAreaUsoConsolidada ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+
+		<p:spacer height="8" />
+
+		<p:panelGrid id="area_preservacao_permanente" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Área de Preservação Permanente</p:column>
+				</p:row>
+			</f:facet>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área total" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.preservacaoAreaTotal}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área de uso consolidado sobreposta à APP" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.preservacaoAreaUsoConsolidado}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Possui passivo de APP?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.passivoAPP ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.passivoAPP}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área total de passivo" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.passivoAPPAreaTotal}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.passivoAPP}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Todos os passivos de APP informados pelo declarante confere com os identificados na área analisada?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.conferePassivosAppInformados ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.passivoAPP and !analiseCarMB.listaVerificacoes.conferePassivosAppInformados}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Eles foram corrigidos?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.foramCorrigidos ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Foi encontrado passivo de APP não identificado pelo sistema?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.appNaoIdentificado ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.appNaoIdentificado}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Latitude do passivo de APP não identificado pelo sistema" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel
+						value="#{analiseCarMB.listaVerificacoes.appLatGrau}° #{analiseCarMB.listaVerificacoes.appLatMin}' #{analiseCarMB.listaVerificacoes.appLatSeg}''" />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.appNaoIdentificado}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Longitude do passivo de APP não identificado pelo sistema" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel
+						value="#{analiseCarMB.listaVerificacoes.appLongGrau}° #{analiseCarMB.listaVerificacoes.appLongMin}' #{analiseCarMB.listaVerificacoes.appLongSeg}''" />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+
+		<p:spacer height="8" />
+
+		<p:panelGrid id="area_reserva_legal" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Área de Reserva Legal</p:column>
+				</p:row>
+			</f:facet>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Possui área de reserva legal aprovada pelo IBAMA ou SEDAM?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaRLaprovada ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.areaRLaprovada}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Informe o número do documento" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.numeroDocumentoReservaLegal}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.areaRLaprovada}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área de reserva legal aprovada" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.qtdAreaRLAprovada}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Possui área proposta para TCRAE?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.possuiAreaPropostaTCRAE ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.possuiAreaPropostaTCRAE}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área no bioma Cerrado" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaCerrado}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.possuiAreaPropostaTCRAE}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área no bioma Mata Atlântica" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaMataAtlantica}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.possuiAreaPropostaTCRAE}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área no bioma Pantanal" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaPantanal}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.renderedAreaProposta()}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="A área proposta para reserva legal contempla 20% da área total do imóvel?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaRLcontempla ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.areaRLSobrepostaAPP > 0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="Área de Reserva Legal sobreposta a APP (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{(empty analiseCarMB.listaVerificacoes.areaRLSobrepostaAPP)? 0.0 :
+	        	analiseCarMB.convertValorDeficit(analiseCarMB.listaVerificacoes.areaRLSobrepostaAPP)}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="A área de Reserva Legal possui blocos confrontantes com APP?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.blocosConfrontantesComApp ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="A área de uso restrito sobrepõe a reserva legal?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaUsoRestritoSobrepostaRL ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.areaUsoRestritoSobrepostaRL}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Informe a área" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaConsolidadaSobrepostaRL}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="A área de RL aprovada foi computada como área de APP?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaRlFoiComputadaComoApp ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.areaRlFoiComputadaComoApp}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Informar a área de APP" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.areaRlComputadaComoApp}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="A área de reserva legal sobrepõe área úmida?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.sobrepoeAreaUmida ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Possui passivo de reserva legal?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.possuiPassivoRL ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.possuiPassivoRL}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área total de passivo" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.passivoRLAreaTotal}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.possuiPassivoRL}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Alternativas para regularização" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.rlAlternativaRegeneracao ? 'Regeneração':''}"/>
+					<h:outputLabel value=", " rendered="#{analiseCarMB.listaVerificacoes.rlAlternativaRegeneracao and analiseCarMB.listaVerificacoes.rlAlternativaRecomposicao}"/>
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.rlAlternativaRecomposicao ? 'Recomposição':''}"/>
+					<h:outputLabel value=", " rendered="#{analiseCarMB.listaVerificacoes.rlAlternativaRegeneracao and (analiseCarMB.listaVerificacoes.rlAlternativaRecomposicao or analiseCarMB.listaVerificacoes.rlAlternativaCompensacao)}"/>
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.rlAlternativaCompensacao ? 'Compensação':''}"/>
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+		
+		<p:spacer height="8"/>
+		
+		<p:panelGrid id="recuperacao_area_degradada_alterada" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Projeto de Recuperação de Área Degradada e Alterada</p:column>
+				</p:row>			
+			</f:facet>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O Imovél possui PRADA?"/>
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.possuiPrada ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O PRADA foi aprovado?"/>
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.pradaAprovado ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.pradaAprovado}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Com Pendência ou Sem Pendência?"/>
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.comPendenciaOuSem ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Deve criar Pendências?"/>
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.deveCriarPendencias ? 'Sim':'Não'}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.listaVerificacoes.deveCriarPendencias}">
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Quais Pendências?"/>
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.quaisPendencias}"/>
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+		
+		<p:panelGrid id="area_uso_restrito" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Área de Uso Restrito</p:column>
+				</p:row>
+			</f:facet>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Possui área de uso restrito?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.possuiAreaUsoRestrito ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O imóvel está inserido em área de uso restrito da planície do pantanal?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.isInseridoPantanal ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O imóvel possui área de uso restrito com inclinação de 25 a 45 graus de declividade?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.possuiInclinacao ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+
+		<p:spacer height="8" />
+
+		<p:panelGrid id="multas_tacs" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Multas e TACs</p:column>
+				</p:row>
+			</f:facet>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="O imóvel possui multas em aberto relativas a supressão irregular de APP, reserva legal ou área de uso restrito?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.possuiMultasAberto ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Existe algum Termo de Ajuste de Conduta (TAC) aprovado referente a passivo de imóvel?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.existeTAC ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+
+		<p:spacer height="8" />
+
+		<p:panelGrid id="conclusao" styleClass="panel-with-header">
+			<f:facet name="header">
+				<p:row>
+					<p:column colspan="2">Conclusão</p:column>
+				</p:row>
+			</f:facet>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Análise com vistoria?" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.analiseComVistoria ? 'Sim':'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Imagens utilizadas para análise" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.listaVerificacoes.imagensAnalise}" />
+				</p:column>
+			</p:row>
+            <p:row >
+                <p:column width="450"  styleClass="detail_label"><h:outputLabel value="Data da última verificação de Conflito de Perímetro" /></p:column>
+                <p:column styleClass="detail_label">
+                    <h:outputText  value="#{analiseCarMB.dataUltimaVerificacaoConflitoFMT}" id="dataUltimaVerificacaoConflitoFMTAprovar"/>
+                </p:column>
+            </p:row>
+
+		</p:panelGrid>
+
+		<p:spacer height="8" />
+
+		<p:outputPanel style="margin-top: 15">
+			<h:outputLabel value="Ao concluir o Processo de CAR, tramitá-lo para:" style="color:#333; font-size:11px;" />
+			<hr style="margin-bottom: 7;" />
+		</p:outputPanel>
+
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="subpanel" colspan="2">
+					<p:panelGrid id="panelEtapa">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Próxima Etapa" />
+							</p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_proximaEtapa"
+									value="#{analiseCarMB.tramitacao.etapa}"
+									converter="etapaConverter" hideNoSelectionOption="true">
+									<f:selectItem itemLabel="Selecione ..." itemValue=""
+										noSelectionOption="true" />
+									<f:selectItems
+										value="#{etapaMB.getProximaEtapas(analiseCarMB.model.tramitacaoAtual.etapa)}"
+										var="etapa" itemLabel="#{etapa.nome}" itemValue="#{etapa}" />
+									<p:ajax event="change" update="panelDados" />
+								</h:selectOneMenu>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="subpanel" colspan="2">
+					<p:panelGrid id="panelDados">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Próximo Setor" />
+							</p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_proximoSetor" value="#{analiseCarMB.tramitacao.centroInformacao}" converter="centroInformacaoConverter"
+									hideNoSelectionOption="true">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{etapaMB.getCentrosInformacaoByEtapa(analiseCarMB.tramitacao.etapa)}" var="ci" itemLabel="#{ci.nome}"
+										itemValue="#{ci}" />
+									<p:ajax event="change" update="attr_proximoResponsavel" />
+								</h:selectOneMenu>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+						<p:row rendered="#{analiseCarMB.tramitacao.etapa.tipoEncaminhamento != 'ENCAMINHAMENTO_CENTRO_INFORMACAO'}">
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Próximo Responsável" />
+							</p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_proximoResponsavel" value="#{analiseCarMB.tramitacao.tecnico}" title="Próximo técnico responsável pelo processo"
+									converter="pessoaFisicaConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{tecnicoMB.getAllByCentroInformacao(analiseCarMB.tramitacao.centroInformacao)}" var="tecnico"
+										itemLabel="#{tecnico.nome}" itemValue="#{tecnico}" />
+								</h:selectOneMenu>
+								<sgi:requiredField display="#{analiseCarMB.tramitacao.etapa.tipoEncaminhamento == 'ENCAMINHAMENTO_OBRIGATORIO'}" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="subpanel" colspan="2">
+					<p:panelGrid id="panelTexto">
+						<p:row>
+							<p:column styleClass="form_label">
+								<p:row>
+									<h:outputLabel value="Parecer da Tramitação" />
+								</p:row>
+								<br />
+								<p:row>
+									<p:column>
+										<p:panelGrid columns="2" style="width:auto;"
+											columnClasses="no-padding">
+											<p:inputTextarea id="attr_parecer"
+												value="#{analiseCarMB.tramitacao.comentario}" rows="6"
+												cols="100" maxlength="4000" />
+											<sgi:requiredField />
+										</p:panelGrid>
+									</p:column>
+								</p:row>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="false">
+				<p:column styleClass="subpanel" colspan="2">
+					<p:panelGrid id="panelExibir">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel
+									value="Deseja exibir o seu Parecer para os Partícipes do Processo?" />
+							</p:column>
+
+							<p:column>
+								<p:panelGrid columns="2" style="width:auto;"
+									columnClasses="no-padding">
+									<p:selectOneRadio id="attr_exibirParecer"
+										value="#{analiseCarMB.tramitacao.publico}"
+										styleClass="form_radio"
+										title="Identifica se o seu parecer poderá ser visto pelos Partícipes do Processo">
+										<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+										<f:selectItem itemLabel="Não" itemValue="#{false}" />
+									</p:selectOneRadio>
+									<sgi:requiredField />
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+		<p:commandButton style="width:211px; height: 59px;border-radius:10px;font-size:0.9em;float:right;" value="Concluir Análise do Car"
+			title="Concluir Análise do Car" id="btnConcluirAnalise" styleClass="botao" icon="icon-sure" action="#{analiseCarMB.concluirAnaliseDoCAR}"
+			widgetVar="btDadosGerais" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CONCLUIR_ANALISE_PROCESSO')}" />
+
+	</p:fieldset>
+
+</ui:composition>

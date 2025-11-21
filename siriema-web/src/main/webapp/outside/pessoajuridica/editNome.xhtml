@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+ 
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_ITEM_CAD_PJ',false,'UPDATE')}"/>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{pessoaAlteracaoCadastralMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Nova Alteração de Razão Social</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid id="panelNomePessoa">
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Razão Social Atual" /></p:column>
+						<p:column><h:outputLabel value="#{pessoaAlteracaoCadastralMB.pessoa.nomePessoa}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nova Razão Social" /></p:column>
+						<p:column>
+							<p:inputText value="#{pessoaAlteracaoCadastralMB.nome}"
+								size="50" maxlength="80" title="Nova Razão Social"
+								required="true" requiredMessage="Nova Razão Social - Preenchimento obrigatório." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+								
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:spacer width="4" />
+			
+			<p:fieldset id="fieldSetDocumentos" legend="Documentos Comprobatórios">
+			
+				<p:fieldset styleClass="gray-panel">
+				
+					<p:panelGrid id="selecionaTipoDocumento">
+						
+						<c:forEach items="#{pessoaAlteracaoCadastralMB.listDocumentoReferenteAPessoa}" var="doc" varStatus="status">
+						
+							<p:row>
+								<p:column style="width:55% !important; text-align:left;">
+									<p:outputLabel value="#{doc.documento.nome}"/>
+								</p:column>
+								<p:column style="width:25px !important; text-align:left;">
+									<sgi:autoFileUpload prependId="id_#{status.index}"
+										value="#{doc.arquivo}"
+										listener="#{pessoaAlteracaoCadastralMB.uploadDocumentoComprobatorio}" 
+										uploadAttribute="#{status.index}"
+										required="true"
+									/>
+								</p:column>
+							</p:row>
+							
+						</c:forEach>
+						
+					</p:panelGrid>
+					
+				</p:fieldset>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+</ui:composition>
+	

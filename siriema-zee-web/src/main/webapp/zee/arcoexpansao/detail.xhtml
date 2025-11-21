@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ARCOEXPANSAO',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{arcoExpansaoMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes do Arco de Expansão</ui:define>
+
+	<ui:define name="corpo">
+		<p:tabView id="tabviewarco" styleClass="box-panel">
+			<p:tab title="Dados Gerais">
+				<ui:include src="includes_detail/dadosgerais.xhtml" />
+			</p:tab>
+			<p:tab title="Definições Produtivas Indutoras">
+				<ui:include src="includes_detail/definicoesprodutivas.xhtml" />
+			</p:tab>
+			<p:tab title="Ações Governamentais">
+				<ui:include src="includes_detail/acoesgovernamentais.xhtml" />
+			</p:tab>
+			<p:tab title="Zonas Ecológicas Econômicas">
+				<ui:include src="includes_detail/zee.xhtml" />
+			</p:tab>
+			<p:tab title="Potenciais Corredores">
+				<ui:include src="includes_detail/potenciaiscorredores.xhtml" />
+			</p:tab>
+			<p:tab title="Municípios">
+				<ui:include src="includes_detail/municipios.xhtml" />
+			</p:tab>
+			<ui:include src="../georreferenciamento/shapefiles.xhtml">
+				<ui:param name="actionBean" value="#{arcoExpansaoMB}" />
+				<ui:param name="detail" value="#{true}" />
+			</ui:include>
+		</p:tabView>
+	</ui:define>
+			
+</ui:composition>

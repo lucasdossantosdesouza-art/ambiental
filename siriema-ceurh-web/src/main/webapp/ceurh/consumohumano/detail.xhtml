@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	<p:panelGrid>
+		<p:row>
+			<p:column styleClass="detail_label">
+				<h:outputLabel value="Tempo de Uso" />
+			</p:column>
+			<p:column>
+				<h:outputText value="#{consumoHumanoMB.model.tempoUso.valor}" />
+			</p:column>
+		</p:row>
+	
+		<p:row rendered="#{consumoHumanoMB.model.tempoUso.id == 1}">
+			<p:column styleClass="detail_label">
+				<h:outputLabel value="Período Previsto (anos)" />
+			</p:column>
+			<p:column>
+				<h:outputText value="#{consumoHumanoMB.model.periodoPrevisto}" />
+			</p:column>
+		</p:row>
+	
+		<p:row>
+			<p:column styleClass="detail_label">
+				<h:outputLabel value="Município" />
+			</p:column>
+			<p:column>
+				<h:outputText value="#{consumoHumanoMB.model.municipio.nome}" />
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="detail_label">
+				<h:outputLabel value="Reuso da Água" />
+			</p:column>
+			<p:column>
+				<h:outputText value="#{consumoHumanoMB.model.reusoAgua.valor}" />
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column colspan="2">
+				<p:dataTable value="#{consumoHumanoMB.listCollector}"
+					emptyMessage="Não há registros cadastrados." styleClass="centertable"
+					var="populacaoAtendida">
+					
+					<p:column headerText="População Atendida"
+						sortBy="#{populacaoAtendida.quantidadePessoas}">
+						<h:outputText value="#{populacaoAtendida.quantidadePessoas}" />
+					</p:column>
+				
+					<p:column headerText="Consumo (l/hab. dia)"
+						sortBy="#{populacaoAtendida.consumo}">
+						<h:outputText value="#{populacaoAtendida.consumo}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2"
+								maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+							
+					<p:column headerText="Meses do Ano"
+						sortBy="#{populacaoAtendida.mesesAno.valor}">
+						<h:outputText value="#{populacaoAtendida.mesesAno.valor}" />
+					</p:column>
+				</p:dataTable>
+			</p:column>	
+		</p:row>
+		</p:panelGrid>
+</ui:composition>

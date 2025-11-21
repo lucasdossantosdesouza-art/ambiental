@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subNotasNotificacao" language="groovy" pageWidth="533" pageHeight="842" columnWidth="533" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="6a002688-ed61-4777-b953-f4fa37905fb5">
+	<property name="ireport.zoom" value="4.0"/>
+	<property name="ireport.x" value="1030"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[1]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+     f_Nota."id" AS f_Nota_id,
+     f_Nota."prazo" AS f_Nota_prazo,
+     f_Nota."numero" AS f_Nota_numero,
+     f_Nota."descritivo" AS f_Nota_descritivo
+FROM
+     "dbo"."f_Nota" f_Nota
+WHERE
+     f_Nota."notificacaoFiscal_id" = $P{id}
+ORDER BY
+     f_Nota."numero" ASC]]>
+	</queryString>
+	<field name="f_Nota_id" class="java.lang.Integer"/>
+	<field name="f_Nota_descritivo" class="java.lang.String"/>
+	<field name="f_Nota_numero" class="java.lang.Integer"/>
+	<field name="f_Nota_prazo" class="java.lang.Integer"/>
+	<detail>
+		<band height="19">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="b42f0e79-286b-44f9-94de-f3d0d7fff2f5" x="20" y="3" width="416" height="15"/>
+				<box leftPadding="0" bottomPadding="0">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Bottom" markup="none">
+					<font size="9" isBold="false" isUnderline="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single" lineSpacingSize="1.2" firstLineIndent="1" leftIndent="2" rightIndent="20" spacingBefore="1" spacingAfter="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{f_Nota_descritivo}]]></textFieldExpression>
+			</textField>
+			<textField pattern="00" isBlankWhenNull="true">
+				<reportElement uuid="28a05947-b9d5-4d94-b2af-de4be9ea5912" x="0" y="2" width="19" height="16"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="8" isBold="false" isUnderline="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{f_Nota_numero}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="bfdd1e6f-729f-46a1-aa72-a8700fa8a9c7" positionType="FixRelativeToBottom" x="439" y="3" width="94" height="15"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Bottom">
+					<font pdfFontName="Helvetica-Bold"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Prazo(dias): "+$F{f_Nota_prazo}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

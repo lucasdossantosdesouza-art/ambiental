@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_TERMOAPREENSAOPARALISACAO',false,'VIEW')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <sgi:saveBar bean="#{termoApreensaoParalisacaoMB}" showSave="false"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Detalhes do Termo de Fiscalização</ui:define>
+
+    <ui:define name="corpo">
+        <p:panel styleClass="box-panel">
+
+            <p:fieldset>
+                <p:panelGrid>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Tipo de Termo"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.tipoTermo.valor}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Numero do Termo"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.numero}" styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Número de Série"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.numeroSerie}"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Data/Hora de Emissão"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.dataHoraEmissao}">
+                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Pessoa Autuada"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomeCompleto}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.responsavel != null and termoApreensaoParalisacaoMB.model.responsavel.nomeCompleto != null}">
+                        <p:column styleClass="detail_label"><h:outputLabel value="Responsável"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.responsavel.nomeCompleto}"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Laudo de Constatação"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.laudoConstatacao.numero}"
+                                          styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+
+
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Auto de Infração"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.autoInfracao.numero}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Termo de Apreensão"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.termoApreensaoParalisacaoPai.numero}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                        <p:column styleClass="detail_label"><h:outputLabel value="Atividade"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.atividadePrincipal}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                        <p:column styleClass="detail_label"><h:outputLabel value="Atividade Paralisada"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.atividadeParalisada}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'APREENSAO'}"><h:outputLabel
+                                value="Local de Apreensão"/></p:column>
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}"><h:outputLabel
+                                value="Local de Paralisação"/></p:column>
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO'}"><h:outputLabel
+                                value="Local da Doação"/></p:column>
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO'}"><h:outputLabel
+                                value="Local do Depósito"/></p:column>
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'SOLTURA'}"><h:outputLabel
+                                value="Local da Soltura"/></p:column>
+
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.local}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label" ><h:outputLabel value="Latitude" /></p:column>
+                        <p:column>
+                            <h:outputText rendered="#{termoApreensaoParalisacaoMB.model.latitude != null}" value="#{termoApreensaoParalisacaoMB.model.latitude}" />
+                            <h:outputText rendered="#{termoApreensaoParalisacaoMB.model.latitude == null}" value="-" />
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label" ><h:outputLabel value="Longitude" /></p:column>
+                        <p:column>
+                            <h:outputText rendered="#{termoApreensaoParalisacaoMB.model.longitude != null}" value="#{termoApreensaoParalisacaoMB.model.longitude}" />
+                            <h:outputText rendered="#{termoApreensaoParalisacaoMB.model.longitude == null}" value="-" />
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label" ><h:outputLabel value="Projeção" /></p:column>
+                        <p:column>
+                            <h:outputText rendered="#{termoApreensaoParalisacaoMB.model.projecao != null}" value="#{termoApreensaoParalisacaoMB.model.projecao.nome}" />
+                            <h:outputText rendered="#{termoApreensaoParalisacaoMB.model.projecao == null}" value="-" />
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'APREENSAO'}">
+                            <h:outputLabel value="Município da Apreensão"/></p:column>
+
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                            <h:outputLabel value="Município da Paralisação"/></p:column>
+
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO'}">
+                            <h:outputLabel value="Município da Doação"/></p:column>
+
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO'}">
+                            <h:outputLabel value="Município da Depósito"/></p:column>
+
+                        <p:column styleClass="detail_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'SOLTURA'}">
+                            <h:outputLabel value="Município da Soltura"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.municipioApreensao.nomeCompleto}"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Nome Contato"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.nomeContato}"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Telefone Contato"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.telefoneContato}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo != 'PARALISACAO'
+					and termoApreensaoParalisacaoMB.model.tipoTermo != 'SOLTURA'}">
+                        <p:column styleClass="detail_label"><h:outputLabel
+                                value="Valor Atribuído aos Bens Apreendidos"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.valorAtribuido}">
+                                <f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Primeira Testemunha"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.cpfPrimeiraTestemunha}"/>
+                            <h:outputText value=" - "/>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.primeiraTestemunha}"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Segunda Testemunha"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.cpfSegundaTestemunha}"/>
+                            <h:outputText value=" - "/>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.segundaTestemunha}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.dataDeDisponibilizacaoPorEmail != null}">
+                        <p:column styleClass="detail_label"><h:outputLabel value="Data de Envio por Email"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.dataDeDisponibilizacaoPorEmail}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            <h:panelGroup rendered="#{termoApreensaoParalisacaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada != null}">
+                                <h:outputText
+                                        rendered="#{termoApreensaoParalisacaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.email != null}"
+                                        value=" - #{termoApreensaoParalisacaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.email} "/>
+                                <h:outputText
+                                        rendered="#{termoApreensaoParalisacaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo != null and
+                                            termoApreensaoParalisacaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo.email != null}"
+                                        value=" - #{termoApreensaoParalisacaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo.email}"/>
+                            </h:panelGroup>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Origem"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.codigo != null ? 'Aplicativo de Fiscalização Móvel' : 'Siriema' }"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.termosTecnicos != null
+                            and !termoApreensaoParalisacaoMB.model.termosTecnicos.isEmpty() }">
+                        <p:column styleClass="detail_label">
+                            <h:outputLabel value="Técnicos Responsáveis" />
+                        </p:column>
+                        <p:column>
+                            <p:dataList id="dataList"
+                                        value="#{termoApreensaoParalisacaoMB.model.termosTecnicos}" var="termosTecnicos"
+                                        styleClass="scroll left"
+                                        emptyMessage="Nenhum registro encontrado.">
+
+                                <p:column headerText="Técnicos">
+                                    <h:outputText value="#{termosTecnicos.tecnico.nome != null ? termosTecnicos.tecnico.nome : '-'}" />
+                                </p:column>
+                            </p:dataList>
+                        </p:column>
+                    </p:row>
+
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset legend="Da Apreensão" rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'APREENSAO'
+			or termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO' or termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO'}">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column colspan="1">
+                            <p:dataTable id="datatableBensApreendidos" widgetVar="datatableWidget"
+                                         value="#{termoApreensaoParalisacaoMB.allBemApreendidoByTermo}"
+                                         var="bemApreendido" styleClass="scroll left" rowKey="#{bemApreendido.id}">
+
+                                <p:column headerText="Número" styleClass="center" width="40px">
+                                    <h:outputText value="#{bemApreendido.id}"/>
+                                </p:column>
+                                <p:column headerText="Tipo do Bem" styleClass="center">
+                                    <h:outputText value="#{bemApreendido.tipoBemApreendido.valor}"/>
+                                </p:column>
+                                <p:column headerText="Situação" styleClass="center">
+                                    <h:outputText value="#{bemApreendido.situacao}">
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="Descrição" styleClass="center">
+                                    <h:outputText value="#{bemApreendido.descricao}">
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="Quantidade" styleClass="center">
+                                    <h:outputText value="#{bemApreendido.quantidade}">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="Unidade" styleClass="center">
+                                    <h:outputText value="#{bemApreendido.unidade.nome}">
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="Valor da Avaliação">
+                                    <h:outputText value="#{bemApreendido.valorAvaliacao}">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="Visualizar">
+                                    <p:commandButton type="button" icon="pos-11-8" title="Detalhes do Bem Apreendido."
+                                                     onclick="doPopup('/fide/bemapreendido/simpleDetail.xhtml?id=#{bemApreendido.id}',800,600,1)"/>
+                                </p:column>
+
+                            </p:dataTable>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+            <p:fieldset legend="Da Paralisação"
+                        rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                <p:panelGrid>
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel
+                                        value="Natureza da Paralisação"/></p:column>
+                                <p:column>
+                                    <h:outputText
+                                            value="#{termoApreensaoParalisacaoMB.model.naturezaParalisacao.valor}"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel
+                                        value="Justificativa da paralisação"/></p:column>
+                                <p:column>
+                                    <h:outputText value="#{termoApreensaoParalisacaoMB.model.justificativa}"/>
+                                </p:column>
+                            </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset legend="Da Soltura" rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'SOLTURA'}">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column colspan="1">
+                            <p:dataTable id="datatableAnimalSoltura" widgetVar="datatableAWidget"
+                                         value="#{termoApreensaoParalisacaoMB.model.animaisSoltura}"
+                                         var="animalSoltura" styleClass="scroll left" rowKey="#{animalSoltura.id}">
+
+                                <p:column headerText="Número" styleClass="center" width="40px">
+                                    <h:outputText value="#{animalSoltura.id}"/>
+                                </p:column>
+
+                                <p:column headerText="Descrição">
+                                    <h:outputText value="#{animalSoltura.descricao}">
+                                    </h:outputText>
+                                </p:column>
+
+                            </p:dataTable>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+
+        </p:panel>
+    </ui:define>
+
+</ui:composition>
+	

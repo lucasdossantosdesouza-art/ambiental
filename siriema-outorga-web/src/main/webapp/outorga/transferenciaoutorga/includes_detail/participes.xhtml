@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		
+		<p:outputPanel id="panelParticipes" style="width:100%;float:left;margin-top:10px;">
+			<p:dataTable var="participe" value="#{bean.listParticipantes}"
+				emptyMessage="Nenhum documento adicionado.">  
+				
+				<p:column headerText="CPF/CNPJ" style="text-align:center;">
+					<h:outputText value="#{participe.pessoa.numeroIdentificacao}" />
+				</p:column>
+				
+				<p:column headerText="Nome/Razão Social">
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'FISICA' and processoTransferenciaOutorgaMB.podeAnexarDocParticipeByPessoa(participe.pessoa)}" style="border: none;">
+						<a onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Detalhes do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'JURIDICA' and processoTransferenciaOutorgaMB.podeAnexarDocParticipeByPessoa(participe.pessoa)}" style="border: none;">
+						<a onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Detalhes do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+					
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'TECNICO' and processoTransferenciaOutorgaMB.podeAnexarDocParticipeByPessoa(participe.pessoa)}" style="border: none;">
+						<a onclick="doPopup('/main/tecnico/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Detalhes do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+
+					<p:panel rendered="#{not processoTransferenciaOutorgaMB.podeAnexarDocParticipeByPessoa(participe.pessoa)}" style="border: none;">
+						<p:outputLabel value="#{participe.pessoa.nomePessoa}"/>
+					</p:panel>
+
+				</p:column>
+
+				<p:column headerText="Papel">
+					<h:outputText value="#{participe.papel.nome} #{processoTransferenciaOutorgaMB.isRequerente(participe.papel.nome) ? ' ANTERIOR' : ''}"/>
+				</p:column>			
+			</p:dataTable>
+		</p:outputPanel>
+	
+	</p:fieldset>
+		
+</ui:composition>

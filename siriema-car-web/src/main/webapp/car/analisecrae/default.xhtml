@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_CRAE',false,'VIEW')}"/>
+    </ui:define>
+
+    <ui:define name="pageHead">
+        <style>
+            .selecaoVisao button span.ui-button-text {
+                color:#38667f;
+            }
+        </style>
+        <script type="text/javascript" src="#{request.contextPath}/resources/js/processoadministrativo.js"/>
+        <script type="text/javascript" src="#{request.contextPath}/resources/js/car.js"/>
+        <link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/processoadministrativo.css" />
+        <link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbarAnaliseCar">
+            <p:toolbarGroup align="left" rendered="#{analiseCarMB.visaoAtual == analiseCarMB.documentacaoTCRAE}">
+                <ui:include src="menu/opcoes.xhtml"/>
+                <ui:include src="menu/opcoesdocumentacaotcrae.xhtml"/>
+            </p:toolbarGroup>
+            <p:toolbarGroup align="left" rendered="#{analiseCarMB.visaoAtual == analiseCarMB.tcrae}">
+                <ui:include src="menu/opcoes.xhtml"/>
+                <ui:include src="menu/opcoestcrae.xhtml"/>
+            </p:toolbarGroup>
+            <p:toolbarGroup align="left" rendered="#{analiseCarMB.visaoAtual == analiseCarMB.transferencia}">
+                <ui:include src="menu/opcoes.xhtml"/>
+                <ui:include src="menu/opcoestransferencia.xhtml"/>
+            </p:toolbarGroup>
+            <p:toolbarGroup align="right" rendered="#{analiseCarMB.visaoAtual == analiseCarMB.documentacaoTCRAE}">
+                <p:commandButton value="Atualizar" icon="icon-atualizar" type="push"
+                                 widgetVar="atualizar" onclick="disableButton(atualizar)" oncomplete="enableButton(atualizar)" update="datatableAnaliseCar"/>
+            </p:toolbarGroup>
+                <p:defaultCommand target="commandButtonLocalizarDocumentacaoTCRAE"/>
+            </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">
+        <p:outputLabel id="tituloLabel">#{analiseCarMB.tituloDefaultCRAE}</p:outputLabel>
+    </ui:define>
+
+    <ui:define name="corpo">
+        <p:outputPanel id="corpoPanel">
+            <p:outputPanel rendered="#{analiseCarMB.visaoAtual == analiseCarMB.documentacaoTCRAE}">
+                <ui:include src="includes/defaultdocumentacaotcrae.xhtml"/>
+            </p:outputPanel>
+            <p:outputPanel rendered="#{analiseCarMB.visaoAtual == analiseCarMB.tcrae}">
+                <ui:include src="includes/localizartcrae.xhtml"/>
+            </p:outputPanel>
+            <p:outputPanel rendered="#{analiseCarMB.visaoAtual == analiseCarMB.transferencia}">
+                <ui:include src="includes/localizartransferencia.xhtml"/>
+            </p:outputPanel>
+        </p:outputPanel>
+    </ui:define>
+</ui:composition>

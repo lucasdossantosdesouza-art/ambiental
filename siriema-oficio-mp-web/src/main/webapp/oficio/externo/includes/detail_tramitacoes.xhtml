@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<script language="javascript">
+      $(function(){
+		$("a.testelink .ui-icon").click(function() {
+			$(this).toggleClass("ui-icon-plusthick ui-icon-minusthick");
+		});
+      });
+	</script>
+	<h:panelGroup styleClass="warnbox" layout="block" rendered="#{empty detalhesAnaliseMB.detalhesWrapper.dadosTramitacoesWrapper}">
+		Nenhum registro encontrado.
+	</h:panelGroup>
+
+	<ui:repeat value="#{detalhesAnaliseMB.detalhesWrapper.dadosTramitacoesWrapper}" var="tramitacao" varStatus="repeat">
+		<p:fieldset rendered="#{(tramitacao.tramitacaoAntecessora == null) and (tramitacao.tipoTramitacao == 'NORMAL')}" styleClass="gray-panel"
+					style="padding: 0 12;">
+			<p:panelGrid>
+				<p:row>
+					<p:column style="width:5%">
+						<h:graphicImage value="/resources/img/encaminhado.png" width="48" height="48" />
+					</p:column>
+					<p:column style="width:90%">
+						<h:outputText value="Tramitado para "/>
+						<p:outputLabel value="#{tramitacao.siglaSetor}" />
+						<h:outputText value=" em "/>
+						<p:outputLabel value="#{tramitacao.dataCriacao}">
+							<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+						</p:outputLabel>
+						<h:outputText value=" para a Etapa "/>
+						<p:outputLabel value="#{tramitacao.nomeEtapa}." />
+					</p:column>
+
+					<p:column rendered="#{tramitacao.comentario != null}">
+						<h:outputLink id="panel1#{repeat.index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="javascript:void();"
+									  onclick="PF('panelVar#{repeat.index}').toggle();">
+							<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+						</h:outputLink>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<ui:include src="panel_tramitacao.xhtml">
+				<ui:param name="tramitacao" value="#{tramitacao}"/>
+				<ui:param name="index" value="#{repeat.index}"/>
+			</ui:include>
+		</p:fieldset>
+
+		<p:fieldset rendered="#{(tramitacao.tramitacaoAntecessora != null) and (tramitacao.tipoTramitacao == 'NORMAL')}" styleClass="gray-panel"
+					style="padding: 0 12;">
+			<p:panelGrid>
+				<p:row>
+					<p:column style="width:5%">
+						<h:graphicImage value="/resources/img/encaminhado.png" width="48" height="48" />
+					</p:column>
+					<p:column style="width:90%">
+						<p:outputLabel value="#{tramitacao.tramitacaoAntecessora.nomeTecnico} [#{tramitacao.tramitacaoAntecessora.siglaSetor}]" />
+						<h:outputText value=" tramitou para "/>
+						<p:outputLabel value="#{tramitacao.nomeTecnico} [#{tramitacao.siglaSetor}]" />
+					</p:column>
+
+					<p:column rendered="#{tramitacao.comentario != null}">
+						<h:outputLink id="panel2#{repeat.index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="javascript:void();"
+									  onclick="PF('panelVar#{repeat.index}').toggle();">
+							<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+						</h:outputLink>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<ui:include src="panel_tramitacao.xhtml">
+				<ui:param name="tramitacao" value="#{tramitacao}"/>
+				<ui:param name="index" value="#{repeat.index}"/>
+			</ui:include>
+		</p:fieldset>
+
+		<p:fieldset rendered="#{tramitacao.tipoTramitacao == 'RETENCAO'}" styleClass="gray-panel"
+					style="padding: 0 12;">
+			<p:panelGrid>
+				<p:row>
+					<p:column style="width:5%">
+						<h:graphicImage value="/resources/img/reter.png" width="48" height="48" />
+					</p:column>
+					<p:column style="width:90%">
+						<h:outputText value="Retido por "/>
+						<p:outputLabel value="#{tramitacao.nomeTecnico} [#{tramitacao.siglaSetor}]" />
+						<h:outputText value=" em "/>
+						<p:outputLabel value="#{tramitacao.dataCriacao}">
+							<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+						</p:outputLabel>
+						<h:outputText value="."/>
+					</p:column>
+
+					<p:column rendered="#{tramitacao.comentario != null}">
+						<h:outputLink id="panel3#{repeat.index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="javascript:void();"
+									  onclick="PF('panelVar#{repeat.index}').toggle();">
+							<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+						</h:outputLink>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<ui:include src="panel_tramitacao.xhtml">
+				<ui:param name="tramitacao" value="#{tramitacao}"/>
+				<ui:param name="index" value="#{repeat.index}"/>
+			</ui:include>
+		</p:fieldset>
+
+		<p:fieldset rendered="#{tramitacao.tipoTramitacao== 'ASSUMIDO'}" styleClass="gray-panel"
+					style="padding: 0 12;">
+			<p:panelGrid>
+				<p:row>
+					<p:column style="width:5%">
+						<h:graphicImage value="/resources/img/assumir.png" width="48" height="48" />
+					</p:column>
+					<p:column style="width:90%">
+						<h:outputText value="Assumido por "/>
+						<p:outputLabel value="#{tramitacao.nomeTecnico} [#{tramitacao.siglaSetor}]" />
+						<h:outputText value=" em "/>
+						<p:outputLabel value="#{tramitacao.dataCriacao}">
+							<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+						</p:outputLabel>
+						<h:outputText value="."/>
+					</p:column>
+
+					<p:column rendered="#{tramitacao.comentario != null}">
+						<h:outputLink id="panel4#{repeat.index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="javascript:void();"
+									  onclick="PF('panelVar#{repeat.index}').toggle();">
+							<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+						</h:outputLink>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<ui:include src="panel_tramitacao.xhtml">
+				<ui:param name="tramitacao" value="#{tramitacao}"/>
+				<ui:param name="index" value="#{repeat.index}"/>
+			</ui:include>
+		</p:fieldset>
+	</ui:repeat>
+
+	<p:fieldset rendered="#{(detalhesAnaliseMB.detalhesWrapper.formalizacaoWrapper.dataFormacao != null)
+							and (detalhesAnaliseMB.detalhesWrapper.formalizacaoWrapper.nomeResponsavelFormacao != null)}" styleClass="gray-panel"
+				style="padding: 0 12;">
+		<p:panelGrid>
+			<p:row>
+				<p:column style="width:5%">
+					<h:graphicImage value="/resources/img/formalizar.png" width="48" height="48" />
+				</p:column>
+				<p:column style="width:90%">
+					<h:outputText value="Processo formalizado por "/>
+					<p:outputLabel value="#{detalhesAnaliseMB.detalhesWrapper.formalizacaoWrapper.nomeResponsavelFormacao }
+											[#{detalhesAnaliseMB.detalhesWrapper.formalizacaoWrapper.siglaSetorFormacao}]" />
+					<h:outputText value=" em "/>
+					<p:outputLabel value="#{detalhesAnaliseMB.detalhesWrapper.formalizacaoWrapper.dataFormacao}">
+						<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+					</p:outputLabel>
+					<h:outputText value="."/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>

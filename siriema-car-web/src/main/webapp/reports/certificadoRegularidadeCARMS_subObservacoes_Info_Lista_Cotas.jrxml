@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoRegularidadeCARMS_subObservacoes_Info_Lista_Doacao" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="daa6d2f5-2eb8-4b29-abb5-0d84ad08d9aa">
+	<property name="ireport.zoom" value="2.143588810000009"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT pa.numero AS numeroCAR, al.quantidadeCotas
+	FROM f_AlternativaCompensacaoCar al
+		INNER JOIN f_CAR car
+			ON car.id = al.carCompensacao_id
+		INNER JOIN f_ProcessoAdministrativo pa
+			ON pa.id = car.id
+		WHERE cAR_id = $P{id}
+			AND tipoAlternativaCompensacaoCar_id = 0;]]>
+	</queryString>
+	<field name="numeroCAR" class="java.lang.String"/>
+	<field name="quantidadeCotas" class="java.lang.Double"/>
+	<detail>
+		<band height="13" splitType="Stretch">
+			<textField>
+				<reportElement uuid="5ff029dd-bc24-4208-84d2-5e81cf144787" x="0" y="0" width="553" height="13"/>
+				<box>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph leftIndent="40"/>
+				</textElement>
+				<textFieldExpression><![CDATA["- "+$F{numeroCAR}+", total de "+$F{quantidadeCotas}+" cotas."]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

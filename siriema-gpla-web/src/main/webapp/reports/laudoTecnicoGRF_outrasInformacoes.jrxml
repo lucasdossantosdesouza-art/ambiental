@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laudoTecnicoGRF_outrasInformacoes" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="fa99a490-c68d-40af-84a5-ce2857b6fdf6">
+	<property name="ireport.zoom" value="1.4641000000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idLaudo" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT l.observacoes, p.numeroIdentificacao, p.nomePessoa, l.art,
+       (select top(1) relatorioFotograficoTecnico from f_RelatorioFotografico where laudo_id = $P{idLaudo} and relatorioFotograficoTecnico=1) as relatorio_fotografico,
+       (select top(1) vistoriaImovel from f_RelatorioFotografico where laudo_id = $P{idLaudo} and vistoriaImovel = 1) as vistoria_imovel
+    FROM f_LaudoTecnicoGRF l
+    left join f_pessoa p on l.tecnico_principal = p.pkpessoa
+    where l.id = $P{idLaudo}]]>
+	</queryString>
+	<field name="observacoes" class="java.lang.String"/>
+	<field name="numeroIdentificacao" class="java.lang.String"/>
+	<field name="nomePessoa" class="java.lang.String"/>
+	<field name="art" class="java.lang.String"/>
+	<field name="relatorio_fotografico" class="java.lang.Short"/>
+	<field name="vistoria_imovel" class="java.lang.Short"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="232" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" mode="Opaque" x="0" y="0" width="555" height="24" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[OUTRAS INFORMAÇÕES]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="24" width="255" height="103" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[4.1 Observações ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="127" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[4.2 Responsável Técnico: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="147" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[4.3 Número ART:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="167" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[4.4 Houve necessidade de realizar vistoria?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="187" width="334" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[4.5 Relatório Fotográfico apresentado pelo Responsável Técnico?]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" stretchType="RelativeToTallestObject" x="254" y="24" width="301" height="103"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{observacoes} != null ? $F{observacoes}: "--"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" stretchType="RelativeToTallestObject" x="255" y="127" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomePessoa} != null ? $F{numeroIdentificacao}+"-"+$F{nomePessoa}: "--"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" stretchType="RelativeToTallestObject" x="255" y="147" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{art} != null ? $F{art}: "--"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" stretchType="RelativeToTallestObject" x="255" y="167" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{vistoria_imovel} == 1 ? 'Sim' : 'Não']]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" stretchType="RelativeToTallestObject" x="334" y="187" width="221" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{relatorio_fotografico} == 1 ? 'Sim' : 'Não']]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" mode="Opaque" x="0" y="207" width="555" height="24" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Observação: As Imagens de Satélite e Macrozoneamento e o Relatório Fotográfico, caso tenha sido apresentado, encontram-se em anexo a este parecer técnico.]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

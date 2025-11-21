@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="analiseListaVerificacaoCARMS_subDocumentos" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="9d63ced1-2bc4-47c5-8f8e-51627a924584">
+	<property name="ireport.zoom" value="1.3310000000000015"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+	lista.denominacao AS lv_denominacao,
+	lista.matricula AS lv_matricula,
+	lista.numeroMatriculaCertificacao AS lv_numeroCertificado,
+	lista.numeroTituloCota AS lv_numeroTituloCotaRL,
+	periodoRL.valor AS lv_periodoRL,
+
+	(CASE lista.isdenominacao
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_matriculaCoincide,
+
+	(CASE lista.certificadoIncra
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+           END)  AS lv_certificadoIncra,
+
+	(CASE lista.tituloCotaRL
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_tituloCotaRL
+
+FROM dbo.f_ListaVerificacoes AS lista
+INNER JOIN dbo.f_PeriodoReservaLegal AS periodoRL ON lista.periodoRL = periodoRL.id
+WHERE car_id = $P{id}]]>
+	</queryString>
+	<field name="lv_denominacao" class="java.lang.String"/>
+	<field name="lv_matricula" class="java.lang.String"/>
+	<field name="lv_numeroCertificado" class="java.lang.String"/>
+	<field name="lv_numeroTituloCotaRL" class="java.lang.String"/>
+	<field name="lv_periodoRL" class="java.lang.String"/>
+	<field name="lv_matriculaCoincide" class="java.lang.String"/>
+	<field name="lv_certificadoIncra" class="java.lang.String"/>
+	<field name="lv_tituloCotaRL" class="java.lang.String"/>
+	<detail>
+		<band height="162" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="801d55c3-4b52-4a4b-9913-e2dee0886aba" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="0" width="554" height="18" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#999999"/>
+					<topPen lineWidth="0.5" lineColor="#999999"/>
+					<leftPen lineWidth="0.5" lineColor="#999999"/>
+					<bottomPen lineWidth="0.5" lineColor="#999999"/>
+					<rightPen lineWidth="0.5" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[DOCUMENTOS]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="74e525c5-bffd-4dac-ba4f-a82917541479" x="339" y="18" width="216" height="18"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_matriculaCoincide}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="2dd8a161-720e-4008-966b-e133393f78df" x="1" y="18" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Denominação constante na matricula coincide com a informada?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d7822887-0fea-41f3-a859-a0819dd11708" x="1" y="36" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Denominação ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2173a577-1857-4e80-af4e-d3e2bf4c0848" x="1" y="54" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Matricula(s) / Documento(s) de posse]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="10b76a2a-c791-4df8-8a83-e3d31f5f4a02" x="1" y="72" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Imóvel é certificado pelo INCRA?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0cef16e4-18bf-40dc-ba16-f016e2d28dfa" positionType="Float" x="1" y="108" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Imóvel possui Titulo de Cota de Reserva Legal aprovado?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e744eea9-3b88-4bc2-b774-e7374e844f65" stretchType="RelativeToTallestObject" x="1" y="144" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[A Reserva Legal do Imóvel está submetida à legislação de qual período?]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="9ae038af-bf57-4bef-a802-9f6a0e4b162b" x="339" y="36" width="216" height="18"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_denominacao}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="87d9f59f-4819-48cf-8f72-00600fba00d3" x="339" y="54" width="216" height="18"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_matricula}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d3d9cc3d-52a4-4d49-b90b-e5f76e211af7" x="339" y="72" width="216" height="18"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_certificadoIncra}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f48895a8-ee70-41ca-a809-b0755fdfe463" positionType="Float" x="339" y="108" width="216" height="18"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_tituloCotaRL}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="79c0ce28-6870-4775-94cc-7d2af300b32c" x="339" y="126" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_tituloCotaRL} == "Sim"
+    ? $F{lv_numeroTituloCotaRL}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="41f72356-557c-4da4-a12f-3b17f07c498a" x="1" y="126" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_tituloCotaRL} == "Sim"
+    ? "Número do Título da Cota"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="3d02f528-28eb-451e-80b8-af8c9f542adc" x="339" y="144" width="216" height="18" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="2" leftPadding="3" bottomPadding="2" rightPadding="10">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph lineSpacing="Proportional" leftIndent="8" spacingBefore="2" spacingAfter="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_periodoRL}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5c378178-e22a-4d43-8bd2-7622a6b9653b" positionType="Float" x="1" y="90" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_certificadoIncra} == "Sim"
+    ? "Número da matrícula de Certificação"
+    : null)]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ea5977b4-5b6a-47d9-8469-689606b43431" positionType="Float" x="339" y="90" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_certificadoIncra} == "Sim"
+    ? $F{lv_numeroCertificado}
+    : null)]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

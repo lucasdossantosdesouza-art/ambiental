@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Tipos de Processo de Outorga">
+		<h:panelGroup layout="block" styleClass="infobox">
+			Selecione abaixo os Documentos necessários para o Tipo Processo de Outorga:
+		</h:panelGroup>
+		
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="panelDocumentoTipoProcesso">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Documento"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_documento" value="#{tipoProcessoOutorgaMB.tipoProcessoOutorgaDocumento.documento}" title="Documento" 
+							hideNoSelectionOption="true" converter="documentoConverter" style="width: 400px;">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{documentoMB.listOrderedBy('nome')}" var="documento" itemLabel="#{documento.nome}" itemValue="#{documento}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column />
+					<p:column style="vertical-align: center;">
+						<p:panelGrid>
+							<p:row >
+								<p:column style="vertical-align: center;width: 10px;">
+									<p:selectBooleanCheckbox value="#{tipoProcessoOutorgaMB.tipoProcessoOutorgaDocumento.obrigatorio}" />
+								</p:column>
+								<p:column style="vertical-align: center;">
+									<h:outputLabel value=" Documento é obrigatório?" style="margin-right: 3px"/>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarDocumentoTipoProcesso" widgetVar="btnDocumentoTipoProcesso"
+							actionListener="#{tipoProcessoOutorgaMB.addDocumentoTipoProcesso}" styleClass="button_detail" 
+							process=":principal:tabView:panelDocumentoTipoProcesso" 
+							update=":principal:tabView:panelDocumentoTipoProcesso, :principal:tabView:dataTableDocumentoTipoProcesso"/>	
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:spacer height="5px"/>
+		
+		<p:outputPanel id="dataTableDocumentoTipoProcesso">
+			<p:dataTable value="#{tipoProcessoOutorgaMB.listTipoProcessoOutorgaDocumento}" var="documentoTipoProcesso" 
+				styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+	     				
+				<p:column headerText="Documentos" >
+					<h:outputText value="#{documentoTipoProcesso.documento.nome}" />
+				</p:column>
+	     		
+				<p:column headerText="Obrigatório" >
+					<h:outputText value="#{documentoTipoProcesso.obrigatorio ? 'Sim' : 'Não'}"/>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="remover" immediate="true" update=":principal:tabView:dataTableDocumentoTipoProcesso"
+							 actionListener="#{tipoProcessoOutorgaMB.deleteDocumentoTipoProcesso(documentoTipoProcesso)}"/>
+					</p:column>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+	
+	<p:spacer height="5px" />
+	
+	<p:fieldset legend="Ponto de Interferência" id="fieldsetDocumentoPonto">
+		<h:panelGroup layout="block" styleClass="infobox">
+			Selecione abaixo os Documentos de Tipo de Ponto de Interferência necessários para o Tipo de Processo de Outorga: 
+		</h:panelGroup>
+		
+		<p:fieldset id="panelDocumento" styleClass="gray-panel">
+			<p:fieldset style="border:1px solid #B9B9B9;">
+				<p:panelGrid id="panelOutorgaPontoDocumento">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Ponto de Interferência"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoPontoInterferenciaDocumento" value="#{tipoProcessoOutorgaMB.tipoPontoInterferenciaOutorgaPontoDocumento}" 
+								title="TipoPontoInterferencia" converter="tipoPontoInterferenciaConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{tipoProcessoOutorgaMB.listConfiguracaoOutorgaPontos}" var="configuracaoOutorgaPonto" 
+										itemLabel="#{configuracaoOutorgaPonto.tipoPontoInterferencia.valor}" 
+										itemValue="#{configuracaoOutorgaPonto.tipoPontoInterferencia}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+						
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2" style="padding:0;">
+							<p:panelGrid id="panelDocumentoPontoInterferencia" style="background-color:#E1E1E1;" >
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Documento"/></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_documentoPonto" value="#{tipoProcessoOutorgaMB.outorgaPontoDocumento.documento}" title="Documento" 
+											hideNoSelectionOption="true" converter="documentoConverter" style="width: 400px;">
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{documentoMB.listOrderedBy('nome')}" var="documento" itemLabel="#{documento.nome}" itemValue="#{documento}"/>
+										</h:selectOneMenu><sgi:requiredField/>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column />
+									<p:column style="vertical-align: center;">
+										<p:panelGrid id="panelObrigatorioPonto">
+											<p:row >
+												<p:column style="vertical-align: center;width: 10px;">
+													<p:selectBooleanCheckbox value="#{tipoProcessoOutorgaMB.outorgaPontoDocumento.obrigatorio}" />
+												</p:column>
+												<p:column style="vertical-align: center;width: 200px;">
+													<h:outputLabel value=" Documento é obrigatório?" style="margin-right: 3px"/>
+												</p:column>
+												<p:column>
+													<p:commandButton value="Adicionar" id="adicionarDocumentoPontoInterferencia"
+														actionListener="#{tipoProcessoOutorgaMB.addDocumentoPontoInterferencia}" style="font-size:0.9em;" 
+														process=":principal:tabView:panelOutorgaPontoDocumento"
+														update=":principal:tabView:panelOutorgaPontoDocumento, :principal:tabView:dataTableDocumentoPontoInterferencia"/>
+												</p:column>
+											</p:row>
+										</p:panelGrid>
+									</p:column>
+								</p:row>	
+							</p:panelGrid>
+							
+							<p:outputPanel id="dataTableDocumentoPontoInterferencia">
+								<p:dataTable value="#{tipoProcessoOutorgaMB.listOutorgaPontoDocumento}" var="outorgaPontoDocumento" 
+								styleClass="scroll left" style="background-color:#E1E1E1;padding:0 4px;" emptyMessage="Nenhum registro adicionado.">
+									<p:column headerText="Documentos">
+										<h:outputText value="#{outorgaPontoDocumento.documento.nome}" />
+									</p:column>
+									
+									<p:column headerText="Obrigatório" >
+										<h:outputText value="#{outorgaPontoDocumento.obrigatorio ? 'Sim' : 'Não'}"/>
+									</p:column>
+									
+									<p:column headerText="Opções" styleClass="center" style="width:90px;">
+										<p:column styleClass="remover">
+											<p:commandButton icon="pos-6-9" title="remover" 
+												update=":principal:tabView:dataTableDocumentoPontoInterferencia, :principal:tabView:panelOutorgaPontoDocumento"
+												immediate="true" actionListener="#{tipoProcessoOutorgaMB.deleteDocumentoPontoInterferencia(outorgaPontoDocumento)}"/>
+										</p:column>
+									</p:column>	
+								</p:dataTable>
+								
+								<hr class="separator" style="margin:0;"/>
+		
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:outputPanel id="panelBotoes" style="font-size:0.9em;float:right;margin:8px 4px 8px;">
+				<p:commandButton value="Cancelar" rendered="#{tipoProcessoOutorgaMB.atualizarOutorgaPontoDocumento}"
+					styleClass="button_detail" style="font-size:inherit;"
+					title="Cancela a Edição." process="@this" immediate="true" actionListener="#{tipoProcessoOutorgaMB.resetDocumentoConfiguracaoOutorgaPonto}" 
+					update=":principal:tabView:panelDocumento :principal:tabView:panelBotoes"/>
+				
+				<p:spacer width="8" />
+				
+				<p:commandButton value="#{tipoProcessoOutorgaMB.atualizarOutorgaPontoDocumento ? 'Atualizar' : 'Adicionar'}" id="adicionarDocumentoConfiguracaoOutorgaPonto" widgetVar="btnDocumentoConfiguracaoOutorgaPonto"
+								actionListener="#{tipoProcessoOutorgaMB.addDocumentoConfiguracaoOutorgaPonto}" styleClass="button_detail" style="font-size:inherit;"
+								process="@this, :principal:tabView:panelOutorgaPontoDocumento" 
+								update=":principal:tabView:panelDocumento, :principal:tabView:dataTableDocumentoConfiguracaoOutorgaPonto"/>
+			</p:outputPanel>
+		</p:fieldset>
+		
+		<p:spacer height="5px"/>
+		
+		<p:outputPanel id="dataTableDocumentoConfiguracaoOutorgaPonto">
+			<p:dataTable value="#{tipoProcessoOutorgaMB.documentoConfiguracaoOutorgaPonto}" var="documentoConfiguracaoOutorgaPontos" 
+				styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+	     		
+	     		<p:column styleClass="toggler">  
+	            	<p:rowToggler />  
+	        	</p:column>
+	     				
+				<p:column headerText="Ponto de Interferência" >
+					<h:outputText value="#{documentoConfiguracaoOutorgaPontos.tipoPontoInterferencia.valor}" />
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-5-8" title="Editar" type="push"
+						actionListener="#{tipoProcessoOutorgaMB.atualizarDocumentoConfiguracaoOutorgaPonto(documentoConfiguracaoOutorgaPontos)}"
+						process="@this"
+						update=":principal:tabView:panelOutorgaPontoDocumento, :principal:tabView:panelBotoes"/>
+					
+					<p:commandButton icon="pos-6-9" title="remover" immediate="true" update=":principal:tabView:dataTableDocumentoConfiguracaoOutorgaPonto"
+							 actionListener="#{tipoProcessoOutorgaMB.deleteDocumentoConfiguracaoOutorgaPonto(documentoConfiguracaoOutorgaPontos)}"/>
+				</p:column>
+				
+				<p:rowExpansion>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Documentos" /></p:column>
+							<p:column>
+								<p:dataList value="#{documentoConfiguracaoOutorgaPontos.outorgaPontoDocumentos}" var="outorgaPontoDocumento" itemType="square">  
+								    #{outorgaPontoDocumento.documento.nome}
+								</p:dataList> 
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:rowExpansion>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+	
+	<p:spacer height="5px" />
+	
+	<p:fieldset legend="Finalidade de Uso" id="fieldsetDocumentoPontoFinalidade">
+		<h:panelGroup layout="block" styleClass="infobox">
+			Selecione abaixo os Documentos de Finalidade de Uso necessários para o Tipo de Processo de Outorga:
+		</h:panelGroup>
+		
+		<p:fieldset id="panelDocumentoFinalidade" styleClass="gray-panel">
+			<p:fieldset style="border:1px solid #B9B9B9;">
+				<p:panelGrid id="panelOutorgaFinalidadeDocumento">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Ponto de Interferência"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoPontoInterferenciaDocumentoFinalidade" value="#{tipoProcessoOutorgaMB.tipoPontoInterferenciaFinalidadeDocumento}" 
+								title="TipoPontoInterferencia" converter="tipoPontoInterferenciaConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{tipoProcessoOutorgaMB.listConfiguracaoOutorgaPontos}" var="configuracaoOutorgaPonto" 
+										itemLabel="#{configuracaoOutorgaPonto.tipoPontoInterferencia.valor}" 
+										itemValue="#{configuracaoOutorgaPonto.tipoPontoInterferencia}"/>
+									<p:ajax event="change" process="@this" listener="#{tipoProcessoOutorgaMB.populaTipoFinalidadeDocumentoOutorga}"
+										update=":principal:tabView:attr_tipoFinalidadeUso" />
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Finalidade de Uso "/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoFinalidadeUso" value="#{tipoProcessoOutorgaMB.tipoFinalidadeUsoDocumento}" title="TipoFinalidadeUso" 
+								hideNoSelectionOption="true" converter="tipoFinalidadeUsoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoProcessoOutorgaMB.listFinalidadeUsoFiltrada}" var="tipoFinalidadeUso" 
+									itemLabel="#{tipoFinalidadeUso.valor}" itemValue="#{tipoFinalidadeUso}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2" style="padding:0;">
+							<p:panelGrid id="panelPontoFinalidadeDocumento" style="background-color:#E1E1E1;" >
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Documento"/></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_documentoPontoFinalidade" value="#{tipoProcessoOutorgaMB.pontoFinalidadeDocumento.documento}" title="Documento" 
+											hideNoSelectionOption="true" converter="documentoConverter" style="width: 400px;">
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{documentoMB.listOrderedBy('nome')}" var="documento" itemLabel="#{documento.nome}" itemValue="#{documento}"/>
+										</h:selectOneMenu><sgi:requiredField/>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column />
+									<p:column style="vertical-align: center;">
+										<p:panelGrid id="panelObrigatorioFinalidade">
+											<p:row >
+												<p:column style="vertical-align: center;width: 10px;">
+													<p:selectBooleanCheckbox value="#{tipoProcessoOutorgaMB.pontoFinalidadeDocumento.obrigatorio}" />
+												</p:column>
+												<p:column style="vertical-align: center;width: 200px;">
+													<h:outputLabel value=" Documento é obrigatório?" style="margin-right: 3px"/>
+												</p:column>
+												<p:column>
+													<p:commandButton value="Adicionar" id="adicionarPontoFinalidadeDocumento"
+														actionListener="#{tipoProcessoOutorgaMB.addPontoFinalidadeDocumento}" style="font-size:0.9em;" 
+														process=":principal:tabView:panelOutorgaFinalidadeDocumento"
+														update=":principal:tabView:panelOutorgaFinalidadeDocumento, :principal:tabView:dataTableOutorgaFinalidadeDocumento"/>
+												</p:column>
+											</p:row>
+										</p:panelGrid>
+									</p:column>
+								</p:row>	
+							</p:panelGrid>
+							
+							<p:outputPanel id="dataTableOutorgaFinalidadeDocumento">
+								<p:dataTable value="#{tipoProcessoOutorgaMB.listPontoFinalidadeDocumento}" var="pontoFinalidadeDocumento" 
+								styleClass="scroll left" style="background-color:#E1E1E1;padding:0 4px;" emptyMessage="Nenhum registro adicionado.">
+									<p:column headerText="Documentos">
+										<h:outputText value="#{pontoFinalidadeDocumento.documento.nome}" />
+									</p:column>
+									
+									<p:column headerText="Obrigatório" >
+										<h:outputText value="#{pontoFinalidadeDocumento.obrigatorio ? 'Sim' : 'Não'}"/>
+									</p:column>
+									
+									<p:column headerText="Opções" styleClass="center" style="width:90px;">
+										<p:column styleClass="remover">
+											<p:commandButton icon="pos-6-9" title="remover" 
+												update=":principal:tabView:dataTableOutorgaFinalidadeDocumento, :principal:tabView:panelOutorgaFinalidadeDocumento"
+												immediate="true" actionListener="#{tipoProcessoOutorgaMB.deletePontoFinalidadeDocumento(pontoFinalidadeDocumento)}"/>
+										</p:column>
+									</p:column>	
+								</p:dataTable>
+								
+								<hr class="separator" style="margin:0;"/>
+		
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:outputPanel id="panelBotoesFinalidade" style="font-size:0.9em;float:right;margin:8px 4px 8px;">
+				<p:commandButton value="Cancelar" rendered="#{tipoProcessoOutorgaMB.atualizarFinalidadeDocumento}"
+					styleClass="button_detail" style="font-size:inherit;"
+					title="Cancela a Edição." process="@this" immediate="true" actionListener="#{tipoProcessoOutorgaMB.resetDocumentoConfiguracaoOutorgaFinalidade}" 
+					update=":principal:tabView:panelDocumentoFinalidade, :principal:tabView:panelBotoesFinalidade"/>
+				
+				<p:spacer width="8" />
+				
+				<p:commandButton value="#{tipoProcessoOutorgaMB.atualizarFinalidadeDocumento ? 'Atualizar' : 'Adicionar'}" id="adicionarDocumentoConfiguracaoOutorgaFinalidade" 
+								widgetVar="btnDocumentoConfiguracaoOutorgaFinalidade"
+								actionListener="#{tipoProcessoOutorgaMB.addDocumentoConfiguracaoOutorgaFinalidade}" styleClass="button_detail" style="font-size:inherit;"
+								process="@this, :principal:tabView:panelOutorgaFinalidadeDocumento" 
+								update="@this, :principal:tabView:panelOutorgaFinalidadeDocumento, :principal:tabView:panelBotoesFinalidade,
+									:principal:tabView:dataTableDocumentoConfiguracaoOutorgaFinalidade"/>
+			</p:outputPanel>
+		</p:fieldset>
+		
+		<p:spacer height="5px"/>
+
+		<p:outputPanel id="dataTableDocumentoConfiguracaoOutorgaFinalidade">
+			<p:dataTable value="#{tipoProcessoOutorgaMB.documentoConfiguracaoPontoFinalidade}" var="documentoConfiguracaoPontoFinalidade" 
+				styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+	     		
+	     		<p:column styleClass="toggler">  
+	            	<p:rowToggler />  
+	        	</p:column>
+	     				
+				<p:column headerText="Ponto de Interferência" >
+					<h:outputText value="#{documentoConfiguracaoPontoFinalidade.configuracaoOutorgaPonto.tipoPontoInterferencia.valor}" />
+				</p:column>
+				
+				<p:column headerText="Finalidade de Uso" >
+					<h:outputText value="#{documentoConfiguracaoPontoFinalidade.tipoFinalidadeUso.valor}" />
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-5-8" title="Editar" type="push"
+						actionListener="#{tipoProcessoOutorgaMB.atualizarDocumentoConfiguracaoOutorgaFinalidade(documentoConfiguracaoPontoFinalidade)}"
+						process="@this"
+						update=":principal:tabView:panelDocumentoFinalidade, :principal:tabView:panelBotoesFinalidade"/>
+					
+					<p:commandButton icon="pos-6-9" title="remover" immediate="true" update=":principal:tabView:dataTableDocumentoConfiguracaoOutorgaFinalidade"
+							 actionListener="#{tipoProcessoOutorgaMB.deleteDocumentoConfiguracaoOutorgaFinalidade(documentoConfiguracaoPontoFinalidade)}"/>
+				</p:column>
+				
+				<p:rowExpansion>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Documentos" /></p:column>
+							<p:column>
+								<p:dataList value="#{documentoConfiguracaoPontoFinalidade.pontoFinalidadeDocumentos}" var="pontoFinalidadeDocumento" itemType="square">  
+								    #{pontoFinalidadeDocumento.documento.nome}
+								</p:dataList> 
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:rowExpansion>
+			</p:dataTable>
+		</p:outputPanel>
+
+	</p:fieldset>
+</ui:composition>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_IMOVEL',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{imovelMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir" actionListener="#{imovelMB.clearFilters}" action="#{imovelMB.viewDefaultRedirect}" process="@this"/>
+				<p:separator /> 
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{imovelMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Imóvel</ui:define>
+
+	<ui:define name="corpo">
+	
+		<p:panel id="localizarImovelPanel" styleClass="box-panel">
+			<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome do Imóvel" /></p:column>
+					<p:column>
+						<p:inputText value="#{imovelMB.filters['nome:LIKE']}" size="80" maxlength="255"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Município" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_municipio" value="#{imovelMB.filters['municipio']}" converter="municipioConverter">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{municipioMB.listByEstadoDefault('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Proprietário" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="tipoPessoa" value="#{imovelMB.tipoPessoa}" title="Selecione o tipo de Identificação."
+							converter="tipoIdentificacaoPessoaConverter">
+							<f:selectItem id="identCpf" itemLabel="CPF" itemValue="CPF" />
+							<f:selectItem id="identCNPJ" itemLabel="CNPJ" itemValue="CNPJ" />
+							<f:selectItem id="identPass" itemLabel="PASSAPORTE" itemValue="PASSAPORTE" />
+							<p:ajax update="identificacaoClientePanel" process="@this"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column colspan="2" styleClass="subpanel">
+						<p:panelGrid id="identificacaoClientePanel">
+							<p:row rendered="#{imovelMB.tipoPessoa == 'CPF' || empty imovelMB.tipoPessoa}" >
+								<p:column styleClass="form_label"><h:outputLabel value="CPF"/></p:column>
+								<p:column>
+									<p:inputText id="identificacaoCliente" value="#{imovelMB.filters['cpf:IN:PessoaImovel:imovelPessoa:(PessoaFisica)pessoa.cpf']}"
+										styleClass="cpf" size="30" />
+								</p:column>
+							</p:row>
+							<p:row rendered="#{imovelMB.tipoPessoa == 'CNPJ'}" >
+								<p:column styleClass="form_label"><h:outputLabel value="CNPJ"/></p:column>
+								<p:column>	
+									<p:inputText id="identificacaoCliente2" value="#{imovelMB.filters['cnpj:IN:PessoaImovel:imovelPessoa:(PessoaJuridica)pessoa.cnpj']}"
+										styleClass="cnpj" size="30" />
+								</p:column>
+							</p:row>
+							<p:row rendered="#{imovelMB.tipoPessoa == 'PASSAPORTE'}" >
+								<p:column styleClass="form_label"><h:outputLabel value="Passaporte"/></p:column>
+								<p:column>
+									<p:inputText  id="identificacaoCliente3" value="#{imovelMB.filters['passaporte:IN:PessoaImovel:imovel:(PessoaFisica)pessoa.passaporte']}"
+									size="30" />										
+								</p:column>								
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+
+	
+			</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

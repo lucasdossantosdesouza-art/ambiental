@@ -1,0 +1,1291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RAA_AproveitamentoLenhoso" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="550" leftMargin="25" rightMargin="20" topMargin="25" bottomMargin="20" uuid="3938c9ee-183f-47b0-8d39-ee8d82fff80e">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="508"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="REPORT_PATH" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\workspace\\dev\\siriema\\siriema-gpla-web\\src\\main\\webapp\\reports"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pkLicenca" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PATH}+File.separator]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT
+     TOP(1)licenca.pkLicenca,
+     licenca."numeroLicenca",
+     licenca."dataValidade",
+     licenca."dataExpedicao",
+     licenca."observacoes",
+     licenca."numeroProcesso",
+     licenca."papelPessoa",
+     licenca."nome",
+     licenca."numeroIdentificacao",
+     licenca."nomeImovel",
+     licenca."numeroCar",
+     licenca."areaTotalGeorref",
+     licenca."areaReservaLegal",
+     licenca."areaPreservacaoPermanente",
+     licenca."municipioImovel",
+     licenca."numeroCar",
+     aproveitamentoLenhoso."outrasAreas",
+     aproveitamentoLenhoso."formacaoVegetalAutorizada",
+     aproveitamentoLenhoso."areaAutorizada",
+     aproveitamentoLenhoso."volumeTotalAutorizado"
+FROM
+     "vw_RelatorioLicencaAmbiental" licenca INNER JOIN "f_aproveitamentoLenhoso" aproveitamentoLenhoso ON licenca."pkLicenca" = aproveitamentoLenhoso."fkLicenca"
+WHERE
+     licenca.pkLicenca = $P{pkLicenca}
+ AND licenca.papelPessoa = 'REQUERENTE']]>
+	</queryString>
+	<field name="pkLicenca" class="java.lang.Integer"/>
+	<field name="numeroLicenca" class="java.lang.String"/>
+	<field name="dataValidade" class="java.sql.Timestamp"/>
+	<field name="dataExpedicao" class="java.sql.Timestamp"/>
+	<field name="observacoes" class="java.lang.String"/>
+	<field name="numeroProcesso" class="java.lang.String"/>
+	<field name="papelPessoa" class="java.lang.String"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="numeroIdentificacao" class="java.lang.String"/>
+	<field name="nomeImovel" class="java.lang.String"/>
+	<field name="numeroCar" class="java.lang.String"/>
+	<field name="areaTotalGeorref" class="java.lang.Double"/>
+	<field name="areaReservaLegal" class="java.lang.Double"/>
+	<field name="areaPreservacaoPermanente" class="java.lang.Double"/>
+	<field name="municipioImovel" class="java.lang.String"/>
+	<field name="outrasAreas" class="java.lang.Double"/>
+	<field name="formacaoVegetalAutorizada" class="java.lang.String"/>
+	<field name="areaAutorizada" class="java.lang.Double"/>
+	<field name="volumeTotalAutorizado" class="java.lang.Double"/>
+	<variable name="CURRENT_DATE" class="java.lang.String">
+		<variableExpression><![CDATA[new Date().toLocaleString()]]></variableExpression>
+		<initialValueExpression><![CDATA[new Date().toLocaleString()]]></initialValueExpression>
+	</variable>
+	<variable name="totalSerraria" class="java.lang.Double"/>
+	<variable name="totalPalanquesMouroes" class="java.lang.Double"/>
+	<variable name="totalPostesLascas" class="java.lang.Double"/>
+	<variable name="totalEsticadoresFirmes" class="java.lang.Double"/>
+	<variable name="totalLenha" class="java.lang.Double"/>
+	<variable name="TotalGeral" class="java.lang.Double"/>
+	<group name="PAGINA_1" minHeightToStartNewPage="1">
+		<groupHeader>
+			<band height="368" splitType="Prevent">
+				<line>
+					<reportElement uuid="8c169394-9853-49c9-8a70-b49c4db2bb52" key="line-44" positionType="Float" mode="Opaque" x="0" y="200" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<rectangle>
+					<reportElement uuid="40e6e1e9-21d2-4753-b5fe-a3d00a890104" x="0" y="76" width="136" height="14"/>
+				</rectangle>
+				<staticText>
+					<reportElement uuid="5f0d9b75-b990-4d49-8ccd-328427f4a954" key="staticText-60" positionType="Float" mode="Transparent" x="7" y="111" width="57" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[Requerente:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="132970da-847d-4dd2-a0cd-b970404b6cc4" key="textField-46" x="64" y="111" width="478" height="14"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="100ccf50-0289-414b-84ec-01d97bcc7083" key="textField-47" x="64" y="125" width="135" height="14"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{numeroIdentificacao}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="88216ed2-3407-41ef-bec7-37bd7f5d4554" key="line-36" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="96" width="1" height="123" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="cf3386b6-d989-4566-9dab-7e7581ae3a75" key="line-180" mode="Opaque" x="0" y="95" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="405894ac-d4bd-4e4c-bed3-a4a9920a260a" key="staticText-191" positionType="Float" mode="Transparent" x="7" y="96" width="543" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[DADOS DO REQUERENTE E DO IMÓVEL:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="c893dbd3-cb6a-4fac-b3ec-bdf7355fff2b" key="staticText-57" positionType="Float" mode="Transparent" x="19" y="76" width="45" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[RAA Nº:]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="463c7932-62e2-40e8-9768-0a34ffe38bde" key="line-36" positionType="Float" mode="Opaque" x="549" y="261" width="1" height="46" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<rectangle>
+					<reportElement uuid="5be96ea6-60b7-4188-b435-74de06a2238f" x="163" y="76" width="177" height="14"/>
+				</rectangle>
+				<rectangle>
+					<reportElement uuid="fc0b5cd9-f84d-4aed-b0fe-6769b86e401e" x="373" y="76" width="177" height="14"/>
+				</rectangle>
+				<elementGroup>
+					<elementGroup>
+						<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+							<reportElement uuid="0e65b0b1-ac2f-490b-b5b7-575b7d3eeb31" key="staticText-57" positionType="Float" mode="Transparent" x="272" y="76" width="68" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+							<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+								<font fontName="Arial" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+								<paragraph lineSpacing="Single"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{dataValidade}]]></textFieldExpression>
+						</textField>
+						<staticText>
+							<reportElement uuid="e931be0d-ebcd-4d41-90b8-e098ac28c73a" key="staticText-57" positionType="Float" mode="Transparent" x="181" y="76" width="89" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+							<box>
+								<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+								<font fontName="Arial" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+								<paragraph lineSpacing="Single"/>
+							</textElement>
+							<text><![CDATA[VALIDADE ATÉ:]]></text>
+						</staticText>
+						<staticText>
+							<reportElement uuid="c6f62c9e-c645-4a5c-9918-fff907b82555" key="staticText-57" positionType="Float" mode="Transparent" x="391" y="76" width="89" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+							<box>
+								<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+								<font fontName="Arial" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+								<paragraph lineSpacing="Single"/>
+							</textElement>
+							<text><![CDATA[PROCESSO Nº:]]></text>
+						</staticText>
+					</elementGroup>
+				</elementGroup>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="4314a1bf-b2f4-4740-ac7d-6fdc2249a086" key="staticText-57" positionType="Float" mode="Transparent" x="480" y="76" width="59" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+						<font fontName="Arial" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{numeroProcesso}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="985b73c2-fec7-4df0-9758-352b06f2b00c" key="line-180" mode="Opaque" x="0" y="110" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="7094e3a1-1388-49c3-ad6b-4ac4cff0ac23" key="staticText-60" positionType="Float" mode="Transparent" x="7" y="125" width="57" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[CPF/CNPJ:]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="6d5ddee6-e421-421a-b444-71299ceae283" key="line-180" mode="Opaque" x="0" y="139" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="873a9086-3f84-4769-8e51-48beb8648d66" key="line-20" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="549" y="96" width="1" height="122" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="2b303cfa-5271-4c0e-a79d-9fdc3763534e" key="staticText-60" positionType="Float" mode="Transparent" x="7" y="185" width="56" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[Bacia(s)/UPG:]]></text>
+				</staticText>
+				<textField pattern="#,##0.0000;-#,##0.0000" isBlankWhenNull="true">
+					<reportElement uuid="4149add7-ea91-412a-ab7d-95231cd06546" key="textField-62" positionType="Float" x="163" y="203" width="66" height="14" isPrintWhenDetailOverflows="true"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{areaTotalGeorref}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="ef18917b-3e47-4fde-8f90-d5072166b8ab" key="staticText-60" positionType="Float" mode="Transparent" x="7" y="203" width="156" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[Área Total do Imóvel (Georreferenciada):]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="ccabb832-7d5c-4af0-8cd5-b69f3746d096" key="staticText-60" positionType="Float" mode="Transparent" x="232" y="202" width="34" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[ha]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="db812137-c5da-418f-a51c-e23142979de4" key="staticText-191" positionType="Float" mode="Transparent" x="5" y="225" width="543" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[DADOS DO RESPONSÁVEL TÉCNICO:]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="e519ece3-76e8-47ef-b19c-dae7e9c548dc" key="line-180" positionType="Float" mode="Opaque" x="0" y="218" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="c4d151bc-5ced-4b6c-9366-761326c724e9" key="line-180" positionType="Float" mode="Opaque" x="0" y="239" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="7f719dd7-9434-48b9-9287-007d91432960" key="line-180" positionType="Float" mode="Opaque" x="0" y="224" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="dc73b7f3-c965-4e71-bed6-bbb980f65f05" key="line-36" positionType="Float" mode="Opaque" x="0" y="225" width="1" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="93f4ff77-8981-4da3-93c9-3b9c669cc4e7" key="line-36" positionType="Float" mode="Opaque" x="549" y="224" width="1" height="16" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="888dad2e-69c1-46a2-8361-6c1208a75bcd" key="line-180" positionType="Float" mode="Opaque" x="0" y="306" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="b2c854e8-2ad2-4477-bf11-0e0e4fb971ca" key="line-180" positionType="Float" mode="Opaque" x="0" y="367" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="08caad44-4c98-4ed2-876e-e1bc730682a5" key="line-180" positionType="Float" mode="Opaque" x="0" y="275" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="926bacc4-a987-41fd-8a13-5f15e9a7969b" key="line-36" positionType="Float" mode="Opaque" x="0" y="261" width="1" height="46" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="f749c51a-b1b5-4c52-8408-0c01b92d5505" key="staticText-191" positionType="Float" mode="Transparent" x="5" y="261" width="543" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[DADOS DO APROVEITAMENTO LENHOSO:]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="3dc9dec8-1a02-4075-961b-4855988b8e5f" key="line-180" positionType="Float" mode="Opaque" x="0" y="312" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="500bb267-12e2-4cc6-8d12-f79771634d68" key="line-180" positionType="Float" mode="Opaque" x="0" y="260" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="31814391-7f6c-4678-9db9-b56afcecb458" key="staticText-57" positionType="Float" mode="Transparent" x="64" y="76" width="72" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<textElement verticalAlignment="Middle" rotation="None" markup="none">
+						<font fontName="Arial" size="11" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{numeroLicenca}]]></textFieldExpression>
+				</textField>
+				<subreport>
+					<reportElement uuid="751fdede-d125-464b-a13c-fa3a67bc3414" positionType="Float" x="0" y="240" width="550" height="15"/>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{REPORT_PATH} + File.separator + "RespTecnico_GRFSubCAR.jasper"]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement uuid="6d8902d5-dc85-4ca6-8347-5c18aa156552" positionType="Float" x="64" y="185" width="482" height="14"/>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{REPORT_PATH} + File.separator + "RH_UPG_GRFSubCAR.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement uuid="b9d145f1-f414-46dd-be06-998b9d782813" key="staticText-60" positionType="Float" mode="Transparent" x="5" y="277" width="156" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[Formação Vegetal Autorizada:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="3887625b-834c-4555-bcf9-8f625db92db6" key="staticText-60" positionType="Float" mode="Transparent" x="6" y="291" width="156" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[Área Autorizada:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="fe29fed6-a56c-4c8f-9143-e2b21ac8b50c" key="staticText-60" positionType="Float" mode="Transparent" x="281" y="291" width="156" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[Volume Total Autorizado:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="c28d75f1-c795-416a-a6ba-900642d95fc3" key="staticText-60" positionType="Float" mode="Transparent" x="506" y="290" width="34" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[m³]]></text>
+				</staticText>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="1a7d5f79-ccb3-4c8b-8fa9-670471617ab3" key="textField-62" positionType="Float" x="437" y="291" width="66" height="14"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{volumeTotalAutorizado}!=null?$F{volumeTotalAutorizado}:"Não Informado"]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="fadd7a58-f7ad-423f-8a98-6b37436f033e" key="staticText-60" positionType="Float" mode="Transparent" x="232" y="290" width="34" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[ha]]></text>
+				</staticText>
+				<textField pattern="#,##0.0000;-#,##0.0000" isBlankWhenNull="true">
+					<reportElement uuid="133bbbc0-c294-4eb3-8aa4-a26a29003ad4" key="textField-62" positionType="Float" x="163" y="291" width="66" height="14"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{areaAutorizada}!=null?$F{areaAutorizada}:"Não Informado"]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.0000;-#,##0.0000" isBlankWhenNull="true">
+					<reportElement uuid="4a10f55a-30cb-4153-b8c0-7e5533a20528" key="textField-62" positionType="Float" x="163" y="278" width="379" height="14"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{formacaoVegetalAutorizada}]]></textFieldExpression>
+				</textField>
+				<elementGroup/>
+				<staticText>
+					<reportElement uuid="f745d63a-79cb-40cf-8c18-5aaa27c546dd" key="staticText-60" positionType="Float" mode="Transparent" x="198" y="343" width="59" height="25" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[SERRARIA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="b6c0d865-c7f0-4996-807b-404732be7d06" key="staticText-60" positionType="Float" mode="Transparent" x="256" y="343" width="59" height="25" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[PALANQUES MOURÕES]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="f08288d9-28cf-4c18-873b-691b840b4427" key="staticText-60" positionType="Float" mode="Transparent" x="7" y="343" width="95" height="25" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[NOME POPULAR]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="7d21e2c8-021b-4187-ac82-8b92868e9822" key="line-180" positionType="Float" mode="Opaque" x="1" y="327" width="549" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="b2bfc6e2-5ae0-474b-8a7b-fd5533ebfafd" key="staticText-60" positionType="Float" mode="Transparent" x="6" y="328" width="193" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[ESPÉCIES]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="7bbb0b30-9bc6-405b-9d6b-c338d6522906" key="line-61" positionType="Float" mode="Opaque" x="372" y="342" width="1" height="25" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="113f5459-44cd-461e-8491-2d067c1691bb" key="line-61" positionType="Float" mode="Opaque" x="314" y="342" width="1" height="25" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="fe268086-719b-40b1-ad5c-f7792c13425c" key="line-180" positionType="Float" mode="Opaque" x="0" y="312" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="8057c376-41dd-4985-a933-12036406aecb" key="line-36" positionType="Float" mode="Opaque" x="0" y="313" width="1" height="54" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="2cae685b-6a91-4032-9563-c46717845314" key="staticText-60" positionType="Float" mode="Transparent" x="101" y="343" width="98" height="25" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[NOME CIENTÍFICO]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="d346200a-ba02-46a8-9809-f847ef076465" key="line-180" positionType="Float" mode="Opaque" x="1" y="342" width="549" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="f525b15d-0710-4b98-ae7f-bc4f65f9d79f" key="staticText-60" positionType="Float" mode="Transparent" x="491" y="343" width="59" height="25" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="2a820010-efa6-4f9b-849b-2e8a4a5fb26d" key="line-61" positionType="Float" mode="Opaque" x="101" y="343" width="1" height="24" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="6ddd6835-25a6-4e1e-abae-418c205e71dc" key="line-61" positionType="Float" mode="Opaque" x="256" y="343" width="1" height="24" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="4f8d043c-4d93-4daf-b178-628140d12930" key="staticText-191" positionType="Float" mode="Transparent" x="0" y="313" width="543" height="14" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[ESPÉCIES E VOLUMES AUTORIZADOS]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="94eea5ca-7f0e-4408-88b6-acd532efebd2" key="line-61" positionType="Float" mode="Opaque" x="491" y="343" width="1" height="24" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="7e46004a-70c0-49bb-b0d0-473b495ae394" key="staticText-60" positionType="Float" mode="Transparent" x="433" y="343" width="59" height="25" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[LENHA]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="8065cd33-c3d6-411f-880b-ef79d765d0c4" key="line-61" positionType="Float" mode="Opaque" x="433" y="343" width="1" height="24" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="163bbf40-194f-48cf-bb34-2c046f7bbe48" key="staticText-60" positionType="Float" mode="Transparent" x="373" y="343" width="61" height="25" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[ESTICADORES FIRMES]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="4828c185-30e8-44ca-931d-51f6d94db3a7" key="line-36" positionType="Float" mode="Opaque" x="549" y="313" width="1" height="54" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="1f8eefa8-b748-40d5-b1cb-d7fdb7a08848" key="staticText-60" positionType="Float" mode="Transparent" x="198" y="327" width="350" height="15" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[DESTINO DO MATERIAL (m³)]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="2d347a03-9cdf-4c19-9b94-d58ba29f6473" key="line-61" positionType="Float" mode="Opaque" x="198" y="328" width="1" height="39" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="5d4b30b9-f621-4c1e-89a9-668aac9cfbff" key="staticText-60" positionType="Float" mode="Transparent" x="314" y="343" width="59" height="25" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[POSTES LASCAS]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="7e4fd30f-5cb2-4b38-9268-393ffcc88aa0" key="line-17" mode="Opaque" x="0" y="0" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<image scaleImage="FillFrame" hAlign="Center" vAlign="Top" isUsingCache="true" evaluationTime="Report">
+					<reportElement uuid="169d0a6a-03cc-418f-8b26-8569e1a58dd4" key="image-1" mode="Opaque" x="4" y="14" width="66" height="43" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.0" lineStyle="Solid"/>
+					</graphicElement>
+					<imageExpression><![CDATA[$P{REPORT_PATH} + File.separator + "imgs"+File.separator +"logo.png"]]></imageExpression>
+				</image>
+				<line>
+					<reportElement uuid="d2d7270c-71c6-4c7a-852d-206ccc4f39cb" key="line-18" mode="Opaque" x="0" y="0" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="848c31d0-7518-448a-bdb5-d1c125ecc605" key="line-2" mode="Opaque" x="0" y="70" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="f4363f16-ab41-4f69-8ca5-d26272f641ad" key="staticText-1" mode="Transparent" x="77" y="37" width="469" height="33" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="12" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[RENOVAÇÃO DE AUTORIZAÇÃO AMBIENTAL PARA APROVEITAMENTO DE MATERIAL LENHOSO]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="31b49287-dea2-4d84-b70c-3596df364c13" key="line-19" mode="Opaque" x="550" y="0" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="ff34ee42-768f-41f4-a3b8-49e094dfeb02" key="line-41" mode="Opaque" x="73" y="0" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<subreport>
+					<reportElement uuid="2188489c-859a-405d-af30-2cf0f9d9af87" x="0" y="193" width="551" height="0"/>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$F{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{REPORT_PATH} + File.separator + "ImovelMatriculaSub.jasper"]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement uuid="c497fe8e-c0aa-466a-9c5a-aa82245f2987" x="0" y="140" width="551" height="43"/>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$F{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{REPORT_PATH} + File.separator + "ImovelSubCAR.jasper"]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement uuid="afaf1c87-38ee-4539-8efb-0e453e2f05cb" positionType="Float" x="77" y="1" width="469" height="36"/>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{REPORT_PATH} + File.separator + "Cabecalho_GRFSub.jasper"]]></subreportExpression>
+				</subreport>
+				<line>
+					<reportElement uuid="cf3386b6-d989-4566-9dab-7e7581ae3a75" key="line-180" mode="Opaque" x="0" y="183" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="14" splitType="Prevent">
+				<subreport>
+					<reportElement uuid="68aaf019-0be0-4184-a620-4c1b73f9390f" positionType="Float" isPrintRepeatedValues="false" x="5" y="0" width="536" height="14"/>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{REPORT_PATH}+File.separator + "Condic_Espec_GRFSub.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			<band/>
+			<band height="33">
+				<staticText>
+					<reportElement uuid="306f24b8-1c6f-4ce5-a3d1-bd9973179918" key="staticText-97" positionType="Float" mode="Transparent" x="87" y="1" width="368" height="11" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="9" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[ÓRGÃO AMBIENTAL]]></text>
+				</staticText>
+				<subreport>
+					<reportElement uuid="8d1d57e8-bb9a-42b8-84e7-31e6df7918a5" x="6" y="13" width="535" height="20"/>
+					<subreportParameter name="usuarioImpressao">
+						<subreportParameterExpression><![CDATA[$P{usuarioImpressao}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="SERVER_NAME">
+						<subreportParameterExpression><![CDATA[$P{SERVER_NAME}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "RodapeLicenca_GRFSub_subQRcode.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="13" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="d20a3443-574f-4769-839f-2f7d2cb5c00d" stretchType="RelativeToBandHeight" x="0" y="0" width="550" height="13"/>
+				<subreportParameter name="pkLicenca">
+					<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<returnValue subreportVariable="totalSerraria" toVariable="totalSerraria" calculation="Sum"/>
+				<returnValue subreportVariable="totalPalanquesMouroes" toVariable="totalPalanquesMouroes" calculation="Sum"/>
+				<returnValue subreportVariable="totalPostesLascas" toVariable="totalPostesLascas" calculation="Sum"/>
+				<returnValue subreportVariable="totalEsticadoresFirmes" toVariable="totalEsticadoresFirmes" calculation="Sum"/>
+				<returnValue subreportVariable="totalLenha" toVariable="totalLenha" calculation="Sum"/>
+				<returnValue subreportVariable="totalGeral" toVariable="TotalGeral" calculation="Sum"/>
+				<subreportExpression><![CDATA[$P{REPORT_PATH} + File.separator + "AproveitamentoLenhoso_EspeciesSub.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="142">
+			<staticText>
+				<reportElement uuid="beb32a42-1179-468b-86a6-034095ff1828" key="staticText-191" positionType="Float" mode="Transparent" x="5" y="57" width="192" height="14" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[LOCAL E DATA:]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="bcf30ed4-3df9-49db-882c-0dfaa9d861f3" key="line-61" positionType="Float" mode="Opaque" x="197" y="56" width="1" height="16" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="&apos;Campo Grande, &apos;dd&apos; de &apos;MMMMM&apos; de &apos;yyyy" isBlankWhenNull="true">
+				<reportElement uuid="e582a2f3-fc5f-421b-b761-dc62ad80d8de" key="textField-62" positionType="Float" x="372" y="57" width="168" height="14" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{dataExpedicao}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="1ddf0fe9-a9e8-4f84-8845-5cae7e19cdf1" key="line-18" positionType="Float" mode="Opaque" x="549" y="56" width="1" height="15" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement uuid="cf07bbf5-688e-480f-a767-81d6dec6803b" key="textField-68" positionType="Float" x="5" y="99" width="536" height="14" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="Arial" size="8" isBold="false" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{observacoes}]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement uuid="b93b81f4-0c31-4393-b9bb-97f892eaa50a" positionType="Float" isPrintRepeatedValues="false" x="5" y="118" width="536" height="24" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="pkLicenca">
+					<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{REPORT_PATH}+File.separator + "Condic_Geral_GRFSub.jasper"]]></subreportExpression>
+			</subreport>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="dcb34d60-b788-4423-a15c-e2d20df3f461" key="textField-68" positionType="Float" x="492" y="0" width="57" height="12" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TotalGeral}!=null?$V{TotalGeral}:"0,00"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="5622aee8-a807-4811-8497-f8670e3c0cec" key="staticText-60" positionType="Float" mode="Transparent" x="4" y="0" width="193" height="12" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[VOLUME TOTAL AUTORIZADO]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="75a2cbfb-1cee-48d3-9a32-65c634c8460c" key="textField-68" positionType="Float" x="373" y="0" width="60" height="12" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{totalEsticadoresFirmes}!=null?$V{totalEsticadoresFirmes}:"0,00"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="a285509f-1c12-421e-9be7-ba8cec3779ba" key="line-61" positionType="Float" mode="Opaque" x="372" y="0" width="1" height="13" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="3196bbba-64ff-4eb3-a714-54d357086269" key="line-18" positionType="Float" mode="Opaque" x="549" y="18" width="1" height="30" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="57ab9aa4-90b2-4040-8e41-e2d7be4da4db" key="line-61" positionType="Float" mode="Opaque" x="433" y="0" width="1" height="13" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="2afc8b2f-5e2a-4a5b-b044-b83e6c18c6c2" key="textField-68" positionType="Float" x="257" y="0" width="57" height="12" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{totalPalanquesMouroes}!=null?$V{totalPalanquesMouroes}:"0,00"]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="f9b1866a-16fb-4459-a506-8eaf212a6f01" key="textField-68" positionType="Float" x="199" y="0" width="57" height="12" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{totalSerraria}!=null?$V{totalSerraria}:"0,00"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="21aa9c8b-b78e-4099-b876-09081c1c90c4" key="staticText-191" positionType="Float" mode="Transparent" x="5" y="19" width="543" height="14" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[ÁREAS NÃO PASSÍVEIS DE SUPRESSÃO NA PROPRIEDADE:]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="a83d3747-9cb5-46a6-a3c0-37ed6eb025e7" key="line-18" positionType="Float" mode="Opaque" x="549" y="0" width="1" height="13" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="fc8dae5c-1fc1-40ae-8dc6-5956ddbad0f6" key="staticText-60" positionType="Float" mode="Transparent" x="399" y="34" width="79" height="14" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Reserva Legal (ha):]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="fa8c7b93-d9b1-4821-959e-74538cc460ef" key="staticText-60" positionType="Float" mode="Transparent" x="5" y="34" width="124" height="14" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Preservação Permanente (ha):]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="d95ec3fe-5e8f-4358-ac37-5e074c6cea6d" key="line-61" positionType="Float" mode="Opaque" x="256" y="0" width="1" height="13" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="5b4fc000-aabe-4e9b-b47a-c3683c1896a9" key="textField-68" positionType="Float" x="315" y="0" width="57" height="12" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{totalPostesLascas}!=null?$V{totalPostesLascas}:"0,00"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="c5965bef-1659-4ab4-86cc-20f6fcd40c40" key="line-61" positionType="Float" mode="Opaque" x="491" y="0" width="1" height="13" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.0000;-#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="30008490-658a-4060-8711-08b7e865ae31" key="textField-62" positionType="Float" x="129" y="34" width="69" height="14" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{areaPreservacaoPermanente}!=null?$F{areaPreservacaoPermanente}:"0,00"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="bb4a1db5-095c-47f9-91a8-fce14101a3eb" key="line-61" positionType="Float" mode="Opaque" x="314" y="0" width="1" height="13" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.0000;-#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="1294bb36-69b6-4c10-aeca-4323d3f9becf" key="textField-62" positionType="Float" x="478" y="34" width="63" height="14" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{areaReservaLegal}!=null?$F{areaReservaLegal}:"0,00"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="305e37ad-36eb-49b6-b9df-4d37cd900d5b" key="line-61" positionType="Float" mode="Opaque" x="198" y="0" width="1" height="13" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="65dcddb9-522f-4129-b4b2-b8c8860066b3" key="textField-68" positionType="Float" x="434" y="0" width="57" height="12" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{totalLenha}!=null?$V{totalLenha}:"0,00"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="90525ebc-97f1-4fac-a21d-1c307e0b7ecd" key="line-180" positionType="Float" mode="Opaque" x="0" y="71" width="549" height="1" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="57ac18bd-1cc0-470a-9e64-00c349e85359" key="line-180" positionType="Float" mode="Opaque" x="0" y="56" width="550" height="1" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="eed02185-b387-4284-a641-70555c4e70d2" key="line-18" positionType="Float" mode="Opaque" x="0" y="56" width="1" height="15" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="a377337d-4a26-425b-b205-3703c127bb10" key="line-18" positionType="Float" mode="Opaque" x="0" y="0" width="1" height="14" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="65c4de2c-ccc5-46cd-84da-71da381c3a6e" key="line-180" positionType="Float" mode="Opaque" x="0" y="13" width="550" height="1" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="7f48e47c-0242-45cd-a7e1-ac3c0f00cc8e" key="line-180" positionType="Float" mode="Opaque" x="0" y="48" width="550" height="1" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="8f908a7a-67de-451d-8b53-a49985ac3be9" key="line-180" positionType="Float" mode="Opaque" x="0" y="18" width="550" height="1" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="bd0f2169-6c8a-4c91-983d-02e23643363f" key="line-180" positionType="Float" mode="Opaque" x="0" y="33" width="550" height="1" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="966ef747-f42b-47a6-9bfb-49283b5af8dc" key="line-18" positionType="Float" mode="Opaque" x="0" y="18" width="1" height="30" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="b0832be3-e1f7-4f05-b04a-c90eb8f0afe9" key="staticText-191" positionType="Float" mode="Transparent" x="5" y="84" width="80" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="html">
+					<font fontName="Arial" size="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{observacoes} != null ? "<b>Observações:</b>":"")]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement uuid="ee4c1eed-7cac-4682-a467-5a611622c2b8" positionType="Float" isPrintRepeatedValues="false" x="4" y="72" width="536" height="12"/>
+				<subreportParameter name="pkLicenca">
+					<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{REPORT_PATH}+File.separator + "RodapeLicenca_GRFSub.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="19">
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="256" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="272" y="0" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>

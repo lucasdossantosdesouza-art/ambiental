@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{imovelCarMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir" actionListener="#{imovelCarMB.clearFilters}" rendered="#{!imovelCarMB.filters.isEmpty()}" update="toolbar, localizarPanel" process="@this"/>
+				<p:separator /> 
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{imovelCarMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Localizar Inscrição de Imóvel</ui:define>
+			
+	<ui:define name="corpo">
+			<p:fieldset>
+				<p:panelGrid id="localizarPanel">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação do CAR" /></p:column>
+						<p:column>	
+							<h:selectOneMenu id="attr_situacaoCar" title="Situação do CAR" converter="situacaoCarConverter" value="#{imovelCarMB.filters['situacaoCar']}">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoCarMB.list}" var="situacao" itemLabel="#{situacao.valor}" itemValue="#{situacao}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Número do CAR" /></p:column>
+						<p:column><p:inputText id="attr_numeroCar" title="Número"  value="#{imovelCarMB.filters['numero']}"/></p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de incrição" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{imovelCarMB.filters['dataInicio1']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Início - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+							a
+							<p:calendar id="attr_dataFim" styleClass="mask_calendar" value="#{imovelCarMB.filters['dataInicio2']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data Final - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome do imóvel" /></p:column>
+						<p:column><p:inputText id="attr_nomeDoImovel" title="Número" size="60"  value="#{imovelCarMB.filters['imovel.nome']}"/></p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Município de Localização do Imóvel" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_municipio" title="Município"
+								converter="municipioConverter"  value="#{imovelCarMB.filters['imovel.municipio']}">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Imóvel com perímetro certificado?" /></p:column>
+						<p:column>
+							<p:selectOneRadio id="attr_possuiPerimetroCertificado" styleClass="form_radio"
+								title="O imóvel com perímetro certificado?" value="#{imovelCarMB.filters['perimetroCertificado']}">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</p:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Imóvel utilizado como assentamento de reforma agrária?" /></p:column>
+						<p:column>
+							<p:selectOneRadio id="attr_utilizadoComoAssentamento" styleClass="form_radio" value="#{imovelCarMB.filters['imovel.loteReformaAgraria']}"
+								title="Imóvel utilizado como assentamento de reforma agrária?">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								<p:ajax event="change" process="@this"/>
+							</p:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Relação"/></p:column>
+						<p:column>
+							<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+								<p:selectOneRadio id="attr_tipoDeRelacao" value="#{imovelCarMB.filters['tipoDeRelacao']}" title="Zona de Localização do Imóvel" converter="tipoRelacaoPosseConverter">
+									<f:selectItems value="#{tipoRelacaoPosseMB.list}" var="tipoRelacaoPosse" itemLabel="#{tipoRelacaoPosse.valor}" itemValue="#{tipoRelacaoPosse}" />
+									<p:ajax event="change" process="@this"/>
+								</p:selectOneRadio>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="CPF/CNPJ do Proprietário/Posseiro/Concessionário" /></p:column>
+						<p:column><sgi:searchPessoa prependId="pessoa" setTo="#{imovelCarMB.filters['pessoa']}" tipoIdentificacaoPessoa="CPF, CNPJ"/></p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome/Razão Social do Proprietário/Posseiro/Concessionário" /></p:column>
+						<p:column><p:inputText id="attr_nomeProprietárioPosseiroConcessionário" title="Nome/Razão Social do Proprietário/Posseiro/Concessionário" value="#{imovelCarMB.filters['nome']}" size="60"/></p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Imóvel já possui Reserva Legal Aprovada e Averbada em matrícula?" /></p:column>
+						<p:column>
+							<p:selectOneRadio id="attr_possuiReservaLegal" styleClass="form_radio" value="#{imovelCarMB.filters['possuiReservaLegal']}"
+								title="Imóvel já possui Reserva Legal Aprovada e Averbada em matrícula?">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								<p:ajax process="@this"/>
+							</p:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Imóvel com multas em aberto?" /></p:column>
+						<p:column>
+							<p:selectOneRadio id="attr_imovelComMultas" styleClass="form_radio" value="#{imovelCarMB.filters['possuiMultasEmAberto']}"
+								title="Imóvel com multas em aberto?">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								<p:ajax process="@this"/>
+							</p:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Imóvel com Termo de Ajuste de Conduta?" /></p:column>
+						<p:column>
+							<p:selectOneRadio id="attr_termoDeAjusteDeConduta" styleClass="form_radio"  value="#{imovelCarMB.filters['existeTermoAjusteConduta']}"
+								title="Imóvel com Termo de Ajuste de Conduta?">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								<p:ajax process="@this" update="@this"/>
+							</p:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Imóvel com interesse em aderir ao PRA?" /></p:column>
+						<p:column>
+							<p:selectOneRadio id="interesseAderirPRA" styleClass="form_radio" value="#{imovelCarMB.filters['aderirPrograma']}"
+								title="Imóvel com interesse em aderir ao PRA?">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								<p:ajax process="@this"/>
+							</p:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+	</ui:define>
+	
+</ui:composition>
+	

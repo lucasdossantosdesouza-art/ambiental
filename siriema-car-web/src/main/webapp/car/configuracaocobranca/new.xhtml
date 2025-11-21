@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CONFIGURACAOCOBRANCACAR',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{configuracaoCobrancaCARMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Configuração de Cobrança do CAR</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid id="panelConfiguracao">
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Quantidade de Módulos Fiscais" /></p:column>
+						<p:column>
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Mínimo" styleClass="small" /><br/>
+								<p:inputText id="attr_quantidadeMinModulosFiscais" value="#{configuracaoCobrancaCARMB.model.quantidadeMinModulosFiscais}" styleClass="mask_number"
+									size="14" maxlength="16" title="Valor numérico que representa a quantidade Mínima de Módulos Fiscais de um imóvel." 
+									converterMessage="Quantidade mínima de Módulos Fiscais inválida."/>
+							</h:panelGroup>
+							
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Máximo" styleClass="small" /><br/>
+								<p:inputText id="attr_quantidadeMaxModulosFiscais" value="#{configuracaoCobrancaCARMB.model.quantidadeMaxModulosFiscais}" styleClass="mask_number"
+									size="14" maxlength="16" title="Valor numérico que representa a quantidade Máxima de Módulos Fiscais de um imóvel." 
+									converterMessage="Quantidade máxima de Módulos Fiscais inválida."/>
+								<sgi:requiredField/>
+							</h:panelGroup>
+							
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="subpanel" colspan="2" >
+							<p:panelGrid id="panelCustoAnalise">
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Isento do Custo de Análise?" /></p:column>
+									<p:column>
+										<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+									
+										<h:selectOneRadio id="attr_isentoCustoAnalise" value="#{configuracaoCobrancaCARMB.model.isentoCustoAnalise}" styleClass="form_radio"
+											title="Opção de que define se a Configuração de Cobrança é isenta de custo de análise de CAR ou não;" 
+											required="true" requiredMessage="Isento do Custo de Análise? - Preenchimento obrigatório.">
+											<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+											<f:selectItem itemLabel="Não" itemValue="#{false}" />
+											<p:ajax event="change" immediate="true" process="@this" update="panelCustoAnalise"/>
+										</h:selectOneRadio><sgi:requiredField/>
+										</p:panelGrid>
+									</p:column>
+								</p:row>
+								<p:row rendered="#{not configuracaoCobrancaCARMB.model.isentoCustoAnalise}">
+									<p:column styleClass="form_label"><h:outputLabel value="Custo para Análise de CAR" /></p:column>
+									<p:column>
+										<p:inputText id="attr_custoAnalise" value="#{configuracaoCobrancaCARMB.model.custoAnalise}" styleClass="mask_number"
+											converterMessage="Custo para Análise de CAR inválido."
+											size="14" maxlength="16" title="Valor, em UFERMS, a ser cobrado para qualquer CAR que se enquadre na Configurção de Cobrança." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+										</p:inputText><sgi:requiredField/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+						
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="subpanel" colspan="2" >
+							<p:panelGrid id="panelCustoTCRAE">
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Isento do Custo para Emissão do TCRAE?" /></p:column>
+									<p:column>
+										<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+									
+										<h:selectOneRadio id="attr_isentoCustoEmissaoTCRAE" value="#{configuracaoCobrancaCARMB.model.isentoCustoEmissaoTCRAE}" styleClass="form_radio"
+											title="Opção de que define se a Configuração de Cobrança é isenta de custo de emissão de TCRAE ou não;" 
+											required="true" requiredMessage="Isento do Custo para Emissão do TCRAE? - Preenchimento obrigatório." >
+											<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+											<f:selectItem itemLabel="Não" itemValue="#{false}" />
+											<p:ajax event="change" immediate="true" process="@this" update="panelCustoTCRAE"/>
+										</h:selectOneRadio><sgi:requiredField/>
+										</p:panelGrid>
+										
+									</p:column>
+								</p:row>
+								<p:row rendered="#{not configuracaoCobrancaCARMB.model.isentoCustoEmissaoTCRAE}">
+									<p:column styleClass="form_label"><h:outputLabel value="Custo para Emissão do TCRAE" /></p:column>
+									<p:column>
+										<p:inputText id="attr_custoEmissaoTCRAE" value="#{configuracaoCobrancaCARMB.model.custoEmissaoTCRAE}" styleClass="mask_number"
+											converterMessage="Custo para Emissão do TCRAE inválido."
+											size="14" maxlength="16" title="Valor, em UFERMS, a ser cobrado para qualquer CAR que solicitar emissão de TCRAE e se enquadre na Configuração de Cobrança." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+										</p:inputText><sgi:requiredField/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+						
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="subpanel" colspan="2" >
+							<p:panelGrid id="panelCustoPRA">
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Isento do Custo para Adesão ao PRA?" /></p:column>
+									<p:column>
+										<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+									
+										<h:selectOneRadio id="attr_isentoCustoAdesaoPRA" value="#{configuracaoCobrancaCARMB.model.isentoCustoAdesaoPRA}" styleClass="form_radio"
+											title="Opção de que define se a Configuração de Cobrança é isenta de custo de para adesão ao PRA ou não;" 
+											required="true" requiredMessage="Isento do Custo para Adesão ao PRA? - Preenchimento obrigatório." >
+											<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+											<f:selectItem itemLabel="Não" itemValue="#{false}" />
+											<p:ajax event="change" immediate="true" process="@this" update="panelCustoPRA"/>
+										</h:selectOneRadio><sgi:requiredField/>
+										</p:panelGrid>
+										
+									</p:column>
+								</p:row>
+								<p:row rendered="#{not configuracaoCobrancaCARMB.model.isentoCustoAdesaoPRA}">
+									<p:column styleClass="form_label"><h:outputLabel value="Custo para Adesão ao PRA" /></p:column>
+									<p:column>
+										<p:inputText id="attr_custoAdesaoPRA" value="#{configuracaoCobrancaCARMB.model.custoAdesaoPRA}" styleClass="mask_number"
+											converterMessage="Custo para Adesão ao PRA inválido."
+											size="14" maxlength="16" title="Valor, em UFERMS, a ser cobrado para qualquer CAR que solicitar adesão ao Programa Mais Sustentável e se enquadre na Configurção de Cobrança." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+										</p:inputText><sgi:requiredField/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

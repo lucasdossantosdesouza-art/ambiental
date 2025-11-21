@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:panel id="assumirOficioPanel" styleClass="localizar_panel" widgetVar="widgetAssumir" toggleable="true" collapsed="true">
+        <p:fieldset legend="Deseja assumir o ofício abaixo em sua pauta ?">
+        <p:panelGrid>
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Númeração" /></p:column>
+                <p:column>
+                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numero}" />
+                </p:column>
+
+            </p:row>
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Número do Ofício" /></p:column>
+                <p:column>
+                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numeroOficio}" />
+                </p:column>
+
+            </p:row>
+            <p:row rendered="#{oficioMinisterioPublicoInternoMB.model.dataEdicao != null}">
+                <p:column styleClass="form_label">
+                    <h:outputLabel value="Data da última edição" />
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.dataEdicao}" >
+                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                </p:column>
+
+            </p:row>
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Etapa" /></p:column>
+                <p:column>
+                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.etapa.nome}" />
+                </p:column>
+
+            </p:row>
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Setor Atual" /></p:column>
+                <p:column>
+                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.centroInformacao.nome}
+                     [#{oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.centroInformacao.sigla}]"/>
+                </p:column>
+
+            </p:row>
+
+            <p:row>
+                <p:column></p:column>
+                <p:column colspan="2">
+                    <p:commandButton id="btnAssumir" value="Assumir" action="#{oficioMinisterioPublicoInternoMB.assumirOficio}"
+                                     oncomplete="widgetAssumir.toggle();" update="datapanelPanel"
+                                     rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ASSUMIR_OFICIO_MP')}"/>
+
+                    <p:commandButton value="Cancelar" oncomplete="widgetAssumir.toggle();"/>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+
+</ui:composition>

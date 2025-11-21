@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_NOTIFICACAOFISCAL',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{notificacaoFiscalMB}" ajax="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Notificação</ui:define>
+			
+	<ui:define name="corpo">
+		<script type="text/javascript">
+			function clearValue() {
+				$('input[id$=":attr_gerente_input"]:first').val("");
+			}
+		</script>
+
+		<p:confirmDialog width="300" id="confirmExclusaoTecnico" widgetVar="widgetExclusaoTecnico" header="Confirmar Exclusão"
+			appendTo="@(body)" severity="alert"  >
+			<f:facet name="message">
+				Deseja realmente excluir o técnico #{notificacaoFiscalMB.tecnicoSelecionado.tecnico.nome}?
+				<p>O técnico será excluído permanentemente da associação da Notificação.</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10" update=":principal:tabView:outputtecnicos" process="@this"
+				action="#{notificacaoFiscalMB.removerTecnicos}"
+				oncomplete="widgetExclusaoTecnico.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetExclusaoTecnico.hide()" />
+		</p:confirmDialog>	
+		
+	<p:tabView id="tabView" styleClass="box-panel">
+		<p:tab title="Dados Gerais">
+
+				<p:fieldset>
+					<p:panelGrid>
+
+						<p:row rendered="#{not empty notificacaoFiscalMB.model.id}">
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Número" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.numero}"
+									styleClass="form_output" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+
+					<p:panelGrid id="panelgridsituacao"
+						rendered="#{not empty notificacaoFiscalMB.model.id}">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Situação" />
+							</p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_situacao"
+									value="#{notificacaoFiscalMB.model.situacao}" title="Situação"
+									hideNoSelectionOption="true" required="true"
+									requiredMessage="Situação - Preenchimento obrigatório."
+									converter="situacaoNotificacaoConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue=""
+										noSelectionOption="true" />
+									<f:selectItems value="#{situacaoNotificacaoMB.list}"
+										var="situacao" itemLabel="#{situacao.valor}"
+										itemValue="#{situacao}" />
+									<p:ajax event="change"
+										update=":principal:tabView:panelgridsituacao" process="@this" />
+								</h:selectOneMenu>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+
+						<p:row
+							rendered="#{notificacaoFiscalMB.model.situacao eq 'DADO_CIENCIA'}">
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Ultima Ciência" />
+							</p:column>
+							<p:column>
+								<h:panelGroup layout="block" styleClass="form_column">
+									<h:outputText value="Data" styleClass="small" />
+									<br />
+									<p:calendar id="attr_dataCiencia"
+										value="#{notificacaoFiscalMB.model.dataCiencia}"
+										styleClass="mask_calendar" required="true"
+										requiredMessage="Data Ciência - Preenchimento obrigatório."
+										pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup"
+										navigator="true" locale="pt"
+										converterMessage="Data da Ciência - A data informada não é válida.">
+										<f:convertDateTime pattern="dd/MM/yyyy" />
+									</p:calendar>
+									<sgi:requiredField />
+								</h:panelGroup>
+								<h:panelGroup layout="block" styleClass="form_column">
+									<h:outputText value="Forma" styleClass="small" />
+									<br />
+									<h:selectOneMenu id="attr_formaCiencia"
+										value="#{notificacaoFiscalMB.model.formaCiencia}"
+										title="Forma de Ciência" required="true"
+										requiredMessage="Forma Ciência - Preenchimento obrigatório."
+										converter="formaCienciaConverter">
+										<f:selectItem itemLabel="Selecione ..." itemValue=""
+											noSelectionOption="true" />
+										<f:selectItems value="#{formaCienciaMB.list}"
+											var="formaCiencia" itemLabel="#{formaCiencia.valor}"
+											itemValue="#{formaCiencia}" />
+									</h:selectOneMenu>
+									<sgi:requiredField />
+								</h:panelGroup>
+							</p:column>
+							<sgi:requiredField />
+						</p:row>
+
+						<p:row
+							rendered="#{notificacaoFiscalMB.model.situacao eq 'PARCIALMENTE_CUMPRIDA'}">
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Observações" />
+							</p:column>
+							<p:column>
+								<p:inputTextarea id="attr_observacoes"
+									value="#{notificacaoFiscalMB.model.observacoes}" cols="50"
+									title="Observações do cumprimento parcial da Notificação." />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="form_label" width="217">
+								<h:outputLabel value="Pessoa" />
+							</p:column>
+							<p:column>
+								<sgi:searchPessoa
+									update=":principal:tabView:attr_laudoConstatacao"
+									tipoIdentificacaoPessoa="CPF,CNPJ" />
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Laudo de Constatação" />
+							</p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_laudoConstatacao"
+									value="#{notificacaoFiscalMB.model.laudoConstatacao}"
+									title="Laudo de Constatação" required="true"
+									requiredMessage="Laudo de Constatação - Preenchimento obrigatório."
+									converter="laudoConstatacaoConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue=""
+										noSelectionOption="true" />
+									<f:selectItems
+										value="#{notificacaoFiscalMB.findListaLaudoConstatacao()}"
+										var="laudoConstatacao" itemLabel="#{laudoConstatacao.numero}"
+										itemValue="#{laudoConstatacao}" />
+								</h:selectOneMenu>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+
+					<p:panelGrid id="panelgridcentroinformacao">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Órgão Emissor" />
+							</p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_orgaoFiscalizador"
+									value="#{notificacaoFiscalMB.model.orgaoEmissor}"
+									title="Órgão Fiscalizador" hideNoSelectionOption="true"
+									required="true"
+									requiredMessage="Órgão Fiscalizador - Preenchimento obrigatório."
+									converter="orgaoConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue=""
+										noSelectionOption="true" />
+									<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}"
+										var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}" />
+									<p:ajax event="change"
+										update=":principal:tabView:panelgridcentroinformacao"
+										immediate="true" process="@this" />
+								</h:selectOneMenu>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+
+						<p:row id="rowcentro"
+							rendered="#{notificacaoFiscalMB.model.orgaoEmissor.nome == 'IMASUL'}">
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Centro de Informação" />
+							</p:column>
+							<p:column>
+								<sgi:treeCentroInformacao
+									centroInformacao="#{notificacaoFiscalMB.model.centroInformacaoEmissor}" />
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Data de Emissão" />
+							</p:column>
+							<p:column>
+								<p:calendar id="attr_dataHoraEmissao"
+									value="#{notificacaoFiscalMB.model.dataHoraEmissao}"
+									styleClass="mask_calendar" pattern="dd/MM/yyyy"
+									yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+									converterMessage="Data de Emissão - A data informada não é válida."
+									required="true"
+									requiredMessage="Data de Emissão - Preenchimento obrigatório.">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</p:calendar>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Município de Lavratura"/>
+							</p:column>
+							<p:column>
+								<p:autoComplete value="#{notificacaoFiscalMB.model.municipioLavratura}"
+									completeMethod="#{municipioMB.autoCompleteMunicipios}"
+									var="municipio" 
+									itemLabel="#{municipio.nome}"
+									itemValue="#{municipio}" 
+									converter="municipioConverter" 
+									minQueryLength="2" 
+									size="40"
+									required="true"
+									requiredMessage="Município de Lavratura - Preenchimento obrigatório."
+								/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+
+
+					<p:fieldset legend="Técnicos Responsáveis">
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Técnico Responsável" />
+								</p:column>
+								<p:column>
+									<p:autoComplete id="attr_gerente"
+										value="#{notificacaoFiscalMB.tecnico}" immediate="false"
+										completeMethod="#{tecnicoMB.autoCompleteByNome}"
+										converter="pessoaFisicaConverter" forceSelection="true"
+										size="70" minQueryLength="3" var="tecnico"
+										itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+										<p:ajax event="itemSelect"
+											listener="#{notificacaoFiscalMB.handleSelectTecnico}"
+											oncomplete="clearValue()"
+											update="@this :principal:tabView:outputtecnicos"
+											immediate="true" process="@this" />
+									</p:autoComplete>
+									<sgi:requiredField />
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+
+						<p:outputPanel id="outputtecnicos">
+							<p:dataTable
+								value="#{notificacaoFiscalMB.model.notificacaoTecnicos}"
+								var="tecnico" styleClass="scroll left"
+								emptyMessage="Nenhum registro encontrado.">
+								<p:column headerText="Técnicos Responsáveis">
+									<h:outputText value="#{tecnico.tecnico.nome}" />
+								</p:column>
+
+								<p:column style="width: 50px;">
+									<p:commandButton
+										update=":principal:tabView:outputtecnicos :principal:confirmExclusaoTecnico"
+										process=":principal:tabView:outputtecnicos"
+										oncomplete="widgetExclusaoTecnico.show();"
+										icon="ui-icon pos-7-9" title="Remover Arquivo"
+										style="display: block; margin:auto;">
+										<f:setPropertyActionListener value="#{tecnico}"
+											target="#{notificacaoFiscalMB.tecnicoSelecionado}" />
+									</p:commandButton>
+								</p:column>
+							</p:dataTable>
+						</p:outputPanel>
+					</p:fieldset>
+
+				</p:fieldset>
+
+			</p:tab>
+		
+		<p:tab title="Itens">
+			<ui:include src="includes/itens.xhtml"/>
+		</p:tab>
+		
+		<p:tab title="Notificações Digitalizadas">
+			<ui:include src="includes/notificacaodigitalizada.xhtml"/>
+		</p:tab>
+		
+		</p:tabView>
+		
+	</ui:define>
+	
+</ui:composition>
+	

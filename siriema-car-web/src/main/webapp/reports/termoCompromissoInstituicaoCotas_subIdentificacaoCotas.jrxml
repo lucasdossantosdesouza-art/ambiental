@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoCompromissoInstituicaoCotas_subIdentificacaoCotas" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="bb8a7c74-d166-4486-bf45-47d97d957e0c">
+	<property name="ireport.zoom" value="1.3310000000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idCar" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IdTcraeCar" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT TOP 1
+  (SELECT dbo.getBiomasImovelByTcrae($P{IdTcraeCar})) AS bioma,
+
+  (coalesce((SELECT c.saldo FROM dbo.f_ContaCorrenteCompensacao AS c
+    LEFT JOIN dbo.f_Bioma AS b ON b.id = c.bioma_id
+  WHERE  b.nome = 'BIOMA CERRADO' AND c.TcraeCar_id = tcrae.id AND c.ativo = 1),0) +
+   coalesce((SELECT c.saldo FROM dbo.f_ContaCorrenteCompensacao AS c
+     LEFT JOIN dbo.f_Bioma AS b ON b.id = c.bioma_id
+   WHERE  b.nome = 'BIOMA MATA ATLÂNTICA' AND c.TcraeCar_id = tcrae.id AND ativo = 1),0) +
+   coalesce((SELECT c.saldo FROM dbo.f_ContaCorrenteCompensacao AS c
+     LEFT JOIN dbo.f_Bioma AS b ON b.id = c.bioma_id
+   WHERE  b.nome = 'BIOMA PANTANAL' AND c.TcraeCar_id = tcrae.id AND c.ativo = 1),0)) AS saldoTotalCotas,
+
+  ru.valor as regimeUso,
+
+  ttt.valor as temporariedade,
+
+  tcrae.prazoVigenciaTCRAE as duracao
+
+FROM f_TcraeCar tcrae
+  INNER JOIN f_ContaCorrenteCompensacao ccc ON tcrae.id = ccc.TcraeCar_id
+  INNER JOIN f_RegimeDeUso  ru on tcrae.regimeDeUso_id = ru.id
+  INNER JOIN f_TipoTemporariedadeTCRAE ttt on tcrae.temporariedadeTCRAE_id = ttt.id
+WHERE tcrae.id = $P{IdTcraeCar};]]>
+	</queryString>
+	<field name="bioma" class="java.lang.String"/>
+	<field name="saldoTotalCotas" class="java.lang.Double"/>
+	<field name="regimeUso" class="java.lang.String"/>
+	<field name="temporariedade" class="java.lang.String"/>
+	<field name="duracao" class="java.lang.Integer"/>
+	<detail>
+		<band height="115" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="9fd21cde-8d5a-4e9f-8ef0-ed3707c0a2b7" x="0" y="23" width="555" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9fd21cde-8d5a-4e9f-8ef0-ed3707c0a2b7" x="0" y="46" width="555" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9fd21cde-8d5a-4e9f-8ef0-ed3707c0a2b7" x="0" y="92" width="555" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="9fd21cde-8d5a-4e9f-8ef0-ed3707c0a2b7" x="0" y="69" width="555" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="d97e8269-7499-4108-8257-28c80c6ae4b4" x="0" y="23" width="142" height="23"/>
+				<box>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ 2.1 Bioma de Inserção: ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5db31f8f-7a55-4273-aeda-39ca89201b47" x="142" y="23" width="413" height="23"/>
+				<box>
+					<leftPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bioma}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d97e8269-7499-4108-8257-28c80c6ae4b4" x="0" y="46" width="142" height="23"/>
+				<box>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ 2.2 Quantidade de Cotas (ha):]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d97e8269-7499-4108-8257-28c80c6ae4b4" x="0" y="69" width="142" height="23"/>
+				<box>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ 2.3 Regime de Uso:  ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d97e8269-7499-4108-8257-28c80c6ae4b4" x="0" y="92" width="113" height="23"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ 2.4 Prazo de validade: ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5db31f8f-7a55-4273-aeda-39ca89201b47" stretchType="RelativeToBandHeight" x="142" y="69" width="413" height="23"/>
+				<box rightPadding="0">
+					<leftPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{regimeUso}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5db31f8f-7a55-4273-aeda-39ca89201b47" x="142" y="46" width="413" height="23"/>
+				<box>
+					<leftPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.0000").format($F{saldoTotalCotas})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0c15e595-aff5-4e35-9c63-96978994b52d" x="128" y="92" width="100" height="23"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ Perpétuo]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="559f7647-1bc5-4103-acd4-79a627673095" x="113" y="93" width="15" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temporariedade}.equals("Perpétua") ? "(X)" : "( )"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0c15e595-aff5-4e35-9c63-96978994b52d" x="243" y="92" width="62" height="23"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Temporário]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="559f7647-1bc5-4103-acd4-79a627673095" x="228" y="93" width="15" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temporariedade}.equals("Temporária") ? "(X)" : "( )"]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="9fd21cde-8d5a-4e9f-8ef0-ed3707c0a2b7" x="0" y="0" width="555" height="23" forecolor="#000000" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="b60848fb-22ea-4985-bca4-2bdcb335bd48" x="-1" y="1" width="555" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DAS COTAS DE RESERVA AMBIENTAL ESTADUAL ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="400cfec8-adc0-4514-9beb-264caff9af7c" x="305" y="93" width="52" height="22"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{duracao} != null ? $F{duracao}+" anos" : ""]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

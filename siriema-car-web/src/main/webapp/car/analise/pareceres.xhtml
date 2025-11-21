@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:panel id="novoParecer" widgetVar="widgetParecer" toggleable="true" collapsed="true" toggleOrientation="vertical" styleClass="localizar_panel"> 
+		<p:fieldset legend="#{analiseCarMB.editar ? 'Editar Parecer' : 'Novo Parecer'}" id="fieldsetParecer">
+			<p:panelGrid id="panelGridParecer">
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoParecer"
+							value="#{analiseCarMB.parecer.tipo}" converter="tipoParecerConverter"
+							title="Parecer do Processo Administrativo." 
+							hideNoSelectionOption="true">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+							<f:selectItems value="#{analiseCarMB.listTipoPareceres}" var="tipo" 
+							itemLabel="#{tipo.valor}" itemValue="#{tipo}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Arquivo" />
+					</p:column>
+					<p:column>
+						<sgi:autoFileUpload 
+							prependId="uploadArquivoParecer"
+						 	value="#{analiseCarMB.parecer.arquivo}"
+						 	allowTypes="/(\.|\/)(pdf|gif|jpe?g|png)$/"
+						 	invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+						 	required="true"
+						 	listener="#{analiseCarMB.uploadArquivoParecer}"/>
+					</p:column>
+				</p:row>
+
+				<p:row rendered="#{analiseCarMB.parecer != null}">
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Público"/>
+					</p:column>
+					<p:column>
+						<p:panelGrid columns="2" style="width:auto;"
+							columnClasses="no-padding">
+							<p:selectOneRadio id="attr_parecerPublico"
+								value="#{analiseCarMB.parecer.publico}" 
+								styleClass="form_radio"
+								title="Parecer é público?">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</p:selectOneRadio> 
+							<sgi:requiredField/>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column/>
+					<p:column>
+						<p:commandButton 
+							value="#{analiseCarMB.editar ? 'Alterar' : 'Salvar'}" type="push" process="panelGridParecer"
+							update="datatable, :principal:panelGridParecer, :principal:fieldsetParecer"
+							actionListener="#{analiseCarMB.salvarParecer}"
+							oncomplete="if(args&amp;&amp;!args.error){widgetParecer.toggle();}"
+						/>
+						
+						<p:commandButton style="margin-left: 5px;" value="Cancelar" type="button" ajax="false"
+							onclick="widgetParecer.toggle();" rendered="#{!analiseCarMB.editar}"/>
+						
+						<p:commandButton style="margin-left: 5px;"
+							rendered="#{analiseCarMB.editar}" 
+							value="Cancelar" 
+							update=":principal:panelGridParecer"
+							actionListener="#{analiseCarMB.resetCamposParecer()}"
+							process="@this"
+							oncomplete = "if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetParecer.toggle();}"
+						/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+	
+	<p:panel id="detalhesParecer"  toggleable="true" collapsed="true" toggleOrientation="vertical" styleClass="localizar_panel" widgetVar="widgetDetalhesParecer">
+			<p:fieldset legend="Detalhes">
+				<p:panelGrid id="detalhes">
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Autor" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseCarMB.parecer.pessoa.nome}"/>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Tipo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseCarMB.parecer.tipo.valor}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Arquivo" />
+						</p:column>
+						<p:column>
+							<p:commandButton icon="pos-11-8"
+								 type="push"
+								 update=":principal:dialogArquivoParecer"
+								 oncomplete="widgetArquivoParecer.show();">
+								<f:setPropertyActionListener target="#{analiseCarMB.arquivoParecer}" value="#{analiseCarMB.parecer.arquivo}"/>
+							</p:commandButton>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Data de Criação " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseCarMB.parecer.data}">
+								<f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Público" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseCarMB.parecer.publico != null and analiseCarMB.parecer.publico ? 'Sim' : 'Não'}">
+								<f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column/>
+						<p:column>
+							<p:commandButton
+								value="Fechar"
+								type="button"
+								ajax="false"
+								onclick="widgetDetalhesParecer.toggle()"
+							/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	
+	<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{analiseCarMB.listPareceres}" var="parecer" 
+		styleClass="scroll left" 
+		selectionMode="single" selection="#{analiseCarMB.parecer}" rowKey="#{parecer.id}" 
+		paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+		paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		emptyMessage="Nenhum registro encontrado." >
+
+		 <f:facet name="header">
+			Pareceres do Processo
+		 </f:facet>
+		 
+		 <p:column headerText="Autor">
+			<h:outputText value="#{parecer.pessoa.nome}" />
+		</p:column>
+		
+		<p:column headerText="Tipo">
+			<h:outputText value="#{parecer.tipo}" />
+		</p:column>
+		
+		<p:column headerText="Data de Criação" >
+			<h:outputText value="#{parecer.data}" >
+				<f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+			</h:outputText>
+		</p:column>
+		
+		<p:column headerText="Arquivo" style="text-align:center;">
+			<p:commandButton icon="pos-11-8"
+				 type="push" process="@this"
+				 update=":principal:dialogArquivoParecer"
+				 oncomplete="widgetArquivoParecer.show();">
+				<f:setPropertyActionListener target="#{analiseCarMB.arquivoParecer}" value="#{parecer.arquivo}"/>
+			</p:commandButton>
+		</p:column>
+		
+		<f:facet name="footer">
+			Total de #{analiseCarMB.listPareceres.size()} registros.
+		</f:facet>
+	</p:dataTable>
+	
+	<p:dialog id="dialogArquivoParecer" header="Visualizar Arquivo do Parecer" widgetVar="widgetArquivoParecer" 
+			modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+		<c:choose>
+			<c:when test="#{analiseCarMB.arquivoParecer.endsWith('.pdf')}">
+				<p:media value="#{analiseCarMB.arquivoParecer}" height="570" width="760" style="border0">  
+					O seu navegador não consegue exibir arquivos em formato PDF, 
+					<h:outputLink value="#{analiseCarMB.arquivoParecer}">clique aqui</h:outputLink>
+					para fazer o download sem visualizá-lo.  
+				</p:media>
+			</c:when>
+			<c:otherwise>
+				<p:graphicImage value="#{analiseCarMB.arquivoParecer}" />
+			</c:otherwise>
+		</c:choose>
+	</p:dialog>		
+</ui:composition>

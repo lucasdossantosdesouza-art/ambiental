@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">	
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('CEURH_DECLARACAOUSO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton id="commandButtonLocalizar" value="Localizar" action="#{declaracaoUsoMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" action="#{declaracaoUsoMB.clearFilters}" process="@this" update="localizar_panel"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{declaracaoUsoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:defaultCommand target="commandButtonLocalizar"/>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Declaração de Uso</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel id="localizar_panel" styleClass="localizar_panel">
+			<p:fieldset>
+				<p:panelGrid>				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Número" /></p:column>
+						<p:column>
+							<p:inputText id="filtroNumero" value="#{declaracaoUsoMB.filters['numero']}" size="20" maxlength="20"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Requerente" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="tipoIdentificacao" value="#{declaracaoUsoMB.tipoIdentificacao}" title="Selecione o tipo de Identificação.">
+							  <f:selectItem id="identCpf" itemLabel="CPF" itemValue="CPF" />
+							  <f:selectItem id="identCNPJ" itemLabel="CNPJ" itemValue="CNPJ" />
+							  <f:selectItem id="identPass" itemLabel="PASSAPORTE" itemValue="PASSAPORTE" />
+							  <p:ajax update="requerenteFiltro" event="change"/>
+							</h:selectOneMenu>&nbsp;
+		
+							<p:inputText id="requerenteFiltro" value="#{declaracaoUsoMB.filters['requerente.numeroIdentificacao']}"
+								styleClass="#{declaracaoUsoMB.tipoIdentificacao == 'CPF' ? 'cpf' : declaracaoUsoMB.tipoIdentificacao == 'CNPJ' ? 'cnpj' : '' }"
+								size="30" title="Digite o número de identificação do Requerente."/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="filtroSituacao" value="#{declaracaoUsoMB.filters['situacao']}" converter="situacaoDeclaracaoUsoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{situacaoDeclaracaoUsoMB.listInterno}" var="situacaoDeclaracaoUso" itemLabel="#{situacaoDeclaracaoUso.valor}" itemValue="#{situacaoDeclaracaoUso}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Ponto de Interferência" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="tipoPontoFiltro" value="#{declaracaoUsoMB.filters['tipoPontoInterferencia']}" converter="tipoPontoInterferenciaConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{tipoPontoInterferenciaMB.list}" var="tipoPontoInterferencia" itemLabel="#{tipoPontoInterferencia.valor}" itemValue="#{tipoPontoInterferencia}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo da Finalidade de Uso" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="tipoFinalidadeFiltro" value="#{declaracaoUsoMB.filters['tipoFinalidadeUso']}" converter="tipoFinalidadeUsoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{tipoFinalidadeUsoMB.listAll}" var="tipoFinalidadeUso" itemLabel="#{tipoFinalidadeUso.valor}" itemValue="#{tipoFinalidadeUso}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Município" /></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{declaracaoUsoMB.filters['pontoInterferencia.municipioPonto']}" title="Município" converter="municipioConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Corpo D'água" /></p:column>
+						<p:column>
+							<p:autoComplete id="filtro_corpoDagua" value="#{declaracaoUsoMB.filters['corpoDaguaPonto']}" minQueryLength="4"
+								title="Corpo D'água que o Ponto de Interferência está intervindo." converter="corpoDaguaConverter"  
+		                    	completeMethod="#{corpoDaguaMB.autoComplete}" forceSelection="true" scrollHeight="200"
+		                    	var="corpoDagua" itemLabel="#{corpoDagua.labelAutocomplete}" itemValue="#{corpoDagua}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Sistema Aquífero"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="filtro_Aquifero" value="#{declaracaoUsoMB.filters['pontoInterferencia.corpoDagua']}" title="Sistema Aquífero" 
+								converter="corpoDaguaConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{corpoDaguaMB.listAquiferos}" var="corpoDagua" itemLabel="#{corpoDagua.dhAflNome}" itemValue="#{corpoDagua}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Analisado por"/></p:column>
+						<p:column>
+							<p:inputText id="filtroTecnicoAtualizacao" value="#{declaracaoUsoMB.filters['tecnicoAtualizacao']}" size="20" maxlength="20"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Possui documento anexado?" /></p:column>
+						<p:column>
+							<p:selectOneRadio id="attr_documentoAnexado" styleClass="form_radio" value="#{declaracaoUsoMB.filters['existeDocumento']}"
+											  title="Possui documento anexado?">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								<p:ajax event="change" process="@this" update="localizar_panel"/>
+							</p:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column style="width:200px; border-right:1px solid #E1E1E1;padding-left:0;">
+							<p:panelGrid columns="1">
+								<p:commandButton style="width:180px;" value="Buscar Coordenadas" icon="pos-10-10" type="push"
+									widgetVar="duplicar" onclick="inserirCoordenadasWidget.show();" immediate="true" />
+							</p:panelGrid>
+						</p:column>
+						<p:column>
+							<p:panelGrid styleClass="#{not declaracaoUsoMB.coordenadaPesquisa.isEmpty() and not declaracaoUsoMB.coordenadaPesquisa.isValid() ? 'ui-state-error' : '' }">
+								<p:row>
+									<p:column style="width:10%;"></p:column>
+									<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Latitude" /></p:column>
+									<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Longitude" /></p:column>
+									<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+									<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Margem de Erro (m)" /></p:column>
+								</p:row>
+								<p:row>
+									<p:column style="width:10%;text-align:right;" styleClass="form_label"><h:outputLabel value="" /></p:column>
+									<p:column style="text-align:center;"><h:outputText value="#{empty declaracaoUsoMB.coordenadaPesquisa.latitude ? '---' : declaracaoUsoMB.coordenadaPesquisa.latitude }" /></p:column>
+									<p:column style="text-align:center;"><h:outputText value="#{empty declaracaoUsoMB.coordenadaPesquisa.longitude ? '---' : declaracaoUsoMB.coordenadaPesquisa.longitude }" /></p:column>
+									<p:column style="text-align:center;"><h:outputText value="#{empty declaracaoUsoMB.coordenadaPesquisa.projecao.nome ? '---' : declaracaoUsoMB.coordenadaPesquisa.projecao.nome }" /></p:column>
+									<p:column style="text-align:center;"><h:outputText value="#{empty declaracaoUsoMB.coordenadaPesquisa.margemErro ? '---' : declaracaoUsoMB.coordenadaPesquisa.margemErro }"/></p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Altimetria (m)" /></p:column>
+						<p:column>
+							<p:inputText id="filtro_altimetriaInicio" value="#{declaracaoUsoMB.filters['altimetriaInicio']}" styleClass="mask_number"
+								size="20" maxlength="20" title="Altimetria Inicial do Ponto de Interferência." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText>
+							até
+							<p:inputText id="filtro_altimetriaFim" value="#{declaracaoUsoMB.filters['altimetriaFim']}" styleClass="mask_number"
+								size="20" maxlength="20" title="Altimetria Final do Ponto de Interferência." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Criação" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataCriacaoInicio" locale="pt" pattern="dd/MM/yyyy" value="#{declaracaoUsoMB.filters['dataCriacaoInicio']}"/>
+								a
+							<p:calendar id="attr_dataCriacaoFim" locale="pt" pattern="dd/MM/yyyy" value="#{declaracaoUsoMB.filters['dataCriacaoFim']}"/>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Envio" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataEnvioInicio" locale="pt" pattern="dd/MM/yyyy" value="#{declaracaoUsoMB.filters['dataEnvioInicio']}"/>
+								a
+							<p:calendar id="attr_dataEnvioFim" locale="pt" pattern="dd/MM/yyyy" value="#{declaracaoUsoMB.filters['dataEnvioFim']}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Validação" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataValidacaoInicio" locale="pt" pattern="dd/MM/yyyy" value="#{declaracaoUsoMB.filters['dataValidacaoInicio']}"/> 
+								a
+							<p:calendar id="attr_dataValidacaoFim" locale="pt" pattern="dd/MM/yyyy" value="#{declaracaoUsoMB.filters['dataValidacaoFim']}"/>
+						</p:column>
+					</p:row>
+				
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:dialog id="inserirCoordenadasDialog" widgetVar="inserirCoordenadasWidget" header="Inserir Coordenadas">
+				<f:validateBean disabled="true">
+				<p:fieldset>
+					<p:panelGrid id="inserirCoordenadasPanel">
+					
+						<p:row>
+							<p:column><h:outputLabel value="Projeção"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_projecaoLocalizacaoPonto" value="#{declaracaoUsoMB.coordenadaPesquisa.projecao}" title="Projeção" converter="projecaoConverter"
+									requiredMessage="Projeção - Preenchimento obrigatório.">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{projecaoMB.listLatLong}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column><h:outputLabel value="Latitude" /></p:column>
+							<p:column>
+							  -	<p:inputText value="#{declaracaoUsoMB.coordenadaPesquisa.latGrau}" size="3" maxlength="2" styleClass="mask_int"
+							  		title="Graus da Latitude da Coordenada de Entrada." converter="grausNegativosConverter" />&deg;
+								<p:inputText value="#{declaracaoUsoMB.coordenadaPesquisa.latMin}" size="3" maxlength="2" styleClass="mask_int"
+							  		title="Minutos da Latitude da Coordenada de Entrada."							
+									validatorMessage="Minutos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+									<f:validateLongRange minimum="0" maximum="59" />
+								</p:inputText>&apos;
+								<p:inputText value="#{declaracaoUsoMB.coordenadaPesquisa.latSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+							  		title="Segundos da Latitude da Coordenada de Entrada."	validatorMessage="Segundos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+									<f:validateDoubleRange minimum="0" maximum="59.99" />
+								</p:inputText>&quot;<sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column><h:outputLabel value="Longitude" /></p:column>
+							<p:column>
+							  -	<p:inputText value="#{declaracaoUsoMB.coordenadaPesquisa.longGrau}" size="3" maxlength="2" styleClass="mask_int"
+							  		title="Graus da Longitude da Coordenada de Entrada." converter="grausNegativosConverter"
+									requiredMessage="Graus da Latitude da Coordenada - Preenchimento obrigatório." />&deg;
+								<p:inputText value="#{declaracaoUsoMB.coordenadaPesquisa.longMin}" size="3" maxlength="2" styleClass="mask_int"
+							  		title="Minutos da Longitude da Coordenada de Entrada."							
+									requiredMessage="Minutos da Latitude da Coordenada - Preenchimento obrigatório."							
+									validatorMessage="Minutos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+									<f:validateLongRange minimum="0" maximum="59" />
+								</p:inputText>&apos;
+								<p:inputText value="#{declaracaoUsoMB.coordenadaPesquisa.longSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+							  		title="Segundos da Longitude da Coordenada de Entrada."							
+									requiredMessage="Segundos da Latitude da Coordenada - Preenchimento obrigatório."
+									validatorMessage="Segundos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+									<f:validateDoubleRange minimum="0" maximum="59.99" />
+								</p:inputText>&quot;<sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column><h:outputLabel value="Margem de Erro (m)" /></p:column>
+							<p:column>
+								<p:inputText id="attr_margemErro" value="#{declaracaoUsoMB.coordenadaPesquisa.margemErro}" styleClass="mask_int"
+									size="10" maxlength="4" title="Margem de erro para cálculos georreferenciados." />
+							</p:column>
+						</p:row>
+			
+						<p:row>
+							<p:column colspan="2" style="text-align=right;">
+								<p:commandButton value="Ok" icon="pos-5-10"
+									process="inserirCoordenadasPanel"
+									update="localizar_panel"
+									oncomplete="inserirCoordenadasWidget.hide()" />
+								<p:commandButton value="Cancelar" icon="pos-7-9" type="button"
+									immediate="true" onclick="inserirCoordenadasWidget.hide()" />
+							</p:column>
+						</p:row>
+		
+					</p:panelGrid>
+				</p:fieldset>
+				</f:validateBean>
+			</p:dialog>
+			
+		</p:panel>
+	</ui:define>
+</ui:composition>

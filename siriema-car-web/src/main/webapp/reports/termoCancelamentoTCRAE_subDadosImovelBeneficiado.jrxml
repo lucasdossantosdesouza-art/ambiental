@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoTCRAE_subDadosImovelBeneficiado" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="ffbb117e-bfa4-4a61-ae4b-0b4119891bc4">
+	<property name="ireport.zoom" value="1.693421790161332"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idMovimentacao" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT top 1
+  i.nome AS nome_imovel,
+  pro.numero AS numero_car,
+  m.valor AS area_compensacao,
+  i.areatotal AS area_imovel,
+  mu.nome AS municipio,
+  mu_cartorio.nome AS municipio_cartorio,
+  b.descricao AS nomeBioma,
+  m.carOrigem_id,
+  m.carDestino_id as carDestino
+FROM dbo.f_MovimentacaoCompensacao AS m
+  LEFT JOIN dbo.f_CAR carDestino ON carDestino.id = m.carDestino_id
+  LEFT JOIN dbo.f_imovel AS i ON i.pkimovel = carDestino.imovel_id
+  LEFT JOIN dbo.f_ProcessoAdministrativo AS pro ON pro.id = carDestino.id
+  LEFT JOIN dbo.f_municipio AS mu ON mu.pkmunicipio = i.fkmunicipio
+  LEFT JOIN dbo.f_DocumentoPropriedadeImovel AS doc ON doc.cAR_id = pro.id
+  LEFT JOIN dbo.f_municipio AS mu_cartorio ON mu_cartorio.pkmunicipio = doc.municipioCartorio_id
+  LEFT JOIN dbo.f_Bioma b on b.id = m.bioma_id
+WHERE
+	m.id = $P{idMovimentacao}]]>
+	</queryString>
+	<field name="nome_imovel" class="java.lang.String"/>
+	<field name="numero_car" class="java.lang.String"/>
+	<field name="area_compensacao" class="java.lang.Double"/>
+	<field name="area_imovel" class="java.lang.Double"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="municipio_cartorio" class="java.lang.String"/>
+	<field name="nomeBioma" class="java.lang.String"/>
+	<field name="carOrigem_id" class="java.lang.Integer"/>
+	<field name="carDestino" class="java.lang.Integer"/>
+	<detail>
+		<band height="93" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="8fefe954-8e41-4a2d-a120-de7bb5c78ff4" x="0" y="0" width="555" height="24" isPrintInFirstWholeBand="true" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="76c50f5e-da50-4508-b630-cc2ac9f6aa45" x="-1" y="1" width="555" height="24" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DO IMÓVEL BENEFICIADO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9ac83ef2-e354-4e58-bf90-dce85120c2fc" positionType="Float" x="277" y="69" width="62" height="24" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[5.5 Bioma:]]></text>
+			</staticText>
+			<textField pattern="###0.0000">
+				<reportElement uuid="05dd1eff-c4d0-4316-9859-15f05b16e13e" positionType="Float" x="421" y="48" width="134" height="21" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{area_imovel}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="b4ed23f6-9dad-492b-a9e2-cdfa5c8ac785" x="0" y="25" width="171" height="23" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[5.1 Nome da Propriedade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0c322e10-ad67-44d5-9406-2ba9d3c452f9" positionType="Float" x="277" y="48" width="144" height="21" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[5.3 Área Total da Propriedade(ha):]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5abc0426-d460-46dd-b50a-f8dd3843213f" positionType="Float" x="0" y="69" width="81" height="24" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[5.4 Município:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="eca5d7b3-b2b6-4540-bcd5-354dd6dca35b" x="171" y="25" width="384" height="23" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome_imovel}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+				<reportElement uuid="73248330-0e6a-4653-b02d-b3f2b34963d8" positionType="Float" x="81" y="69" width="196" height="24" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{municipio}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b29739b9-5e5b-4b5a-aa41-52f9f2028b27" positionType="Float" x="339" y="70" width="216" height="23" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeBioma} == null ? "--" : $F{nomeBioma}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="f47b079f-7de6-48aa-8808-cbb049b85fc2" x="0" y="48" width="171" height="21" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[5.2 Número de inscrição no CARMS:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="89b3cb0d-6d2e-4d36-b324-f010466890d1" x="171" y="48" width="106" height="21" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numero_car}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="17" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="83b4e396-8217-4958-b1e6-18793d919bfe" x="0" y="0" width="554" height="17" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="idMovimentacao">
+					<subreportParameterExpression><![CDATA[$P{idMovimentacao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subDadosImovelBeneficiado_DadosCartorio.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="18" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="90a043a0-3be1-47ce-b949-31b6f8731fa8" x="-1" y="0" width="558" height="18" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="idMovimentacao">
+					<subreportParameterExpression><![CDATA[$P{idMovimentacao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subDadosImovelBeneficiado_dadosDocumentacao.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

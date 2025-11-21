@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+
+		<p:outputPanel id="panelTransferencia"	style="width:100%;float:left;margin-top:10px;">
+			<p:dataTable var="transferencia" value="#{bean.transferenciasOutorga}" emptyMessage="Não houve transferência do processo.">
+			
+				<p:column headerText="Número do Processo" styleClass="center">
+					<h:outputText value="#{transferencia.numero}"/>
+				</p:column>
+
+				<p:column headerText="Data da Transferência" styleClass="center" sortBy="#{transferencia.dataAprovacao}" >
+					<h:outputText value="#{transferencia.dataAprovacao}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="Requerente Anterior" sortBy="#{transferencia.requerente.nomePessoa}">
+					<h:outputText value="#{transferencia.requerente.nomePessoa}" />
+				</p:column>
+
+				<p:column headerText="Detalhes" rendered="#{securityMB.getProfile() == 'TECNICO'}" styleClass="center" style="width:100px;">
+					<p:commandButton icon="pos-11-8" styleClass="ui-priority-primary" type="push"
+									 title = "Detalhes Transferência."
+									 onclick="doPopup('/outorga/analiseTransferencia/simpleDetail.xhtml?id=#{transferencia.id}',900,550,1)"/>
+
+				</p:column>
+
+			</p:dataTable>
+		</p:outputPanel>
+
+	</p:fieldset>
+
+</ui:composition>

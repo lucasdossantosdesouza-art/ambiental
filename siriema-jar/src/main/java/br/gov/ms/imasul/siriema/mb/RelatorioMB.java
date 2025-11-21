@@ -1,0 +1,23 @@
+
+package br.gov.ms.imasul.siriema.mb;
+
+import javax.enterprise.context.ConversationScoped;
+import javax.inject.Named;
+
+import br.gov.ms.imasul.siriema.entity.Relatorio;
+import br.gov.ms.sgi.crud.view.mb.BaseMB;
+
+/**
+ * 
+ */
+@Named
+@ConversationScoped
+public class RelatorioMB extends BaseMB<Relatorio> {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+}
+				

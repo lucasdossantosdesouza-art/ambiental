@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:outputPanel id="dataTablePendencias" >
+		<p:spacer height="5px" />		
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{bean.model.processoAdministrativoPendencias}" var="pendencia" styleClass="scroll left" 
+		selectionMode="single" selection="#{processoAdministrativoMB.pendenciaSelected}" rowKey="#{pendencia.id}" 
+		paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+		paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		emptyMessage="Nenhum registro encontrado." >
+
+		 <f:facet name="header">
+			Pendências do Processo
+		 </f:facet>
+		 
+		 <p:column styleClass="toggler">
+				<p:rowToggler />  
+       	</p:column>
+		 
+		 <p:column headerText="Autor">
+			<h:outputText value="#{pendencia.responsavelCriacao.nome}" />
+		</p:column>
+		
+		<p:column headerText="Título">
+			<h:outputText value="#{pendencia.titulo}" />
+		</p:column>
+		
+		<p:column headerText="Data de Criação" >
+			<h:outputText value="#{pendencia.dataCriacao}" >
+				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+			</h:outputText>
+		</p:column>
+		
+		<p:column headerText="Situação" >
+			<h:outputText value="#{pendencia.situacao}" />
+		</p:column>
+		
+		<p:column headerText="Ofício" >
+			<p:commandButton icon="pos-11-8"
+				 type="push"
+				 oncomplete="widgetOficio.show();">
+				<f:setPropertyActionListener target="#{bean.arquivo}" value="#{pendencia.arquivo}"/>
+			</p:commandButton>
+		</p:column>
+		
+		<p:rowExpansion>  
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Descrição"/></p:column>
+						<p:column><h:outputText value="#{pendencia.descricao}"/></p:column>
+					</p:row>
+				</p:panelGrid>
+        </p:rowExpansion>
+		
+		<f:facet name="footer">
+			Total de #{bean.model.processoAdministrativoParticipes.size()} registros.
+		</f:facet>
+	</p:dataTable>
+	</p:outputPanel>
+</ui:composition>

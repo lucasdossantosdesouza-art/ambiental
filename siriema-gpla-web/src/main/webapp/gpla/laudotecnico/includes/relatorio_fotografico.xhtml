@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:panel styleClass="box-panel">
+
+        <p:fieldset id="fieldsetRelatorioFotografico">
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Houve necessidade de realizar vistoria?"/></p:column>
+                    <p:column>
+
+                        <p:selectOneRadio id="attr_vistori_imovel"
+                                          value="#{laudoTecnicoGRFMB.model.vistoriaImovel}"
+                                          title="Identifica se foi realizada vistoria no imóvel">
+                            <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                            <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                        </p:selectOneRadio>
+
+                    </p:column>
+
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel
+                            value="Relatório Fotográfico apresentado pelo Responsável Técnico?"/></p:column>
+                    <p:column>
+
+                        <p:selectOneRadio id="attr_relatorio_tecnico"
+                                          value="#{laudoTecnicoGRFMB.model.relatorioFotograficoTecnico}"
+                                          title="Identifica se foi apresentado Relatório Fotográfico pelo Responsável Técnico">
+                            <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                            <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                        </p:selectOneRadio>
+
+                    </p:column>
+
+                </p:row>
+
+
+            </p:panelGrid>
+            <p:fieldset legend="Nova Imagem">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column><h:outputLabel value="Descrição"/></p:column>
+                        <p:column>
+                            <p:column>
+                                <p:inputText id="attr_descricao_relatorio_fotografico"
+                                             requiredMessage="Descricao imagem satelite - Preenchimento Obrigatório."
+                                             label="Descricao imagem satelite"
+                                             size="80" maxlength="85"
+                                             value="#{laudoTecnicoGRFMB.descricaoRelatorioFotografico}"/>
+
+                            </p:column>
+                        </p:column>
+
+                    </p:row>
+
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Responsável"/></p:column>
+                        <p:column>
+                            <h:selectOneMenu
+                                    value="#{laudoTecnicoGRFMB.relatorioFotografico.responsavelRelatorioFotografico}"
+                                    title="Responsável Relatório Fotográfico"
+                                    converter="responsavelRelatorioFotograficoConverter">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{responsavelRelatorioFotograficoMB.list}"
+                                               var="responsavelRelatorio"
+                                               itemLabel="#{responsavelRelatorio.valor}"
+                                               itemValue="#{responsavelRelatorio}"/>
+                            </h:selectOneMenu><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label">
+                            <h:outputLabel value="Anexar Foto" />
+                        </p:column>
+                        <p:column>
+                            <h:panelGroup id="panelUploadRelatorioFotografico">
+                                <sgi:autoFileUpload prependId="uploadRelatorioFotografico"
+                                                    listener="#{laudoTecnicoGRFMB.uploadArquivoRelatorioFotografico}"
+                                                    value="#{laudoTecnicoGRFMB.arquivoRelatorioFotografico}"
+                                                    allowTypes="/\.(jpe?g|png)$/i"
+                                                    invalidTypeMessage="O formato do arquivo deve ser JPEG ou PNG. "/>
+                            </h:panelGroup>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column/>
+                        <p:column>
+                            <p:commandButton value="Adicionar" id="adicionarRelatorioFotografico"
+                                             widgetVar="btnAddRelatorioFotografico"
+                                             actionListener="#{laudoTecnicoGRFMB.addDocumentoRelatorioFotografico}"
+                                             styleClass="button_detail"
+                                             process="@this  fieldsetRelatorioFotografico"
+                                             update="@this  fieldsetRelatorioFotografico"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+            <p:fieldset>
+                <p:panelGrid styleClass="panel-clear" columns="1" columnClasses="no-padding">
+
+                    <p:outputPanel id="dataGridUploadedWrapper">
+                        <p:dataGrid id="dataGridUploaded" value="#{laudoTecnicoGRFMB.relatorioFotograficos}"
+                                    var="relatorioFotografico"
+                                    emptyMessage="Nenhuma imagem encontrada."
+                                    rows="9" paginator="true"
+                                    paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                    styleClass="datagrid-imagens">
+
+                            <p:panel id="panelRelatorioFotografico">
+                                <h:panelGroup layout="block" style="float:left;"><p:graphicImage
+                                        value="#{relatorioFotografico.arquivo}" height="120px"
+                                        width="120px"/></h:panelGroup>
+                                <h:panelGroup layout="block" style="float:left;margin:3em 0 0 3em;">
+                                    <h:outputText value="#{relatorioFotografico.responsavelRelatorioFotografico.valor}"
+                                                  style="font-size:0.9em;float:left;"/>
+                                    <br/>
+                                    <h:outputText value="#{relatorioFotografico.descricao}"
+                                                  style="font-size:0.9em;float:left;"/>
+                                    <br/>
+                                    <p:commandButton update="panelRelatorioFotografico showImagePanelRelatorioFotografico" process="@this"
+                                                     icon="ui-icon pos-11-8"
+                                                     oncomplete="showImageRelatorioFotografico.show()" title="Visualizar imagem."
+                                                      style="float:left;">
+                                        <f:setPropertyActionListener value="#{relatorioFotografico}"
+                                                                     target="#{laudoTecnicoGRFMB.relatorioFotograficoSelecionado}"/>
+                                    </p:commandButton>
+
+                                    <p:commandButton update="panelRelatorioFotografico dataGridUploaded" process="@this"
+                                                     immediate="true"
+                                                     icon="ui-icon pos-7-9"
+                                                     action="#{laudoTecnicoGRFMB.removeUploadedImage}"
+                                                     title="Remover imagem" style="float:left;">
+                                        <f:setPropertyActionListener value="#{relatorioFotografico}"
+                                                                     target="#{laudoTecnicoGRFMB.relatorioFotograficoSelecionado}"/>
+                                    </p:commandButton>
+
+
+                                </h:panelGroup>
+                            </p:panel>
+                            <p:dialog widgetVar="showImageRelatorioFotografico">
+                                <p:graphicImage id="showImagePanelRelatorioFotografico"
+                                                value="#{laudoTecnicoGRFMB.relatorioFotograficoSelecionado.arquivo}"/>
+                            </p:dialog>
+
+                        </p:dataGrid>
+
+
+                    </p:outputPanel>
+
+                </p:panelGrid>
+
+
+            </p:fieldset>
+        </p:fieldset>
+    </p:panel>
+
+
+</ui:composition>

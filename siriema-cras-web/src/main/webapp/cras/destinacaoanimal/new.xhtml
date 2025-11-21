@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_MANEJOANIMAL',false,'INSERT_DESTINACAOANIMAL')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{destinacaoAnimalMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Manejo de Destinação</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data do Manejo" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataManejo" value="#{destinacaoAnimalMB.model.dataManejo}" styleClass="mask_calendar"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								required="true" requiredMessage="Data do Manejo - Preenchimento obrigatório." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+					
+						<p:column styleClass="form_label"><h:outputLabel value="Técnico responsável"/></p:column>
+						<p:column>
+							<h:panelGroup id="tecnicoWrap2" layout="block" style="float:left;">
+								<p:autoComplete value="#{destinacaoAnimalMB.model.tecnicoResponsavel}" immediate="false" 
+											completeMethod="#{manejoAnimalMB.autoCompleteByNomeAndCentroInformacaoIsCRAS}" converter="pessoaFisicaConverter"
+											forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+											itemLabel="#{tecnico.nome}" itemValue="#{tecnico}" 
+											required="true" requiredMessage="Técnico responsável - Campo obrigatório.">
+								</p:autoComplete>
+							</h:panelGroup><sgi:requiredField/>
+						</p:column>
+							
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Destinação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoDestinacao" value="#{destinacaoAnimalMB.model.tipoDestinacao}" title="Tipo de Destinação" hideNoSelectionOption="true" required="true" requiredMessage="Tipo de Destinação - Preenchimento obrigatório." 
+								converter="tipoDestinacaoAnimalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoDestinacaoAnimalMB.list}" var="tipoDestinacaoAnimal" itemLabel="#{tipoDestinacaoAnimal.valor}" itemValue="#{tipoDestinacaoAnimal}"/>
+								<p:ajax update="destinacaoPanel" process="@this"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2" styleClass="subpanel">
+							<p:panelGrid id="destinacaoPanel">
+								<p:row rendered="#{destinacaoAnimalMB.model.tipoDestinacao != 'SOLTURA' and destinacaoAnimalMB.model.tipoDestinacao != 'FUGA' and destinacaoAnimalMB.model.tipoDestinacao != 'OUTRO' }">
+									<p:column styleClass="form_label"><h:outputLabel value="PF/PJ"/></p:column>
+									<p:column>
+										<sgi:searchPessoa />
+									</p:column>
+								</p:row>
+
+								<ui:remove>
+								<p:row rendered="#{destinacaoAnimalMB.model.tipoDestinacao eq 'SOLTURA'}">
+									<p:column styleClass="form_label">
+										<h:outputLabel value="Imóvel de Soltura" />
+									</p:column>
+									<p:column>
+				
+										<p:commandButton id="modalDialogButton" onclick="widgetImovel.show();" type="button" icon="pos-11-8"/>
+				
+				
+										<p:dialog id="dialogImovel" header="Busca de Imóvel" widgetVar="widgetImovel"
+									 		modal="true" height="480" width="600">
+									 		
+									 		<p:messages for="componentMessages" id="componentMessages" />
+									 		
+											<p:panelGrid id="searchImovelPanel">								
+
+												<p:row >
+													<p:column styleClass="form_label"><h:outputLabel value="Nome do Imóvel"/></p:column>
+													<p:column>
+														<p:inputText value="#{imovelMB.filters['nome:LIKE']}" size="60"/>
+													</p:column>
+												</p:row>
+
+												
+												<p:row >
+													<p:column styleClass="form_label"><h:outputLabel value="Nome do Proprietário"/></p:column>
+													<p:column>
+														<p:inputText value="#{imovelMB.filters['nome:IN,LIKE:PessoaImovel:imovel:(PessoaFisica)pessoa.nome']}" size="60"/>
+													</p:column>
+												</p:row>
+									
+																		
+												<p:row>
+													<p:column styleClass="form_label"></p:column>
+													<p:column>
+														<p:commandButton value="Localizar" id="localizar"
+												action="#{imovelMB.searchList}"
+												process="searchImovelPanel"
+												update="searchImovelPanel searchImovelDataTable" />
+													</p:column>
+												</p:row>
+												
+											</p:panelGrid>
+								
+											<p:outputPanel id="searchImovelDataTable">
+												<p:dataTable value="#{imovelMB.listOrderedBy('nome')}" var="imovel" emptyMessage="Nenhum registro encontrado" selectionMode="single" selection="#{imovelMB.imovelSelected}" rowKey="#{imovel.id}" 
+												paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+												paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+									
+													<p:column headerText="Nome">
+														<h:outputText value="#{imovel.nome}" />
+													</p:column>
+													
+													<p:column headerText="Proprietário">
+														<h:outputText value="#{imovel.primeiroProprietario.nomePessoa}" />
+													</p:column>
+													
+													<p:ajax event="rowSelect" update=":principal:attr_imovelNome" oncomplete="widgetImovel.hide()"  />
+									
+												</p:dataTable>
+											</p:outputPanel>
+
+										</p:dialog>
+								
+										<h:outputText id="attr_imovelNome" value="#{imovelMB.imovelSelected.nome}" styleClass="form_output" />
+									</p:column>
+								</p:row>
+								</ui:remove>
+
+								<p:row rendered="#{destinacaoAnimalMB.model.tipoDestinacao eq 'SOLTURA'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Local de Destinação"/></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_localDestinacao" value="#{destinacaoAnimalMB.model.localDestinacao}" title="Local de Destino" 
+											converter="localDestinacaoAnimalConverter" >
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{localDestinacaoAnimalMB.listOrderedBy('local')}" var="localDestinacaoAnimal" itemLabel="#{localDestinacaoAnimal.local}" itemValue="#{localDestinacaoAnimal}"/>
+										</h:selectOneMenu>
+									</p:column>
+								</p:row>
+													
+						
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Observações" /></p:column>
+									<p:column>
+										<p:inputTextarea id="attr_observacoes" value="#{destinacaoAnimalMB.model.observacoes}"
+											cols="80" title="Observações do Manejo."/>
+									</p:column>
+								</p:row>
+							
+							
+							</p:panelGrid>
+						</p:column>
+					
+					</p:row>
+					
+					
+			
+				</p:panelGrid>
+				
+				
+				<ui:include src="../includes/pick.xhtml">
+					<ui:param name="bean" value="#{destinacaoAnimalMB}" />
+				</ui:include>
+				
+				
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+		xmlns:of="http://omnifaces.org/functions">
+
+
+
+	<p:fieldset id="fieldsetDocumentosPreRequisitos"
+				legend="Documentos do Processo de Outorga  #{processoOutorgaMB.model.processoOutorgaPreventiva.numero}">
+
+		<h:panelGroup rendered="#{processoOutorgaMB.model.processoOutorgaPreventiva != null}" styleClass="warnbox" layout="block">
+			Os documentos constantes nesta etapa são os do processo anterior, favor alterar somente os documentos necessários
+		</h:panelGroup>
+
+		<hr style="margin: 5px;"/>
+
+		<p:panelGrid>
+			<c:forEach items="#{processoOutorgaMB.documentosProcessoPreventivo}" var="processoOutorgaDocumento" varStatus="status">
+				<p:row rendered="#{processoOutorgaDocumento.arquivo != null}">
+					<p:column styleClass="form_label">
+						<h:outputLabel>
+							#{processoOutorgaDocumento.documento.nome}.
+							<h:outputLink rendered="#{processoOutorgaDocumento.documento.arquivoModelo != null}"
+										  target="_blank" value="#{request.contextPath}#{processoOutorgaDocumento.documento.arquivoModelo}"
+										  style="color: #3C667C">Baixe aqui o modelo.
+							</h:outputLink>
+						</h:outputLabel>
+					</p:column>
+					<p:column>
+						<sgi:autoFileUpload
+								id="idDocumentoModelo-#{processoOutorgaDocumento.documento.id}-#{status.index}"
+								prependId="uploadModelo#{processoOutorgaDocumento.documento.id}"
+								listener="#{processoOutorgaMB.uploadArquivoProcessoOutorgaPreventivo}"
+								value="#{processoOutorgaDocumento.arquivo}"
+								allowTypes="#{processoOutorgaDocumento.documento.erAllowTypes}"
+								invalidTypeMessage="#{processoOutorgaDocumento.documento.messageAllowTypes}"
+								required="#{processoOutorgaDocumento.obrigatorio}">
+						</sgi:autoFileUpload>
+					</p:column>
+				</p:row>
+			</c:forEach>
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>

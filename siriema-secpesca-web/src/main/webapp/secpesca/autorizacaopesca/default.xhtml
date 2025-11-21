@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/processopesca.js"/>
+	</ui:define>
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_AUTORIZACAOAMBIENTALPESCA',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+					action="#{autorizacaoAmbientalPescaMB.viewDetailAutorizacao(true)}" />
+				
+				<p:separator/>
+				
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push" styleClass="#{autorizacaoAmbientalPescaMB.filters.isEmpty() ? '' : 'activated'}"
+					oncomplete="widgetLocalizar.toggle();enableButton(localizar)"
+					widgetVar="localizar" onclick="disableButton(localizar)"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<p:commandButton title="Atualizar" icon="icon-atualizar" action="#{autorizacaoAmbientalPescaMB.refreshDefault}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Autorização Ambiental de Pesca Amadora/Desportiva</ui:define>
+
+	<ui:define name="corpo">
+		<ui:include src="localizar.xhtml" />
+		
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{autorizacaoAmbientalPescaMB.lazyList}" var="autorizacaoAmbientalPesca" 
+			selectionMode="single" selection="#{autorizacaoAmbientalPescaMB.model}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			lazy="true" first="#{preferenciaMB.first}" 
+ 			sortBy="#{empty preferenciaMB.sortBy ? 'id' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado.">
+ 			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+			
+			<p:column styleClass="toggler">
+           		<p:rowToggler />  
+       		</p:column>
+			
+			<p:column headerText="CPF/Passaporte" sortBy="#{autorizacaoAmbientalPesca.requerente.numeroIdentificacao}" styleClass="center" >
+				<h:outputText value="#{autorizacaoAmbientalPesca.requerente.numeroIdentificacao}"/>
+			</p:column>
+
+			<p:column headerText="Requerente" sortBy="#{autorizacaoAmbientalPesca.requerente.nomePessoa}" >
+				<h:outputText value="#{autorizacaoAmbientalPesca.requerente.nomePessoa}" />
+			</p:column>
+
+			<p:column headerText="Modalidade" sortBy="#{autorizacaoAmbientalPesca.modalidadePeriodo.modalidade.nome}" styleClass="center" >
+				<h:outputText value="#{autorizacaoAmbientalPesca.modalidadePeriodo eq null ?
+						'---' : autorizacaoAmbientalPesca.modalidadePeriodo.modalidade.nome}" />
+			</p:column>
+			
+			<p:column headerText="Período" sortBy="#{autorizacaoAmbientalPesca.modalidadePeriodo.periodoModalidadePesca}" styleClass="center" >
+				<h:outputText value="#{autorizacaoAmbientalPesca.modalidadePeriodo eq null ?
+						'---' : autorizacaoAmbientalPesca.modalidadePeriodo.periodoModalidadePesca.valor}" />
+			</p:column>
+
+			<p:column headerText="Valor Pago" sortBy="#{autorizacaoAmbientalPesca.valorAutorizacao}" styleClass="center" >
+				<h:outputText value="#{autorizacaoAmbientalPesca.valorAutorizacao}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="Situação" sortBy="#{autorizacaoAmbientalPesca.situacao}" >
+				<h:outputText value="#{autorizacaoAmbientalPesca.situacao.valor}" />
+			</p:column>
+			
+			<p:rowExpansion>  
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Data Cadastro Autorização"/></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPesca.dataAutorizacao}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Data Expedição"/></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPesca.dataExpedicao}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Data Vencimento"/></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPesca.dataVencimento}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+        	</p:rowExpansion>			
+
+			<f:facet name="footer">
+				Total de #{autorizacaoAmbientalPescaMB.lazyList.rowCount} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

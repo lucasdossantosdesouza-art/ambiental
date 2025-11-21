@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CENTROINFORMACAO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{centroInformacaoMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Centro de Informação</ui:define>
+			
+	<ui:define name="corpo">
+		<p:tabView>
+			<p:tab title="Dados Gerais">
+				<p:panel styleClass="box-panel">
+					<p:fieldset legend="Centro de Informação">
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Centro de Informação Superior"/></p:column>
+								<p:column rendered="#{centroInformacaoMB.actionNew == true}">
+									<ui:remove>
+										<h:selectOneMenu id="attr_centroInformacao" value="#{centroInformacaoMB.model.centroInformacao}" title="Centro de Informação Superior" converter="centroInformacaoConverter" required="true" requiredMessage="Centro de Informação Superior - Preenchimento obrigatório." >
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{centroInformacaoMB.listOrderedBy('nome')}" var="centroInformacao" itemLabel="#{centroInformacao.nome}" itemValue="#{centroInformacao}"/>
+										</h:selectOneMenu><sgi:requiredField/>
+									</ui:remove>
+									<h:outputText value="#{centroInformacaoMB.model.centroInformacao.nome}" styleClass="form_output"/>
+								</p:column>
+								<p:column rendered="#{centroInformacaoMB.actionNew == false}">
+									<sgi:treeCentroInformacao/>
+								</p:column>
+							</p:row>
+						
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+								<p:column>
+									<p:inputText id="attr_nome" value="#{centroInformacaoMB.model.nome}"
+										size="70" maxlength="80" title="Nome do Centro de Informação." 
+										required="true" requiredMessage="Nome - Preenchimento obrigatório." />
+									<sgi:requiredField/>
+									
+								</p:column>
+							</p:row>
+					
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Código" /></p:column>
+								<p:column>
+									<p:inputText id="attr_codigo" value="#{centroInformacaoMB.model.codigo}" styleClass="mask_number"
+										size="5" maxlength="7" title="Código do Centro de Informação." 
+										required="true" requiredMessage="Código - Preenchimento obrigatório." />
+									<sgi:requiredField/>
+									
+								</p:column>
+							</p:row>
+					
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+								<p:column>
+									<p:inputText id="attr_sigla" value="#{centroInformacaoMB.model.sigla}"
+										size="15" maxlength="15" title="Sigla do Centro de Informação." />
+								</p:column>
+							</p:row>
+					
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Gerente"/></p:column>
+								<p:column>
+									<p:autoComplete id="attr_gerente" value="#{centroInformacaoMB.model.gerente}" immediate="false" 
+										completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+										forceSelection="true" size="70" minQueryLength="3" var="tecnico"
+										itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+										<p:ajax event="itemSelect" listener="#{centroInformacaoMB.handleSelectGerente}" update="@this" immediate="true" process="@this"/>
+									</p:autoComplete>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				
+				</p:panel>
+			</p:tab>
+			
+			<p:tab title="Configuração">
+				<p:panel  styleClass="box-panel">
+					<p:fieldset legend="Visibilidade">
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Grupos de Usuários"/></p:column>
+								<p:column>
+									<h:panelGrid columns="2" >
+										<p:pickList value="#{centroInformacaoMB.grupoDualList}" var="grupo" converter="grupoPickConverter" style="margin:0;"
+											itemLabel="#{grupo.name}" itemValue="#{grupo}" filterMatchMode="contains">
+											<f:facet name="sourceCaption">Disponíveis</f:facet>
+											<f:facet name="targetCaption">Selecionados</f:facet>
+										</p:pickList>
+									</h:panelGrid>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				</p:panel>
+			</p:tab>
+		</p:tabView>
+	</ui:define>
+	
+</ui:composition>

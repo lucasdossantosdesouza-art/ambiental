@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:include src="/ceurh/pontointerferencia/viewpontointerferencia.xhtml">
+	   	<ui:param name="pontoInterferenciaMB" value="#{captacaoSuperficialMB}" />
+	   	<ui:param name="panelId" value="fonteCaptacaoSuperficialLoad, dadosMunicipio" />
+	</ui:include>
+	
+	<p:fieldset legend="Dados do Ponto">
+	<p:panelGrid>
+		<p:row>
+			<p:column colspan="2" style="padding:0;margin:0;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Usuário já faz uso da água?" /></p:column>
+						<p:column>
+							<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+						
+							<h:selectOneRadio id="attr_usaAgua" value="#{captacaoSuperficialMB.model.usaAgua}" styleClass="form_radio"
+								title="Identifica se o usuário ja faz uso da agua." 
+								required="true" requiredMessage="Usuário já faz uso da água?  - Preenchimento obrigatório." >
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</h:selectOneRadio><sgi:requiredField/>
+							</p:panelGrid>
+							
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_possuiLicensaAutorizacao" value="#{captacaoSuperficialMB.model.possuiLicensaAutorizacao}" title="Possui Licença/Autorização Ambiental que contempla o uso de água?" hideNoSelectionOption="true" required="true" requiredMessage="Possui Licença/Autorização Ambiental que contempla o uso de água? - Preenchimento obrigatório." 
+								converter="possuiLicensaAutorizacaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{possuiLicensaAutorizacaoMB.list}" var="possuiLicensaAutorizacao" itemLabel="#{possuiLicensaAutorizacao.valor}" itemValue="#{possuiLicensaAutorizacao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column colspan="2" style="padding:0;margin:0;">
+				<p:panelGrid id="dadosMunicipio">
+					<ui:include src="/ceurh/pontointerferencia/viewReferenciaMunicipio.xhtml">
+						<ui:param name="pontoInterferenciaMB" value="#{captacaoSuperficialMB}" />
+					</ui:include>
+				</p:panelGrid>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column colspan="2" style="padding:0;margin:0;">
+				<p:panelGrid id="fonteCaptacaoSuperficialLoad">
+				
+					<p:row rendered="#{captacaoSuperficialMB.model.fonteCaptacaoSuperficial.id == 0}">
+						<p:column styleClass="form_label"><h:outputLabel value="Corpo D'água"/></p:column>
+						<p:column>
+							<p:outputPanel id="corpoDaguaPanel">
+								<h:outputText
+									value="#{empty captacaoSuperficialMB.model.corpoDagua.nome ? '---' : captacaoSuperficialMB.model.corpoDagua.nome }"
+									rendered="#{not captacaoSuperficialMB.showDescricaoCorpoDagua}" />
+								<p:inputText id="attr_descricaoCorpoDagua"
+									value="#{captacaoSuperficialMB.model.descricaoCorpoDagua}"
+									rendered="#{captacaoSuperficialMB.showDescricaoCorpoDagua}" size="50"
+									required="true" requiredMessage="Corpo D'água - Preenchimento obrigatório." /><sgi:requiredField rendered="#{captacaoSuperficialMB.showDescricaoCorpoDagua}" />
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+			
+					<p:row rendered="#{captacaoSuperficialMB.model.fonteCaptacaoSuperficial.id == 0 and not empty captacaoSuperficialMB.model.corpoDagua.codigoOtto}">
+						<p:column styleClass="form_label"><h:outputLabel value="Código Otto"/></p:column>
+						<p:column>
+							<h:outputText id="attr_codigoOtto" value="#{captacaoSuperficialMB.model.corpoDagua.codigoOtto}"/>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Bacia"/></p:column>
+						<p:column>
+							<h:outputText value="#{empty captacaoSuperficialMB.model.bacia.nome ? '---' : captacaoSuperficialMB.model.bacia.nome }" />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)"/></p:column>
+						<p:column>
+							<h:outputText value="#{empty captacaoSuperficialMB.model.subBacia.nome ? '---' : captacaoSuperficialMB.model.subBacia.nome }" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{captacaoSuperficialMB.model.fonteCaptacaoSuperficial.id == 0}">
+						<p:column styleClass="form_label"><h:outputLabel value="Margem do Corpo Hídrico" />
+							<h:outputLabel id="margemCorpoHidrico">  
+			       				<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+			   				</h:outputLabel>  
+			    			<p:tooltip for="margemCorpoHidrico" showEffect="fade" hideEffect="fade" style="width:350px; height:235px; background-color : #FFFFCC">
+			    				<h:outputText value="A identificação da margem esquerda e direita do corpo hídrico deve ser feita de acordo com o fluxo que o rio segue,
+			    					ou seja, da nascente para a foz." />
+			    				<p:graphicImage value="/resources/img/identificacao-margem-ceurh.png" cache="true" width="350" height="177" />
+			    			</p:tooltip>
+						</p:column>
+						<p:column styleClass="no-padding">
+							<h:selectOneRadio id="attr_margemCaptacao" value="#{captacaoSuperficialMB.model.margemCaptacao}" 
+								title="Margem do Corpo Hídrico no qual o Ponto de Interferêcia se encontra." styleClass="form_radio">
+								<f:selectItems value="#{margemCaptacaoMB.list}" var="margemCaptacao" itemLabel="#{margemCaptacao.valor}" itemValue="#{margemCaptacao}"/>
+							</h:selectOneRadio>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column colspan="2" style="padding:0;margin:0;">
+				<p:panelGrid id="panelcapacidadeequipamento">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Forma de Captação" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_formaCaptacao" value="#{captacaoSuperficialMB.model.formaCaptacao}" title="Forma de Captação Superficial do Ponto de Interferência" 
+								required="true" requiredMessage="Forma de Captação - Preenchimento obrigatório">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{formaCaptacaoMB.list}" var="formaCaptacao" itemLabel="#{formaCaptacao.valor}" itemValue="#{formaCaptacao}"/>
+								<p:ajax event="change" update="panelcapacidadeequipamento" />
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>					
+					 		
+				</p:panelGrid>			
+			</p:column>
+		</p:row>	
+		
+		<p:row>
+			<p:column colspan="2" style="padding:0;margin:0;">
+				<p:panelGrid id="captacaoBarramentoLoad">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="A Captação é realizada a partir de um Barramento?" /></p:column>
+						<p:column styleClass="no-padding">
+							<h:selectOneRadio id="attr_captacaoBarramento" value="#{captacaoSuperficialMB.model.captacaoBarramento}" title="Identifica se o Ponto de Interferência de Captação Superficial está captando água de um Barramento."  
+								required="true" requiredMessage="Captação de Barramento - Preenchimento obrigatório" styleClass="form_radio" >
+								<f:selectItems value="#{captacaoBarramentoMB.list}" var="captacaoBarramento" itemLabel="#{captacaoBarramento.valor}" itemValue="#{captacaoBarramento}"/>
+								<p:ajax update="captacaoBarramentoLoad" process="@this"/>
+							</h:selectOneRadio><sgi:requiredField/>
+						</p:column>
+					</p:row>	
+					
+					<p:row rendered="#{captacaoSuperficialMB.model.captacaoBarramento == 'SIM'}">
+						<p:column styleClass="form_label"><h:outputLabel value="O Barramento em que está sendo realizada a Captação é do mesmo requerente?" /></p:column>
+						<p:column styleClass="no-padding">
+							<h:selectOneRadio id="attr_souRequerenteBarramento" value="#{captacaoSuperficialMB.model.barramentoMesmoRequerente}" title="Identifica se o usuario é o requerente do barramento que faz captação."  
+								required="true" requiredMessage="Sou o requerente do barramento que faço captação - Preenchimento obrigatório" styleClass="form_radio" >
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								<p:ajax update="captacaoBarramentoLoad" process="@this"/>
+							</h:selectOneRadio><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{captacaoSuperficialMB.model.barramentoMesmoRequerente and captacaoSuperficialMB.model.captacaoBarramento == 'SIM'}">
+						<p:column styleClass="form_label"><h:outputLabel value="Declaração de Uso do Barramento"/></p:column>
+						<p:column >
+							<h:selectOneMenu value="#{captacaoSuperficialMB.model.declaracaoUsoBarramentoCaptacao}"
+								required="true" requiredMessage="Declaração de Uso do Barramento - Preenchimento obrigatório" 
+								title="Declaração de Uso do Barramento" hideNoSelectionOption="true" converter="declaracaoUsoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{captacaoSuperficialMB.listDeclaracoesUsoByRequerente}" var="declaracao" itemLabel="#{declaracao.numero}" itemValue="#{declaracao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not captacaoSuperficialMB.model.barramentoMesmoRequerente and captacaoSuperficialMB.model.captacaoBarramento == 'SIM'}">
+						<p:column styleClass="form_label"><h:outputLabel value="Nome do Reservatório"/></p:column>
+						<p:column>
+							<p:inputText id="attr_nomeReservatorio" value="#{captacaoSuperficialMB.model.nomeReservatorio}" title="Nome do Barramento em que está sendo realizada a captação."
+								required="false" requiredMessage="Nome Reservatório - Preenchimento obrigatório" size="80"/>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:column>
+		</p:row>
+		
+	</p:panelGrid>
+	</p:fieldset>
+
+	<ui:include src="/ceurh/includes/vazao_captacao.xhtml">
+		<ui:param name="labelTitulo" value="Vazões de Captação"></ui:param>
+	</ui:include>
+</ui:composition>

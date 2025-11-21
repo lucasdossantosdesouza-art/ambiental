@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+			
+	<p:panel id="panelCriarTecnico" styleClass="localizar_panel" widgetVar="widgetCriarTecnico" toggleable="true" collapsed="true" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CRIARTECNICO')}" >
+		<p:fieldset legend="Criar Técnico">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+					<p:column>
+						<h:outputText value="#{pessoaFisicaMB.model.nome}"/>
+					</p:column>
+				</p:row>
+					
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Grupo" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_estadoemissor" value="#{pessoaFisicaMB.grupo}" converter="grupoConverter" immediate="false">
+							<f:selectItem itemLabel="Selecione um Grupo..." itemValue="" />
+							<f:selectItems value="#{grupoMB.listOrderedBy('name')}" var="grupo" itemLabel="#{grupo.name}" itemValue="#{grupo}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Centro de Informação" /></p:column>
+					<p:column>
+						<sgi:treeCentroInformacao
+							centroInformacao="#{pessoaFisicaMB.centroInformacao}" />
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Matrícula" /></p:column>
+					<p:column>
+						<p:inputText id="attr_matricula" value="#{pessoaFisicaMB.matriculaTecnico}" size="14" maxlength="12" title="Matrícula do Técnico" />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column colspan="2">
+						<p:commandButton value="Criar técnico" onclick="confirmationCriarTecnico.show()" type="button" update="@form" />
+						<p:commandButton value="Cancelar" action="#{pessoaFisicaMB.viewDefaultRedirect}" />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:confirmDialog id="confirmDialog" message="Confirma criar técnico apartir do cadastro de pessoa física #{pessoaFisicaMB.model.nome}?"  
+	                header="Criar Técnico apartir da Pessoa Física" severity="alert" widgetVar="confirmationCriarTecnico">  
+	        	
+	        	<p:commandButton id="confirm" value="Confirmar" update="panelCriarTecnico" oncomplete="confirmationCriarTecnico.hide()"
+	        		action="#{pessoaFisicaMB.criarTecnico}" type="push" />  
+	        	<p:commandButton id="decline" value="Cancelar" onclick="confirmationCriarTecnico.hide()" type="button" />   
+	    	</p:confirmDialog>
+    	  
+		</p:fieldset>
+	</p:panel>
+
+</ui:composition>

@@ -1,0 +1,107 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="Processos Vinculados"></ui:define>
+
+    <p:fieldset id="painelOutrosProcessos">
+        <p:fieldset id="fieldsetpossuiProcesso" styleClass="gray-panel" >
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="form_label" style="width:40%">
+                        <h:outputLabel value="O imóvel possui processos de Supressão Vegetal, Corte de Árvores Nativas Isoladas ou PRADE aprovados pelo ÓRGÃO AMBIENTAL fora do sistema SIRIEMA ?" />
+                    </p:column>
+                    <p:column>
+                        <p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+                            <p:selectOneRadio id="attr_possuiProcessos"  value="#{empreendimentoMB.model.possuiProcessoForaDoSiriema}" styleClass="form_radio">
+                                <p:ajax event="change" process="@this"  update="painelOutrosProcessos" />
+                                <f:selectItem itemLabel="Sim" itemValue="#{true}" />
+                                <f:selectItem itemLabel="Não" itemValue="#{false}" />
+                            </p:selectOneRadio><sgi:requiredField/>
+                        </p:panelGrid>
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+
+            <p:fieldset id="render_processos" rendered="#{empreendimentoMB.model.possuiProcessoForaDoSiriema}">
+                <p:panelGrid id="panelGridProc">
+
+                    <p:row>
+                        <p:column styleClass="form_label">
+                            <h:outputLabel value="Número do Processo" />
+                        </p:column>
+                        <p:column>
+                            <p:inputText id="attr_numeroProc"  label="Número do Processo"
+                                         size="20" maxlength="15" value="#{empreendimentoMB.processoEmpreendimento.numeroProcesso}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row >
+                        <p:column />
+                        <p:column>
+                            <p:commandButton value="Adicionar" id="adicionarProcesso" widgetVar="btnAddProcesso" process="@this attr_numeroProc"
+                                             actionListener="#{empreendimentoMB.addProcesso}" styleClass="button_detail"
+                                             update="panelGridProc panelTableProc" />
+
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+
+
+                <p:outputPanel id="panelTableProc">
+                    <p:dataTable id="tableProcesso" emptyMessage="Nenhum registro encontrado."
+                                 value="#{empreendimentoMB.processosEmpreendimento}" var="processo">
+
+                        <p:columnGroup type="header">
+                            <p:row>
+                                <p:column />
+                                <p:column style="text-align:center;width: 111px;">
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column headerText="Número Processo" />
+                                <p:column headerText="Opções" style="width: 111px;" />
+                            </p:row>
+                        </p:columnGroup>
+
+                        <p:column headerText="Número Processo">
+                            <h:outputText value="#{processo.numeroProcesso}" />
+                        </p:column>
+
+                        <p:column headerText="Opções" styleClass="center">
+                            <p:commandButton icon="pos-6-9" title="remover" immediate="true" update="tableProcesso"
+                                             actionListener="#{empreendimentoMB.removerProcesso(processo)}" />
+
+                        </p:column>
+                    </p:dataTable>
+                </p:outputPanel>
+            </p:fieldset>
+
+            <p:fieldset styleClass="gray-panel" rendered= "#{not empty empreendimentoMB.processosVinculados}">
+            <p:outputPanel id="panelhistProcc">
+                <p:dataTable id="tableProcessohist" emptyMessage="Nenhum registro encontrado."
+                             value="#{empreendimentoMB.processosVinculados}" var="processoVinculado">
+
+                    <p:columnGroup type="header">
+
+                        <p:row>
+                            <p:column headerText="Número dos Processos já vínculados" />
+                        </p:row>
+                    </p:columnGroup>
+
+                    <p:column headerText="Processos já vínculados">
+                        <h:outputText value="#{processoVinculado.numeroProcesso}" />
+                    </p:column>
+                </p:dataTable>
+            </p:outputPanel>
+            </p:fieldset>
+        </p:fieldset>
+    </p:fieldset>
+</ui:composition>

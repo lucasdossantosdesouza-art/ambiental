@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_TERMOAPREENSAOPARALISACAO',false,'INSERT')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <sgi:saveBar bean="#{termoApreensaoParalisacaoMB}" ajax="false"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Inserir Termo de Fiscalização</ui:define>
+
+    <ui:define name="corpo">
+        <p:panel styleClass="box-panel">
+            <script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskMoney.js" />
+            <script type="text/javascript">
+                function inserirMascaraMonetaria() {
+                    $(".real").maskMoney({
+                        showSymbol : false,
+                        decimal : ",",
+                        thousands : ".",
+                        allowZero : true
+                    });
+                }
+
+                $(document).ready(function() {
+                    inserirMascaraMonetaria();
+                });
+            </script>
+
+            <p:fieldset>
+                <p:panelGrid id="painelTermoApreensaoParalisacao">
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.viewEdit eq 'true'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Numero do Termo"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.numero}" styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.viewEdit eq 'false'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Tipo de Termo"/></p:column>
+                        <p:column>
+                            <h:selectOneRadio id="attr_tipoTermo" value="#{termoApreensaoParalisacaoMB.model.tipoTermo}"
+                                              title="Tipo de Termo." styleClass="form_radio"
+                                              converter="tipoTermoConverter">
+                                <f:selectItems value="#{tipoTermoMB.list}" var="tipoTermo"
+                                               itemLabel="#{tipoTermo.valor}" itemValue="#{tipoTermo}"/>
+                                <p:ajax process="@this" update="panelBensApreendidos
+                                                                attr_atividadePrincipal
+                                                                panelParalisacao
+                                                                panelDaSoltura
+                                                                panelGridDaSoltura
+                                                                panelGridApreensaoParalisacao
+                                                                painelTermoApreensaoParalisacao
+                                                                attr_atividadeParalisada"/>
+                            </h:selectOneRadio>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.viewEdit eq 'true'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Tipo de Termo"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.model.tipoTermo.valor}"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'APREENSAO'
+					or termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Pessoa Autuada"/></p:column>
+                        <p:column>
+                            <sgi:searchPessoa prependId="pessoa" tipoIdentificacaoPessoa="CPF,CNPJ"
+                                              nomeSelectedPessoa="#{termoApreensaoParalisacaoMB.pessoaAutuada.nomePessoa}"
+                                              setTo="#{termoApreensaoParalisacaoMB.pessoaAutuada}"
+                                              update=":principal:attr_laudo :principal:attr_autoInfracao"/><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Nome"/></p:column>
+                        <p:column>
+                            <sgi:searchPessoa prependId="pessoa" tipoIdentificacaoPessoa="CPF,CNPJ"
+                                              nomeSelectedPessoa="#{termoApreensaoParalisacaoMB.model.responsavel.nomePessoa}"
+                                              setTo="#{termoApreensaoParalisacaoMB.model.responsavel}"
+                                              update=":principal:attr_laudo :principal:attr_autoInfracao"/>
+                            <sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'SOLTURA'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Nome do Responsável pela Soltura"/></p:column>
+                        <p:column>
+                            <sgi:searchPessoa prependId="pessoa" tipoIdentificacaoPessoa="CPF,CNPJ"
+                                              nomeSelectedPessoa="#{termoApreensaoParalisacaoMB.model.responsavel.nomeRazao}"
+                                              setTo="#{termoApreensaoParalisacaoMB.model.responsavel}"
+                                              update=":principal:attr_laudo :principal:attr_autoInfracao"/><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Tipo de Doação"/></p:column>
+                        <p:column>
+                            <h:selectOneMenu id="attr_tipoDoacao"
+                                             value="#{termoApreensaoParalisacaoMB.model.tipoDoacao}"
+                                             title="Tipo de doação" hideNoSelectionOption="true"
+                                             required="true"
+                                             requiredMessage="Tipo de Doação - Preenchimento obrigatório."
+                                             converter="tipoDeDoacaoConverter">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{tipoDeDoacaoMB.list}" var="tipoDeDoacao"
+                                               itemLabel="#{tipoDeDoacao.valor}"
+                                               itemValue="#{tipoDeDoacao}"/>
+                            </h:selectOneMenu><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Nome/Razão Social"/></p:column>
+                        <p:column>
+                            <sgi:searchPessoa prependId="nomeRazao" tipoIdentificacaoPessoa="CPF,CNPJ"
+                                              nomeSelectedPessoa="#{termoApreensaoParalisacaoMB.model.responsavel.nomeCompleto}"
+                                              setTo="#{termoApreensaoParalisacaoMB.model.responsavel}"
+                                              update=":principal:attr_laudo :principal:attr_autoInfracao"/><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Número Laudo de Constatação"/></p:column>
+                        <p:column>
+                            <h:selectOneMenu id="attr_laudo"
+                                             value="#{termoApreensaoParalisacaoMB.model.laudoConstatacao}"
+                                             title="Laudo de Constatação" hideNoSelectionOption="true"
+                                             required="true"
+                                             requiredMessage="Laudo de Constatação - Preenchimento obrigatório."
+                                             converter="laudoConstatacaoConverter">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{termoApreensaoParalisacaoMB.listLaudos}" var="laudo"
+                                               itemLabel="#{laudo.numero}" itemValue="#{laudo}"/>
+                                <p:ajax process="@this" update="attr_autoInfracao"/>
+                            </h:selectOneMenu><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Número Auto de Infração"/></p:column>
+                        <p:column>
+                            <h:selectOneMenu id="attr_autoInfracao"
+                                             value="#{termoApreensaoParalisacaoMB.model.autoInfracao}"
+                                             title="Auto de Infração" hideNoSelectionOption="true"
+                                             converter="autoInfracaoConverter">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{termoApreensaoParalisacaoMB.listAutos}" var="auto"
+                                               itemLabel="#{auto.numero}" itemValue="#{auto}"/>
+                                <p:ajax process="@this" update="attr_termoApreensao"/>
+                            </h:selectOneMenu>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO'
+                                    or termoApreensaoParalisacaoMB.model.tipoTermo == 'SOLTURA'
+                                    or termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Número do Termo de Apreensão"/></p:column>
+                        <p:column>
+                            <h:selectOneMenu id="attr_termoApreensao"
+                                             value="#{termoApreensaoParalisacaoMB.model.termoApreensaoParalisacaoPai}"
+                                             title="Numero do Termo de Apreensão" hideNoSelectionOption="true"
+                                             converter="termoApreensaoParalisacaoConverter">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{termoApreensaoParalisacaoMB.getTermoApreensaoList()}" var="termo"
+                                               itemLabel="#{termo.numero}" itemValue="#{termo}"/>
+                            </h:selectOneMenu>
+                        </p:column>
+                    </p:row>
+
+                    <p:row id="attr_atividadePrincipal" rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Atividade"/></p:column>
+                        <p:column>
+                            <p:inputText value="#{termoApreensaoParalisacaoMB.model.atividadePrincipal}"
+                                         title="Atividade Principal." style="width: 95%"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row id="attr_atividadeParalisada" rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                        <p:column styleClass="form_label"><h:outputLabel value="Atividade Paralisada"/></p:column>
+                        <p:column>
+                            <p:inputText value="#{termoApreensaoParalisacaoMB.model.atividadeParalisada}"
+                                         required="true"
+                                         requiredMessage="Atividade Paralisada - Preenchimento obrigatório."
+                                         style="width: 95%" title="Atividade Paralisada."/>
+                            <sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'APREENSAO'}"><h:outputLabel
+                                value="Local de Apreensão"/></p:column>
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}"><h:outputLabel
+                                value="Local de Paralisação"/></p:column>
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO'}"><h:outputLabel
+                                value="Local da Doação"/></p:column>
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO'}"><h:outputLabel
+                                value="Local do Depósito"/></p:column>
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'SOLTURA'}"><h:outputLabel
+                                value="Local da Soltura"/></p:column>
+                        <p:column>
+                            <p:inputText id="attr_localApreensaoParalisacao"
+                                         value="#{termoApreensaoParalisacaoMB.model.local}"
+                                         style="width: 40%" title="Local."
+                                         required="true"
+                                         requiredMessage="Local- Preenchimento obrigatório."/><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Coordenadas Geográficas" /></p:column>
+                        <p:column id = 'coordenadasGeograficasId'>
+                            <p:commandButton icon="pos-10-10" type="push" style="margin-right:10px;" onclick="inserirCoordenadasTermosWidget.show();" immediate="true"  />
+
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.latitude}" style="font-weight: bold;"/>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.longitude}" style="font-weight: bold;"/>
+                            <h:outputText value="#{termoApreensaoParalisacaoMB.mostrarProjecao}" style="font-weight: bold;"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo != 'PARALISACAO'
+                    and termoApreensaoParalisacaoMB.model.tipoTermo != 'FIEL_DEPOSITARIO'
+					and termoApreensaoParalisacaoMB.model.tipoTermo != 'SOLTURA'}">
+                        <p:column styleClass="form_label"><h:outputLabel
+                                value="Valor Atribuído aos Bens Apreendidos"/></p:column>
+                        <p:column>
+                            <h:outputText id="attr_valorTotalBemAprendido" value="#{termoApreensaoParalisacaoMB.valorTotalBensApreendidos}">
+                                <f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:row>
+
+                    <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO'}">
+                        <p:column styleClass="form_label"><h:outputLabel
+                                value="Valor Atribuído aos Bens Depositados"/></p:column>
+                        <p:column>
+                            <h:outputText  value="#{termoApreensaoParalisacaoMB.model.valorAtribuido}">
+                                <f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'APREENSAO'}">
+                            <h:outputLabel value="Município da Apreensão"/></p:column>
+
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                            <h:outputLabel value="Município da Paralisação"/></p:column>
+
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO'}">
+                            <h:outputLabel value="Município da Doação"/></p:column>
+
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO'}">
+                            <h:outputLabel value="Município do Depósito"/></p:column>
+
+                        <p:column styleClass="form_label"
+                                  rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'SOLTURA'}">
+                            <h:outputLabel value="Município da Soltura"/></p:column>
+                        <p:column>
+                            <h:selectOneMenu id="attr_municipio"
+                                             value="#{termoApreensaoParalisacaoMB.model.municipioApreensao}"
+                                             hideNoSelectionOption="true"
+                                             required="true"
+                                             requiredMessage="Município - Preenchimento obrigatório."
+                                             converter="municipioConverter">
+                                <f:selectItem itemLabel="Selecione ..." itemValue=""
+                                              noSelectionOption="true"/>
+                                <f:selectItems value="#{termoApreensaoParalisacaoMB.listMunicipiosDoMS}" var="municipio"
+                                               itemLabel="#{municipio.nomeCompleto}" itemValue="#{municipio}"/>
+                            </h:selectOneMenu><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+
+                        <p:row>
+                            <p:column styleClass="form_label"><h:outputLabel value="Nome Contato"/></p:column>
+                            <p:column>
+                                <p:inputText value="#{termoApreensaoParalisacaoMB.model.nomeContato}" style="width: 40%"/>
+                            </p:column>
+                        </p:row>
+                        <p:row>
+                            <p:column styleClass="form_label"><h:outputLabel value="Telefone Contato"/></p:column>
+                            <p:column>
+                                <p:inputMask value="#{termoApreensaoParalisacaoMB.model.telefoneContato}" style="width: 40%"
+                                             mask="(99) 99999-9999" validateMask="true"/>
+                            </p:column>
+                        </p:row>
+
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset legend="Testemunhas">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column colspan="2" style="text-align: center">
+                            <p:outputLabel value="Primeira Testemunha"/>
+                        </p:column>
+                        <p:column colspan="2" style="text-align: center">
+                            <p:outputLabel value="Segunda Testemunha"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column>
+                            <h:outputLabel for="attr_primeiraTestemunha" value="Nome"/>
+                        </p:column>
+                        <p:column>
+                            <p:inputText id="attr_primeiraTestemunha"
+                                         style="width: 90%"
+                                         value="#{termoApreensaoParalisacaoMB.model.primeiraTestemunha}"
+                                          title="Nome da Primeira Testemunha."
+                                         requiredMessage="Primeira Testemunha - Preenchimento obrigatório."/>
+                        </p:column>
+                        <p:column>
+                            <h:outputLabel for="attr_primeiraTestemunha" value="Nome"/>
+                        </p:column>
+                        <p:column>
+                            <p:inputText id="attr_segundaTestemunha"
+                                         value="#{termoApreensaoParalisacaoMB.model.segundaTestemunha}"
+                                         style="width: 90%"
+                                         title="Nome da Segunda Testemunha."
+                                         requiredMessage="Segunda Testemunha - Preenchimento obrigatório."/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column>
+                            <h:outputLabel  value="Cpf"/>
+                        </p:column>
+                        <p:column>
+                            <p:inputMask
+                                         style="width: 90%"
+                                         value="#{termoApreensaoParalisacaoMB.model.cpfPrimeiraTestemunha}"
+                                          title="Cpf da Primeira Testemunha."
+                                         mask="999.999.999-99" validateMask="true"
+                                         requiredMessage="CPF Primeira Testemunha - Preenchimento obrigatório."/>
+                        </p:column>
+                        <p:column>
+                            <h:outputLabel value="Cpf"/>
+                        </p:column>
+                        <p:column>
+                            <p:inputMask
+                                         style="width: 90%"
+                                         value="#{termoApreensaoParalisacaoMB.model.cpfSegundaTestemunha}"
+                                          title="Cpf da Segunda Testemunha."
+                                         mask="999.999.999-99" validateMask="true"
+                                         requiredMessage="CPF Segunda Testemunha - Preenchimento obrigatório."/>
+                        </p:column>
+                    </p:row>
+
+                </p:panelGrid>
+
+            </p:fieldset>
+
+            <p:outputPanel id="panelParalisacao">
+
+                <p:fieldset rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}" legend="Da Paralisação">
+
+                    <p:panelGrid id="panelGridApreensaoParalisacao">
+
+                        <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                            <p:column styleClass="form_label"><h:outputLabel
+                                    value="Natureza da Paralisação"/></p:column>
+                            <p:column>
+                                <h:selectOneMenu id="attr_naturezaParalisacao"
+                                                 value="#{termoApreensaoParalisacaoMB.model.naturezaParalisacao}"
+                                                 title="Natureza da Paralisação" required="true"
+                                                 requiredMessage="Natureza da Paralisação - Preenchimento obrigatório."
+                                                 converter="naturezaParalisacaoConverter">
+                                    <f:selectItem itemLabel="Selecione ..." itemValue=""
+                                                  noSelectionOption="true"/>
+                                    <f:selectItems value="#{naturezaParalisacaoMB.list}"
+                                                   var="naturezaParalisacao"
+                                                   itemLabel="#{naturezaParalisacao.valor}"
+                                                   itemValue="#{naturezaParalisacao}"/>
+                                </h:selectOneMenu><sgi:requiredField/>
+                            </p:column>
+                        </p:row>
+
+                        <p:row rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'PARALISACAO'}">
+                            <p:column styleClass="form_label"><h:outputLabel
+                                    value="Justificativa da paralisação"/></p:column>
+                            <p:column>
+                                <p:inputTextarea id="attr_justificativa"
+                                                 value="#{termoApreensaoParalisacaoMB.model.justificativa}"
+                                                 required="true"
+                                                 style="width: 95%"
+                                                 requiredMessage="Justificativa da paralisação - Preenchimento obrigatório."
+                                                 title="Justificativa da paralisação."/><sgi:requiredField/>
+                            </p:column>
+                        </p:row>
+                    </p:panelGrid>
+                </p:fieldset>
+            </p:outputPanel>
+            <p:outputPanel id="panelBensApreendidos">
+                <p:fieldset id="fieldsetBensApreendidos" legend="Da Apreensão" rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'APREENSAO'
+			        or termoApreensaoParalisacaoMB.model.tipoTermo == 'DOACAO' or termoApreensaoParalisacaoMB.model.tipoTermo == 'FIEL_DEPOSITARIO'}">
+                    <p:panelGrid columns="2" id="panelGridBensApreendidos">
+
+                        <h:outputLabel for="attr_tipoBemApreendido" value="Tipos do Bem"/>
+
+                        <p:row>
+                            <p:column>
+                                <h:selectOneMenu id="attr_tipoBemApreendido"
+                                                 value="#{termoApreensaoParalisacaoMB.bemApreendido.tipoBemApreendido}"
+                                                 title="Tipo do Bem Apreendido" hideNoSelectionOption="true"
+                                                 converter="tipoBemApreendidoConverter" style="width: 25%">
+                                    <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                    <f:selectItems value="#{tipoBemApreendidoMB.list}" var="tipoBemApreendido"
+                                                   itemLabel="#{tipoBemApreendido.valor}"
+                                                   itemValue="#{tipoBemApreendido}"/>
+                                </h:selectOneMenu><sgi:requiredField/>
+                            </p:column>
+                            <p:column>
+                                <h:outputLabel value="Quantidade" style="margin-left: 4.2%;margin-right: 2%"/>
+                                <p:inputText id="attr_quantidade"
+                                             value="#{termoApreensaoParalisacaoMB.bemApreendido.quantidade}"
+                                             styleClass="mask_number"
+                                             title="Quantidade do Bem Apreendido."
+                                             style="width: 12%">
+                                    <f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+                                </p:inputText><sgi:requiredField/>
+                            </p:column>
+                            <p:column>
+                                <h:outputLabel value="Unidade" for="attr_unidade"
+                                               style="margin-left:4.2%;margin-right: 2%"/>
+                                <h:selectOneMenu id="attr_unidade"
+                                                 value="#{termoApreensaoParalisacaoMB.bemApreendido.unidade}"
+                                                 title="Unidade do Bem Apreendido" hideNoSelectionOption="true"
+                                                 converter="unidadeConverter" style="width: 25%">
+                                    <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                    <f:selectItems value="#{unidadeMB.list}" var="unidade"
+                                                   itemLabel="#{unidade.nome}"
+                                                   itemValue="#{unidade}"/>
+                                </h:selectOneMenu><sgi:requiredField/>
+                            </p:column>
+                        </p:row>
+
+                        <h:outputLabel value="Situação"/>
+                        <p:column>
+                            <p:inputText id="attr_situacao"
+                                         value="#{termoApreensaoParalisacaoMB.bemApreendido.situacao}"
+                                         title="Situação do Bem Apreendido." style="width: 93%"/>
+                        </p:column>
+
+                        <h:outputLabel value="Valor de Avaliação"/>
+                        <p:column>
+                            <p:inputText id="attr_valorAvaliacao" styleClass="real" onchange="inserirMascaraMonetaria()"
+                                         value="#{termoApreensaoParalisacaoMB.bemApreendido.valorAvaliacao}"
+                                         title="Valor de Avaliação do Bem Apreendido." style="width: 93%">
+                                <f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+                            </p:inputText>
+                        </p:column>
+
+                        <h:outputLabel value="Descrição"/>
+                        <p:column>
+                            <p:inputTextarea id="attr_descricao"
+                                             value="#{termoApreensaoParalisacaoMB.bemApreendido.descricao}"
+                                             title="Descrição do Bem Apreendido."
+                                             style="width: 93%"/><sgi:requiredField/>
+                        </p:column>
+
+                        <p:column></p:column>
+                        <p:commandButton id="inserirBensApreendidos" value="Adicionar"
+                                         action="#{termoApreensaoParalisacaoMB.addBemApreendido}"
+                                         process="panelGridBensApreendidos"
+                                         update="datatableBensApreendidos panelGridBensApreendidos attr_valorTotalBemAprendido"/>
+                    </p:panelGrid>
+                    <p:row>
+                        <p:column colspan="5">
+                            <p:outputPanel id="panelDataTableBensApreendidos">
+                                <p:dataTable id="datatableBensApreendidos" widgetVar="datatableWidget"
+                                             value="#{termoApreensaoParalisacaoMB.bensApreendidos}"
+                                             var="bemApreendido"
+                                             styleClass="scroll left" rowKey="#{bemApreendido.id}"
+                                             emptyMessage="Nenhum registro encontrado." style="margin-top:10px;">
+
+                                    <p:column headerText="Tipo" styleClass="center">
+                                        <h:outputText value="#{bemApreendido.tipoBemApreendido.valor}"/>
+                                    </p:column>
+
+                                    <p:column headerText="Situação" styleClass="center">
+                                        <h:outputText value="#{bemApreendido.situacao}"/>
+                                    </p:column>
+
+                                    <p:column headerText="Descrição" styleClass="center">
+                                        <h:outputText value="#{bemApreendido.descricao}"/>
+                                    </p:column>
+
+                                    <p:column headerText="Quantidade" styleClass="center">
+                                        <h:outputText value="#{bemApreendido.quantidade}">
+                                            <f:convertNumber locale="pt_BR" minFractionDigits="2"
+                                                             maxFractionDigits="2"/>
+                                        </h:outputText>
+                                    </p:column>
+
+                                    <p:column headerText="Unidade" styleClass="center">
+                                        <h:outputText value="#{bemApreendido.unidade.simbolo}"/>
+                                    </p:column>
+
+                                    <p:column headerText="Valor de Avaliação" styleClass="center">
+                                        <h:outputText value="#{bemApreendido.valorAvaliacao}">
+                                            <f:convertNumber locale="pt_BR" minFractionDigits="2"
+                                                             maxFractionDigits="2" />
+                                        </h:outputText>
+                                    </p:column>
+
+                                    <ui:remove>
+                                        <p:column styleClass="remover">
+                                            <p:commandLink value="X" styleClass="ui-icon pos-3-13"
+                                                           update=":principal:panelDataTableBensApreendidos"
+                                                           immediate="true"
+                                                           actionListener="#{termoApreensaoParalisacaoMB.removeBemApreendido(bemApreendido)}"/>
+                                        </p:column>
+                                    </ui:remove>
+
+                                    <p:column headerText="Opções" styleClass="center">
+                                        <p:commandButton icon="pos-5-8" title="Editar" immediate="true"
+                                                         update=":principal:dialogEdit"
+                                                         oncomplete="dialogBemApreendidoEdit.show();">
+                                            <f:setPropertyActionListener target="#{bemApreendidoMB.model}"
+                                                                         value="#{bemApreendido}"/>
+                                            <f:setPropertyActionListener
+                                                    target="#{bemApreendidoMB.tipoBemApreendido}"
+                                                    value="#{bemApreendido.tipoBemApreendido != null ? bemApreendido.tipoBemApreendido : ''}"/>
+                                            <f:setPropertyActionListener
+                                                    target="#{bemApreendidoMB.descricao}"
+                                                    value="#{bemApreendido.descricao != null ? bemApreendido.descricao : ''}"/>
+                                            <f:setPropertyActionListener
+                                                    target="#{bemApreendidoMB.quantidade}"
+                                                    value="#{bemApreendido.quantidade != null ? bemApreendido.quantidade : ''}"/>
+                                            <f:setPropertyActionListener
+                                                    target="#{bemApreendidoMB.unidade}"
+                                                    value="#{bemApreendido.unidade != null ? bemApreendido.unidade : ''}"/>
+                                            <f:setPropertyActionListener
+                                                    target="#{bemApreendidoMB.situacao}"
+                                                    value="#{bemApreendido.situacao != null ? bemApreendido.situacao : ''}"/>
+                                            <f:setPropertyActionListener
+                                                    target="#{bemApreendidoMB.valorAvaliacao}"
+                                                    value="#{bemApreendido.valorAvaliacao != null ? bemApreendido.valorAvaliacao : 0.0}"/>
+                                        </p:commandButton>
+                                        <p:spacer width="8"/>
+
+                                        <p:commandButton title="Excluir" id="excluirButton" icon="pos-6-9"
+                                                         update="confirmExclusao"
+                                                         oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != '')
+                                                         {widgetExclusao.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+
+
+                                        <p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao" header="Confirmar Exclusão"
+                                                         severity="alert">
+                                            <f:facet name="message">
+                                                Deseja realmente excluir o registro selecionado? <br/>
+                                            </f:facet>
+                                            <p:commandButton value="Sim" icon="pos-5-10"
+                                                             update=":principal:panelDataTableBensApreendidos"
+                                                             action="#{termoApreensaoParalisacaoMB.removeBemApreendido(bemApreendido)}"
+                                                             onclick="PF('widgetExclusao').hide()" />
+                                            <p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetExclusao').hide()" />
+                                        </p:confirmDialog>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:outputPanel>
+                        </p:column>
+                    </p:row>
+                    <ui:include src="includes/dialogeditbemapreendido.xhtml"/>
+                </p:fieldset>
+            </p:outputPanel>
+
+            <p:outputPanel id="panelDaSoltura">
+                <p:fieldset id="fieldsetDaSoltura" legend="Da Soltura" rendered="#{termoApreensaoParalisacaoMB.model.tipoTermo == 'SOLTURA'}">
+                    <p:panelGrid id="panelGridDaSoltura">
+                        <p:row>
+                            <p:column styleClass="form_label"><h:outputLabel value="Descrição dos Animais Silvestres Soltos"/></p:column>
+                            <p:column>
+                                <p:inputTextarea id="DescricaoAnimaisSilvestresSoltos"
+                                                 value="#{termoApreensaoParalisacaoMB.animalSoltura.descricao}"
+                                                 title="Descrição dos Animais Silvestres Soltos." style="width: 95%"/><sgi:requiredField/>
+                            </p:column>
+                        </p:row>
+                        <p:row>
+                            <p:column styleClass="form_label"/>
+                            <p:column>
+                                <p:commandButton id="inserirAnimaisSoltura" value="Adicionar"
+                                                 action="#{termoApreensaoParalisacaoMB.addAnimalSoltura}"
+                                                 process="panelGridDaSoltura"
+                                                 update="datatableDaSoltura panelGridDaSoltura"/>
+                            </p:column>
+                        </p:row>
+
+                        <p:row>
+                            <p:column colspan="3">
+                                <p:outputPanel id="panelDataTableDaSoltura">
+                                        <p:dataTable id="datatableDaSoltura" widgetVar="datatableWidget"
+                                                 value="#{termoApreensaoParalisacaoMB.animalSolturas}"
+                                                 var="animalSoltura"
+                                                 styleClass="scroll left" rowKey="#{animalSoltura.id}"
+                                                 emptyMessage="Nenhum registro encontrado." style="margin-top:10px;">
+
+                                        <p:column headerText="Descrição dos Animais Silvestres Soltos." styleClass="center">
+                                            <h:outputText value="#{animalSoltura.descricao}"/>
+                                        </p:column>
+
+                                        <ui:remove>
+                                            <p:column styleClass="remover">
+                                                <p:commandLink value="X" styleClass="ui-icon pos-3-13"
+                                                               update=":principal:panelDataTableDaSoltura"
+                                                               immediate="true"
+                                                               actionListener="#{termoApreensaoParalisacaoMB.removeAnimaisSilvestresSoltos(animalSoltura)}"/>
+                                            </p:column>
+                                        </ui:remove>
+
+                                        <p:column headerText="Opções" styleClass="center" style="width:90px;">
+                                            <p:commandButton icon="pos-5-8" title="Editar" immediate="true"
+                                                             update=":principal:dialogEditSoltura"
+                                                             oncomplete="dialogAnimalSolturaEdit.show();">
+                                                <f:setPropertyActionListener target="#{animalSolturaMB.model}"
+                                                                             value="#{animalSoltura}"/>
+                                                <f:setPropertyActionListener
+                                                        target="#{animalSolturaMB.descricao}"
+                                                        value="#{animalSoltura.descricao}"/>
+                                                <f:setPropertyActionListener target="#{animalSolturaMB.descricao}"
+                                                                             value="#{animalSoltura.descricao}"/>
+                                            </p:commandButton>
+                                            <p:spacer width="8"/>
+                                            <p:commandButton icon="pos-6-9" title="Excluir"
+                                                             update=":principal:panelDataTableDaSoltura"
+                                                             immediate="true"
+                                                             actionListener="#{termoApreensaoParalisacaoMB.removeAnimaisSilvestresSoltos(animalSoltura)}"/>
+                                        </p:column>
+                                    </p:dataTable>
+                                </p:outputPanel>
+                            </p:column>
+                        </p:row>
+
+                    </p:panelGrid>
+                </p:fieldset>
+
+                <ui:include src="includes/dialogeditanimalsoltura.xhtml"/>
+
+                <p:dialog widgetVar="inserirCoordenadasTermosWidget" header="Inserir Coordenadas" width="390" >
+                    <p:fieldset>
+                        <p:panelGrid id="idCoordenadaTermos">
+                            <p:row>
+                                <p:column><h:outputLabel value="Latitude" /></p:column>
+                                <p:column>
+                                    - <p:inputText value="#{termoApreensaoParalisacaoMB.latGrau}" styleClass="mask_int"
+                                                   size="3" maxlength="2" title="Graus da Latitude."/>&deg;
+                                    <p:inputText value="#{termoApreensaoParalisacaoMB.latMin}" styleClass="mask_int"
+                                                 size="3" maxlength="2" title="Minutos da Latitude."
+                                                 validatorMessage="O campo de minutos da Latitude de Entrada não está entre os valores esperados de 0 e 59.">
+                                        <f:validateLongRange minimum="0" maximum="59"/>
+                                    </p:inputText>&apos;
+                                    <p:inputText value="#{termoApreensaoParalisacaoMB.latSeg}" styleClass="mask_double_complete"
+                                                 size="10" maxlength="5" title="Segundos da Latitude."
+                                                 validatorMessage="O campo de segundos da Latitude de Entrada não está entre os valores esperados de 0 e 59.99." >
+                                        <f:validateDoubleRange minimum="0" maximum="59.99"/>
+                                    </p:inputText>&quot;
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column><h:outputLabel value="Longitude" /></p:column>
+                                <p:column>
+                                    - <p:inputText value="#{termoApreensaoParalisacaoMB.longGrau}" styleClass="mask_int"
+                                                   size="3" maxlength="2" title="Graus da Longitude." />&deg;
+                                    <p:inputText value="#{termoApreensaoParalisacaoMB.longMin}" styleClass="mask_int"
+                                                 size="3" maxlength="2" title="Minutos da Longitude."
+                                                 validatorMessage="O campo de minutos da Longitude de Entrada não está entre os valores esperados de 0 e 59.">
+                                        <f:validateLongRange minimum="0" maximum="59"/>
+                                    </p:inputText>&apos;
+                                    <p:inputText value="#{termoApreensaoParalisacaoMB.longSeg}" styleClass="mask_double_complete"
+                                                 size="10" maxlength="5" title="Segundos da Longitude."
+                                                 validatorMessage="O campo de segundos da Longitude de Entrada não está entre os valores esperados de 0 e 59.99.">
+                                        <f:validateDoubleRange minimum="0" maximum="59.99"/>
+                                    </p:inputText>&quot;
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column><h:outputLabel value="Projeção"/></p:column>
+                                <p:column>
+                                    <h:selectOneMenu id="attr_projecaoLocalizacaoPontoTermos" value="#{termoApreensaoParalisacaoMB.projecao}" title="Projeção" converter="projecaoConverter" >
+                                        <f:selectItem itemLabel="Selecione ..." itemValue="" />
+                                        <f:selectItems value="#{projecaoMB.listLatLong}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+                                    </h:selectOneMenu>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column colspan="2">
+                                    <p:commandButton value="Ok" icon="pos-5-10"
+                                                     onclick="inserirCoordenadasTermosWidget.hide()"
+                                                     update=":principal:coordenadasGeograficasId"
+                                                     action="#{termoApreensaoParalisacaoMB.mostrarCoordenadasTermos}"
+                                                     process=":principal:idCoordenadaTermos"
+
+                                    />
+                                    <p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+                                                     onclick="inserirCoordenadasTermosWidget.hide()"/>
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>
+                    </p:fieldset>
+                </p:dialog>
+
+            </p:outputPanel>
+
+        </p:panel>
+    </ui:define>
+
+</ui:composition>

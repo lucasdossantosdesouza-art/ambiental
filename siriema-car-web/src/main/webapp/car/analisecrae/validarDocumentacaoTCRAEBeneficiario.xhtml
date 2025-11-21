@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="../analise/default.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton id="validarDocumentacaoTCRAE" value="Validar" icon="icon-tick"
+								 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){dlg_confirma.show()}"/>
+
+				<p:commandButton id="recusarDocumentacaoTCRAE" value="Recusar" icon="icon-anular"
+								 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ widgetRecusa.show();}"/>
+
+				<p:commandButton id="fecharDocumentacaoTCRAE" value="Fechar" icon="icon-cancelar"
+								 action="#{analiseCarMB.redirectDefaulCRAE()}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Validar documentação TCRAE - Beneficiário - #{analiseCarMB.model.numero}</ui:define>
+
+	<ui:define name="corpo">
+		<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Número do Car" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.numero}" styleClass="form_output"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Situação do Car" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.situacaoCar.valor}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value=" Pessoa Cadastrante" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.pessoaCadastrante.nomeCompleto}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Data da inscrição" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.dataInicio}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+
+			</p:panelGrid>
+		</p:fieldset>
+
+		<p:fieldset legend="Alternativas de regularização do passivo de reserva legal">
+			<p:dataTable id="alternativaCompensacaoDataTable" value="#{analiseCarMB.movimentacaoCompensacaoPedido}" var="movimentacaoPedido" styleClass="scroll left"
+						 emptyMessage="Nenhum registro adicionado.">
+				<p:column styleClass="toggler">
+					<p:rowToggler />
+				</p:column>
+				<p:column headerText="Alternativa de Compensação" >
+					<h:outputText value="#{movimentacaoPedido.carOrigem.numero}" />
+				</p:column>
+
+				<p:rowExpansion>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Bioma"/></p:column>
+							<p:column>
+								<h:outputText value="#{movimentacaoPedido.bioma.nome}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="form_label" ><h:outputLabel value="Quantidade de Cotas a ser utilizada na compensação" /></p:column>
+							<p:column>
+								<h:outputText value="#{movimentacaoPedido.valor == null ? '---' : movimentacaoPedido.valor}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="form_label" ><h:outputLabel value="CAR detentor das cotas" /></p:column>
+							<p:column>
+								<h:outputText value="#{movimentacaoPedido.carOrigem.numero == null ? '---' : movimentacaoPedido.carOrigem.numero}" />
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{not empty analiseCarMB.getNumeroTransferencia(analiseCarMB.movimentacaoCompensacaoDoacao.transacaoMovimentacaoCompensacao)}">
+							<p:column styleClass="form_label" >
+								<h:outputLabel value="Número do Termo/Título" /></p:column>
+							<p:column>
+								<h:outputText value="#{analiseCarMB.getNumeroTransferencia(analiseCarMB.movimentacaoCompensacaoDoacao.transacaoMovimentacaoCompensacao)}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="form_label" ><h:outputLabel value="Duração" /></p:column>
+							<p:column>
+								<h:outputText value="#{movimentacaoPedido.duracao == null ? 'Perpétua' : movimentacaoPedido.duracao}"/>
+								<h:outputLabel value=" anos" rendered="#{movimentacaoPedido.duracao != null}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="form_label" ><h:outputLabel value="Situação" /></p:column>
+							<p:column>
+								<h:outputText value="#{movimentacaoPedido.situacaoMovimentoCompensacao.valor}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Termo de Compensação de Reserva Legal" /></p:column>
+							<p:column>
+								<p:commandButton icon="pos-11-8" title="Visualizar o Documento" update=":principal:dialogViewDocumento"
+												 oncomplete="widgetViewDocumento.show();">
+									<f:setPropertyActionListener target="#{analiseCarMB.caminhoArquivoVisualizador}" value="#{movimentacaoPedido.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}"/>
+								</p:commandButton>
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+				</p:rowExpansion>
+			</p:dataTable>
+
+		</p:fieldset>
+
+		<p:fieldset>
+			<p:carousel headerText="Documentos" value="#{analiseCarMB.listDocumentoPropriedadeImovel}"
+						var="documentoPropriedadeImovel" numVisible="1" itemStyle="border:none; max-width:700px;width:80%;" style="border:none;">
+				<p:panelGrid id="detailDocumentacao" style="border:none;width:100%;">
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Relação" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.relacaoPosse.tipo.valor}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Documento" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.relacaoPosse.nome}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Documento Digitalizado" /></p:column>
+						<p:column>
+							<p:commandButton icon="pos-11-8" title="Visualizar o Documento" update=":principal:dialogViewDocumento"
+											 oncomplete="widgetViewDocumento.show();">
+								<f:setPropertyActionListener target="#{analiseCarMB.caminhoArquivoVisualizador}" value="#{documentoPropriedadeImovel.arquivo}"/>
+							</p:commandButton>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Data do Documento" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.data}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Cartório" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.tipoCartorio.valor}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Nome do Cartório" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.nomeCartorio}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Comarca" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.municipioCartorio.nome}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Matrícula / Registro" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.matriculaCartorio}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Livro" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.livroCartorio}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Folha(s)" /></p:column>
+						<p:column>
+							<h:outputText value="#{documentoPropriedadeImovel.folhaCartorio}" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty documentoPropriedadeImovel.orgao.nome}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Orgão emissor"/></p:column>
+						<p:column >
+							<h:outputText value="#{documentoPropriedadeImovel.orgao.nome}" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+						<p:column styleClass="detail_label"><h:outputLabel value="O perímetro do Imóvel é certificado pelo INCRA?"/></p:column>
+						<p:column >
+							<h:outputText value="#{documentoPropriedadeImovel.perimetroCertificado == null ? '--' : documentoPropriedadeImovel.perimetroCertificado ? 'Sim':'Não' }"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+						<p:column styleClass="detail_label"><h:outputLabel value="CCIR/INCRA"/></p:column>
+						<p:column >
+							<h:outputText value="#{documentoPropriedadeImovel.numeroCCIR == null ? '--' : documentoPropriedadeImovel.numeroCCIR}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Número de Certificação do INCRA"/></p:column>
+						<p:column >
+							<h:outputText value="#{documentoPropriedadeImovel.numeroCertificacao == null ? '--' : documentoPropriedadeImovel.numeroCertificacao}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty documentoPropriedadeImovel.documentoPropriedadePessoas}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Proprietários" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'PROPRIEDADE'}"/>
+							<h:outputLabel value="Posseiros" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'POSSE'}"/>
+							<h:outputLabel value="Concessionários" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'CONCESSAO'}"/>
+						</p:column>
+						<p:column >
+							<h:outputText value="#{analiseCarMB.getNomesFromDocumentoPropriedadePessoas(documentoPropriedadeImovel.documentoPropriedadePessoas)}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty documentoPropriedadeImovel.documentoPropriedadePessoas}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Área Total Matriculada" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'PROPRIEDADE'}"/>
+							<h:outputLabel value="Área Total da Posse" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'POSSE'}"/>
+							<h:outputLabel value="Área Total de Concessão" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'CONCESSAO'}"/>
+						</p:column>
+						<p:column >
+							<h:outputText value="#{documentoPropriedadeImovel.areaTotal}"/>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:carousel>
+
+		</p:fieldset>
+
+		<ui:include src="/car/analise/includes_detail/dialogviewdocumento.xhtml" >
+			<ui:param name="bean" value="#{analiseCarMB}" />
+		</ui:include>
+
+		<ui:include src="/car/analise/includes_detail/dialoggaleriadocumento.xhtml" >
+			<ui:param name="bean" value="#{analiseCarMB}" />
+		</ui:include>
+
+
+		<p:confirmDialog id="dlg" widgetVar="dlg_confirma" header="Confirmação Documentação TCRAE" modal="true" >
+			<f:facet name="message">
+				Confirma a validação de todos os documentos de TCRAE ou de compensação deste CAR?
+			</f:facet>
+			<p:commandButton id="buttonSim" value="Sim" immediate="true"
+							 action="#{analiseCarMB.validarDocumentacaoTCRAEBeneficiario}"
+							 oncomplete="dlg_confirma.hide()" />
+			<p:commandButton id="buttonNao" value="Não" immediate="true"
+							 oncomplete="dlg_confirma.hide()" />
+		</p:confirmDialog>
+		<p:confirmDialog id="confirmRecusa" widgetVar="widgetRecusa" header="Confirmar Recusa"
+						 severity="alert">
+			<f:facet name="message">
+				Motivo da Recusa <br/>
+				<p:inputTextarea value="#{analiseCarMB.motivoRecusaFormar}" rows="4" cols="50" maxlength="800"/>
+				<sgi:requiredField/>
+			</f:facet>
+			<p:commandButton value="Confirmar" icon="pos-5-10" action="#{analiseCarMB.recusarDocumentacaoTCRAEBeneficiario}"
+							 oncomplete="widgetRecusa.hide()" />
+			<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+							 onclick="widgetRecusa.hide()" />
+		</p:confirmDialog>
+
+	</ui:define>
+
+</ui:composition>
+	

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<style type="text/css">
+		.ui-panel .ui-panel-titlebar {
+		   padding: 0em 0.2em 0em; 
+		}	
+	</style>
+
+	<script>
+		function disableValores(obj) {
+			$(obj).closest('fieldset').each(
+					function() {
+						//$(this).find('.input-valores').prop('disabled',$(obj).is(':checked'));
+						if ($(obj).is(':checked')) {
+							$(this).find('.input-justificativa').show();
+							//$(this).find('.input-valores').val("");
+						} else {
+							$(this).find('.input-justificativa').hide();
+							//$(this).find('.input-justificativa').val("");
+						}
+			});
+		}
+		
+		function visibleJust(obj) {
+			$(obj).each(
+					function() {
+						if ($('input[id$=":attr_check"]:first').is(':checked')) {
+							$('input[id$=":attr_editJustificativa"]:first').show();
+						} else {
+							$('input[id$=":attr_editJustificativa"]:first').hide();
+						}
+					});
+		}	
+	</script>
+	
+	<p:fieldset rendered="#{!coletaMB.renderParametroMonitoramentoCampo}">
+		<p:panelGrid>
+			<p:row>
+				<p:column colspan="2" styleClass="form_label">
+					<h:outputLabel rendered="#{!coletaMB.renderParametroMonitoramentoCampo}" value="Está coleta não possui Parâmetros de Monitoramento medidos em campo." />
+
+					<ui:remove>
+						<h:outputLabel rendered="#{coletaMB.renderParametroMonitoramentoCampo}" value="Informe os valores dos Parâmetros de Monitoramento medidos em campo." />
+					</ui:remove>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:outputPanel id="outputPanelParametro" >
+	<c:forEach var="parametro" items="#{coletaMB.model.coletaParametroMonitoramentos}">
+	    <p:fieldset rendered="#{coletaMB.showParametro(parametro)}">
+	    	<p:panel styleClass="panelTest">
+	    		<f:facet name="header">
+	    			<h:outputText value="#{parametro.parametroMonitoramento.nome} (#{parametro.matriz.nome})"/>
+	    			<p:commandButton icon="ui-icon-pencil" style="float:right;" type="push" value="Retificar"
+	    				oncomplete="if (args &amp;&amp; !args.warning) dialogParametro.show();"
+	    				actionListener="#{coletaMB.validarPermissaoParametro(parametro)}"
+	    				update="formParametro"
+						rendered="#{coletaMB.esteParametroPodeSerRetificado(parametro)}"
+						title="Retificar parâmetro">
+						<f:setPropertyActionListener target="#{coletaMB.coletaParametroMonitoramento}" value="#{parametro}"/>
+					</p:commandButton>
+
+	    		</f:facet>
+	    		
+	    		<p:panelGrid>
+	    			<p:row>
+	    				<p:column styleClass="detail_label" style="width:150px;">
+                            <h:outputLabel value="Valor"/>
+                        </p:column>
+						<p:column>
+							<h:outputText value="#{parametro.valor}" rendered="#{parametro.valor != null}"/>
+							<h:outputText value="--" rendered="#{parametro.valor == null}"/>
+						</p:column>
+	    			</p:row>
+
+					<c:forEach var="contestacao" items="#{coletaMB.getContestacaoPendentes(parametro)}">
+						<p:row rendered="#{coletaMB.showJustificativaContestacao(parametro.coletaParametroMonitoramentoContestacoes)}">
+							<p:column styleClass="detail_label" style="width:150px;" >
+								<h:outputLabel value="Solicitação de Correção"/>
+							</p:column>
+							<p:column>
+								<h:outputLabel value="#{contestacao.descricao}"/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{coletaMB.showJustificativaContestacao(parametro.coletaParametroMonitoramentoContestacoes)}">
+							<p:column styleClass="detail_label" style="width:150px;" >
+								<h:outputLabel value="Solicitante"/>
+							</p:column>
+							<p:column style="width:150px;">
+								<h:outputLabel value="#{contestacao.responsavelContestacao.nome}"/>
+							</p:column>
+							<p:column styleClass="detail_label" style="width:70px;" >
+								<h:outputLabel value="Data"/>
+							</p:column>
+							<p:column style="width:70px;">
+								<h:outputLabel value="#{contestacao.dataContestacao}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputLabel>
+							</p:column>
+							<p:column styleClass="detail_label" style="width:70px;" >
+								<h:outputLabel value="Situação"/>
+							</p:column>
+							<p:column style="width:70px;">
+								<h:outputLabel value="#{contestacao.situacaoContestacaoColeta.valor}"/>
+							</p:column>
+						</p:row>
+					</c:forEach>
+
+					<p:row rendered="#{parametro.justificativa != null}">
+	    				<p:column styleClass="detail_label" style="width:150px;">
+							<h:outputLabel value="Justificativa"/>
+						</p:column>
+						<p:column>
+							<h:outputText value="#{parametro.justificativa}" rendered="#{parametro.justificativa != null}" />
+							<h:outputText value="--" rendered="#{parametro.justificativa == null}" />
+						</p:column>
+	    			</p:row>
+	    			
+	    			<c:forEach var="variavel" items="#{parametro.variavelColetaParametros}">
+		    			<p:row rendered="#{parametro.valor != null}">
+		    				<p:column styleClass="detail_label" style="text-indent:40px;">
+								<h:outputLabel value="* #{variavel.nomeVariavel}" escape="false"/>
+							</p:column>
+							<p:column colspan="2">
+								<h:outputText value="#{variavel.valorVariavel}" rendered="#{variavel.valorVariavel != null}" />
+		            			<h:outputText value="--" rendered="#{variavel.valorVariavel == null}" />
+							</p:column>
+		    			</p:row>
+	    			</c:forEach>
+	    		</p:panelGrid>
+	    	</p:panel>
+		</p:fieldset>
+	</c:forEach>
+	</p:outputPanel>
+	
+	<p:dialog id="modalDialogParametro" header="Editar Valor do Parâmetro" widgetVar="dialogParametro" onShow="visibleJust(this)"
+		resizable="false" modal="true" dynamic="true" height="550" width="800">
+		<h:form id="formParametro" prependId="false" enctype="multipart/form-data" >
+			<p:messages for="modalDialogParametro" autoUpdate="true" closable="true" globalOnly="false" />
+			
+			<p:toolbar>
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Salvar" icon="icon-gravar" 
+						oncomplete="if (args &amp;&amp; !args.error) dialogParametro.hide();" 
+						action="#{coletaMB.saveEditParametro(coletaMB.coletaParametroMonitoramento)}"
+						update=":principal:tabView:outputPanelParametro" type="push" process="@form" />
+					<p:commandButton value="Canclear" icon="icon-cancelar" onclick="dialogParametro.hide();"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+					
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="#{coletaMB.coletaParametroMonitoramento.parametroMonitoramento.nome} (#{coletaMB.coletaParametroMonitoramento.matriz.nome})"/>
+						</p:column>
+						<p:column>
+				    		<p:inputText value="#{coletaMB.coletaParametroMonitoramento.valor}" styleClass="input-valores" 
+								size="20" maxlength="20" title="Valor do Parâmetro de Monitoramento coletado." >
+							</p:inputText>
+							
+							<p:spacer width="15px"/>
+							
+							<h:selectBooleanCheckbox id="attr_check" value="#{coletaMB.coletaParametroMonitoramento.visibleJustificativa}" styleClass="checkboxs" onclick="disableValores(this)"/>
+							
+				            <h:outputText value="Justificativa"/>
+		   				</p:column>
+		   				
+		   				<p:column>
+				    		<p:inputText  id="attr_editJustificativa" value="#{coletaMB.coletaParametroMonitoramento.justificativa}" styleClass="input-justificativa"
+								size="40" maxlength="500" title="Justificativa para caso o Parâmetro de Monitoramento não tenha sido coletado." />
+		   				</p:column>
+		   			</p:row>
+				
+					<ui:remove>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="#{coletaMB.coletaParametroMonitoramento.parametroMonitoramento.nome}"/>
+						</p:column>
+						<p:column>
+							<p:inputText value="#{coletaMB.coletaParametroMonitoramento.valor}" size="20" maxlength="20" 
+								title="Valor do Parâmetro de Monitoramento coletado." >
+							</p:inputText>
+						</p:column>
+					</p:row>
+					</ui:remove>
+					
+					<c:forEach var="variavelColeta" items="#{coletaMB.coletaParametroMonitoramento.variavelColetaParametros}">
+						<p:row>
+							<p:column styleClass="form_label" style="text-indent:15px;">
+							<h:outputLabel value="* #{variavelColeta.nomeVariavel}"/>
+						</p:column>
+						<p:column>
+				    		<p:inputText value="#{variavelColeta.valorVariavel}" styleClass="input-valores"
+								size="20" maxlength="20" title="Valor da Variavel do Parâmetro de Monitoramento coletado." >
+							</p:inputText>	
+				 			</p:column>
+						</p:row>
+					</c:forEach>				
+				</p:panelGrid>
+			
+			</p:fieldset>
+		</h:form>
+	</p:dialog> 
+	
+</ui:composition>

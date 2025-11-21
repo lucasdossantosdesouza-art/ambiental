@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+	<p:commandButton icon="icon-validar"  value="Analisar"
+					 rendered="#{analiseCarMB.visaoAtual == analiseCarMB.documentacaoTCRAE and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW') and (!analiseCarMB.pesquisaDocumentacaoTCRAE or (analiseCarMB.pesquisaDocumentacaoTCRAE and analiseCarMB.isSearch))}"
+					 type="push" widgetVar="analisar" action="#{analiseCarMB.viewValidarDocumentacaoTCRAE}"
+					 title="Validação de documentação TCRAE"/>
+	<p:commandButton value="Detalhes" type="push"
+					 icon="icon-visualizar" action="#{imovelCarMB.viewDetail}"
+					 rendered="#{analiseCarMB.visaoAtual != analiseCarMB.pesquisa and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW') and (!analiseCarMB.pesquisaDocumentacaoTCRAE or (analiseCarMB.pesquisaDocumentacaoTCRAE and analiseCarMB.isSearch))}">
+		<f:setPropertyActionListener value="#{analiseCarMB.model}"
+									 target="#{imovelCarMB.model}" />
+	</p:commandButton>
+	<p:separator
+			rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}" />
+	<p:commandButton id="commandButtonLocalizar" icon="icon-localizar"
+					 value="Localizar" action="#{analiseCarMB.lazySearch}"
+					 rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa or analiseCarMB.pesquisaDocumentacaoTCRAE) and (not analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					 update="pesquisaPanelDocumentacaoTCRAE" />
+	<p:commandButton icon="icon-excluir" value="Limpar Filtro"
+					 rendered="#{analiseCarMB.pesquisaDocumentacaoTCRAE == true and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					 actionListener="#{analiseCarMB.clearFilters}"
+					 action="#{analiseCarMB.lazySearch}"
+					 update="localizarPanelDocumentacaoTCRAE dataTableSearchDocumentacaoTCRAE" process="@this" />
+	<p:commandButton icon="icon-localizar" value="Localizar"
+					 actionListener="#{analiseCarMB.atualizaPesquisaDocumentacaoTCRAE()}"
+					 rendered="#{analiseCarMB.visaoAtual == analiseCarMB.documentacaoTCRAE and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW') and (!analiseCarMB.pesquisaDocumentacaoTCRAE or analiseCarMB.isSearch)}"
+					 update="@form" />
+</ui:composition>

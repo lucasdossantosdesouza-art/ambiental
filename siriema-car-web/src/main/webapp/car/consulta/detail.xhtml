@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView"
+			listener="#{securityMB.check('EXT_CONSULTAS_CAR',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="pageHead">
+		<script type="text/javascript"
+			src="#{request.contextPath}/resources/js/car.js" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{imovelCarMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes da Inscrição de Imóvel</ui:define>
+
+	<ui:define name="corpo">
+
+		<p:fieldset>
+			<p:panelGrid id="painelDadosCar">
+				<p:row>
+
+					<p:column>
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Número do Car" />
+								</p:column>
+								<p:column>
+									<h:outputText
+										value="#{empty imovelCarMB.model.numero ? '---' : imovelCarMB.model.numero}"
+										styleClass="form_output" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Situação do Car" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{imovelCarMB.model.situacaoCar.valor}" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Pessoa Cadastrante" />
+								</p:column>
+								<p:column>
+									<h:outputText
+										value="#{imovelCarMB.model.pessoaCadastrante.nomeCompleto} #{imovelCarMB.posse eq 'requerente' ? '(Proprietário/Posseiro/Concessionário)' : '(Procurador/Designado/Representante Legal)'}"
+										style="color: #008000; font-size:0.9em"
+										styleClass="form_output" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Área Total Documentada (ha)" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{imovelCarMB.imovel.areaTotal}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="4"
+											maxFractionDigits="4" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+
+							<p:row rendered="#{imovelCarMB.model.situacaoPagamento != null}">
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Situação de Pagamento do CAR" />
+								</p:column>
+								<p:column>
+									<h:outputText
+										value="#{imovelCarMB.model.situacaoPagamento.valor}" />
+								</p:column>
+							</p:row>
+
+						</p:panelGrid>
+					</p:column>
+
+					<p:column>
+						<p:row
+							rendered="#{not empty imovelCarMB.model.arquivoGeorreferenciamento}">
+							<p:column>
+								<p:outputPanel style="margin-bottom:10px;margin-left:4px;">
+									<h:commandLink id="botaoVisualizarMapa"
+												   target="_blank"
+												   ajax="false"
+												   actionListener="#{imovelCarMB.viewDesenhoCar}">
+										<h:graphicImage value="/resources/img/icon_map_view.png"
+														title="Mapa do Imóvel"
+														alt="Mapa do Imovel"/>
+									</h:commandLink>
+
+									<br/>
+
+									<!--h:commandLink id="linkVisualizarMapaSisla"
+												   onclick="dysplayMapaImovel('#{imovelCarMB.model.id}', '#{initParam['sisla.properties.URL']}')">
+										<h:outputText value="ou se preferir acesse o SISLA"/>
+									</h:commandLink!-->
+
+								</p:outputPanel>
+							</p:column>
+						</p:row>
+					</p:column>
+
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+
+		<p:accordionPanel>
+
+			<p:tab id="tabDadosGerais" title="Dados Gerais">
+
+				<ui:include src="../analise/includes_detail/dadosimovel.xhtml" />
+
+			</p:tab>
+
+			<p:tab id="tabDocumentacao" title="Documentação">
+
+				<ui:include src="../analise/includes_detail/documentacao.xhtml" />
+
+			</p:tab>
+
+			<p:tab title="Georreferenciamento">
+
+				<p:fieldset rendered="#{imovelCarMB.isShapeProcessado()}">
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Centróide do Imóvel" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.centroide}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Projeção" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{imovelCarMB.model.projecaoGeorreferenciamento.nome}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Arquivo do Projeto" />
+							</p:column>
+							<p:column>
+								<h:outputLink
+									value="#{request.contextPath}#{imovelCarMB.model.arquivoGeorreferenciamento}"
+									target="_blank" style="font-size:0.9em"
+									styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+									<h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+									<h:outputText styleClass="ui-button-text" value="Baixar" />
+								</h:outputLink>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Mapa completo do Imóvel" />
+							</p:column>
+							<p:column>
+								<p:commandButton value="Baixar" icon="pos-15-4" ajax="false"
+									title="Clique aqui para fazer o Download do Mapa do seu imóvel com as áreas geradas pelo Processamento do seu arquivo Shape."
+									style="font-size:0.9em"
+									styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+									<p:fileDownload
+										value="#{imovelCarMB.getMapaCompletoDoImovel()}" />
+								</p:commandButton>
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+				</p:fieldset>
+
+				<p:fieldset>
+					<h:panelGroup styleClass="warnbox" layout="block"
+						rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_TOTAL_DO_IMOVEL']) le 0.0}">
+					Ainda não foi processado Shape File para esse CAR.
+				</h:panelGroup>
+
+					<ui:include
+						src="/car/imovel/includes/georreferenciamento_areasimovel.xhtml" />
+				</p:fieldset>
+
+				<p:spacer height="5px" />
+
+				<p:fieldset legend="Documentos comprobatórios">
+					<p:outputPanel id="documentosComprobatoriosTable"
+						style="width:100%;float:left;">
+						<p:dataTable var="documentoComprobatorioCar"
+							value="#{imovelCarMB.listDocumentoComprobatorioCar}"
+							emptyMessage="Nenhum documento adicionado.">
+
+							<p:column headerText="Tipo de Área">
+								<h:outputText
+									value="#{documentoComprobatorioCar.tipoArea.valor}" />
+							</p:column>
+
+							<p:column styleClass="center">
+								<p:commandButton icon="pos-11-8"
+									update=":principal:dialogViewDocumento"
+									oncomplete="widgetViewDocumento.show();">
+									<f:setPropertyActionListener
+										target="#{imovelCarMB.caminhoArquivoVisualizador}"
+										value="#{documentoComprobatorioCar.arquivo}" />
+								</p:commandButton>
+							</p:column>
+						</p:dataTable>
+					</p:outputPanel>
+				</p:fieldset>
+
+				<p:spacer height="5" />
+
+				<p:fieldset legend="Responsável Técnico">
+					<h:panelGroup styleClass="warnbox" layout="block"
+						rendered="#{empty imovelCarMB.responsavelTecnico.pessoa}">
+					Não há responsável técnico associado a este CAR.
+				</h:panelGroup>
+
+					<p:panelGrid
+						rendered="#{not empty imovelCarMB.responsavelTecnico.pessoa}">
+						<p:row>
+							<p:column styleClass="detail_label center">
+								<h:outputLabel value="Responsável Técnico" />
+							</p:column>
+							<p:column styleClass="detail_label center">
+								<h:outputLabel value="Documento ART" />
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="center">
+								<h:outputText
+									value="#{imovelCarMB.responsavelTecnico.pessoa.nomeCompleto}" />
+							</p:column>
+							<p:column styleClass="center">
+								<p:commandButton icon="pos-11-8"
+									update=":principal:dialogViewDocumento"
+									oncomplete="widgetViewDocumento.show();">
+									<f:setPropertyActionListener
+										target="#{imovelCarMB.caminhoArquivoVisualizador}"
+										value="#{imovelCarMB.responsavelTecnico.arquivoComprovante}" />
+								</p:commandButton>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+
+			<p:tab title="Regularização de passivo">
+				<ui:include
+					src="../analise/includes_detail/regularizacaopassivo.xhtml" />
+			</p:tab>
+
+			<p:tab title="Partícipes">
+				<ui:include src="../analise/includes_detail/participes.xhtml" />
+			</p:tab>
+
+		</p:accordionPanel>
+
+		<ui:include src="../analise/includes_detail/dialogviewdocumento.xhtml" />
+
+	</ui:define>
+
+</ui:composition>

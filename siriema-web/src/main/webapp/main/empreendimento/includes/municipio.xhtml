@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset id="municipioFieldset">
+		<p:panelGrid id="municipioPanel" rendered="#{empreendimentoMB.verificaMunicipioDoShape == false}" >
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_municipioMunicipio" value="#{empreendimentoMB.empreendimentoMunicipio.municipio}" title="Município" converter="municipioConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />								
+						<f:selectItems value="#{municipioMB.listByEstadoDefault('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column></p:column>
+				<p:column>
+					<p:commandButton value="Adicionar" id="adicionarMunicipio" action="#{empreendimentoMB.addMunicipio}" process=":principal:tabEmpreendimento:municipioPanel" update=":principal:tabEmpreendimento:municipioDataTable :principal:tabEmpreendimento:municipioPanel"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:outputPanel id="municipioDataTable">
+			<p:dataTable value="#{empreendimentoMB.empreendimentoMunicipios}" var="empreendimentoMunicipio" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+				
+				<p:column headerText="Município">
+					<h:outputText value="#{empreendimentoMunicipio.municipio.nome}" />
+				</p:column>
+				
+				<p:column styleClass="remover" rendered="#{empreendimentoMB.verificaMunicipioDoShape == false}">
+					<p:commandLink update=":principal:tabEmpreendimento:municipioDataTable, :principal:tabEmpreendimento:municipioFieldset" styleClass="ui-icon pos-3-13"
+						process=":principal:tabEmpreendimento:municipioDataTable, :principal:tabEmpreendimento:municipioPanel" actionListener="#{empreendimentoMB.deleteMunicipio(empreendimentoMunicipio)}" >
+					</p:commandLink>
+				</p:column>
+											
+			</p:dataTable>
+		</p:outputPanel>
+		
+	</p:fieldset>
+
+</ui:composition>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ComprovanteAlteracaoNome_Aviso" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="9ef5042b-cc64-40b7-88a2-6c44909e4a50">
+	<property name="ireport.zoom" value="1.9487171000000019"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT licenca.numeracaoAnual as numeroLicenca,
+       tipoempreendimento.nome as nomeTipoEmpreendimento,
+       processo.numero as numeroProcesso,
+       tipoProcesso.sigla
+FROM f_licenca licenca
+     INNER JOIN f_processo processo ON processo.pkProcesso = licenca.fkprocesso
+     INNER JOIN f_pessoaprocesso ON f_pessoaprocesso.fkProcesso = licenca.fkprocesso
+     INNER JOIN f_pessoa pessoa ON pessoa.pkpessoa = f_pessoaprocesso.fkPessoa
+     INNER JOIN f_tipoprocesso tipoProcesso ON tipoProcesso.pkTipoProcesso = processo.fkTipoProcesso
+     INNER JOIN f_empreendimento empreendimento ON empreendimento.pkEmpreendimento = processo.fkEmpreendimento
+     INNER JOIN f_tipoempreendimento tipoempreendimento ON tipoempreendimento.pkTipoEmpreendimento = empreendimento.fkTipoEmpreendimento
+WHERE tipoProcesso.emissaolicenca = 0
+      AND licenca.dataValidade >= CURRENT_TIMESTAMP
+      AND licenca.situacao = 0
+      AND f_pessoaprocesso.fkPapel = 1
+      AND f_pessoaprocesso.fkpessoa = $P{id};]]>
+	</queryString>
+	<field name="numeroLicenca" class="java.lang.String"/>
+	<field name="nomeTipoEmpreendimento" class="java.lang.String"/>
+	<field name="numeroProcesso" class="java.lang.String"/>
+	<field name="sigla" class="java.lang.String"/>
+	<columnHeader>
+		<band height="21">
+			<printWhenExpression><![CDATA[new Boolean($F{numeroLicenca} != null)]]></printWhenExpression>
+			<staticText>
+				<reportElement uuid="f0e7e62a-25ce-4339-87a5-a72badc91e44" positionType="Float" x="0" y="0" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<box>
+					<leftPen lineWidth="0.75" lineColor="#CBDABA"/>
+					<rightPen lineWidth="0.75" lineColor="#CBDABA"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font isBold="false" isPdfEmbedded="false"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[As Autorizações/Licenças só serão entregues mediante a apresentação das Autorizações/Licenças originais.]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="738b4266-ded8-4346-9531-7db66e23ea52" positionType="Float" x="0" y="20" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#CBDABA"/>
+				</graphicElement>
+			</line>
+		</band>
+	</columnHeader>
+</jasperReport>

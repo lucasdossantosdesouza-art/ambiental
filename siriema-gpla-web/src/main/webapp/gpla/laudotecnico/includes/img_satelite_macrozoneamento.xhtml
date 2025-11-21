@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+        <p:panel styleClass="box-panel">
+
+            <p:fieldset id="fieldsetImagemSatelite">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column><h:outputLabel value="Descrição"/></p:column>
+                        <p:column>
+                            <p:column>
+
+                                <p:inputText id="attr_descricao" label="Descricao imagem satelite"
+                                             size="100" maxlength="85" value="#{laudoTecnicoGRFMB.descricaoImagemSatelite}"/>
+
+                            </p:column>
+                        </p:column>
+
+                    </p:row>
+
+                    <p:row>
+                        <p:column />
+                        <p:column>
+                            <h:panelGroup id="panelUpload" >
+                                <sgi:autoFileUpload prependId="uploadArquivoSatelite"
+                                                    listener="#{laudoTecnicoGRFMB.uploadArquivoDocumento}"
+                                                    value="#{laudoTecnicoGRFMB.documentoSatelite}"
+                                                    allowTypes="/\.(jpe?g|png)$/i"
+                                                    invalidTypeMessage="O formato do arquivo deve ser JPEG ou PNG. " />
+                            </h:panelGroup>
+                        </p:column>
+                    </p:row>
+
+                    <p:row >
+                        <p:column />
+                        <p:column>
+                            <p:commandButton value="Adicionar" id="adicionarDocumento" widgetVar="btnAddDocumento"
+                                             actionListener="#{laudoTecnicoGRFMB.addDocumento}" styleClass="button_detail"
+                                             process="@this  fieldsetImagemSatelite"
+                                             update="@this  fieldsetImagemSatelite"/>
+                        </p:column>
+                    </p:row>
+
+                </p:panelGrid>
+
+                <p:fieldset>
+                    <p:panelGrid styleClass="panel-clear" columns="1" columnClasses="no-padding">
+
+                        <p:outputPanel id="dataGridUploadedWrapperDocumentoSatelite">
+                            <p:dataGrid id="dataGridUploadedDocumentoSatelite" value="#{laudoTecnicoGRFMB.documentoSatelites}" var="documentoSatelite"
+                                        emptyMessage="Nenhuma imagem encontrada."
+                                        rows="9" paginator="true"
+                                        paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                        styleClass="datagrid-imagens">
+
+                                <p:panel id="panelDocumentoSatelite">
+                                    <h:panelGroup layout="block" style="float:left;"><p:graphicImage value="#{documentoSatelite.arquivo}" height="120px" width="120px" /></h:panelGroup>
+                                    <h:panelGroup layout="block" style="float:left;margin:3em 0 0 3em;" >
+                                        <h:outputText value="#{documentoSatelite.descricao}" style="font-size:0.9em;float:left;"/>
+                                        <br/>
+                                        <p:commandButton update="panelDocumentoSatelite showImagePanel" process="@this showImagePanel"
+                                                         icon="ui-icon pos-11-8" oncomplete="showImage.show()"
+                                                         title="Visualizar imagem." style="float:left;">
+                                            <f:setPropertyActionListener value="#{documentoSatelite}" target="#{laudoTecnicoGRFMB.documentoSateliteSelecionado}"/>
+                                        </p:commandButton>
+
+                                        <p:commandButton update="panelDocumentoSatelite dataGridUploadedDocumentoSatelite" process="@this" immediate="true"
+                                                         icon="ui-icon pos-7-9" action="#{laudoTecnicoGRFMB.removeUploadedImageSatelite}"
+                                                         title="Remover imagem" style="float:left;">
+                                            <f:setPropertyActionListener value="#{documentoSatelite}" target="#{laudoTecnicoGRFMB.documentoSateliteSelecionado}"/>
+                                        </p:commandButton>
+
+
+                                    </h:panelGroup>
+                                </p:panel>
+                                <p:dialog  widgetVar="showImage">
+                                    <p:graphicImage id="showImagePanel" value="#{laudoTecnicoGRFMB.documentoSateliteSelecionado.arquivo}"/>
+                                </p:dialog>
+
+                            </p:dataGrid>
+
+
+
+                        </p:outputPanel>
+
+                    </p:panelGrid>
+
+
+                </p:fieldset>
+            </p:fieldset>
+        </p:panel>
+
+</ui:composition>

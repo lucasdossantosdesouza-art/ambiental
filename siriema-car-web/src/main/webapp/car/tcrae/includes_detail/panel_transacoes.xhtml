@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:of="http://omnifaces.org/functions">
+
+
+    <p:panel widgetVar="panelVar#{index}" toggleable="true" collapsed="true" style="border:none;">
+        <p:fieldset style="border: none !important; margin: 0; padding: 0 12;">
+            <p:panelGrid>
+                <p:row>
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="CAR Beneficiado: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.carDestino.numero}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Duração: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.duracao == null ? 'Perpétua' : movimentacaoCompensacao.duracao}"/>
+                        <h:outputText value=" anos" rendered="#{movimentacaoCompensacao.duracao != null}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{movimentacaoCompensacao.bioma != null}">
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Bioma: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.bioma.nome}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{movimentacaoCompensacao.fitofisionomia != null}">
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Fitofisionomia: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.fitofisionomia.valor}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Quantidade de cotas: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.valor}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Situação: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.situacaoMovimentoCompensacao.valor}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty movimentacaoCompensacao.transacaoMovimentacaoCompensacao.motivoRecusa}">
+                    <p:column style="width:90%; background-color:#DDDDDD  !important;" >
+                        <h:outputText value="Motivo da Recusa: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.motivoRecusa}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{movimentacaoCompensacao.razaoCancelamento != null}">
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Razão do cancelamento: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.razaoCancelamento.valor}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Data da criação: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.dataCriacao}">
+                            <f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{movimentacaoCompensacao.dataAprovacao != null}">
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Data da aprovação: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.dataAprovacao}">
+                            <f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{movimentacaoCompensacao.dataCancelamento != null}">
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Data do cancelamento: "/>
+                        <p:outputLabel value="#{movimentacaoCompensacao.dataCancelamento}">
+                            <f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+                <p:row rendered="#{not empty movimentacaoCompensacao.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}">
+                    <p:column>
+                        <h:outputText value="Visualizar Documentos: " />
+                        <p:commandButton rendered="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao != null}"
+                                         title="Imprimir Solicitação de Compensação de Reserva Legal"
+                                         action="#{tcraeCarMB.visualizarSolicitacaoCompensacaoBeneficiario(movimentacaoCompensacao)}"
+                                         icon="icon-imprimir" ajax="false"
+                                         onclick="$('#principal').prop('target','_blank');"/>
+                        <p:commandButton oncomplete="solicitacaoViewer.show()"
+                                         rendered="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao != null}"
+                                         icon="icon-assumir" update="@form"
+                                         actionListener="#{tcraeCarMB.populaMovimentacoesTCRAE(movimentacaoCompensacao)}"
+                                         title="Imprimir Solicitação de Compensação de Reserva Legal Assinado">
+                        </p:commandButton>
+
+                        <p:dialog  header="Visualizar Documento" widgetVar="solicitacaoViewer"
+                                   modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                            <c:choose>
+                                <c:when test="#{of:matches(tcraeCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao, '(?i).*\\.pdf$')}">
+                                    <p:media value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}" height="570" width="760" style="border:0">
+                                        O seu navegador não consegue exibir arquivos em formato PDF,
+                                        <h:outputLink value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}">clique aqui</h:outputLink>
+                                        para fazer o download sem visualizá-lo.
+                                    </p:media>
+                                </c:when>
+                                <c:otherwise>
+                                    <p:graphicImage value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}" />
+                                </c:otherwise>
+                            </c:choose>
+                        </p:dialog>
+
+                        <p:commandButton rendered="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao != null}"
+                                         title="Imprimir Termo de Compensação de Reserva Legal"
+                                         action="#{tcraeCarMB.imprimeRelatorioTransacaoTCRAE(movimentacaoCompensacao)}"
+                                         icon="icon-imprimir" ajax="false"
+                                         onclick="$('#principal').prop('target','_blank');"/>
+                        <p:commandButton oncomplete="termoViewer.show()"
+                                         rendered="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao != null}"
+                                         update="@form"
+                                         icon="icon-assumir"
+                                         actionListener="#{tcraeCarMB.populaMovimentacoesTCRAE(movimentacaoCompensacao)}"
+                                         title="Imprimir Termo de Compensação de Reserva Legal Assinado" >
+                        </p:commandButton>
+
+
+                        <p:dialog header="Visualizar Documento" widgetVar="termoViewer"
+                                  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                            <c:choose>
+                                <c:when test="#{of:matches(tcraeCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao, '(?i).*\\.pdf$')}">
+                                    <p:media value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}" height="570" width="760" style="border:0">
+                                        O seu navegador não consegue exibir arquivos em formato PDF,
+                                        <h:outputLink value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}">clique aqui</h:outputLink>
+                                        para fazer o download sem visualizá-lo.
+                                    </p:media>
+                                </c:when>
+                                <c:otherwise>
+                                    <p:graphicImage value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}" />
+                                </c:otherwise>
+                            </c:choose>
+                        </p:dialog>
+
+
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty movimentacaoCompensacao.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}">
+                    <p:column>
+                        <h:outputText value="Visualizar Documentos de Cancelamento de Compensação: " />
+                        <p:commandButton rendered="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento != null}"
+                                         title="Imprimir Solicitação de Cancelamento de Compensação de Reserva Legal"
+                                         action="#{tcraeCarMB.visualizarSolicitacaoCancelamentoCompensacao(movimentacaoCompensacao)}"
+                                         icon="icon-imprimir" ajax="false"
+                                         onclick="$('#principal').prop('target','_blank');"/>
+                        <p:commandButton oncomplete="solicitacaCancelamentoViewer.show()"
+                                         rendered="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento != null}"
+                                         icon="icon-assumir" update="@form"
+                                         actionListener="#{tcraeCarMB.populaMovimentacoesTCRAE(movimentacaoCompensacao)}"
+                                         title="Imprimir Solicitação Cancelamento de Compensação de Reserva Legal Assinado">
+                        </p:commandButton>
+
+                        <p:dialog  header="Visualizar Documento" widgetVar="solicitacaCancelamentoViewer"
+                                   modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                            <c:choose>
+                                <c:when test="#{of:matches(tcraeCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento, '(?i).*\\.pdf$')}">
+                                    <p:media value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}" height="570" width="760" style="border:0">
+                                        O seu navegador não consegue exibir arquivos em formato PDF,
+                                        <h:outputLink value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}">clique aqui</h:outputLink>
+                                        para fazer o download sem visualizá-lo.
+                                    </p:media>
+                                </c:when>
+                                <c:otherwise>
+                                    <p:graphicImage value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}" />
+                                </c:otherwise>
+                            </c:choose>
+                        </p:dialog>
+
+
+
+                        <p:commandButton rendered="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento != null}"
+                                         title="Imprimir Termo de Cancelamento de Compensação de Reserva Legal"
+                                         action="#{tcraeCarMB.visualizarTermoSolicitacaoCancelamentoCompensacao(movimentacaoCompensacao)}"
+                                         icon="icon-imprimir" ajax="false"
+                                         onclick="$('#principal').prop('target','_blank');"/>
+                        <p:commandButton oncomplete="termoSolicitacaCancelamentoViewer.show()"
+                                         rendered="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento != null}"
+                                         icon="icon-assumir" update="@form"
+                                         actionListener="#{tcraeCarMB.populaMovimentacoesTCRAE(movimentacaoCompensacao)}"
+                                         title="Imprimir Termo de Cancelamento de Compensação de Reserva Legal Assinado">
+                        </p:commandButton>
+
+                        <p:dialog  header="Visualizar Documento" widgetVar="termoSolicitacaCancelamentoViewer"
+                                   modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                            <c:choose>
+                                <c:when test="#{of:matches(tcraeCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento, '(?i).*\\.pdf$')}">
+                                    <p:media value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}" height="570" width="760" style="border:0">
+                                        O seu navegador não consegue exibir arquivos em formato PDF,
+                                        <h:outputLink value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}">clique aqui</h:outputLink>
+                                        para fazer o download sem visualizá-lo.
+                                    </p:media>
+                                </c:when>
+                                <c:otherwise>
+                                    <p:graphicImage value="#{tcraeCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}" />
+                                </c:otherwise>
+                            </c:choose>
+                        </p:dialog>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+</ui:composition>

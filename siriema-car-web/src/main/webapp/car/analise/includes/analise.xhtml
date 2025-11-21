@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<h:outputStylesheet library="css" name="processoadministrativo.css"/>
+	
+	<p:panel id="panelAnalise" styleClass="box-panel">
+		<h:panelGroup styleClass="greenbox" layout="block" rendered="#{(analiseCarMB.model.imovel.areaTotalDiferenteAnteriorMarco == null || analiseCarMB.model.imovel.areaTotalDiferenteAnteriorMarco == true)}">
+					Esse Imóvel declarou possuir uma área total diferente em 22/07/2008.
+		</h:panelGroup>
+		<p:confirmDialog id="confirmaValidarPerimetroAnalise" widgetVar="widgetValidarPerimetro" header="Confirma Validação de Perímetro"
+						 rendered="#{analiseCarMB.verificaPossuiConflitoProcessado()}"
+						 message="Já existe verificação de conflito de perímetro para este CAR no dia #{analiseCarMB.dataUltimaVerificacaoConflitoFMT}.
+				Deseja validar conflito de perímetro novamente?	Obs: O CAR será enviado para uma fila de validação de conflito de perímetro, aguarde uns instantes para que seja processado,
+ e logo mais uma mensagem será exibida com o retorno do processamento." severity="alert" width="650">
+
+			<p:commandButton value="Confirmar" icon="pos-5-10"
+							 oncomplete="widgetValidarPerimetro.hide();"
+							 rendered="#{analiseCarMB.segundosAtual eq 0}"
+							 actionListener="#{analiseCarMB.atualizarProgresso(1,0,1000)}" immediate="true"/>
+			<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+							 onclick="widgetValidarPerimetro.hide()" />
+		</p:confirmDialog>
+
+		<p:confirmDialog id="confirmaReprocessarShape" widgetVar="widgetConfirmaReprocessarShape" header="Confirma Reprocessamento do shape"
+						 message="
+				Deseja realmente Reprocessar o Shape " severity="alert" width="650">
+
+			<p:commandButton value="Sim" icon="pos-5-10"
+							 oncomplete="widgetConfirmaReprocessarShape.hide();"
+							 actionListener="#{analiseCarMB.reprocessarShape()}" immediate="true"/>
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+							 onclick="widgetConfirmaReprocessarShape.hide()" />
+		</p:confirmDialog>
+
+
+
+		<p:fieldset>
+			<p:panelGrid id="painelDadosCar" >
+				<p:row>
+					<p:column>
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Número do Car" /></p:column>
+								<p:column>
+									<h:outputText value="#{empty analiseCarMB.model.numero ? '---' : analiseCarMB.model.numero}" styleClass="form_output"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Situação do Car" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseCarMB.model.situacaoCar.valor}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Pessoa Cadastrante" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseCarMB.model.pessoaCadastrante.nomeCompleto} #{analiseCarMB.posse eq 'requerente' ? '(Proprietário/Posseiro/Concessionário)' : '(Procurador/Designado/Representante Legal)'}" style="color: #008000; font-size:0.9em" styleClass="form_output"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Data de Inscrição" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseCarMB.model.dataCriacao}">
+										<f:convertDateTime pattern="dd'/'MM'/'yyyy" locale="pt_BR"/>
+									</h:outputText>
+								</p:column>
+							</p:row>
+							
+							<p:row >
+								<p:column styleClass="detail_label"><h:outputLabel value="Situação de Pagamento do CAR" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseCarMB.model.situacaoPagamento.valor}" />
+								</p:column>
+							</p:row>
+							
+							<p:row >
+								<p:column styleClass="detail_label"><h:outputLabel value="Etapa Atual" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseCarMB.model.tramitacaoAtual != null ? (analiseCarMB.model.tramitacaoAtual.etapa == null ? '---' : analiseCarMB.model.tramitacaoAtual.etapa.nome)  : '---'}" />
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+					
+					<p:column>
+						<p:row rendered="#{not empty analiseCarMB.model.arquivoGeorreferenciamento and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_MAPA_PROCESSO')}">
+							<p:column>
+								<p:outputPanel style="margin-bottom:10px;margin-left:4px; text-align: center; vertical-align: text-top;">
+									<h:commandLink id="botaoVisualizarMapa"
+												   target="_blank"
+												   ajax="false"
+												   actionListener="#{analiseCarMB.viewDesenhoCar}">
+										<h:graphicImage value="/resources/img/icon_map_view.png"
+														title="Mapa do Imóvel"
+														alt="Mapa do Imovel"/>
+									</h:commandLink>
+
+									<br/>
+
+									<h:inputText id="idsEmpreendimentos" value="#{analiseCarMB.idsEmpreendimentos}" style="display:none"/>
+									<br />
+								</p:outputPanel>
+							</p:column>
+						</p:row>
+					</p:column>
+
+
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:fieldset legend="Fluxo de Análise" id="fluxoanalise" >
+			<!-- Linha 1: Dados Gerais -> A.P.P. -->
+			<div id="content" class="container_1" style="overflow: auto; min-width: 818px;">
+				<div class="grid_2">
+					<sgi:buttonAnalise id="btnDadosGerais" type="#{analiseCarMB.getTypeButton(0)}"
+									   value="Dados Gerais"
+									   title="Dados Gerais"
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="0"/>
+				</div>
+				<div class="grid_1">
+					<img src="/resources/img/icon_arrow_right.png" class="seta-direita"/>
+				</div>
+				<div class="grid_2">
+					<sgi:buttonAnalise id="btnDocumentacao" type="#{analiseCarMB.getTypeButton(1)}"
+									   value="Documentação"
+									   title="Documentação"
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="1"/>
+				</div>
+				<div class="grid_1">
+					<img src="/resources/img/icon_arrow_right.png" class="seta-direita"/>
+				</div>
+				<div class="grid_2">
+					<sgi:buttonAnalise id="btnAreasDoImovel" type="#{analiseCarMB.getTypeButton(2)}"
+									   value="Áreas do Imóvel" title="Áreas do Imóvel"
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="2"/>
+				</div>
+				<div class="grid_1">
+					<img src="/resources/img/icon_arrow_right.png" class="seta-direita"/>
+				</div>
+				<div class="grid_2">
+					<sgi:buttonAnalise id="btnApp" type="#{analiseCarMB.getTypeButton(3)}"
+									   value="A.P.P."
+									   title="A.P.P."
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="3"/>
+				</div>
+			</div>
+
+			<!-- Seta 1: Alinhada abaixo de A.P.P. usando uma "Linha Fantasma" -->
+			<div id="content" class="container_1" style="overflow: auto; min-width: 818px; height: 55px;">
+				<!-- Placeholders invisíveis que ocupam o espaço exato das colunas anteriores -->
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+				<!-- A coluna da seta, perfeitamente alinhada com a coluna do botão "A.P.P." -->
+				<div class="grid_2" style="text-align: center;">
+					<img src="/resources/img/icon_arrow_bottom.png" class="seta-abaixo"/>
+				</div>
+			</div>
+
+			<!-- Linha 2: Lista de Verificações -> Reserva Legal -->
+			<div id="content" class="container_1" style="overflow: auto; min-width: 818px;">
+				<div class="grid_2">
+					<sgi:buttonAnalise id="btnListaVerificacoes" type="#{analiseCarMB.getTypeButton(7)}"
+									   value="Lista de Verificações"
+									   title="Lista de Verificações"
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="7"
+									   disabled="#{!analiseCarMB.podeListarVerificacao()}"/>
+				</div>
+				<div class="grid_1">
+					<img src="/resources/img/icon_arrow_left.png" class="seta-esquerda"/>
+				</div>
+				<div class="grid_2">
+					<sgi:buttonAnalise id="btnMultasEtacs" type="#{analiseCarMB.getTypeButton(6)}"
+									   value="Multas e TACs"
+									   title="Multas e TACs"
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="6"/>
+				</div>
+				<div class="grid_1">
+					<img src="/resources/img/icon_arrow_left.png" class="seta-esquerda"/>
+				</div>
+				<div class="grid_2">
+					<sgi:buttonAnalise id="btnAur" type="#{analiseCarMB.getTypeButton(5)}"
+									   value = "A.U.R."
+									   title="A.U.R."
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="5"/>
+				</div>
+				<div class="grid_1">
+					<img src="/resources/img/icon_arrow_left.png" class="seta-esquerda"/>
+				</div>
+				<div class="grid_2">
+					<sgi:buttonAnalise id="btnReservaLegal" type="#{analiseCarMB.getTypeButton(4)}"
+									   value="Reserva Legal"
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="4"/>
+				</div>
+			</div>
+
+
+			<div id="content" class="container_1" style="overflow: auto; min-width: 818px; height: 55px;margin-bottom: 10px;">
+				<!-- Placeholders invisíveis que ocupam o espaço exato das colunas anteriores -->
+				<div class="grid_2" style="text-align: center;">
+					<img src="/resources/img/icon_arrow_bottom.png" class="seta-abaixo"/>
+				</div>
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+				<!-- A coluna da seta, perfeitamente alinhada com a coluna do botão "A.P.P." -->
+			</div>
+
+			<!-- Linha Final: Botão Conclusão, alinhado abaixo da seta anterior -->
+			<div id="content" class="container_1" style="overflow: auto; min-width: 818px; height: 55px;">
+				<!-- A coluna do botão, alinhada à esquerda -->
+				<div class="grid_2" style="float: left; text-align: center;">
+					<sgi:buttonAnalise id="btnConclusao" type="#{analiseCarMB.getTypeButton(8)}"
+									   value="Conclusão"
+									   title="Conclusão"
+									   style="border-radius:35px;"
+									   actionBean="#{analiseCarMB}"
+									   actionMethod="viewDadosProcesso"
+									   actionListenerBean="#{analiseCarMB}"
+									   actionListenerProperty="indice"
+									   actionListenerValue="8"
+									   disabled="#{!analiseCarMB.podeConcluirCAR()}"/>
+				</div>
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+				<div class="grid_2" style="visibility: hidden;"></div>
+				<div class="grid_1" style="visibility: hidden;"></div>
+			</div>
+        </p:fieldset>
+	</p:panel>
+</ui:composition>

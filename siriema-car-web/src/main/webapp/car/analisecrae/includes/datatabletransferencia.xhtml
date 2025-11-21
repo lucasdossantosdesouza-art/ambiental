@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:h="http://java.sun.com/jsf/html">
+
+    <p:dataTable id="datatableTransferencia" widgetVar="datatableWidget" value="#{transferenciaCotasMB.lazyList}" var="transferencia"
+                 selectionMode="single" selection="#{transferenciaCotasMB.model}"
+                 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                 lazy="true" first="#{preferenciaMB.first}" sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+                 sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}"
+                 emptyMessage="Nenhum registro encontrado.">
+
+        <p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+        <p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+        <p:column headerText="Número da Transferência" sortBy="#{transferencia.numero}" styleClass="center">
+            <h:outputText value="#{empty transferencia.numero ? '---' : transferenciaCotasMB.getNumeroRelatorio(transferencia.numero)}"/>
+        </p:column>
+
+        <p:column headerText="Origem" styleClass="center">
+            <h:outputText value="#{transferencia.contaCorrenteCarOrigem != null ? transferencia.contaCorrenteCarOrigem.tcraeCar.car.numero :
+                transferencia.contaCorrentePessoaOrigem.pessoa.nomePessoa}"/>
+        </p:column>
+
+        <p:column headerText="Quantidade de Cotas" sortBy="#{transferencia.saldo}" styleClass="center">
+            <h:outputText value="#{empty transferencia.saldo ? '---' : transferencia.saldo}">
+                <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+            </h:outputText>
+        </p:column>
+
+        <p:column headerText="Bioma" styleClass="center">
+            <h:outputText value="#{transferencia.contaCorrenteCarOrigem != null ? transferencia.contaCorrenteCarOrigem.bioma.nome :
+                transferencia.contaCorrentePessoaOrigem.bioma.nome}"/>
+        </p:column>
+
+        <p:column headerText="Situação" sortBy="#{transferencia.situacaoTransferencia.valor}" styleClass="center">
+            <h:outputText value="#{empty transferencia.situacaoTransferencia.valor ? '---' : transferencia.situacaoTransferencia.valor}"/>
+        </p:column>
+
+        <f:facet name="footer">
+            Total de #{transferenciaCotasMB.lazyList.rowCount} registros.
+        </f:facet>
+    </p:dataTable>
+</ui:composition>

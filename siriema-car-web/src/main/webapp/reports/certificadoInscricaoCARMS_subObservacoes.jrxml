@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoInscricaoCARMS_subDadosGerais" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="a313aa13-9edd-4aba-b502-79a5ee12be74">
+	<property name="ireport.zoom" value="2.0000000000000897"/>
+	<property name="ireport.x" value="42"/>
+	<property name="ireport.y" value="338"/>
+	<subDataset name="dataset1" uuid="6a571306-d24e-41d9-97bc-2d15983c51d2"/>
+	<subDataset name="dataset2" uuid="83b71b35-9b04-4ea7-b6e6-d112a366ac56"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="MSG_EXCEDENTE_VEGETACAO_NATIVA" class="java.lang.String"/>
+	<parameter name="MSG_PENDENCIA_COMPENSACAO" class="java.lang.String"/>
+	<parameter name="MSG_PENDENCIA_PRADA_RL" class="java.lang.String"/>
+	<parameter name="MSG_PENDENCIA_PRADA_APP" class="java.lang.String">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+       rpa.pendenciaPradaAPP,
+       rpr.pendenciaPradaRL,
+       rpr.pendenciaAlternativaCompensacaoRL,
+       car.situacaoPagamento_id as situacaoPagamento
+
+FROM
+       f_CAR car
+INNER JOIN
+	f_imovel imovel ON imovel.pkimovel = car.imovel_id
+left JOIN
+	f_RegularizacaoPassivoApp rpa ON rpa.id = car.regularizacaoPassivoApp_id
+left JOIN
+	f_RegularizacaoPassivoRL rpr ON rpr.id = car.regularizacaoPassivoRL_id
+WHERE
+	car.id = $P{id}]]>
+	</queryString>
+	<field name="pendenciaPradaAPP" class="java.lang.Short"/>
+	<field name="pendenciaPradaRL" class="java.lang.Short"/>
+	<field name="pendenciaAlternativaCompensacaoRL" class="java.lang.Short"/>
+	<field name="situacaoPagamento" class="java.lang.Integer"/>
+	<title>
+		<band height="16">
+			<staticText>
+				<reportElement uuid="31c87919-8254-4a4a-ad3a-cdd72a9c04c6" mode="Opaque" x="0" y="0" width="554" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true" backcolor="#DFDEDE"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#999999"/>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[OBSERVAÇÕES]]></text>
+			</staticText>
+		</band>
+	</title>
+	<detail>
+		<band height="99" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="b165be36-792d-4eb2-9519-cd8576c13da3" x="28" y="19" width="509" height="27" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true">
+					<printWhenExpression><![CDATA[!$P{MSG_PENDENCIA_PRADA_APP}.equals("")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["- "+$P{MSG_PENDENCIA_PRADA_APP}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="9a491b1a-4349-422a-9c1a-db140f4f8728" x="28" y="0" width="462" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true">
+					<printWhenExpression><![CDATA[!$P{MSG_PENDENCIA_COMPENSACAO}.equals("") || !$P{MSG_PENDENCIA_PRADA_RL}.equals("") || !$P{MSG_PENDENCIA_PRADA_APP}.equals("")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Foram identificadas as seguintes pendências:"]]></textFieldExpression>
+			</textField>
+			<ellipse>
+				<reportElement uuid="c56aebf4-c856-4d4c-a9f5-af1e2760a6be" x="10" y="9" width="3" height="3" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true" backcolor="#000000">
+					<printWhenExpression><![CDATA[!$P{MSG_PENDENCIA_COMPENSACAO}.equals("") || !$P{MSG_PENDENCIA_PRADA_RL}.equals("") || !$P{MSG_PENDENCIA_PRADA_APP}.equals("")]]></printWhenExpression>
+				</reportElement>
+			</ellipse>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="eedb6cf4-0fa4-49e1-9819-e90ee05c87f5" x="28" y="73" width="509" height="26" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true">
+					<printWhenExpression><![CDATA[!$P{MSG_PENDENCIA_COMPENSACAO}.equals("")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["- "+$P{MSG_PENDENCIA_COMPENSACAO}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="5ff6c91e-1e8d-44b2-8190-b17a0bec207e" x="28" y="46" width="509" height="27" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true">
+					<printWhenExpression><![CDATA[!$P{MSG_PENDENCIA_PRADA_RL}.equals("")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["- "+$P{MSG_PENDENCIA_PRADA_RL}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="20">
+			<ellipse>
+				<reportElement uuid="24d0729b-5bda-4b6b-bad0-c553f6e39d68" x="10" y="8" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000">
+					<printWhenExpression><![CDATA[!$P{MSG_EXCEDENTE_VEGETACAO_NATIVA}.equals("")]]></printWhenExpression>
+				</reportElement>
+			</ellipse>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="e2248372-794d-46f5-8647-c8b9f9931a3b" x="19" y="0" width="519" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true">
+					<printWhenExpression><![CDATA[!$P{MSG_EXCEDENTE_VEGETACAO_NATIVA}.equals("")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+					<paragraph tabStopWidth="40"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{MSG_EXCEDENTE_VEGETACAO_NATIVA}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="27">
+			<textField>
+				<reportElement uuid="f3427007-0d5d-4dcf-ba95-a52704752a68" x="19" y="0" width="519" height="27"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Este certificado comprova apenas a inscrição do Imóvel no CAR, estando a aprovação desta inscrição condicionada à análise técnica do órgão competente."]]></textFieldExpression>
+			</textField>
+			<ellipse>
+				<reportElement uuid="8b272267-c65d-45fb-aca4-529fc68d8b84" x="10" y="8" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000"/>
+			</ellipse>
+		</band>
+		<band height="27">
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="4c16e5ac-b1e2-45b5-aeb3-8ce9447b7717" x="19" y="0" width="519" height="27" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{situacaoPagamento}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["A análise técnica desse CAR está condicionada ao pagamento do Boleto que deverá ser realizada no prazo de 90 dias. Caso o pagamento não seja identificado, o CAR será automaticamente identificado como Pendente."]]></textFieldExpression>
+			</textField>
+			<ellipse>
+				<reportElement uuid="8f178842-7370-496d-8d1e-93d6b9a5d737" x="10" y="8" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000">
+					<printWhenExpression><![CDATA[$F{situacaoPagamento}.equals(1)]]></printWhenExpression>
+				</reportElement>
+			</ellipse>
+		</band>
+		<band height="36">
+			<ellipse>
+				<reportElement uuid="ac692733-4e12-45d2-9bbc-9965c27de917" x="10" y="8" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000"/>
+			</ellipse>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="9fc901c8-d11e-4222-8055-6ba36f8e1919" x="19" y="0" width="519" height="36" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Parágrafo 7º do Art. 5º do Decreto Estadual nº 13.977/2014: \"A emissão do comprovante de inscrição no SiCAR se dará após a remessa eletrônica dos dados do CAR por meio da integração de que trata o § 2º do art. 3º deste Decreto.\"."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="36">
+			<ellipse>
+				<reportElement uuid="dbcb9db6-e0c0-4d3b-a6be-df184008f877" x="10" y="8" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000"/>
+			</ellipse>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="f96e4aaa-fd81-44e8-ad40-e264e27d7991" x="19" y="0" width="519" height="36" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Este Certificado de Inscrição não comprova a existência e/ou validade de Títulos de Cota de Reserva Ambiental Estadual(TCRAE), de Compensação por TCRAE ou de Compensação por Doação de Área Localizada em Unidades de Conservação."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="36">
+			<ellipse>
+				<reportElement uuid="dbcb9db6-e0c0-4d3b-a6be-df184008f877" x="10" y="8" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000"/>
+			</ellipse>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="f96e4aaa-fd81-44e8-ad40-e264e27d7991" x="19" y="0" width="519" height="36" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Para fins de cálculo de reserva legal, nos imóveis que possuem área de servidão administrativa e/ou utilidade pública, a área total do imóvel é calculada descontando-se o valor dessas áreas."]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="77">
+			<subreport>
+				<reportElement uuid="0558e519-9d67-420a-8793-6d550e47ca96" x="10" y="0" width="527" height="32" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["subObservacoes_condominio_beneficiario.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport runToBottom="false">
+				<reportElement uuid="b8c48208-6af5-498f-ab33-3df22bc57449" x="11" y="32" width="526" height="27" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["subObservacoes_condominio_detentor.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

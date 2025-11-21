@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_ASSINATURA_DIGITAL',false,'MINHAPAUTA_PROCESSO')}"/>
+    </ui:define>
+
+    <ui:define name="titulo">Minha Pauta</ui:define>
+
+    <ui:define name="corpo">
+        <p:outputPanel id="datapanelPanel">
+            <p:remoteCommand name="atualizaMinhaPauta" action="#{assinaturaDigitalMB.atualizarVisao('MINHA_PAUTA')}" />
+            <p:tabView id="idTabViewAssinadorDigital" activeIndex="#{assinaturaDigitalMB.index}">
+                <p:ajax event="tabChange" listener="#{assinaturaDigitalMB.loadList()}"  update="@this"/>
+                <p:tab id="tabViewAssinadorDigital0" title="Portarias">
+                    <ui:include src="dataTableListAssinaturas.xhtml" />
+                </p:tab>
+                <p:tab id="tabViewAssinadorDigital1" title="Licenças">
+                    <ui:include src="dataTableListAssinaturas.xhtml" />
+                </p:tab>
+            </p:tabView>
+
+            <p:dialog id="dialogViewDocumento" header="Visualizar Documento" widgetVar="widgetViewDocumento" closable="true"
+                      dynamic="true" modal="true"	height="600" width="800" appendTo="@(body)" resizable="false">
+                <p:panelGrid id="panelGridDialogView">
+
+                    <p:row>
+                        <p:column>
+                            <p:media rendered="#{assinaturaDigitalMB.caminhoArquivoVisualizador.endsWith('.pdf')}" value="#{assinaturaDigitalMB.caminhoArquivoVisualizador}"
+                                     height="600" width="740" style="border:0px">
+                                O seu navegador não pode exibir arquivos em formato PDF,
+                                <h:outputLink value="#{assinaturaDigitalMB.caminhoArquivoVisualizador}">clique aqui</h:outputLink> para fazer o download.
+                            </p:media>
+
+                            <p:graphicImage rendered="#{not assinaturaDigitalMB.caminhoArquivoVisualizador.endsWith('.pdf')}" value="#{assinaturaDigitalMB.caminhoArquivoVisualizador}"/>
+
+                        </p:column>
+                    </p:row>
+
+                </p:panelGrid>
+            </p:dialog>
+        </p:outputPanel>
+
+    </ui:define>
+
+</ui:composition>

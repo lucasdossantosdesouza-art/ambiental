@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid id="cartorioImovelPanel">
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Cartório"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipoCartorio" value="#{imovelMB.cartorioImovel.tipoCartorio}" title="Tipo de Cartório" 
+								converter = "tipoCartorioConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{tipoCartorioMB.list}" var="tipoCartorio" itemLabel="#{tipoCartorio.valor}" itemValue="#{tipoCartorio}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome do Cartório" /></p:column>
+				<p:column>
+					<p:inputText id="attr_cartorio" value="#{imovelMB.cartorioImovel.cartorio}"
+						size="50" maxlength="200" title="Nome do Cartório da Escritura do Imóvel." /><sgi:requiredField/>
+				</p:column><sgi:requiredField/>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Comarca" /></p:column>
+				<p:column>
+					<h:panelGroup layout="block" styleClass="form_column">
+						<h:outputText value="Estado" styleClass="small" /><br/>
+						<h:selectOneMenu id="attr_estadoComarca" value="#{imovelMB.cartorioEstado}" converter="estadoConverter"
+							title="Estado da Comarca" hideNoSelectionOption="true" style="width:160px;">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{estadoMB.list}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}" />
+							<p:ajax event="change" process="@this" update="attr_municipioComarca" oncomplete="resetMunicipioComarca()" />
+						</h:selectOneMenu>
+					</h:panelGroup>
+					<h:panelGroup layout="block" styleClass="form_column">
+						<h:outputText value="Município" styleClass="small" /><br/>
+						<h:selectOneMenu id="attr_municipioComarca" value="#{imovelMB.cartorioImovel.municipioComarca}" converter="municipioConverter"
+							title="Município da Comarca" hideNoSelectionOption="true" style="width:160px;" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{municipioMB.listByEstado(imovelMB.cartorioEstado)}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>								
+						</h:selectOneMenu><sgi:requiredField/>
+					</h:panelGroup>
+					
+					<p:remoteCommand name="resetMunicipioComarca" immediate="true">
+						<c:if test="#{not empty imovelMB.cartorioImovel.municipioComarca}"><f:setPropertyActionListener target="#{imovelMB.cartorioImovel.municipioComarca}" value="#{null}" /></c:if>
+					</p:remoteCommand>
+					
+				</p:column><sgi:requiredField/>
+
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Matrícula/Registro" /></p:column>
+				<p:column>
+					<p:inputText id="attr_numero" value="#{imovelMB.cartorioImovel.numero}"
+						size="10" maxlength="25" title="Número da Matrícula/Registro da Escritura do Imóvel." /><sgi:requiredField/>
+				</p:column><sgi:requiredField/>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Livro" /></p:column>
+				<p:column>
+					<p:inputText id="attr_livro" value="#{imovelMB.cartorioImovel.livro}"
+						size="6" maxlength="15" title="Livro da Escritura do Imóvel." /><sgi:requiredField/>
+				</p:column><sgi:requiredField/>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Folha" /></p:column>
+				<p:column>
+					<p:inputText id="attr_folha" value="#{imovelMB.cartorioImovel.folha}"
+						size="6" maxlength="15" title="Folha do Livro da Escritura do Imóvel." /><sgi:requiredField/>
+				</p:column><sgi:requiredField/>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Área Total Matriculada (ha)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_areaTotalDocumentada" value="#{imovelMB.cartorioImovel.areaTotalDocumentada}" styleClass="mask_number"
+						size="14" maxlength="16" title="Área Total Matriculada (ha) na Escritura do Imóvel." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="" /></p:column>
+				<p:column>
+					<p:commandButton value="Adicionar" id="adicionarCartorioImovel" action="#{imovelMB.addCartorioImovel}" process="cartorioImovelPanel" update="cartorioImovelPanel cartorioImovelDataTable"/>	
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:outputPanel id="cartorioImovelDataTable">
+			<p:dataTable  value="#{imovelMB.model.cartorioImoveis}" var="cartorioImovel" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+				
+				<p:column rendered="#{!cartorioImovel.delete}" styleClass="toggler">
+          				<p:rowToggler />  
+      				</p:column>
+      				
+				<p:column headerText="Tipo de Cartório" rendered="#{!cartorioImovel.delete}" sortBy="#{cartorioImovel.tipoCartorio.valor}" >
+					<h:outputText value="#{cartorioImovel.tipoCartorio.valor}" />
+				</p:column>
+      		
+				<p:column headerText="Nome do Cartório" rendered="#{!cartorioImovel.delete}" sortBy="#{cartorioImovel.cartorio}" >
+					<h:outputText value="#{cartorioImovel.cartorio}"/>
+				</p:column>
+				
+				<p:column headerText="Matrícula/Registro" rendered="#{!cartorioImovel.delete}" sortBy="#{cartorioImovel.numero}" >
+					<h:outputText value="#{cartorioImovel.numero}"/>
+				</p:column>
+				
+				<p:column headerText="Área Total Documentada (ha)" rendered="#{!cartorioImovel.delete}" sortBy="#{cartorioImovel.areaTotalDocumentada}" >
+					<h:outputText value="#{cartorioImovel.areaTotalDocumentada}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputText>
+				</p:column>		
+				
+				
+				
+				
+				<p:column rendered="#{!cartorioImovel.delete}" headerText="Opções" styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-5-8" title="Editar" immediate="true"
+									actionListener="#{imovelMB.editCartorioImovel(cartorioImovel)}"
+									update=":principal:tabImovel:dialogCartorioImovel"
+									oncomplete="dialogCartorioImovelWidget.show();"  />
+					<p:spacer width="8" />
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="remover" update=":principal:tabImovel:cartorioImovelDataTable"
+										immediate="true" actionListener="#{imovelMB.deleteCartorioImovel(cartorioImovel)}"/>
+					</p:column>
+				</p:column>
+				
+				<p:rowExpansion>
+					<p:panelGrid>
+					
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Tipo de Cartório" /></p:column>
+							<p:column>
+								<h:outputText value="#{cartorioImovel.tipoCartorio.valor}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Nome do Cartório" /></p:column>
+							<p:column>
+								<h:outputText value="#{cartorioImovel.cartorio}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Matrícula/Registro" /></p:column>
+							<p:column>
+								<h:outputText value="#{cartorioImovel.numero}" />
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Área Total Documentada (ha)" /></p:column>
+							<p:column>
+								<h:outputText value="#{cartorioImovel.areaTotalDocumentada}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Livro" /></p:column>
+							<p:column>
+								<h:outputText value="#{cartorioImovel.livro}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Folha" /></p:column>
+							<p:column>
+								<h:outputText value="#{cartorioImovel.folha}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Município da Comarca" /></p:column>
+							<p:column>
+								<h:outputText value="#{cartorioImovel.municipioComarca.nome} - #{cartorioImovel.municipioComarca.estado.uf}" />
+							</p:column>
+						</p:row>
+				
+					</p:panelGrid>
+				</p:rowExpansion>
+				
+			</p:dataTable>
+		
+		</p:outputPanel>
+	</p:fieldset>
+	
+	<p:dialog id="dialogCartorioImovel" header="Editar Dado Cartoral" widgetVar="dialogCartorioImovelWidget" 
+			dynamic="true" modal="true"	height="400" width="600">
+			
+			<p:toolbar id="toolbarEdit">
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Aplicar" icon="icon-gravar" type="push" ajax="true"
+						action="#{imovelMB.novoCartorioImovel}"
+						process="@this, panelGridCartorioImovelEdit"
+						update=":principal:tabImovel:cartorioImovelDataTable"
+						oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) dialogCartorioImovel.hide();">
+					</p:commandButton>
+					<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+						oncomplete="dialogCartorioImovelWidget.hide()"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+
+			<p:messages for=":principal:dialogCartorioImovel" autoUpdate="true" closable="true" />
+
+			<p:fieldset>
+				<p:panelGrid id="panelGridCartorioImovelEdit">
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Cartório"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoCartorioDialog" value="#{imovelMB.cartorioImovel.tipoCartorio}" title="Tipo de Cartório" 
+										converter = "tipoCartorioConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{tipoCartorioMB.list}" var="tipoCartorio" itemLabel="#{tipoCartorio.valor}" itemValue="#{tipoCartorio}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome do Cartório" /></p:column>
+						<p:column>
+							<p:inputText id="attr_cartorioDialog" value="#{imovelMB.cartorioImovel.cartorio}"
+								size="50" maxlength="200" title="Nome do Cartório da Escritura do Imóvel." /><sgi:requiredField/>
+						</p:column><sgi:requiredField/>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Comarca" /></p:column>
+						<p:column>
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Estado" styleClass="small" /><br/>
+								<h:selectOneMenu id="attr_estadoComarcaDialog" value="#{imovelMB.cartorioEstado}" converter="estadoConverter"
+									title="Estado da Comarca" hideNoSelectionOption="true" style="width:160px;">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{estadoMB.list}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}" />
+									<p:ajax event="change" process="@this" update="attr_municipioComarcaDialog" oncomplete="resetMunicipioComarcaDialog()" />
+								</h:selectOneMenu>
+							</h:panelGroup>
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Município" styleClass="small" /><br/>
+								<h:selectOneMenu id="attr_municipioComarcaDialog" value="#{imovelMB.cartorioImovel.municipioComarca}" converter="municipioConverter"
+									title="Município da Comarca" hideNoSelectionOption="true" style="width:160px;" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{municipioMB.listByEstado(imovelMB.cartorioEstado)}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>								
+								</h:selectOneMenu><sgi:requiredField/>
+							</h:panelGroup>
+							
+							<p:remoteCommand name="resetMunicipioComarcaDialog" immediate="true">
+								<c:if test="#{not empty imovelMB.cartorioImovel.municipioComarca}"><f:setPropertyActionListener target="#{imovelMB.cartorioImovel.municipioComarca}" value="#{null}" /></c:if>
+							</p:remoteCommand>
+							
+						</p:column><sgi:requiredField/>
+		
+					</p:row>
+		
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Matrícula/Registro" /></p:column>
+						<p:column>
+							<p:inputText id="attr_numeroDialog" value="#{imovelMB.cartorioImovel.numero}"
+								size="10" maxlength="25" title="Número da Matrícula/Registro da Escritura do Imóvel." /><sgi:requiredField/>
+						</p:column><sgi:requiredField/>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Livro" /></p:column>
+						<p:column>
+							<p:inputText id="attr_livroDialog" value="#{imovelMB.cartorioImovel.livro}"
+								size="6" maxlength="15" title="Livro da Escritura do Imóvel." /><sgi:requiredField/>
+						</p:column><sgi:requiredField/>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Folha" /></p:column>
+						<p:column>
+							<p:inputText id="attr_folhaDialog" value="#{imovelMB.cartorioImovel.folha}"
+								size="6" maxlength="15" title="Folha do Livro da Escritura do Imóvel." /><sgi:requiredField/>
+						</p:column><sgi:requiredField/>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Área Total Matriculada (ha)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_areaTotalDocumentadaDialog" value="#{imovelMB.cartorioImovel.areaTotalDocumentada}" styleClass="mask_number"
+								size="14" maxlength="16" title="Área Total Matriculada (ha) na Escritura do Imóvel." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</p:inputText><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+ 	</p:dialog>
+
+</ui:composition>

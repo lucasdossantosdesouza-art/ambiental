@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE',false,'REALIZAR')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+					<p:commandButton value="Salvar" icon="icon-gravar" ajax="false"
+						rendered="#{securityMB.hasUserPermissionInModule('MOD_ANALISE',false,'REALIZAR')}"
+						action="#{analiseMB.saveRealizar}" widgetVar="salvarGeneric" onclick="disableButton(salvarGeneric)" oncomplete="enableButton(salvarGeneric)"/>
+					
+					<sgi:saveBar bean="#{analiseMB}" showSave="false" />	
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Realizar Análise</ui:define>
+			
+	<ui:define name="corpo">
+	<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/editor/jquery.cleditor.css"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/cleditor.buttons.js"/>
+		<style>
+			.ui-orderlist .ui-orderlist-list {
+				height: 300px !important;
+				width: 300px !important;
+			}
+		</style>
+		<script type="text/javascript">
+		
+			function foco() {
+				$("input[id$='attr_metodologia']").focus();
+			}
+		</script>
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid >
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Parâmetro de Monitoramento" /></p:column>
+						<p:column>
+							<p:autoComplete value="#{analiseMB.parametroMonitoramentoAnalise}" immediate="false" 
+								completeMethod="#{parametroMonitoramentoMB.autoCompleteByNome}" converter="parametroMonitoramentoConverter"
+								forceSelection="true" size="40" minQueryLength="3" var="parametro"
+								itemLabel="#{parametro.nome}" itemValue="#{parametro}" required="true" requiredMessage="Parâmetro de Monitoramento - Preenchimento obrigatório">
+								<p:ajax event="itemSelect" update="attr_planoMonitoramento,coletaParametroMonitoramentoPanel" />
+							</p:autoComplete><sgi:requiredField/>
+							
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Plano de Monitoramento" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_planoMonitoramento" value="#{analiseMB.planoMonitoramentoAnalise}" converter="planoMonitoramentoConverter"
+											 required="true" requiredMessage="Plano de Monitoramento - Preenchimento obrigatório">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""/>
+								<f:selectItems value="#{analiseMB.planoMonitoramentoAnalisePrevista}" var="planoMonitoramento" itemLabel="#{planoMonitoramento.nome}"
+									itemValue="#{planoMonitoramento}"/>
+								<p:ajax event="change" update="variaveisAnalise" listener="#{analiseMB.recuperaColetaParametroMonitoramentoByParametroAndPlano}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:outputPanel id="dadosAnalise">
+				<p:fieldset legend="Dados da Análise">
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Data de Início" /></p:column>
+							<p:column>
+								<p:calendar id="attr_dataInicio" value="#{analiseMB.dataInicio}" styleClass="mask_calendar"
+									pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+									required="true" requiredMessage="Data de Início - Preenchimento obrigatório"
+									converterMessage="Data de Início - A data informada não é válida.">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</p:calendar><sgi:requiredField/>
+							
+								<h:outputLabel styleClass="form_label" value="Hora de Início" style="margin:0 35px 0 40px"/>
+							
+								<p:inputMask id="attr_horaInicio" value="#{analiseMB.horaInicio}"
+									size="8" maxlength="20" mask="99:99" required="true" requiredMessage="Hora de Início - Preenchimento obrigatório"/><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Data de Término" /></p:column>
+							<p:column>
+								<p:calendar id="attr_dataTermino" value="#{analiseMB.dataTermino}" styleClass="mask_calendar"
+									required="true" requiredMessage="Data de Término - Preenchimento obrigatório"
+									pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+									converterMessage="Data de Término - A data informada não é válida.">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</p:calendar><sgi:requiredField/>
+							
+								<h:outputLabel styleClass="form_label" value="Hora de Término" style="margin:0 20px 0 40px"/>
+							
+								<p:inputMask id="attr_horaTermino" value="#{analiseMB.horaTermino}" required="true" requiredMessage="Hora de Término - Preenchimento obrigatório"
+									size="8" maxlength="20" mask="99:99"/><sgi:requiredField/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Arquivo de Cálculo" /></p:column>
+							<p:column>
+								<sgi:autoFileUpload prependId="attr_arquivoCalculo"
+									listener="#{analiseMB.uploadArquivoCalculo}"
+									value="#{analiseMB.model.arquivoCalculo}"
+									allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+									invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG." />
+							</p:column>
+						</p:row>
+						<ui:remove>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Arquivo de Cálculo" /></p:column>
+							<p:column>
+								<sgi:fileUpload id="attr_arquivoCalculo" value="#{analiseMB.model.arquivoCalculo}" entity="#{analiseMB.model}"
+									bean="#{analiseMB}" uploadTo="#{analiseMB.arquivoCalculo}" attrName="arquivoCalculo" />
+							</p:column>
+						</p:row>
+						</ui:remove>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Observações" /></p:column>
+							<p:column>
+								<p:inputTextarea id="attr_observacoes" value="#{analiseMB.model.observacoes}"
+									cols="90" title="Observações encontradas na realização da Análise." />
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="subpanel" colspan="2">
+								<p:panelGrid id="panelResiduos" >
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Gerou Resíduos?" /></p:column>
+										<p:column>
+											<h:selectOneRadio id="attr_residuos" value="#{analiseMB.model.residuos}" styleClass="form_radio"
+												title="Identifica se foram encontrados resíduos na Análise." >
+												<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+												<f:selectItem itemLabel="Não" itemValue="#{false}" />
+												<p:ajax event="change" immediate="true" process="@this" update="panelResiduos"/>
+											</h:selectOneRadio>
+										</p:column>
+									</p:row>
+							
+									<p:row rendered="#{analiseMB.model.residuos}">
+										<p:column styleClass="form_label"><h:outputLabel value="Resíduos" /></p:column>
+										<p:column>
+											<p:inputTextarea id="attr_descritivoResiduos" value="#{analiseMB.model.descritivoResiduos}"
+												cols="90" title="Descritivo dos resíduos encontrados na realização da Análise." />
+										</p:column>
+									</p:row>
+									
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:outputPanel>
+			
+			
+			<p:outputPanel id="variaveisAnalise">
+				<p:fieldset legend="Resultados" rendered="#{not empty analiseMB.planoMonitoramentoAnalise}" >
+					<p:panelGrid id="coletaParametroMonitoramentoPanel">
+						<p:row>
+							<p:column styleClass="center"><h:outputLabel value="Amostra"/></p:column>
+							<p:column styleClass="center"><h:outputLabel value="Resultado"/></p:column>
+							<p:column styleClass="left"><h:outputLabel value="Variáveis de Análise"/></p:column>
+						</p:row>
+						<c:forEach var="dataModel" items="#{analiseMB.listaAnaliseDataModel}" varStatus="variavelAnalise">
+							<p:row>
+								<p:column>
+									<h:outputText value="#{dataModel.coletaParametroMonitoramento.amostra.numero}(#{dataModel.coletaParametroMonitoramento.matriz.nome})" styleClass="form_output"/>
+								</p:column>
+							
+								<p:column>
+									<p:inputText size="75" maxlength="20" style="text-align:right" value="#{dataModel.coletaParametroMonitoramento.valor}"
+									 required="true" requiredMessage="Resultado - Preenchimento obrigatório"/>							
+									<sgi:requiredField />
+								</p:column>
+								
+								<p:column>
+									<p:commandButton value="Variáveis" type="push" size="35" style="width: 100px;"
+										actionListener="#{analiseMB.setIndexVariaveis(variavelAnalise.index)}"
+									    update="variaveisAnaliseId"
+										process="@this" oncomplete="widgetViewVariaveisAnalise.show();"/>
+								</p:column>
+							</p:row>
+							
+						</c:forEach>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:outputPanel>
+		
+		</p:panel>
+
+		<p:dialog id="variaveisAnaliseId" header="Variáveis de Análise" widgetVar="widgetViewVariaveisAnalise" 	height="400" width="800" modal="true" closeOnEscape="true">
+			<p:messages id="mensageDialog_variavelId" autoUpdate="true" closable="true"/>
+			<p:toolbar id="toolbarEdit">
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Salvar" icon="icon-gravar" action="#{analiseMB.saveVariaveisAnalise}" process="variaveisAnaliseId"
+									 oncomplete="widgetViewVariaveisAnalise.hide()">
+					</p:commandButton>
+					<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+						oncomplete="widgetViewVariaveisAnalise.hide()"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+			
+			<p:fieldset>
+				<p:fieldset styleClass="gray-panel">
+				<p:panelGrid id="panelDialogVariaveisAnalise">
+					<p:row>
+						<p:column styleClass="form_output" rendered="#{!analiseMB.listaAnaliseDataModel.isEmpty()}">
+							<h:outputText id="attr_amostras" value="#{analiseMB.modelAnalise.coletaParametroMonitoramento.amostra.numero}(#{analiseMB.modelAnalise.coletaParametroMonitoramento.matriz.nome})"/>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column><h:outputLabel value="Variável de Análise"/><p:spacer width="8"/></p:column>
+						<p:column>
+								<h:selectOneMenu id="attr_variavelAnaliseParametro" value="#{analiseMB.variavelAnaliseParametroMonitoramento}" converter="variavelAnaliseParametroMonitoramento" style="width:250px" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{analiseMB.getVariaveisParametroByParametro(analiseMB.parametroMonitoramentoAnalise)}" var="variavelAnalise"
+									itemLabel="#{variavelAnalise.nome}"	itemValue="#{variavelAnalise}"/>
+									<p:ajax event="change" process="attr_variavelAnaliseParametro" update="panelDialogVariaveisAnalise" />
+								</h:selectOneMenu>
+								<p:spacer width="32"/>
+						</p:column>
+					</p:row>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Valor" /></p:column>
+							<p:column>
+								<p:editor id="attr_expressoComoID" widgetVar="attr_expressoComo" value="#{analiseMB.variavelAnalise.valorVariavel}" width="280" height="60"
+									validatorMessage="O tamanho do campo Expresso como excede o maximo caracteres."
+									styleClass="normalCase"  style="float:left;" controls="subscript superscript" title="Como é expresso o Parâmetro de Monitoramento.">
+									<f:validateLength maximum="100"/>
+								</p:editor>
+								<p:commandButton id="attr_limparExpressoComo" type="button" value="Limpar" style="margin:20px 20px 0px;font-size:0.9em;" 
+									onclick="PF('attr_expressoComo').clear();" icon="pos-12-7" update="attr_expressoComoID"/>
+							</p:column>
+							
+						</p:row>
+					
+					<p:row>
+						<p:column>
+							<p:commandButton value="Adicionar" styleClass="button_detail"
+								action="#{analiseMB.addVariavelAnalise}"
+								process="variaveisAnaliseId" 
+								update="mensageDialog_variavelId outputvariaveis panelDialogVariaveisAnalise"/>
+						</p:column>
+						</p:row>
+				</p:panelGrid>
+				</p:fieldset>
+				<p:outputPanel id="outputvariaveis">
+
+					<p:dataTable id="dataTableVariavel" rendered="#{analiseMB.listaAnaliseDataModel.size() > 0}" value="#{analiseMB.listaAnaliseDataModel.get(analiseMB.indexVariaveis).variaveisAnalise}"
+					 var="variavelAnalise" styleClass="scroll left" emptyMessage="Nenhum Registro Encontrado.">
+								
+						<p:column headerText="Variável de Análise" >
+							<h:outputText value="#{variavelAnalise.nomeVariavel}" />
+						</p:column>
+						
+						<p:column headerText="Valor">
+							<h:outputText value="#{variavelAnalise.valorVariavel}" escape="false" />
+						</p:column>
+						
+						<p:column headerText="Remover" styleClass="center" style="width: 80px;">
+							<p:commandButton icon="pos-6-9" styleClass="button_detail" process="dataTableVariavel" update="dataTableVariavel"
+								actionListener="#{analiseMB.removeVariavelAnaliseEdit(variavelAnalise)}"/>
+						</p:column>
+										
+					</p:dataTable>
+				</p:outputPanel>
+			</p:fieldset>
+			
+		</p:dialog>
+	</ui:define>
+	
+</ui:composition>
+	

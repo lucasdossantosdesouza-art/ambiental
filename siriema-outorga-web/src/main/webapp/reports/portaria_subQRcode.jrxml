@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rodape_Portaria_subQRcode.jasper" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="b242ef9c-31a7-475f-ac98-597308d9d00e">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="portaria_OutorgaId" class="java.lang.Integer"/>
+	<parameter name="outorgaId" class="java.lang.String"/>
+	<parameter name="assinaturaDigital" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME_TRANSPARENCIA" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT codigoSeguranca
+FROM f_PortariaOutorga
+ WHERE outorga_id = $P{outorgaId} and id = $P{portaria_OutorgaId}]]>
+	</queryString>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<variable name="stringQrCode" class="java.lang.String">
+		<variableExpression><![CDATA[new String($P{SERVER_NAME_TRANSPARENCIA}+"/#/validacaoportariaoutorga?qrcode="+$F{codigoSeguranca})]]></variableExpression>
+	</variable>
+	<detail>
+		<band height="79" splitType="Stretch">
+			<image>
+				<reportElement uuid="dbcc0617-c31b-44de-a8e5-f4314e425640" positionType="Float" isPrintRepeatedValues="false" x="470" y="6" width="69" height="69"/>
+				<imageExpression><![CDATA[com.google.zxing.client.j2se.MatrixToImageWriter.toBufferedImage(new com.google.zxing.qrcode.QRCodeWriter().encode($V{stringQrCode},
+    com.google.zxing.BarcodeFormat.QR_CODE,400,400))]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="1e6e824b-f49b-4506-9f41-90c20a28555f" x="10" y="21" width="432" height="47"/>
+				<textElement markup="html">
+					<font fontName="Arial" size="10" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Valide este documento em <b>servicos.imasul.ms.gov.br</b>, informando o código de segurança <b>"+$F{codigoSeguranca}+"</b> na opção \"Validação de Portaria de Outorga\"."]]></textFieldExpression>
+			</textField>
+			<frame>
+				<reportElement uuid="db03336f-e17d-4d80-a39d-dff18ef6b718" x="0" y="1" width="555" height="78"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+			</frame>
+		</band>
+	</detail>
+</jasperReport>

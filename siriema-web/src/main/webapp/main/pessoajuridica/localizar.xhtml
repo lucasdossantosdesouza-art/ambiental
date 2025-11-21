@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<script>
+		$(document).ready(function() {
+			var radio = $('input:radio[name="attr_tipoIdentificacaoPessoa"]');
+			var valor = radio.filter(':checked').val();
+			if(valor != "IDENTIFICACAO_ESTRANGEIRA" &amp;&amp; valor != "CNPJ"){
+				radio.attr('checked', null);
+				radio.filter('[value=CNPJ]').click();
+			}
+		});
+		function limpaInputIdentificacaoPessoa(){
+			$('input[name="identificacaoPessoa"]').val('');
+		}
+	</script>
+	
+	<p:panel styleClass="localizar_panel" widgetVar="widgetLocalizar" toggleable="true" collapsed="true">
+	<p:fieldset legend="Localizar Pessoa Jurídica">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação" /></p:column>
+				<p:column>
+					<p:selectOneRadio id="attr_tipoIdentificacaoPessoa" value="#{pessoaJuridicaMB.filters['tipoIdentificacaoPessoa']}" title="Tipo de Documento" styleClass="form_radio" 
+					converter = "tipoIdentificacaoPessoaConverter">
+						<f:selectItems value="#{tipoIdentificacaoPessoaMB.findAllIdentificacao('pessoaJuridica')}" var="tipoIdentificacaoPessoa" itemLabel="#{tipoIdentificacaoPessoa.valor}" itemValue="#{tipoIdentificacaoPessoa}"/>
+						<p:ajax  event="change" process="@this" update="identificacaoPessoa" oncomplete="limpaInputIdentificacaoPessoa();"/>
+					</p:selectOneRadio>
+					&nbsp;
+					<p:inputText id="identificacaoPessoa" value="#{pessoaJuridicaMB.filters['identificacaoPessoa']}"
+						disabled="#{ empty pessoaJuridicaMB.filters['tipoIdentificacaoPessoa'] }"
+						styleClass="#{ pessoaJuridicaMB.filters['tipoIdentificacaoPessoa'] == 'CNPJ' ? 'cnpj' : '' }"
+						size="30" title="Digite o número de identificação da Pessoa"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Razão Social" /></p:column>
+				<p:column>
+					<p:inputText value="#{pessoaJuridicaMB.filters['razaoSocial']}" size="80" maxlength="255"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome Fantasia" /></p:column>
+				<p:column>
+					<p:inputText value="#{pessoaJuridicaMB.filters['nomeFantasia']}" size="80" maxlength="255"/>
+				</p:column>
+			</p:row>
+				
+			<p:row>
+				<p:column colspan="2">
+					<p:commandButton id="btnLocalizarPJ" value="Localizar" action="#{pessoaJuridicaMB.lazySearch}"/>
+					<p:commandButton value="Limpar" actionListener="#{pessoaJuridicaMB.clearFilters}" action="#{pessoaJuridicaMB.viewDefaultRedirect}" />
+					
+					<p:defaultCommand target="btnLocalizarPJ" />
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+
+</ui:composition>

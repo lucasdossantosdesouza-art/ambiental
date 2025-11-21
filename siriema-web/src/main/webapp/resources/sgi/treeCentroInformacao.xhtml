@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+<composite:interface>
+	<composite:attribute name="centroInformacao"
+		type="br.gov.ms.imasul.siriema.entity.CentroInformacao"
+		default="#{centroInformacaoMB.centroInformacao}" />
+	<composite:attribute name="visible" default="true" />
+	<composite:attribute name="renderOutPutText"
+		default="centroInformacaoNome" />
+	<composite:attribute name="execute" default="true" />
+</composite:interface>
+<composite:implementation>
+	<p:commandButton id="modalDialogButton"
+		onclick="widgetCentroInformacao.show();" type="button" icon="pos-11-8"
+		rendered="#{cc.attrs.visible}" />
+	<p:dialog id="dialogCentroInformacao" header="Centro de Informação"
+		widgetVar="widgetCentroInformacao" modal="true" height="400"
+		width="500">
+
+		<rich:tree var="item" nodeType="#{item.type}"
+			iconCollapsed="/resources/img/icon_mundo.png"
+			iconExpanded="/resources/img/icon_mundo.png"
+			iconLeaf="/resources/img/icon_mundo.png" selectionType="ajax"
+			onselectionchange="widgetCentroInformacao.hide();"
+			render="#{cc.attrs.renderOutPutText}"
+			selectionChangeListener="#{centroInformacaoMB.selectionChangeListener}">
+			<rich:treeModelRecursiveAdaptor
+				roots="#{centroInformacaoMB.centroInformacaoRoot}"
+				nodes="#{item.children}" leaf="#{item.leaf}">
+
+				<rich:treeNode expanded="#{true}" type="root">
+					<p:commandLink value="#{item.centroInformacao.nome}"
+						onclick="selectCentro()" />
+				</rich:treeNode>
+
+				<rich:treeNode type="corpo">
+					<p:commandLink value="#{item.centroInformacao.nome}"
+						onclick="selectCentro()" />
+				</rich:treeNode>
+
+				<c:if test="#{not empty cc.attrs.execute}">
+					<rich:treeNode type="corpo">
+						<p:commandLink actionListener="#{cc.attrs.execute}" />
+					</rich:treeNode>
+				</c:if>
+			</rich:treeModelRecursiveAdaptor>
+		</rich:tree>
+
+		<p:remoteCommand name="selectCentro"
+			update="#{cc.attrs.renderOutPutText}" process="@this"
+			actionListener="#{centroInformacaoMB.setCurrentCentroInformacao()}"
+			oncomplete="widgetCentroInformacao.hide();" />
+
+	</p:dialog>
+	<h:outputText id="centroInformacaoNome"
+		value="#{centroInformacaoMB.centroInformacao.nome}"
+		styleClass="form_output" rendered="#{cc.attrs.visible}" />
+
+</composite:implementation>
+</html>

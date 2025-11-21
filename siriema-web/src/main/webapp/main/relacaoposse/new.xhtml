@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_TIPODOCUMENTO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{relacaoPosseMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Tipo de Documento</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Relação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipo" value="#{relacaoPosseMB.model.tipo}" title="Tipo de Relação" hideNoSelectionOption="true" required="true" requiredMessage="Tipo de Relação - Preenchimento obrigatório." 
+								converter="tipoRelacaoPosseConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoRelacaoPosseMB.list}" var="tipoRelacaoPosse" itemLabel="#{tipoRelacaoPosse.valor}" itemValue="#{tipoRelacaoPosse}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+						<p:column>
+							<p:inputText id="attr_nome" value="#{relacaoPosseMB.model.nome}"
+								size="50" maxlength="100" title="Nome da Relação de Posse." />
+						</p:column><sgi:requiredField/>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value=" Modelo de Documento"/></p:column>
+						<p:column>
+							<h:selectOneMenu style="width: 90%" id="attr_modeloDocumento" value="#{relacaoPosseMB.model.modeloDocumento}" title=" Modelo de Documento"
+								converter="documentoConverter" hideNoSelectionOption="true" required="true" requiredMessage="Modelo de Documento - Preenchimento obrigatório.">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{documentoMB.listOrderedBy('nome')}" var="documento" itemLabel="#{documento.nome}" itemValue="#{documento}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

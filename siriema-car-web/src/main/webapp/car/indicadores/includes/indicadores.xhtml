@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	
+		<p:fieldset>
+			<p:poll interval="300" update="board"
+				listener="#{indicadoresCARMB.update}" />
+			<p:dashboard id="board" model="#{indicadoresCARMB.dashboard}">
+
+				<p:panel id="total_inscricoes" style="height:383px"
+					header="Total de inscrições até agora">
+					<p:meterGaugeChart
+						value="#{indicadoresCARMB.totalRegistrationChart}" min="0"
+						max="80000"
+						seriesColors="a60400, ff0700, a69c00, fff773, 078d00, 44ec3b"
+						showTickLabels="true" label="Total" />
+					<div style="text-align: center; font-weight: bold;">Total:
+						#{indicadoresCARMB.totalCars}</div>
+				</p:panel>
+
+				<p:panel id="total_inscricoes_mensais"
+					header="Total de inscrições por mês">
+					<p:panelGrid id="grafico_total_por_mes">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Período" />
+							</p:column>
+							<p:column>
+								<p:inputMask value="#{indicadoresCARMB.viewStartDate}"
+									mask="99/9999"
+									converterMessage="Início - A data informada não é válida."
+									size="10">
+								</p:inputMask>
+								a
+								<p:inputMask value="#{indicadoresCARMB.viewEndDate}"
+									mask="99/9999"
+									converterMessage="Fim - A data informada não é válida."
+									size="10">
+								</p:inputMask>
+								&nbsp;
+								<p:commandButton value="Aplicar"
+									actionListener="#{indicadoresCARMB.buildRegistrationPerMonthChart}"
+									update="total_inscricoes_mensais, total_inscricoes_mensaisGrafico"
+									process="grafico_total_por_mes" type="push" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+					<p:barChart id="total_inscricoes_mensaisGrafico"
+						value="#{indicadoresCARMB.registrationPerMonthChart}"
+						orientation="horizontal" legendPosition="se" legendCols="10"
+						datatipFormat="#{indicadoresCARMB.datatipFormat}" animate="true" />
+				</p:panel>
+
+				<p:panel id="total_aderiram_PRA"
+					header="Total de inscrições que aderiram ao PRA">
+					<p:panelGrid id="grafico_total_aderiram_pra">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Período" />
+							</p:column>
+							<p:column>
+								<p:inputMask value="#{indicadoresCARMB.viewStartDate}"
+									mask="99/9999"
+									converterMessage="Início - A data informada não é válida."
+									size="10">
+								</p:inputMask>
+								a
+								<p:inputMask value="#{indicadoresCARMB.viewEndDate}"
+									mask="99/9999"
+									converterMessage="Fim - A data informada não é válida."
+									size="10">
+								</p:inputMask>
+								&nbsp;
+								<p:commandButton value="Aplicar"
+									actionListener="#{indicadoresCARMB.buildTotalPRAPerMonth}"
+									update="total_aderiram_PRA, total_aderiram_PRA_grafico"
+									process="grafico_total_aderiram_pra" type="push" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+					<p:barChart id="total_aderiram_PRA_grafico"
+						value="#{indicadoresCARMB.totalPRAPerMonth}"
+						orientation="horizontal" legendPosition="se" legendCols="10"
+						datatipFormat="#{indicadoresCARMB.datatipFormat}" animate="true" />
+				</p:panel>
+
+				<p:panel id="quantidade_modulos_fiscais" style="height:383px;"
+					header="Imóveis inscritos por quantidade de módulos fiscais">
+					<p:pieChart value="#{indicadoresCARMB.quantityModulosFiscais}" style="height:360px;"
+						legendPosition="e" showDataLabels="true" dataFormat="value" />
+				</p:panel>
+
+				<p:panel id="total_areas_cadastradas"
+					header="Total de áreas cadastradas">
+					<p:panelGrid id="total_area">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Área" />
+							</p:column>
+							<p:column>
+								<p:selectOneMenu value="#{indicadoresCARMB.itemSelected}">
+									<f:selectItems value="#{indicadoresCARMB.itens}" var="item"
+										itemValue="#{item}" itemLabel="#{item}" />
+								</p:selectOneMenu>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Período" />
+							</p:column>
+							<p:column>
+								<p:inputMask value="#{indicadoresCARMB.viewStartDate}"
+									mask="99/9999"
+									converterMessage="Início - A data informada não é válida."
+									size="7">
+								</p:inputMask>
+									a
+									<p:inputMask value="#{indicadoresCARMB.viewEndDate}"
+									mask="99/9999"
+									converterMessage="Fim - A data informada não é válida."
+									size="7">
+								</p:inputMask>
+									&nbsp;
+									<p:commandButton value="Aplicar"
+									actionListener="#{indicadoresCARMB.buildTotalAreaPerMonth}"
+									update="total_areas_cadastradas, total_area_per_month"
+									process="total_area" type="push" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+					<p:barChart id="total_area_per_month"
+						value="#{indicadoresCARMB.totalAreaPerMonth}" legendPosition="se"
+						orientation="horizontal" xaxisAngle="90" showDatatip="true"
+						shadow="false" animate="true" />
+				</p:panel>
+
+			</p:dashboard>
+		</p:fieldset>
+
+</ui:composition>

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security"/>
+	
+	<ui:define name="viewParam">
+		<f:metadata>
+	        <f:viewParam name="id" value="#{oficioPendenciaCARMB.id}" />
+	    </f:metadata>
+	</ui:define>
+
+	<ui:define name="menu"/>
+	
+	<ui:define name="titulo">Detalhes do Ofício</ui:define>
+	
+	<ui:define name="corpo" >
+		
+		<p:panel styleClass="box-panel">
+	
+			<p:fieldset>
+				<p:panelGrid>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Número do Oficio" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.numero}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Criação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.dataCriacao}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Prazo para Cumprimento" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.prazo}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Vencimento" /></p:column>
+						<p:column>
+							<h:outputText value="#{empty oficioPendenciaCARMB.model.dataVencimento ? '---' : oficioPendenciaCARMB.model.dataVencimento}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Resposta" /></p:column>
+						<p:column>
+							<h:outputText value="#{empty oficioPendenciaCARMB.model.dataResposta ? '---' : oficioPendenciaCARMB.model.dataResposta}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Encerramento" /></p:column>
+						<p:column>
+							<h:outputText value="#{empty oficioPendenciaCARMB.model.dataEncerramento ? '---' : oficioPendenciaCARMB.model.dataEncerramento}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty oficioPendenciaCARMB.model.observacaoEncerramento}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Justificativa de Encerramento" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.observacaoEncerramento}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty oficioPendenciaCARMB.model.numeroCorreio}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Número do objeto do AR" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.numeroCorreio}"/>
+						</p:column>
+						<p:column rendered="#{not empty oficioPendenciaCARMB.model.arquivoARDigitalizado}">
+							<p:commandButton title="AR digitalizado" icon="ui-icon pos-11-8" ajax="false" onclick="window.open('#{oficioPendenciaCARMB.model.arquivoARDigitalizado}')"/>
+						</p:column >
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Dilação de Prazo"/></p:column>
+						<p:column>
+							<h:outputText value="#{not empty oficioPendenciaCARMB.model.justificativaDilacao ? 'SIM' : 'NÃO'}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty oficioPendenciaCARMB.model.justificativaDilacao}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Justificativa da dilação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.justificativaDilacao}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Observação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.observacao}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Técnico Responsável pela Criação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.responsavelCriacao.nome}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Situação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.situacao.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{oficioPendenciaCARMB.model.dataEnvio != null}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Envio" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.dataEnvio}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{oficioPendenciaCARMB.model.responsavelEnvio.nome != null}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Técnico Responsável pelo Envio" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.responsavelEnvio.nome}" />
+						</p:column>
+					</p:row>
+			
+					<p:row rendered="#{oficioPendenciaCARMB.model.dataRecebimento != null}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Recebimento" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaCARMB.model.dataRecebimento}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+				
+				<p:dataTable id="datatable" var="pendencia"
+	  					value="#{oficioPendenciaCARMB.pendencias}" 
+	  					emptyMessage="Não existem pendências registradas para esse Ofício.">
+			       
+			        <p:column headerText="Pendências" style="text-align:center;">
+			            <h:outputText value="#{pendencia.descricao}" />
+			        </p:column>
+			    </p:dataTable>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

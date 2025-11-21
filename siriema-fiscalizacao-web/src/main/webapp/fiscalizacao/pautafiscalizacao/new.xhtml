@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+                xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView"
+                 listener="#{securityMB.check('MOD_PAUTADEFISCALIZACAO',false,'INSERT')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Salvar" icon="icon-gravar"
+                                 action="#{pautaFiscalizacaoMB.validateSave}"
+                                 oncomplete="if(args &amp;&amp; args.confirm &amp;&amp; !args.error){widgetCancelamento.show()}"/>
+                <p:commandButton value="Cancelar" icon="icon-cancelar" type="push"
+                                 immediate="true" action="#{pautaFiscalizacaoMB.cancel}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+    </ui:define>
+
+    <ui:define name="titulo">Nova Pauta de Fiscalização</ui:define>
+
+    <ui:define name="corpo">
+
+        <p:outputPanel styleClass="box-panel">
+            <p:fieldset id="fildsetPauta" styleClass="box-panel" legend="Pauta de Fiscalização">
+                <p:panelGrid id="panelDadosGerais">
+                    <p:row id="descricaoOutros">
+                        <p:column style="width: 13%">
+                            <p:outputLabel value="Origem da Demanda: "/>
+                        </p:column>
+                        <p:column style="width: 37%">
+                            <h:selectOneMenu value="#{pautaFiscalizacaoMB.model.origemDemanda}"
+                                             hideNoSelectionOption="true"
+                                             required="true"
+                                             requiredMessage="Origem da Demanda - Preenchimento obrigatório."
+                                             converter="origemDemandaConverter" title="Origem da Demanda"
+                                             style="width: auto">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{origemDemandaMB.list}" var="origem"
+                                               itemLabel="#{origem.valor}" itemValue="#{origem}"/>
+                                <p:ajax event="change" update="panelDadosGerais descricaoOutros"/>
+                            </h:selectOneMenu>
+                            <sgi:requiredField/>
+                        </p:column>
+                        <p:column
+                                  rendered="#{pautaFiscalizacaoMB.model.origemDemanda.valor != 'Outros'}"/>
+                        <p:column rendered="#{pautaFiscalizacaoMB.model.origemDemanda.valor != 'Outros'}"/>
+                        <p:column style="width: 12%"
+                                  rendered="#{pautaFiscalizacaoMB.model.origemDemanda.valor eq 'Outros'}">
+                            <p:outputLabel value="Descrição para outros: " style="width: 20%"/>
+                        </p:column>
+                        <p:column style="width: 38%"
+                                  rendered="#{pautaFiscalizacaoMB.model.origemDemanda.valor eq 'Outros'}">
+                            <p:inputText value="#{pautaFiscalizacaoMB.model.descricaoOutros}"
+                                         style="width: 90%"
+                                         maxlength="150"
+                                         disabled="#{pautaFiscalizacaoMB.model.origemDemanda.valor != 'Outros'}"
+                                         required="#{pautaFiscalizacaoMB.model.origemDemanda.valor == 'Outros'}"
+                                         requiredMessage="Descrição para outros - campo obrigatório para Origem da Demanda igual a Outros"/>
+                            <sgi:requiredField display="#{pautaFiscalizacaoMB.model.origemDemanda.valor == 'Outros'}"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+                <p:panelGrid>
+                    <p:row>
+                        <p:column styleClass="form_label" style="width: 13%">
+                            <p:outputLabel for="usuarioDataCriacao" value="Usuário/Data da criação: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 37%">
+                            <h:outputText id="usuarioDataCriacao"
+                                          value="#{pautaFiscalizacaoMB.pessoaLoggedIn.nomeRazao}"
+                                          styleClass="form_output"/>
+                            <p:row rendered="#{pautaFiscalizacaoMB.viewEdit == true}" >
+                                <h:outputText value=" - "/>
+                                <h:outputText value="#{pautaFiscalizacaoMB.model.dataCriacao}" styleClass="form_output">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:row>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 12%">
+                            <p:outputLabel value="Situação da Pauta: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 38%">
+                            <h:outputText value="#{pautaFiscalizacaoMB.model.situacao eq null ?
+                                          'Em Elaboração' : pautaFiscalizacaoMB.model.situacao.valor}" required="true"
+                                          styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+                <p:panelGrid>
+                    <p:row>
+                        <p:column style="width: 13%">
+                            <p:outputLabel value="Data de fiscalização:"/>
+                        </p:column>
+                        <p:column styleClass="form_label">
+                            <p:calendar pattern="dd/MM/yyyy" mode="popup" navigator="true" locale="pt" size="6"
+                                        converterMessage="A data informada não é válida."
+                                        required="true" requiredMessage="Data de fiscalizacão - campo obrigatório"
+                                        value="#{pautaFiscalizacaoMB.model.dataInicioFiscalizacao}"
+                                        id="dataFiscalizacao" styleClass="mask_calendar">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </p:calendar>
+                            <p:outputLabel value=" a "/>
+                            <p:calendar pattern="dd/MM/yyyy" mode="popup" navigator="true" locale="pt" size="6"
+                                        converterMessage="A data informada não é válida."
+                                        required="false" requiredMessage="Data de fiscalizacão - campo obrigatório"
+                                        value="#{pautaFiscalizacaoMB.model.dataFimFiscalizacao}"
+                                        id="dataFimFiscalizacao" styleClass="mask_calendar">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </p:calendar>
+                            <sgi:requiredField/>
+                        </p:column>
+                        <p:column colspan="2"/>
+                    </p:row>
+                </p:panelGrid>
+                <p:panelGrid>
+                    <p:row>
+                        <p:column styleClass="form_label" style="vertical-align: top; width: 13%">
+                            <p:outputLabel value="Fiscais: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="vertical-align: top; width: 37%">
+                            <h:selectOneMenu id="selectMenuFiscais"
+                                             value="#{pautaFiscalizacaoMB.tecnico}"
+                                             hideNoSelectionOption="true"
+                                             converter="pessoaFisicaConverter" title="Fiscais" style="width: 90%">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{pautaFiscalizacaoMB.listaDeTecnicos()}" var="tecnico"
+                                               itemLabel="#{tecnico.nomeRazao}" itemValue="#{tecnico}"/>
+                                <p:ajax update="@this, repeat_tecnicos" event="change"
+                                        listener="#{pautaFiscalizacaoMB.addTecnicoToList(pautaFiscalizacaoMB.tecnico)}"/>
+                            </h:selectOneMenu>
+                            <sgi:requiredField/><br/>
+                            <h:panelGroup id="repeat_tecnicos">
+                                <c:forEach
+                                        items="#{pautaFiscalizacaoMB.tecnicoSet}" var="pautaFiscal">
+                                    <p:column style="width: 37%">
+                                        <h:outputText value="#{pautaFiscal.nomeRazao}"/>
+                                        <p:commandLink title="Remover Fiscal" ajax="true" style="margin-right: 10px"
+                                                       immediate="true"
+                                                       update="@this, repeat_tecnicos"
+                                                       actionListener="#{pautaFiscalizacaoMB.removeTecnicoFromList(pautaFiscal)}">
+                                            <p:graphicImage value="/resources/img/icon_minus_squared.png" cache="true"
+                                                            style="margin: 0 3px 7px 0; width: 20px; height: 20px"/><br/>
+                                        </p:commandLink>
+                                    </p:column>
+                                </c:forEach>
+                            </h:panelGroup>
+                        </p:column>
+                        <p:column styleClass="form_label" style="vertical-align: top; width: 12%">
+                            <p:outputLabel value="Descrição: "/>
+                        </p:column>
+                        <p:column style="text-align: right; vertical-align: top; width: 38%">
+                            <p:inputTextarea rows="5" style="width: 100%" counter="countDescricao" maxlength="2000"
+                                             value="#{pautaFiscalizacaoMB.model.descricao}"
+                                             counterTemplate="{0}" autoResize="false"/>
+                            <h:outputText id="countDescricao" class="p-d-block"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+                <p:panelGrid>
+                    <p:row>
+                        <p:column styleClass="form_label" style="vertical-align: top; width: 13%">
+                            <p:outputLabel value="Municipios: "/>
+                        </p:column>
+                        <p:column style="vertical-align: top; width: 37%">
+                            <h:selectOneMenu id="attr_municipio"
+                                             value="#{pautaFiscalizacaoMB.municipio}"
+                                             hideNoSelectionOption="true" style="width: auto"
+                                             converter="municipioConverter" title="Municípios">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{pautaFiscalizacaoMB.listMunicipiosDoMS}" var="municipio"
+                                               itemLabel="#{municipio.nomeCompleto}" itemValue="#{municipio}"/>
+                                <p:ajax update="@this, repeat_municipios, tabViewListPessoa, detailAccordion" event="change"
+                                        listener="#{pautaFiscalizacaoMB.addMunicipioToList(pautaFiscalizacaoMB.municipio)}"/>
+                            </h:selectOneMenu><br/>
+                            <h:panelGroup id="repeat_municipios">
+                                <c:forEach
+                                        items="#{pautaFiscalizacaoMB.municipioList}" var="pautaMunicipio">
+                                    <p:column style="vertical-align: top; width: 37%">
+                                        <h:outputText value="#{pautaMunicipio.nomeCompleto}"/>
+                                        <p:commandLink title="Remover Município" ajax="true" style="margin-right: 10px"
+                                                       immediate="true"
+                                                       update="@this, repeat_municipios, tabViewListPessoa"
+                                                       actionListener="#{pautaFiscalizacaoMB.removeMunicipioFromList(pautaMunicipio)}">
+                                            <p:graphicImage value="/resources/img/icon_minus_squared.png" cache="true"
+                                                            style="margin: 0 3px 7px 0; width: 20px; height: 20px"/><br/>
+                                        </p:commandLink>
+                                    </p:column>
+                                </c:forEach>
+                            </h:panelGroup>
+                        </p:column>
+                        <p:column styleClass="form_label" style="vertical-align: top; width: 12%;">
+                            <p:outputLabel value="Observação/ Orientação do Órgão Ambiental: "/>
+                        </p:column>
+                        <p:column style="text-align: right; vertical-align: top; width: 38">
+                            <p:inputTextarea rows="5" style="width: 100%" counter="countObservacao" maxlength="5000"
+                                             value="#{pautaFiscalizacaoMB.model.observacao}"
+                                             counterTemplate="{0}" autoResize="false"/>
+                            <h:outputText id="countObservacao" class="p-d-block"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset id="tabViewPessoa" legend="Pessoa Fiscalizada " styleClass="box-panel">
+                <h:panelGroup>
+                    <h:panelGroup>
+                        <h:outputLabel value="Pesquisar Pessoa"/>
+                    </h:panelGroup>
+                    <h:panelGroup style="margin-left: 5px;">
+                        <sgi:searchPessoa prependId="pessoa"
+                                          update=":principal:tabViewListPessoa"
+                                          tipoIdentificacaoPessoa="CPF,CNPJ"
+                                          nomeSelectedPessoa=""
+                                          executeAjax="#{pautaFiscalizacaoMB.addPessoaToList(pautaFiscalizacaoMB.pessoaFiscalizada)}"
+                                          setTo="#{pautaFiscalizacaoMB.pessoaFiscalizada}">
+                        </sgi:searchPessoa>
+                    </h:panelGroup>
+
+                 <p:fieldset id="tabViewListPessoa" legend="Listagem de Pessoas a serem fiscalizadas" style="margin-top: 10px;">
+
+                     <p:outputPanel id="botoes" style="margin-bottom: 5px">
+                         <p:column id="btn"  >
+                             <p:commandButton ajax="true" style="margin-right: 10px"
+                                              id="atualizarTodosProcessos"
+                                              immediate="true"
+                                              update="@this detailAccordion"
+                                              value="#{pautaFiscalizacaoMB.possuiItemAdicionadoPauta() != true ? 'Adicionar itens selecionados a pauta' : 'Atualizar itens selecionados a pauta'}"
+                                              rendered="#{not pautaFiscalizacaoMB.pessoaFiscalizadaList.isEmpty()}"
+                                              actionListener="#{pautaFiscalizacaoMB.adicionarItensAPauta()}">
+                             </p:commandButton>
+                             <p:commandButton value="Excluir pessoa selecionada" icon="icon-excluir-lixeira"
+                                              immediate="true"
+                                              id="excluirButton"
+                                              rendered="#{not pautaFiscalizacaoMB.pessoaFiscalizadaList.isEmpty() and
+                                              pautaFiscalizacaoMB.indexAcordionPessoa != -1}"
+                                              oncomplete="widgetExclusao.show()" />
+                             <p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao" header="&nbsp;&nbsp;&nbsp;Confirmar Exclusão"
+                                              severity="alert">
+                                 <f:facet name="message">&nbsp;&nbsp;&nbsp; Deseja realmente excluir a pessoa #{pautaFiscalizacaoMB.pessoaFiscalizada.nomePessoa}? <br/>
+                                 </f:facet>
+                                 <p:commandButton value="Sim" icon="pos-5-10"
+                                                  immediate="true"
+                                                  update=":principal:tabViewListPessoa"
+                                                  action="#{pautaFiscalizacaoMB.removePessoaFiscalizadaFromList()}"
+                                                  onclick="PF('widgetExclusao').hide()"/>
+                                 <p:commandButton value="Não" icon="pos-7-9" type="button"
+                                                  immediate="false"
+                                                  action="#{pautaFiscalizacaoMB.cancelaRemocaoPessoaFiscalizada()}"
+                                                  onclick="PF('widgetExclusao').hide()"/>
+                             </p:confirmDialog>
+                         </p:column>
+
+                     </p:outputPanel>
+
+                     <p:accordionPanel  rendered="#{not empty pautaFiscalizacaoMB.pessoaFiscalizadaList }"
+                                        id="detailAccordion" dynamic="true" widgetVar="basic"
+                                        value="#{pautaFiscalizacaoMB.getPessoaFiscalizadaList()}" var="pessoa"
+                                        activeIndex="#{pautaFiscalizacaoMB.indexAcordionPessoa}">
+
+                         <p:ajax event="tabChange" update=":principal:botoes detailAccordion " />
+                         <p:ajax event="tabClose" listener="#{pautaFiscalizacaoMB.onTabAccordionClose()}" update=":principal:botoes"/>
+
+                         <p:tab id="tabGroup" titleStyle="display: flex; justify-content: space-between; align-items: center">
+                             <f:facet name="title" >
+
+                                 <h:outputText id="attr_pessoa" style="font-weight: normal" value="#{pessoa.getNomeCompleto()}"  />
+                                 <p:commandLink title="Item adicionado à Pauta" id="flagItemAdicionado1" icon="pos-6-9"
+                                                actionListener="#"
+                                                immediate="true"
+                                                style="width: 2%;padding: 5px 10px 5px 0px">
+                                     <p:graphicImage value="/resources/img/icon_confirmar_black.png" cache="true"
+                                                     rendered="#{pautaFiscalizacaoMB.possuiItemAdicionadoPauta(pessoa)}"
+                                                     style="margin: auto; width: 20px; height: 20px"/>
+                                 </p:commandLink>
+                             </f:facet>
+
+                             <p:tabView id="tabViewPrincipal" >
+                                 <p:ajax event="tabChange" update=":principal:detailAccordion:tabViewPrincipal"/>
+                                 <p:tab title="CAR" id="tabCar" titleStyle="height: 40px" >
+                                     <ui:include src="includes_detail/car.xhtml">
+                                         <ui:param name="pessoaFiscalizada" value="#{pessoa}"/>
+                                     </ui:include>
+                                 </p:tab>
+                                 <p:tab title="Cadastros Estadual de Usuários de Recursos Hídricos"
+                                            titleStyle="white-space: normal; width: 22%; align-items:center; justify-content: center; height: 40px;">
+                                         <ui:include src="includes_detail/ceurh.xhtml">
+                                             <ui:param name="pessoaFiscalizada" value="#{pessoa}"/>
+                                         </ui:include>
+                                 </p:tab>
+                                 <p:tab title="Licenciamento Ambiental E-Florestal"  id="tabEFlorestal"
+                                        titleStyle="white-space: normal; width: 18%; align-items:center; justify-content: center; height: 40px">
+                                     <ui:include src="includes_detail/eFlorestal.xhtml" >
+                                         <ui:param name="pessoaFiscalizada" value="#{pessoa}"/>
+                                     </ui:include>
+                                 </p:tab>
+
+                                 <p:tab title="Laudo de Constatação" titleStyle="white-space: normal; height: 40px; width: 10% ">
+                                     <ui:include src="includes_detail/laudoconstatacao.xhtml">
+                                         <ui:param name="pessoaFiscalizada" value="#{pessoa}"/>
+                                     </ui:include>
+                                 </p:tab>
+
+                                 <p:tab title="Notificação" titleStyle="height: 40px">
+                                     <ui:include src="includes_detail/notificacao.xhtml">
+                                         <ui:param name="pessoaFiscalizada" value="#{pessoa}"/>
+                                     </ui:include>
+                                 </p:tab>
+
+                                 <p:tab title="Autos de Infração" titleStyle="white-space: normal; height: 40px; width: 10%">
+                                     <ui:include src="includes_detail/autoInfracao.xhtml">
+                                         <ui:param name="pessoaFiscalizada" value="#{pessoa}"/>
+                                     </ui:include>
+                                 </p:tab>
+
+                                 <p:tab title="Observações" titleStyle="height: 40px; width: 10%">
+                                     <ui:include src="includes_detail/observacoes.xhtml">
+                                         <ui:param name="pessoaFiscalizada" value="#{pessoa}"/>
+                                     </ui:include>
+                                 </p:tab>
+
+                                 <p:tab title="Anexos" titleStyle="height: 40px; width: 8%" id="tabAnexos">
+                                     <ui:include src="includes_detail/anexo.xhtml">
+                                         <ui:param name="pessoaFiscalizada" value="#{pessoa}"/>
+                                     </ui:include>
+                                 </p:tab>
+
+                             </p:tabView>
+
+                         </p:tab>
+
+                     </p:accordionPanel>
+                     <p:outputPanel update=":principal" rendered="#{pautaFiscalizacaoMB.getPessoaFiscalizadaList().size() == 0}">
+                         <p:column >
+                             <p:outputLabel style="margin-left: 40%;" value="Nenhuma pessoa adicionada a listagem."/>
+                         </p:column>
+                     </p:outputPanel>
+                 </p:fieldset>
+                </h:panelGroup>
+
+            </p:fieldset>
+
+        </p:outputPanel>
+
+    </ui:define>
+
+</ui:composition>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoRegularidadeCARMS_cadastrante" language="groovy" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="0df0a8f2-0463-4405-ba64-196f4f03da49">
+	<property name="ireport.zoom" value="1.9487171000000014"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+  cadastrante.cpf+' - '+cadastrante.nome as pessoaCadastrante
+
+FROM f_CAR car
+  INNER JOIN f_ProcessoAdministrativo pa on pa.id = car.id
+  INNER JOIN f_pessoa cadastrante on cadastrante.pkpessoa = car.pessoaCadastrante_id
+WHERE car.id = $P{id}]]>
+	</queryString>
+	<field name="pessoaCadastrante" class="java.lang.String"/>
+	<detail>
+		<band height="32" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="692a77ee-7349-4e78-a67e-1e8b3f08819f" x="1" y="16" width="553" height="16"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="false"/>
+					<paragraph leftIndent="20"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{pessoaCadastrante}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="31c87919-8254-4a4a-ad3a-cdd72a9c04c6" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="0" width="553" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#999999"/>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[CADASTRANTES]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

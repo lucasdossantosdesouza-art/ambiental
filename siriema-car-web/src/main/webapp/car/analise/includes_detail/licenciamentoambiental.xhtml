@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset >
+			<p:dataTable value="#{imovelCarMB.processosViewDetail}" var="processo" rowKey="#{processo.id}"
+						 selectionMode="single" selection="#{imovelCarMB.processoselect}"
+						 emptyMessage="Não há processos de licenciamento vinculados a este CAR.">
+
+				<p:column styleClass="detail_label" headerText="Número">
+					<h:outputText value="#{processo.numero}" />
+				</p:column>
+
+				<p:column styleClass="detail_label" headerText="Tipo de Atividade">
+					<h:outputText value="#{processo.empreendimento.tipoEmpreendimento.nome}" />
+				</p:column>
+
+                <p:column styleClass="detail_label" headerText="Etapa">
+					<h:outputText value="#{processo.caminho.etapa.nome}" />
+				</p:column>
+
+				<p:column styleClass="detail_label" style="width:90px;">
+				<p:commandLink styleClass="emitirLicenca" action="#{imovelCarMB.imprimirLicenca()}"
+							   process="@none" ajax="false" target="_blank" />
+
+				<p:commandButton icon="ui-icon-arrowthickstop-1-s" styleClass="ui-priority-primary" type="push"
+								 rendered="#{imovelCarMB.verificaSeTemLicenca(processo)}"
+								 action="#{imovelCarMB.findLicencaProcesso()}"
+								 oncomplete="if (args&amp;&amp;!args.error&amp;&amp;!args.warning)
+								 {$('#principal').prop('target','_blank'); $('.emitirLicenca')
+						[0].onclick();}"  title = "Baixar Licenciamento." >
+					<f:setPropertyActionListener target="#{imovelCarMB.processoselect}" value="#{processo}"></f:setPropertyActionListener>
+				</p:commandButton>
+
+				</p:column>
+
+	</p:dataTable>
+	</p:fieldset>
+</ui:composition>

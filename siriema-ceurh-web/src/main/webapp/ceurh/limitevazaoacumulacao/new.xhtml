@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_LIMITEVAZAOACUMULACAO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{limiteVazaoAcumulacaoMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Limite Vazão/Acumulação</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid >
+										
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_CorpoDagua" value="#{limiteVazaoAcumulacaoMB.model.corpoDagua}" title="Unidade Hidrográfica de Gestão (UHG)"
+								required="true" requiredMessage="Unidade Hidrográfica de Gestão (UHG) - Preenchimento obrigatório."
+								converter="corpoDaguaConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{corpoDaguaMB.listSubBacias()}" var="corpoDagua" itemLabel="#{corpoDagua.nome}" itemValue="#{corpoDagua}"/>
+							</h:selectOneMenu><sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2" style="padding:0;margin:0;">
+							<p:panelGrid id="panelLimite">
+							
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Tipo de Ponto de Interferência" /></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_TipoPontoInterferencia" value="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia}"
+											title="Tipo de Ponto de Interferência" hideNoSelectionOption="true" 
+											required="true" requiredMessage="Tipo de Ponto de Interferência - Preenchimento obrigatório."
+											converter="tipoPontoInterferenciaConverter">
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{tipoPontoInterferenciaMB.tiposPontoInterferenciaExceptOutrosUsos}" var="tipoPontoInterferencia" itemLabel="#{tipoPontoInterferencia.valor}"
+												itemValue="#{tipoPontoInterferencia}" />
+											<p:ajax update="panelLimite" event="change" process="@this" />
+										</h:selectOneMenu>
+										<sgi:requiredField />
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Fonte de Captacão"/></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_FonteCaptacao" value="#{limiteVazaoAcumulacaoMB.model.fonteCaptacao}" title="Fonte de Captacão" 
+											converter="fonteCaptacaoSubterraneaConverter" >
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{fonteCaptacaoSubterraneaMB.list}" var="fonteCaptacaoSubterranea" itemLabel="#{fonteCaptacaoSubterranea.valor}" itemValue="#{fonteCaptacaoSubterranea}"/>
+											<p:ajax update="panelLimite" event="change" process="@this" />
+										</h:selectOneMenu><sgi:requiredField />
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUPERFICIAL' 
+												or (limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA' 
+												and limiteVazaoAcumulacaoMB.model.fonteCaptacao == 'NASCENTE')}">
+									<p:column styleClass="form_label"><h:outputLabel value="Forma de Captação" /></p:column>
+									<p:column>
+										<h:panelGrid columns="2">
+											<p:pickList value="#{limiteVazaoAcumulacaoMB.formaCaptacaoDualList}" var="formaCaptacao" converter="formaCaptacaoPickConverter"
+												style="margin:0;" itemLabel="#{formaCaptacao.valor}" itemValue="#{formaCaptacao}" filterMatchMode="contains"
+												required="true" requiredMessage="Forma de Captação - Preenchimento obrigatório.">
+												<f:facet name="sourceCaption">Disponíveis</f:facet>
+												<f:facet name="targetCaption">Selecionados</f:facet>
+											</p:pickList><sgi:requiredField />
+										</h:panelGrid>
+									</p:column>
+								</p:row>
+		
+								<p:row rendered="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA' or limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUPERFICIAL' or limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Limite de Vazão" /></p:column>
+									<p:column>
+										<p:inputText id="attr_limiteVazao" value="#{limiteVazaoAcumulacaoMB.model.limiteVazao}" styleClass="mask_number"
+											size="20" maxlength="20" title="Limite de Vazão do Limite Vazão/Acumulação." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="1" maxFractionDigits="1" />
+										</p:inputText><sgi:requiredField />
+										&nbsp;
+										<h:selectOneMenu id="attr_unidadeMedidaLimiteVazao" value="#{limiteVazaoAcumulacaoMB.model.unidadeMedidaLimiteVazao}" title="Unidade de Medida Limite de Vazão" 
+											converter="unidadeVazaoConverter" >
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{unidadeVazaoMB.list}" var="unidadeVazao" itemLabel="#{unidadeVazao.valor}" itemValue="#{unidadeVazao}"/>
+										</h:selectOneMenu><sgi:requiredField />
+									</p:column>
+								</p:row>
+					
+								<p:row rendered="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA' or limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUPERFICIAL' or limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Regime de Bombeamento (h/dia)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_regimeBombeamento" value="#{limiteVazaoAcumulacaoMB.model.regimeBombeamento}" styleClass="mask_number"
+											size="20" maxlength="20" title="Regime de Bombeamento (h/dia) do Limite Vazão/Acumulação." 
+											required="true" requiredMessage="Regime de Bombeamento (h/dia) - Preenchimento obrigatório." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="1" maxFractionDigits="1" />
+										</p:inputText><sgi:requiredField/>
+									</p:column>
+								</p:row>
+						
+								<p:row rendered="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'BARRAMENTO'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Limite de Acumulação (m³)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_limiteAcumulacao" value="#{limiteVazaoAcumulacaoMB.model.limiteAcumulacao}" styleClass="mask_number"
+											size="20" maxlength="20" title="Limite de Acumulação (m³) do Limite Vazão/Acumulação." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="1" maxFractionDigits="1" />
+										</p:inputText><sgi:requiredField />
+									</p:column>
+								</p:row>
+							
+								<p:row rendered="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA' and (limiteVazaoAcumulacaoMB.model.fonteCaptacao == 'POCOTUBULAR' or limiteVazaoAcumulacaoMB.model.fonteCaptacao == 'POCOCACIMBA')}">
+									<p:column styleClass="form_label"><h:outputLabel value="Profundidade (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_profundidade" value="#{limiteVazaoAcumulacaoMB.model.profundidade}" styleClass="mask_number"
+											size="20" maxlength="20" title="Profundidade (m) do Limite de Vazão/Acumulação" >
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+										</p:inputText>
+									</p:column>
+								</p:row>
+					
+								<p:row rendered="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA' and (limiteVazaoAcumulacaoMB.model.fonteCaptacao == 'POCOTUBULAR' or limiteVazaoAcumulacaoMB.model.fonteCaptacao == 'POCOCACIMBA')}">
+									<p:column styleClass="form_label"><h:outputLabel value="Diâmetro do Poço (polegada)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_diametroPoco" value="#{limiteVazaoAcumulacaoMB.model.diametroPoco}" styleClass="mask_number"
+											size="20" maxlength="20" title="Diâmetro do Poço (polegadas) do Limite de Vazão/Acumulação" >
+											<f:convertNumber locale="pt_BR" minFractionDigits="1" maxFractionDigits="1" />
+										</p:inputText>
+									</p:column>
+								</p:row>
+					
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+				
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

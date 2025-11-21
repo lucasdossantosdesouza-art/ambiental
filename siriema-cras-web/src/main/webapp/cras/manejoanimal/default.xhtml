@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{manejoAnimalMB.preRenderViewDefault}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:menuButton value="Novo" >
+					<p:menuitem value="Análise Clínica" icon="icon-inserir" type="push"
+					action="#{analiseClinicaAnimalMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_ANALISECLINICAANIMAL')}"/>
+					<p:menuitem value="Arrancar Penas" icon="icon-inserir" type="push"
+					action="#{arrancamentoPenasMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_ARRANCAMENTOPENAS')}"/>				
+					<p:menuitem value="Destinação" icon="icon-inserir" type="push"
+					action="#{destinacaoAnimalMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_DESTINACAOANIMAL')}"/>				
+					<p:menuitem value="Marcação" icon="icon-inserir" type="push"
+					action="#{marcacaoAnimalMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_MARCACAOANIMAL')}"/>				
+					<p:menuitem value="Outro" icon="icon-inserir" type="push"
+					action="#{outroTipoManejoMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_OUTROTIPOMANEJO')}"/>				
+					<p:menuitem value="Pesagem" icon="icon-inserir" type="push"
+					action="#{pesagemAnimalMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_PESAGEMANIMAL')}"/>
+					<p:menuitem value="Readmissão" icon="icon-inserir" type="push"
+					action="#{readmissaoAnimalMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_READMISSAOANIMAL')}"/>				
+					<p:menuitem value="Tratamento" icon="icon-inserir" type="push"
+					action="#{tratamentoAnimalMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_TRATAMENTOANIMAL')}"/>				
+					<p:menuitem value="Troca de Recinto" icon="icon-inserir" type="push"
+					action="#{trocaRecintoAnimalMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_TROCARECINTOANIMAL')}"/>
+					<p:menuitem value="Óbito" icon="icon-inserir" type="push"
+					action="#{obitoMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'INSERT_MANEJOOBITO')}"/>				
+				</p:menuButton>
+				
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push" binding="#{manejoAnimalMB.detalhesButton}"
+					rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'VIEW')}" />
+					
+				<p:separator/>
+					
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push" styleClass="#{manejoAnimalMB.filters.isEmpty() ? '' : 'activated'}"
+					rendered="#{securityMB.hasUserPermissionInModule('MOD_MANEJOANIMAL',false,'VIEW')}"
+					action="#{manejoAnimalMB.viewFilter}" />
+				
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Manejos de Animais</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{manejoAnimalMB.lazyList}" var="manejoAnimal" 
+			selectionMode="single" selection="#{manejoAnimalMB.model}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			lazy="true" first="#{preferenciaMB.first}" 
+ 			sortBy="#{empty preferenciaMB.sortBy ? 'id' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado.">
+			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+			<p:ajax event="rowSelect" update=":principal:toolbar" listener="#{manejoAnimalMB.onRowSelect}" />
+			<p:ajax event="rowUnselect" update=":principal:toolbar" />
+	 		
+ 			<p:column sortBy="#{manejoAnimal.id}" >
+ 				<f:facet name="header">
+ 					<h:outputText value="Número"/>
+ 				</f:facet>
+				<h:outputText value="#{manejoAnimal.id}" />
+			</p:column>
+			
+			<p:column sortBy="#{manejoAnimal.dataManejo}" >
+				<f:facet name="header">
+ 					<h:outputText value="Data do Manejo"/>
+ 				</f:facet>
+				<h:outputText value="#{manejoAnimal.dataManejo}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column sortBy="#{manejoAnimal.tipoManejo}" >
+				<f:facet name="header">
+ 					<h:outputText value="Tipo de Manejo"/>
+ 				</f:facet>
+				<h:outputText value="#{manejoAnimal.tipoManejo.valor}" />
+			</p:column>
+			
+			<p:column sortBy="#{manejoAnimal.animal.especieAnimal.nome}" >
+				<f:facet name="header">
+ 					<h:outputText value="Espécie"/>
+ 				</f:facet>
+				<h:outputText value="#{manejoAnimal.animal.especieAnimal.nome}"/>
+				<h:outputText rendered="#{not empty manejoAnimal.animal.especieAnimal.especieAnimal.nomeCientifico}" value=" (#{manejoAnimal.animal.especieAnimal.especieAnimal.nomeCientifico})" style="font-style:italic"/>
+			</p:column>
+			
+			<p:column sortBy="#{manejoAnimal.animal.id}" >
+				<f:facet name="header">
+ 					<h:outputText value="RG"/>
+ 				</f:facet>
+				<h:outputText value="#{manejoAnimal.animal.id}" />
+			</p:column>
+
+			<p:column sortBy="#{manejoAnimal.animal.propriedadesAnimal.numeroMarcacao}" styleClass="center">
+				<f:facet name="header">
+ 					<h:outputText value="Marcação"/>
+ 				</f:facet>
+				<h:outputText value="--" rendered="#{empty manejoAnimal.animal.propriedadesAnimal.numeroMarcacao}" />
+				<h:outputText value="#{manejoAnimal.animal.propriedadesAnimal.numeroMarcacao}" rendered="#{not empty manejoAnimal.animal.propriedadesAnimal.numeroMarcacao}" />
+			</p:column>
+
+			<p:column sortBy="#{manejoAnimal.tecnicoResponsavel.nome}" >
+				<f:facet name="header">
+ 					<h:outputText value="Técnico"/>
+ 				</f:facet>
+				<h:outputText value="#{manejoAnimal.tecnicoResponsavel.nome}" />
+			</p:column>
+				
+			<f:facet name="footer">
+				Total de #{manejoAnimalMB.lazyList.rowCount} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

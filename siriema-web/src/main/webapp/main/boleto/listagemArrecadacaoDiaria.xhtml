@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANIMAL',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Imprimir" icon="icon-imprimir" type="push"  ajax="false" onclick="this.form.target='_blank';"
+					action="#{boletoMB.imprimirListagemArrecadacaoDiaria}" />
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{boletoMB.clearReportFilters}" update="listagemArrecadacaoDiariaPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{boletoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Listagem de Arrecadação Diária</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" id="listagemArrecadacaoDiariaPanel">
+		<p:fieldset>
+				<p:panelGrid>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Período de Crédito" />
+						</p:column>
+						<p:column>
+							<p:calendar id="attr_dataCreditoInicio"
+								styleClass="mask_calendar"
+								value="#{boletoMB.reportFilters['dataInicioCredito']}"
+								pattern="dd/MM/yyyy" yearRange="c-30:c+30" mode="popup"
+								navigator="true" locale="pt"
+								converterMessage="Data de início do Crédito - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						a
+						<p:calendar id="attr_dataCreditoFim" styleClass="mask_calendar"
+								value="#{boletoMB.reportFilters['dataFimCredito']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup"
+								navigator="true" locale="pt"
+								converterMessage="Data de fim do Crédito - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Período de Movimento" />
+						</p:column>
+						<p:column>
+							<p:calendar id="attr_dataMovimentoInicio"
+								styleClass="mask_calendar"
+								value="#{boletoMB.reportFilters['dataInicioMovimento']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup"
+								navigator="true" locale="pt"
+								converterMessage="Data de Início de Movimento - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						a
+						<p:calendar id="attr_dataMovimentoFim" styleClass="mask_calendar"
+								value="#{boletoMB.reportFilters['dataFimMovimento']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup"
+								navigator="true" locale="pt"
+								converterMessage="Data de Fim de Movimento - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Forma de pagamento" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_formaPagamento"
+								value="#{boletoMB.reportFilters['formaPagamento']}"
+								title="Forma de pagamento do boleto."
+								hideNoSelectionOption="true" converter="formaPagamentoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""
+									noSelectionOption="true" />
+								<f:selectItems value="#{boletoMB.listFormaPagamentos}" var="forma"
+									itemLabel="#{forma.valor}" itemValue="#{forma}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Número da Guia" />
+						</p:column>
+						<p:column>
+							<p:inputText id="attr_codigoBoleto"
+								value="#{boletoMB.reportFilters['codigoBoleto']}" size="30"
+								maxlength="20" />
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

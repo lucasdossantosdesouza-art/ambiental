@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_BEMAPREENDIDO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{bemApreendidoMB.search}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{bemApreendidoMB.clearFilters}" 
+					update="localizarTermoPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{bemApreendidoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Bens Apreendidos</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" id="localizarTermoPanel">
+		<p:fieldset>
+			<p:panelGrid>
+			
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número"/></p:column>
+					<p:column>
+						<p:inputText id="attr_numero" value="#{bemApreendidoMB.filters['id']}"
+							size="30" maxlength="20" title="Número do Termo de Apreensão / Paralisação." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Bem Apreendido"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoBemApreendido" value="#{bemApreendidoMB.filters['tipoBemApreendido']}" title="Tipo de Bem Apreendido" 
+							converter="tipoBemApreendidoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{tipoBemApreendidoMB.list}" var="tipoBemApreendido" itemLabel="#{tipoBemApreendido.valor}" itemValue="#{tipoBemApreendido}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Fiel Depositário" /></p:column>
+					<p:column>
+						<sgi:searchPessoa setTo="#{bemApreendidoMB.fielDepositario}" nomeSelectedPessoa="#{bemApreendidoMB.fielDepositario.nomePessoa}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número do Termo de Apreensão / Paralisação"/></p:column>
+					<p:column>
+						<p:inputText id="attr_numeroTermo" value="#{bemApreendidoMB.filters['termoApreensaoParalisacao.numero']}"
+							size="30" maxlength="20" title="Número do Termo de Apreensão / Paralisação." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Emissão do Termo de Apreensão / Paralisação" /></p:column>
+					<p:column>
+						<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{bemApreendidoMB.filters['dataEmissaoInicio']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Emissão Inicial - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar id="attr_dataFim" styleClass="mask_calendar" value="#{bemApreendidoMB.filters['dataEmissaoFim']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Emissão Final - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Pessoa Autuada" /></p:column>
+					<p:column>
+						<ui:include src="includes/searchPessoa.xhtml" />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		
+		</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

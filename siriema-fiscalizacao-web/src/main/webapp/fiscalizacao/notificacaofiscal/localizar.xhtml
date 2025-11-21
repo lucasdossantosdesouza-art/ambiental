@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView"
+			listener="#{securityMB.check('MOD_LAUDOCONSTATACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar"
+					action="#{notificacaoFiscalMB.lazySearch}" icon="icon-localizar" />
+				<p:commandButton value="Limpar" icon="icon-excluir"
+					actionListener="#{notificacaoFiscalMB.clearFilters}"
+					update="panelLocalizarNotificacao" process="@this" />
+				<p:commandButton value="Cancelar" icon="icon-cancelar"
+					immediate="true" action="#{notificacaoFiscalMB.cancel}"
+					widgetVar="fechar" onclick="disableButton(fechar)" />
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Localizar Notificação Fiscal</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel id="panelLocalizarNotificacao">
+			<p:fieldset>
+				<p:panelGrid>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Número" />
+						</p:column>
+						<p:column>
+							<p:inputText id="attr_numero"
+								value="#{notificacaoFiscalMB.filters['numero']}" title="Número" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Número de Série" />
+						</p:column>
+						<p:column>
+							<p:inputText id="attr_numeroSerie"
+								value="#{notificacaoFiscalMB.filters['numeroSerie']}"
+								title="Número de Série" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Pessoa" />
+						</p:column>
+						<p:column>
+							<sgi:searchPessoa
+								update=":principal:attr_imovelFiscalizado :principal:attr_empreendimentoFiscalizado :principal:attr_licencaFiscalizada"
+								tipoIdentificacaoPessoa="CPF,CNPJ"
+								setTo="#{notificacaoFiscalMB.filters['laudoConstatacao.fiscalizacao.pessoaFiscalizada']}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Laudo de Constatação" />
+						</p:column>
+						<p:column>
+							<h:panelGroup layout="block" style="float:left;">
+								<p:autoComplete
+									value="#{notificacaoFiscalMB.filters['laudoConstatacao']}"
+									immediate="false"
+									completeMethod="#{laudoConstatacaoMB.autoCompleteByNumero}"
+									converter="laudoConstatacaoConverter" forceSelection="true"
+									size="20" minQueryLength="3" var="laudoConstatacao"
+									itemLabel="#{laudoConstatacao.numero}"
+									itemValue="#{laudoConstatacao}">
+								</p:autoComplete>
+							</h:panelGroup>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Imóvel" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_imovelFiscalizado"
+								value="#{notificacaoFiscalMB.filters['laudoConstatacao.fiscalizacao.imovelFiscalizado']}"
+								title="Imóvel" converter="imovelConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""
+									noSelectionOption="true" />
+								<f:selectItems
+									value="#{imovelMB.listByProprietarioCAR(searchPessoaMB.autoCompleteSelected)}"
+									var="imovel" itemLabel="#{imovel.nome}" itemValue="#{imovel}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Empreendimento" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_empreendimentoFiscalizado"
+								value="#{notificacaoFiscalMB.filters['laudoConstatacao.fiscalizacao.empreendimentoFiscalizado']}"
+								title="Empreendimento" converter="empreendimentoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""
+									noSelectionOption="true" />
+								<f:selectItems
+									value="#{empreendimentoMB.listByRequerente(searchPessoaMB.autoCompleteSelected)}"
+									var="empreendimento" itemLabel="#{empreendimento.nome}"
+									itemValue="#{empreendimento}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Licença Ambiental" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_licencaFiscalizada"
+								value="#{notificacaoFiscalMB.filters['laudoConstatacao.fiscalizacao.licencaFiscalizada']}"
+								title="Licença Ambiental" converter="licencaConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""
+									noSelectionOption="true" />
+								<f:selectItems
+									value="#{licencaMB.listByRequerente(searchPessoaMB.autoCompleteSelected)}"
+									var="licenca" itemLabel="#{licenca.identificador}"
+									itemValue="#{licenca}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Município da Fiscalização" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_municipio"
+								value="#{notificacaoFiscalMB.filters['laudoConstatacao.fiscalizacao.municipio']}"
+								title="Município" hideNoSelectionOption="true"
+								converter="municipioConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""
+									noSelectionOption="true" />
+								<f:selectItems
+									value="#{municipioMB.getListaMunicipiosByEstado('RO')}"
+									var="municipio" itemLabel="#{municipio.nome}"
+									itemValue="#{municipio}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Órgão Fiscalizador" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_orgaoFiscalizador"
+								value="#{notificacaoFiscalMB.filters['orgaoEmissor']}"
+								title="Órgão Fiscalizador" hideNoSelectionOption="true"
+								converter="orgaoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""
+									noSelectionOption="true" />
+								<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}"
+									var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Centro de Informação" />
+						</p:column>
+						<p:column>
+							<sgi:treeCentroInformacao
+								execute="#{notificacaoFiscalMB.addFilterCentroInformacao(centroInformacaoMB.getCentroInformacao())}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Técnico Responsável" />
+						</p:column>
+						<p:column>
+							<h:panelGroup id="tecnicoWrap2" layout="block"
+								style="float:left;">
+								<p:autoComplete
+									value="#{notificacaoFiscalMB.filters['tecnicoResponsavel']}"
+									immediate="false"
+									completeMethod="#{tecnicoMB.autoCompleteByNome}"
+									converter="pessoaFisicaConverter" forceSelection="true"
+									size="40" minQueryLength="3" var="tecnico"
+									itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+								</p:autoComplete>
+							</h:panelGroup>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Período de Emissão" />
+						</p:column>
+						<p:column>
+							<p:calendar id="attr_dataInicio" styleClass="mask_calendar"
+								value="#{notificacaoFiscalMB.filters['dataEmissaoInicio']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup"
+								navigator="true" locale="pt"
+								converterMessage="Data de Emissão Inicial - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+							a
+							<p:calendar id="attr_dataFim" styleClass="mask_calendar"
+								value="#{notificacaoFiscalMB.filters['dataEmissaoFim']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup"
+								navigator="true" locale="pt"
+								converterMessage="Data de Emissão Final - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Situação" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_situacao"
+								value="#{notificacaoFiscalMB.filters['situacao']}"
+								title="Situação" hideNoSelectionOption="true"
+								converter="situacaoNotificacaoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{situacaoNotificacaoMB.list}"
+									var="situacaoNotificacao"
+									itemLabel="#{situacaoNotificacao.valor}"
+									itemValue="#{situacaoNotificacao}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+
+</ui:composition>

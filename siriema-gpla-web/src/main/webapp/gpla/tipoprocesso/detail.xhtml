@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_TIPOPROCESSO',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{tipoProcessoMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes Tipo de Processo</ui:define>
+
+	<ui:define name="corpo" >
+	<p:tabView id="tabView" styleClass="box-panel">
+		<p:tab title="Dados Gerais">
+			<p:panel styleClass="box-panel">
+				<p:fieldset>
+					<p:panelGrid>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Nome" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.nome}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Sigla" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.sigla}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Descrição" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.descricao}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Dependência" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.dependencia == 0 ? 'CAF' : 'CTE' }" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Prazo para Formação (dias)" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.prazoFormacao}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Prazo entre Formação e Finalização (dias)" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.prazoFormacaoFinalizacao}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Prazo de Validade do Certificado (dias)" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.prazoCertificado}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Cobrança" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.cobranca.valor}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Emissão de Licença" /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.emissaoLicenca.valor}" />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Fluxo"/></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoMB.model.fluxo.nome}" />
+							</p:column>
+						</p:row>
+				
+					</p:panelGrid>
+				</p:fieldset>
+			</p:panel>
+		</p:tab>
+		<p:tab title="Outras Informações">
+			<p:panel styleClass="box-panel">
+				<p:fieldset legend="Relatórios do Tipo de Processo">
+					<p:panelGrid columns="1">
+						<p:dataList value="#{tipoProcessoMB.reportTargetList}" var="report" itemType="disc">  
+							#{report.name}
+						</p:dataList>						
+					</p:panelGrid>
+				</p:fieldset>
+			
+				<p:fieldset legend="Referências Legais do Tipo de Processo">
+					<p:panelGrid columns="1">
+						<p:dataList value="#{tipoProcessoMB.model.tipoProcessoReferenciaLegais}" var="tipoProcessoReferenciaLegal" itemType="disc">  
+							#{tipoProcessoReferenciaLegal.referenciaLegal.nome}
+						</p:dataList>
+					</p:panelGrid>
+				</p:fieldset>
+			
+				<p:fieldset legend="Documentos do tipo de Processo">
+					<p:panelGrid columns="1">
+						<p:dataList value="#{tipoProcessoMB.documentoTargetList}" var="documento" itemType="disc">  
+							#{documento.nome}
+						</p:dataList>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:panel>
+		</p:tab>
+		<p:tab title="Tipos de Empreendimento">
+			<p:panel styleClass="box-panel">
+				<p:accordionPanel id="accordionTipoEmpreendimento" style="margin-bottom:4px;">
+					<c:forEach var="tpte" items="#{tipoProcessoMB.model.tipoProcessoTipoEmpreendimentos}">
+						<p:tab title="#{tpte.tipoEmpreendimento.nome}">
+							<p:fieldset style="margin:0;">
+								<p:panelGrid>
+									<p:row rendered="#{not empty tpte.tipoProcessoTipoEmpreendimentoDocumentos}">
+										<p:column styleClass="detail_label" ><h:outputLabel value="Documentos" /></p:column>
+										<p:column>
+											<p:dataList value="#{tpte.tipoProcessoTipoEmpreendimentoDocumentos}" var="tpd"
+												styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+												<p:column headerText="Documento">
+													<h:outputText value="#{tpd.documento.nome}" />
+												</p:column>
+											</p:dataList>
+										</p:column>
+									</p:row>
+									
+									<p:row rendered="#{not empty tpte.tipoProcessoTipoEmpreendimentoCondicionanteGerais}">
+										<p:column styleClass="detail_label" ><h:outputLabel value="Condicionantes Gerais" /></p:column>
+										<p:column>
+											<p:dataList value="#{tpte.tipoProcessoTipoEmpreendimentoCondicionanteGerais}" var="tpteCondicionamento"
+												styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+												<p:column headerText="Condicionantes Gerais">
+													<h:outputText value="#{tpteCondicionamento.condicionanteGeral.titulo}" />
+												</p:column>
+											</p:dataList>
+										</p:column>
+									</p:row>
+									
+									<p:row rendered="#{not empty tpte.processoEmpreendimentoDetalhamentos}">
+										<p:column styleClass="detail_label" ><h:outputLabel value="Blocos de Detalhamento" /></p:column>
+										<p:column>
+											<p:dataList value="#{tpte.processoEmpreendimentoDetalhamentos}" var="ped"
+												styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+												<p:column headerText="Blocos de Detalhamento">
+													<h:outputText value="#{ped.blocoDetalhamento.nome}" />
+												</p:column>
+											</p:dataList>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:fieldset>
+						</p:tab>
+					</c:forEach>
+				</p:accordionPanel>
+			</p:panel>
+		</p:tab>
+	</p:tabView>
+	</ui:define>
+			
+</ui:composition>
+	

@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">	
+		
+	<script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskedinput.min.js" />			
+	<script type="text/javascript">
+	    /*<![CDATA[*/
+	        /*
+		    var masks = ['000.000.000-009', '00.000.000/0000-00'],
+			    maskHandler = function(val, e, el, options) {
+			        var mask = (val.length < 15) ? masks[0] : masks[1];
+			        el.mask(mask, options);
+			    };
+			
+		    $('.numeroIdentificacao').mask(maskHandler, {
+		        onKeyPress: maskHandler
+		    }).keyup();
+		    */
+	    /*]]>*/
+	</script>
+
+	<p:panel styleClass="box-panel">			
+		<p:fieldset rendered="#{not analiseCarMB.isSearch}">
+			<p:panelGrid id="localizarPanel">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número do CAR" /></p:column>
+					<p:column><p:inputText id="attr_numeroCar" title="Número"  value="#{analiseCarMB.filters['numero']}"/></p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Situação do CAR" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseCarMB.situacaoCarDualList}" var="situacaoCar" style="margin:0;"
+							converter="situacaoCarPickConverter" itemLabel="#{situacaoCar.valor}" 
+							itemValue="#{situacaoCar}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+						
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Etapa Atual" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseCarMB.etapaDualList}" var="etapa" style="margin:0;"
+							converter="etapaPickConverter" itemLabel="#{etapa.nome}" 
+							itemValue="#{etapa}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+						
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Data de incrição" /></p:column>
+					<p:column>
+						<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{analiseCarMB.filters['dataInicio']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Início - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar id="attr_dataFim" styleClass="mask_calendar" value="#{analiseCarMB.filters['dataFim']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data Final - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome do imóvel" /></p:column>
+					<p:column>
+						<p:inputText id="attr_nomeDoImovel" title="Nome do imóvel" size="60"  value="#{analiseCarMB.filters['imovel.nome']}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Código do imóvel no SICAR" /></p:column>
+					<p:column>
+						<p:inputText id="attr_codigoSicar" title="Código do imóvel" size="60"  value="#{analiseCarMB.filters['codigoImovelComMascara']}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Municípios" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseCarMB.municipioDualList}" var="municipio" style="margin:0;"
+							converter="municipioPickConverter" itemLabel="#{municipio.nome}" 
+							itemValue="#{municipio}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Imóvel utilizado como assentamento de reforma agrária?" /></p:column>
+					<p:column>
+						<p:selectOneRadio id="attr_utilizadoComoAssentamento" styleClass="form_radio" value="#{analiseCarMB.filters['imovel.loteReformaAgraria']}"
+							title="Imóvel utilizado como assentamento de reforma agrária?">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							<p:ajax event="change" process="@this" update="localizarPanel"/>
+						</p:selectOneRadio>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{analiseCarMB.filters['imovel.loteReformaAgraria'] != null and analiseCarMB.filters['imovel.loteReformaAgraria']}">
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Nome do Assentamento" />
+					</p:column>
+					<p:column>
+						<p:inputText id="attr_nomeAssentamento" title="Nome do Assentamento" value="#{analiseCarMB.filters['imovel.nomeAssentamento']}" size="60"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Relação"/></p:column>
+					<p:column>
+						<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+							<p:selectOneRadio id="attr_tipoDeRelacao" value="#{analiseCarMB.filters['relacaoPosse.tipo']}" title="Tipo Relação Posse" converter="tipoRelacaoPosseConverter">
+								<f:selectItems value="#{tipoRelacaoPosseMB.list}" var="tipoRelacaoPosse" itemLabel="#{tipoRelacaoPosse.valor}" itemValue="#{tipoRelacaoPosse}" />
+							</p:selectOneRadio>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Partícipe" /></p:column>
+					<p:column>
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="CPF/CNPJ" styleClass="small" /><br/>
+							<p:inputText title="CPF/CNPJ do Proprietário/Posseiro/Concessionário"
+								value="#{analiseCarMB.filters['pessoa.numeroIdentificacao']}" styleClass="numeroIdentificacao"/>
+						</h:panelGroup>
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Nome/Razão Social" styleClass="small" /><br/>
+							<p:inputText title="Nome/Razão Social do Proprietário/Posseiro/Concessionário" 
+								value="#{analiseCarMB.filters['pessoa.nomePessoa']}" size="60"/>
+						</h:panelGroup>
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Papel" styleClass="small" /><br/>
+							<h:selectOneMenu value="#{analiseCarMB.filters['papel']}" title="Papel do Proprietário/Posseiro/Concessionário" 
+								converter="papelConverter">
+								<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{papelMB.list}" var="papel" itemLabel="#{papel.nome}" itemValue="#{papel}" />
+							</h:selectOneMenu>
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Imóvel já possui Reserva Legal Aprovada e Averbada em matrícula?" /></p:column>
+					<p:column>
+						<p:selectOneRadio id="attr_possuiReservaLegal" styleClass="form_radio" value="#{analiseCarMB.filters['possuiReservaLegal']}"
+							title="Imóvel já possui Reserva Legal Aprovada e Averbada em matrícula?">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</p:selectOneRadio>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Imóvel com multas em aberto?" /></p:column>
+					<p:column>
+						<p:selectOneRadio id="attr_imovelComMultas" styleClass="form_radio" value="#{analiseCarMB.filters['possuiMultasEmAberto']}"
+							title="Imóvel com multas em aberto?">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							<p:ajax process="@this"/>
+						</p:selectOneRadio>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Imóvel com Termo de Ajuste de Conduta?" /></p:column>
+					<p:column>
+						<p:selectOneRadio id="attr_termoDeAjusteDeConduta" styleClass="form_radio"  value="#{analiseCarMB.filters['existeTermoAjusteConduta']}"
+							title="Imóvel com Termo de Ajuste de Conduta?">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</p:selectOneRadio>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Imóvel com interesse em aderir ao PRA?" /></p:column>
+					<p:column>
+						<p:selectOneRadio id="interesseAderirPRA" styleClass="form_radio" value="#{analiseCarMB.filters['aderirPrograma']}"
+							title="Imóvel com interesse em aderir ao PRA?">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</p:selectOneRadio>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Imóvel com área de TCRAE?" /></p:column>
+					<p:column>
+						<p:selectOneRadio id="imovelComAreaTCRAE" styleClass="form_radio" value="#{analiseCarMB.filters['comAreaTCRAE']}"
+										  title="Imóvel com área de TCRAE?">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</p:selectOneRadio>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Imóvel com transação de TCRAE?" /></p:column>
+					<p:column>
+						<p:selectOneRadio id="imovelComTransacaoTCRAE" styleClass="form_radio" value="#{analiseCarMB.filters['comTransacaoTCRAE']}"
+										  title="Imóvel com transação de TCRAE?">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</p:selectOneRadio>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Setor Atual" /></p:column>
+					<p:column>					
+						<h:selectOneMenu id="attr_setor" value="#{analiseCarMB.filters['tramitacaoAtual.centroInformacao']}" 
+							converter="centroInformacaoConverter" title="Setor Atual" hideNoSelectionOption="true" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{centroInformacaoMB.list}" var="centro" itemLabel="#{centro.nome}" itemValue="#{centro}" />
+							<p:ajax event="change" process="@this" update="responsavelAtual" listener="#{analiseCarMB.populaTecnicosCI}" />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Responsável Atual" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="responsavelAtual" value="#{analiseCarMB.filters['tramitacaoAtual.tecnico']}" converter="pessoaFisicaConverter">
+							<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{analiseCarMB.listTecnicosCI}" var="tecnico" itemLabel="#{tecnico.nome}" itemValue="#{tecnico}" />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="O CAR está ativo?" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="ativoSearch" value="#{analiseCarMB.filters['ativo']}">
+							<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+        <p:outputPanel id="panelDataTableSearch" rendered="#{analiseCarMB.isSearch}">
+			<p:dataTable id="dataTableSearch" widgetVar="datatableSearchWidget" value="#{analiseCarMB.lazyList}" var="analiseCar" 
+				selectionMode="single" selection="#{analiseCarMB.model}" rowKey="#{analiseCar.id}"
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+	 			lazy="true" first="#{preferenciaMB.first}" 
+	 			sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+	 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+	 			emptyMessage="Nenhum registro encontrado.">
+				
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+				
+				<p:column headerText="Número" sortBy="#{analiseCar.numero}" styleClass="center">
+					<h:outputText value="#{analiseCar.numero == null ? '---' : analiseCar.numero}" />
+				</p:column>
+				
+				<p:column headerText="Nome do Imóvel" sortBy="#{analiseCar.imovel.nome}" >
+					<h:graphicImage rendered="#{analiseCar.tipoRetificacao == 'DOCUMENTAL' and
+												analiseCar.tramitacaoAtual.etapa.nome == 'Análise Técnica' and
+												analiseCar.situacaoCar.valor != 'Regular'}"
+									alt="Esse CAR possui uma retificação documental."
+									value="#{request.contextPath}/resources/img/icon_retificar_documentacao.png" style="margin-right:4px;"  />
+					<h:outputText value="#{analiseCar.imovel.nome}" rendered="#{analiseCar.imovel.loteReformaAgraria == null or !analiseCar.imovel.loteReformaAgraria}"/>
+					<h:outputText value="#{analiseCar.imovel.nomeAssentamento}(#{analiseCar.imovel.nome})" rendered="#{analiseCar.imovel.loteReformaAgraria != null and analiseCar.imovel.loteReformaAgraria}"/>
+				</p:column>
+
+				<p:column headerText="Município da Sede" sortBy="#{analiseCar.imovel.municipio.nome}">
+					<h:outputText value="#{analiseCar.imovel.municipio.nome}" />
+				</p:column>
+				
+				<p:column headerText="Situação" sortBy="#{analiseCar.situacaoCar}" styleClass="center">
+					<h:outputText value="#{analiseCar.situacaoCar.valor}" styleClass="car-situacao#{analiseCar.situacaoCar.id}" />
+				</p:column>
+				
+				<p:column headerText="Etapa" sortBy="#{analiseCar.tramitacaoAtual.etapa.nome}" styleClass="center">
+					<h:outputText value="#{analiseCar.tramitacaoAtual.etapa == null ? '---' : analiseCar.tramitacaoAtual.etapa.nome}" />
+				</p:column>
+				
+				<f:facet name="footer">
+					Total de #{analiseCarMB.lazyList.rowCount} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:panel>
+</ui:composition>
+	

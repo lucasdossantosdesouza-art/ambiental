@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="portariaOutorga_subArtigosEspecificos" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="ccf77899-2f4b-4f28-b089-8a8dc1b66c5e">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="numeroPortariaRevogada" class="java.lang.String"/>
+	<parameter name="dataPortariaRevogada" class="java.lang.String"/>
+	<parameter name="numeroProcessoTransferencia" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/desenvolvimento/Dev/Projetos/siriema/siriema-outorga-web/src/main/webapp/reports/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="numeroProcessoRenovacao" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[select 1]]>
+	</queryString>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<printWhenExpression><![CDATA[$P{numeroPortariaRevogada} != null ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+			<subreport>
+				<reportElement uuid="698772ea-7e26-45a4-87c1-a960a2a48194" x="0" y="0" width="555" height="20">
+					<printWhenExpression><![CDATA[$P{numeroProcessoTransferencia} != null || !$P{numeroProcessoTransferencia}.isEmpty()]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="dataPortariaRevogada">
+					<subreportParameterExpression><![CDATA[$P{dataPortariaRevogada}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroPortariaRevogada">
+					<subreportParameterExpression><![CDATA[$P{numeroPortariaRevogada}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroProcessoTransferencia">
+					<subreportParameterExpression><![CDATA[$P{numeroProcessoTransferencia}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["portariaOutorga_subArtigosEspecificos_processoTransferencia.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="8d91f694-c777-4506-a963-e41f2f7e6cc6" positionType="Float" x="0" y="0" width="555" height="20">
+					<printWhenExpression><![CDATA[$P{numeroProcessoRenovacao} != null || !$P{numeroProcessoRenovacao}.isEmpty()]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="dataPortariaRevogada">
+					<subreportParameterExpression><![CDATA[$P{dataPortariaRevogada}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroPortariaRevogada">
+					<subreportParameterExpression><![CDATA[$P{numeroPortariaRevogada}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroProcessoRenovacao">
+					<subreportParameterExpression><![CDATA[$P{numeroProcessoRenovacao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["portariaOutorga_subArtigosEspecificos_processoRenovacao.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

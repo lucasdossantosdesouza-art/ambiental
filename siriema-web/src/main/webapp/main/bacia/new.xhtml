@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_BACIA',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{baciaMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Bacia Hidrográfica</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Bacia Hidrográfica Superior"/></p:column>
+						<p:column rendered="#{baciaMB.actionNew == true}">
+							<ui:remove>
+								<h:selectOneMenu id="attr_bacia" value="#{baciaMB.model.bacia}" title="Bacia Hidrográfica Superior" converter="baciaConverter" required="true" requiredMessage="Bacia Hidrográfica Superior - Preenchimento obrigatório." >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{baciaMB.listOrderedBy('nome')}" var="bacia" itemLabel="#{bacia.nome}" itemValue="#{bacia}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</ui:remove>
+							<h:outputText value="#{baciaMB.model.bacia.nome}" styleClass="form_output"/>
+						</p:column>
+						<p:column rendered="#{baciaMB.actionNew == false}">
+							<sgi:treeBacia/>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+						<p:column>
+							<p:inputText id="attr_nome" value="#{baciaMB.model.nome}"
+								size="70" maxlength="80" title="Nome da Bacia Hidrográfica." 
+								required="true" requiredMessage="Nome - Preenchimento obrigatório." />
+							<sgi:requiredField/>
+							
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>

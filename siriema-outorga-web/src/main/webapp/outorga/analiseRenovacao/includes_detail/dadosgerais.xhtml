@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	
+<p:fieldset>
+	<p:panelGrid id="painelDadosOutorga">
+		<p:row>
+			<p:column>
+				<p:panelGrid>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Número do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{empty bean.model.numero ? '---' : bean.model.numero}"
+								styleClass="form_output" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Tipo do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.tipoProcesso.nome}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Requerente" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.pessoaRequerente.nomeCompleto}"
+								style="color: #008000; font-size:0.9em" styleClass="form_output" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data de Formalização do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.dataFormacao}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty bean.model.dataCancelamento}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data de Cancelamento do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.dataCancelamento}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty bean.model.justificativaCancelamento}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Motivo do Cancelamento do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.justificativaCancelamento}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Número do Processo a ser Renovado" /></p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.processoOutorgaRenovacao.numero}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{bean.model.dataCumprimento != null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data para cumprimento do Prazo de Outorga" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.dataCumprimento}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Situação de Pagamento" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{bean.model.situacaoPagamentoProcesso}" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not empty bean.model.situacaoRelatorioOutorga}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Situação de Relatório de Outorga"/></p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.situacaoRelatorioOutorga.valor}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{bean.model.tramitacaoAtual != null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Responsável Atual" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{bean.model.tramitacaoAtual.tecnico == null ? '---' : bean.model.tramitacaoAtual.tecnico.nome}" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{bean.model.tramitacaoAtual != null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Etapa Atual" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{bean.model.tramitacaoAtual.etapa == null ? '---' : bean.model.tramitacaoAtual.etapa.nome}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:column>
+
+		</p:row>
+	</p:panelGrid>
+</p:fieldset>
+</ui:composition>

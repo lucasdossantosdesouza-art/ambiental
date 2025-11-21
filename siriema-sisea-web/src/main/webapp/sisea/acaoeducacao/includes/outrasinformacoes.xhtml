@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<script>
+		function handleSelectParceiros(xhr, status, args){
+			if(args.confirma == true){
+				widgetConfirmRemocaoParceiros.show();
+			}
+		}
+	</script>
+	<p:confirmDialog width="300" id="confirmRemocaoParceiros" widgetVar="widgetConfirmRemocaoParceiros" header="Confirmar Remoção de Parcerias"
+		appendTo="@(body)" severity="alert"  >
+		<f:facet name="message">
+			Deseja realmente remover parceiros?
+			<p>Sua lista de parceiros será perdida ao salvar o formulário.</p>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10" type="push" immediate="true"
+			onclick="widgetConfirmRemocaoParceiros.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" update=":principal:tabviewacaoeducacao:parceirosPanel,:principal:tabviewacaoeducacao:outrosParceirosPanel,:principal:tabviewacaoeducacao:attr_parceria"
+			actionListener="#{acaoEducacaoMB.model.setParceria('true')}"
+			process="@this" onsuccess="widgetConfirmRemocaoParceiros.hide()" />
+	</p:confirmDialog>
+	
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Início" /></p:column>
+				<p:column>
+					<p:calendar styleClass="mask_calendar" locale="pt" navigator="true"
+						pattern="dd/MM/yyyy" maxlength="10" id="attr_dataInicio"
+						yearRange="c-100:c+100" mode="popup" value="#{acaoEducacaoMB.model.dataInicio}" 
+						required="true" requiredMessage="Data de Início - Preenchimento obrigatório.">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar>
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="permanentePanel">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Permanente?" /></p:column>
+							<p:column>
+								<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+									<h:selectOneRadio id="attr_permanente" value="#{acaoEducacaoMB.model.permanente}" styleClass="form_radio"
+										title="Identifica se a Ação de Educação Ambiental é permanente."
+										required="true" requiredMessage="Permanente? - Preenchimento obrigatório." >
+										<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+										<f:selectItem itemLabel="Não" itemValue="#{false}" />
+										<p:ajax event="change" update="permanentePanel" process="attr_permanente" />
+									</h:selectOneRadio>
+									<sgi:requiredField/>
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{acaoEducacaoMB.model.permanente == false}">
+							<p:column styleClass="form_label"><h:outputLabel value="Data de conclusão" /></p:column>
+							<p:column>
+								<p:calendar styleClass="mask_calendar" locale="pt" navigator="true"
+									pattern="dd/MM/yyyy" maxlength="10" id="attr_dataFim"
+									yearRange="c-100:c+100" mode="popup" value="#{acaoEducacaoMB.model.dataFim}" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="periodicaPanel">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Periódica?" /></p:column>
+							<p:column>
+								<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+									<h:selectOneRadio id="attr_periodica" value="#{acaoEducacaoMB.model.periodica}" styleClass="form_radio"
+										title="Identifica se a Ação de Educação Ambiental é periódica." 
+										required="true" requiredMessage="Periódica? - Preenchimento obrigatório." >
+										<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+										<f:selectItem itemLabel="Não" itemValue="#{false}" />
+										<p:ajax event="change" update="periodicaPanel" process="attr_periodica" />
+									</h:selectOneRadio>
+									<sgi:requiredField/>
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{acaoEducacaoMB.model.periodica == true}">
+							<p:column styleClass="form_label"><h:outputLabel value="Periodicidade"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_periodicidade" value="#{acaoEducacaoMB.model.periodicidade}" title="Periodicidade" 
+											converter="periodicidadeConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{periodicidadeMB.list}" var="periodicidade" itemLabel="#{periodicidade.valor}" itemValue="#{periodicidade}"/>
+								</h:selectOneMenu>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="situacaoPanel">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_situacao" value="#{acaoEducacaoMB.model.situacao}" title="Situação" required="true" requiredMessage="Situação - Preenchimento obrigatório." converter="situacaoAcaoConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{situacaoAcaoMB.list}" var="situacaoAcao" itemLabel="#{situacaoAcao.valor}" itemValue="#{situacaoAcao}"/>
+									<p:ajax event="change" update="situacaoPanel" process="attr_situacao" />
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{acaoEducacaoMB.model.situacao == 'PARADO' or acaoEducacaoMB.model.situacao == 'CANCELADO'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Justificativa"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_justificativaParalisacao"
+									required="true" requiredMessage="Justificativa - Preenchimento obrigatório."
+									value="#{acaoEducacaoMB.model.justificativaParalisacao}" title="Justificativa de Cancelamento/Paralização">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems
+										value="#{justificativaParalisacaoAcaoMB.listOrderedBy('nome')}" var="justificativaParalisacaoAcao"
+										itemLabel="#{justificativaParalisacaoAcao.nome}" itemValue="#{justificativaParalisacaoAcao}" />
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{acaoEducacaoMB.model.situacao == 'PARADO' or acaoEducacaoMB.model.situacao == 'CANCELADO'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Descrição Justificativa"/></p:column>
+							<p:column>
+								<p:inputText id="attr_descricaoJustificativaParalisacao" value="#{acaoEducacaoMB.model.descricaoJustificativa}"
+									size="50" maxlength="800" title="Descrição da Justificativa de Cancelamento/Paralização" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Motivação" /></p:column>
+				<p:column>
+					<h:panelGrid columns="2" >
+						<p:pickList required="true" requiredMessage="Motivação - Preenchimento obrigatório." value="#{acaoEducacaoMB.motivacaoDualList}" style="margin:0;" var="motivacoes" showSourceFilter="true"
+							itemLabel="#{motivacoes.nome}" showTargetFilter="true" filterMatchMode="contains"
+							itemValue="#{motivacoes}" converter="motivacaoAcaoPickConverter">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList><sgi:requiredField/>
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Fonte Financiadora" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_fonteFinanciadora" value="#{acaoEducacaoMB.model.fonteFinanciadora}"
+						cols="50" title="Fonte Financiadora da Ação de Educação Ambiental." 
+						required="true" requiredMessage="Fonte Financiadora - Preenchimento obrigatório." />
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Resumo da Ação" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_detalhamento" value="#{acaoEducacaoMB.model.detalhe}"
+						cols="50" title="Detalhamento da Ação de Educação Ambiental." 
+						required="true" requiredMessage="Detalhamento - Preenchimento obrigatório." />
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Resultados Obtidos" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_resultadosObtidos" value="#{acaoEducacaoMB.model.resultadosObtidos}"
+						cols="50" title="Campo onde se descreve os Resultados Obtidos da Ação de Educação Ambiental." 
+						required="true" requiredMessage="Resultados Obtidos - Preenchimento obrigatório." />
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Equipe Técnica" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_equipeTecnica" value="#{acaoEducacaoMB.model.equipeTecnica}"
+						cols="50" title="Equipe Técnica da Ação de Educação Ambiental." 
+						required="true" requiredMessage="Equipe Técnica - Preenchimento obrigatório." />
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Site" /></p:column>
+				<p:column>
+					<p:inputText id="attr_site" value="#{acaoEducacaoMB.model.site}"
+						size="50" maxlength="800" title="Sítio na Internet da Ação de Educação" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Informações Adicionais" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_informacoesAdcionais" value="#{acaoEducacaoMB.model.informacoesAdicionais}"
+						cols="50" title="Informações Adicionais da Ação de Educação Ambiental." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Parceria?" /></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+						<h:selectOneRadio id="attr_parceria" value="#{acaoEducacaoMB.model.parceria}" styleClass="form_radio"
+							title="Identifica se a Ação de Educação Ambiental é feita em parceria." 
+							required="true" requiredMessage="Parceria? - Preenchimento obrigatório." >
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							<p:ajax event="change" update="parceirosPanel, outrosParceirosPanel" listener="#{acaoEducacaoMB.testParcerias}" oncomplete="handleSelectParceiros(xhr, status, args)" process="attr_parceria" />
+						</h:selectOneRadio>
+						<sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+	</p:fieldset>
+	
+	<p:outputPanel id="parceirosPanel">
+		<p:fieldset legend="Parceiros" rendered="#{acaoEducacaoMB.model.parceria == true}">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="CNPJ"/></p:column>
+					<p:column>
+						<p:autoComplete id="attr_numeroIdentificacaoCnpj" value="#{acaoEducacaoMB.acaoEducacaoParceiro}" immediate="false" 
+							styleClass="cnpjAutocomplete" completeMethod="#{pessoaJuridicaMB.autoComplete}" converter="pessoaJuridicaConverter"
+							forceSelection="true" size="18" minQueryLength="18" maxlength="18" var="pessoaJuridica"
+							itemLabel="#{pessoaJuridica.cnpj}-#{pessoaJuridica.razaoSocial}" itemValue="#{pessoaJuridica}"> 
+						
+							<p:ajax event="itemSelect" listener="#{acaoEducacaoMB.handleSelectParceiro}" update="attr_numeroIdentificacaoCnpj attr_nomeParceiro"
+								immediate="true" process="@this"/>
+							
+						</p:autoComplete><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Razão Social"/></p:column>
+					<p:column>
+						<h:outputText id="attr_nomeParceiro" value="#{acaoEducacaoMB.acaoEducacaoParceiro.razaoSocial}"></h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column></p:column>
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarParceiro" action="#{acaoEducacaoMB.addParceiro}" process="@this" update="tabviewacaoeducacao:parceirosDataTable tabviewacaoeducacao:parceirosPanel"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:outputPanel id="parceirosDataTable">
+				<p:dataTable value="#{acaoEducacaoMB.acaoEducacaoParcerias}" var="parceiros" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+					<p:column headerText="CNPJ">
+						<h:outputText value="#{parceiros.pessoaJuridica.cnpj}" />
+					</p:column>
+					<p:column headerText="Razão Social">
+						<h:outputText value="#{parceiros.pessoaJuridica.razaoSocial}" />
+					</p:column>
+					<p:column styleClass="remover">
+						<p:commandLink update=":principal:tabviewacaoeducacao:parceirosDataTable" styleClass="ui-icon pos-3-13"
+							process=":principal:tabviewacaoeducacao:parceirosDataTable" actionListener="#{acaoEducacaoMB.deleteParceiro(parceiros)}" >
+						</p:commandLink>
+					</p:column>				
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+	</p:outputPanel>
+	
+	<p:outputPanel id="outrosParceirosPanel">
+		<p:fieldset legend="Parceiros que não possuem CNPJ" rendered="#{acaoEducacaoMB.model.parceria == true}">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome"/></p:column>
+					<p:column>
+						<p:inputText id="attr_nomeOutroParceiro" value="#{acaoEducacaoMB.acaoEducacaoOutroParceiro.nome}"
+							size="80" maxlength="80" title="Nome do Parceiro." 
+							required="false" requiredMessage="Nome do Parceiro - Preenchimento obrigatório." /><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column></p:column>
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarOutroParceiro" action="#{acaoEducacaoMB.addOutroParceiro}" process="tabviewacaoeducacao:outrosParceirosPanel" update="tabviewacaoeducacao:outrosParceirosDataTable tabviewacaoeducacao:outrosParceirosPanel"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:outputPanel id="outrosParceirosDataTable">
+				<p:dataTable value="#{acaoEducacaoMB.acaoEducacaoOutrosParceiros}" var="parceiro" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+					<p:column headerText="Nome">
+						<h:outputText value="#{parceiro.nome}" />
+					</p:column>
+					<p:column styleClass="remover">
+						<p:commandLink update=":principal:tabviewacaoeducacao:outrosParceirosDataTable" styleClass="ui-icon pos-3-13"
+							process=":principal:tabviewacaoeducacao:outrosParceirosDataTable" actionListener="#{acaoEducacaoMB.deleteOutroParceiro(parceiro)}" >
+						</p:commandLink>
+					</p:column>				
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+	</p:outputPanel>
+	
+</ui:composition>

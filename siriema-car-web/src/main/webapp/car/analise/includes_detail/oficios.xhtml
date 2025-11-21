@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<p:outputPanel id="panelOficioPendencia" style="width:100%;float:left;">
+			<p:dataTable id="datatable" var="oficio" value="#{bean.listOficioPendencia}" styleClass="remover" 
+				emptyMessage="Nenhum documento adicionado.">  
+				
+				<p:column headerText="Número" style="text-align:center;">
+					<h:outputText  value="#{oficio.numero}" />
+				</p:column>
+				
+				<p:column headerText="Data de Envio" style="text-align:center;">
+					<h:outputText  value="#{oficio.dataEnvio}">
+						<f:convertDateTime pattern="dd/MM/yyy" />
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Data de Vencimento" style="text-align:center;">
+					<h:outputText  value="#{oficio.dataVencimento}">
+						<f:convertDateTime pattern="dd/MM/yyy" />
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Situação" style="text-align:center;">
+					<h:outputText  value="#{oficio.situacao.valor}" />
+				</p:column>
+				
+				<p:column headerText="Autor" style="text-align:center;">
+					<h:outputText  value="#{oficio.responsavelCriacao.nome}" />
+				</p:column>
+				
+				<p:column headerText="Visualizar Detalhes" style="text-align:center;">
+					<p:commandButton onclick="doPopup('/car/oficiopendencia/simpleDetail.xhtml?id=#{oficio.id}',850,600,1)"
+						icon="ui-icon pos-11-8"
+						type="button"
+						ajax="false"
+					/>
+				</p:column>
+				
+				<p:column headerText="Imprimir" style="text-align:center;">
+					<p:commandButton icon="ui-icon ui-icon-print"
+						action="#{oficioPendenciaCARMB.imprimirOficio(oficio)}"
+						ajax="false" onclick="$('#principal').prop('target','_blank');"/>
+				</p:column>
+				
+				<p:column headerText="Dilação de Prazo" style="text-align:center;" rendered="#{'EXT_CAR'.equals(securityMB.codigo)}">
+					<p:commandButton icon="ui-icon ui-icon-pencil" type="push" actionListener="#{oficioPendenciaCARMB.validaDilacao(oficio)}" oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('confirmDilacao').show();}" process="@this" update=":principal:detailAccordion:confirmDilacaoDialog">
+						<f:setPropertyActionListener value="#{oficio}" target="#{oficioPendenciaCARMB.model}"/>
+					</p:commandButton>
+				</p:column>
+
+			</p:dataTable>
+		</p:outputPanel>
+		
+		<p:dialog id="confirmDilacaoDialog"
+			closable="true" 
+			closeOnEscape="true" 
+			widgetVar="confirmDilacao" 
+			header="Prorrogar Prazo">
+			<p:fieldset legend="Justifique abaixo o motivo para a dilação do prazo de resposta do seu Ofício de Pendência">
+				
+				<div style="max-width: 500px;">
+					<p:messages autoUpdate="true" id="confirMensagem" closable="true"/>
+				</div>
+				<p:panelGrid>
+					<p:row>
+						<p:column>
+							<h:outputText value="Justificativa"/>
+						</p:column>
+						<p:column>
+							<p:inputTextarea value="#{oficioPendenciaCARMB.justificativaDilacao}" rows="6" cols="50" maxlength="800"/><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column/>
+						<p:column>
+							<p:commandButton style="margin-left: 30px;" value="Confirmar" icon="pos-5-10" action="#{oficioPendenciaCARMB.dilacaoPrazo()}"
+								oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){confirmDilacao.hide();aviso.show()}" update="datatable, avisoDialog"/> &nbsp;
+							<p:commandButton value="Cancelar" icon="pos-7-9" type="button" ajax="false"
+								onclick="confirmDilacao.hide()" />						
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:dialog>
+		
+		<p:confirmDialog id="avisoDialog"
+			closable="true" 
+			closeOnEscape="true" 
+			widgetVar="aviso" 
+			header="Atenção"
+			width="400">
+			<f:facet name="message">
+				<h:outputText value="O prazo de resposta do Ofício de Pendência de número #{oficioPendenciaCARMB.model.numero} foi prorrogado em #{oficioPendenciaCARMB.model.processoAdministrativo.tipoProcesso.prazo * 2} dias
+					ficando para a data igual a "/>
+				<h:outputText value="#{oficioPendenciaCARMB.model.dataVencimento}">
+					<f:convertDateTime pattern="dd/MM/yyy" />
+				</h:outputText>
+				<h:outputText value=". O Ofício de Pendência só pode ter seu prazo prorrogado apenas uma vez, 
+					caso falhe em responder até a data prorrogada o seu CAR será automaticamente atualizado para a situação cancelado."/>
+			</f:facet>
+			<p:commandButton type="button" onclick="aviso.hide();" value="Ok" style="margin-left:150px"/>
+		</p:confirmDialog>
+	</p:fieldset>
+</ui:composition>

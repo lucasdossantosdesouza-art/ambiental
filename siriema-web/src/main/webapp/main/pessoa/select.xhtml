@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskedinput.min.js" ></script>
+	<!--  <script type="text/javascript" src="http://jquery-joshbush.googlecode.com/files/jquery.maskedinput-1.2.1.pack.js" ></script> -->
+	<script type="text/javascript">
+		$(function(){
+			$.mask.definitions['~']='[+-]';
+			$("#attr_numeroIdentificacao_input").livequery(function(){
+				$(this).mask("999.999.999-99",{placeholder: " "});
+			});
+		});
+	</script>
+	 
+
+	<p:fieldset legend="Responsável Técnico" styleClass="inner_fieldset">
+	<p:panelGrid>
+	
+	<p:row>
+		<p:column styleClass="form_label" colspan="2">
+			<h:outputLabel value="Se desejar, identifique o Responsável Técnico da sua Declaração de Uso:" style="margin-right:8px;"/>
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="form_label">
+			<h:outputLabel value="CPF:" style="margin-right:8px;"/>
+		</p:column>
+
+		<p:column>
+			<p:autoComplete size="14" id="attr_numeroIdentificacao" value="#{pessoaFisicaMB.model}" immediate="true"
+			completeMethod="#{pessoaFisicaMB.autoComplete}" minQueryLength="13" converter="pessoaFisicaConverter"
+			var="pessoaFisica" itemLabel="#{pessoaFisica}" itemValue="#{pessoaFisica}"> 
+				<p:ajax event="itemSelect" listener="#{pessoaFisicaMB.handleSelect}" update="attr_numeroIdentificacao"/>
+			</p:autoComplete>
+		</p:column>
+	</p:row>
+
+	<ui:remove>
+	<p:row>
+		<p:column styleClass="form_label">
+			<h:outputLabel value="TESTE:" style="margin-right:8px;"/>
+		</p:column>
+
+		<p:column>
+			<p:inputText id="attr_teste"/>
+			
+		</p:column>
+	</p:row>	
+	</ui:remove>
+	
+	</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>

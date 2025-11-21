@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <f:event type="preRenderComponent" listener="#{pontoMonitoramentoMB.buildCorpoDaguaList()}"/>
+
+    <p:dialog header="Selecione um Corpo D'agua" widgetVar="widgetCorpoDaguaList"
+              modal="true" height="370" width="600">
+
+        <p:outputPanel id="searchCorpoDaguaTable">
+             <p:dataTable value="#{pontoMonitoramentoMB.corpoDaguaList}" var="corpoDagua" filterEvent="change" widgetVar="corpoDaguaWidget" emptyMessage="Nenhum registro encontrado" selectionMode="single"
+                         selection="#{pontoMonitoramentoMB.corpoDagua}"
+                         rowKey="#{not empty corpoDagua.id ? corpoDagua.id : corpoDagua.hashCode()}"
+                         paginator="false" paginatorPosition="bottom"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+                 <f:facet name="header">
+                     <p:outputPanel>
+                         <h:outputText value="Pesquisar : "  />
+                         <p:inputText id="globalFilter" widgetVar="globalFilter" onkeyup="onKeyUpValid(event, this, PF('corpoDaguaWidget'));" style="width:70%"  styleClass="onkeyupCount" placeholder="Pressione enter para pesquisar"/>
+                     </p:outputPanel>
+                 </f:facet>
+
+
+                <p:column headerText="Corpo d'água" filterBy="#{corpoDagua.nome}" disabledSelection="true" filterMatchMode="contains" filterStyle="display: none">
+                    <h:outputText value="#{corpoDagua.nome}" />
+                </p:column>
+
+                <p:column headerText="Unidade Hidrográfica de Gestão (UHG)"  filterBy="#{corpoDagua.corpoDaguaPai.nome}" disabledSelection="true" filterMatchMode="contains" filterStyle="display: none">
+                    <h:outputText value="#{corpoDagua.corpoDaguaPai.nome}" />
+                </p:column>
+
+                <p:column headerText="Bacia"  filterBy="#{corpoDagua.corpoDaguaPai.nome}" disabledSelection="true" filterMatchMode="contains" filterStyle="display: none">
+                    <h:outputText value="#{corpoDagua.corpoDaguaPai.corpoDaguaPai.nome}" />
+                </p:column>
+
+                <p:column headerText="Municipio" filterBy="#{corpoDagua.municipio}" disabledSelection="true" filterMatchMode="contains" filterStyle="display: none">
+                    <h:outputText value="#{corpoDagua.municipio ne null ? corpoDagua.municipio : '--' }" />
+                </p:column>
+                <p:ajax event="rowSelect"
+                        update=":principal:tabView:attr_corpoDagua"
+                        oncomplete="widgetCorpoDaguaList.hide()"  />
+            </p:dataTable>
+        </p:outputPanel>
+
+    </p:dialog>
+
+</ui:composition>

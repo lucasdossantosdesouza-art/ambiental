@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="solicitacaoOutorga_subParticipeProcesso" pageWidth="555" pageHeight="106" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="5" bottomMargin="0" uuid="54b9eeb0-c2ba-4f61-9957-04405c6c2ea1">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+	COALESCE(p.nome, p.razaoSocial) as nome,
+	COALESCE(p.cpf, p.cnpj) as numeroIdentificacao,
+	pp.nome as nomePapel,
+	tipoPessoa = (SELECT valor FROM f_tipoPessoa tp Where tp.id = p.tipo),
+	(ROW_NUMBER() over (order by p.nome)) as numeroLinha,
+	total = (SELECT COUNT(*)
+			 FROM
+				f_ProcessoAdministrativoParticipe pap
+				INNER JOIN f_ProcessoAdministrativo pa on pa.id = pap.processoAdministrativo_id
+				INNER JOIN f_pessoa p on p.pkpessoa = pap.pessoa_id
+				INNER JOIN f_papel pp on pp.pkPapel = pap.papel_id
+				WHERE pa.id = $P{id})
+	 FROM
+		f_ProcessoAdministrativoParticipe pap
+		INNER JOIN f_ProcessoAdministrativo pa on pa.id = pap.processoAdministrativo_id
+		INNER JOIN f_pessoa p on p.pkpessoa = pap.pessoa_id
+		INNER JOIN f_papel pp on pp.pkPapel = pap.papel_id
+		WHERE pa.id = $P{id}
+		ORDER BY nome]]>
+	</queryString>
+	<field name="nome" class="java.lang.String"/>
+	<field name="numeroIdentificacao" class="java.lang.String"/>
+	<field name="nomePapel" class="java.lang.String"/>
+	<field name="tipoPessoa" class="java.lang.String"/>
+	<field name="numeroLinha" class="java.lang.Long"/>
+	<field name="total" class="java.lang.Integer"/>
+	<detail>
+		<band height="101">
+			<textField>
+				<reportElement uuid="1d14b2bc-ba1a-4451-87ba-1aff340e4b55" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="25" width="169" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoPessoa}.equalsIgnoreCase("Física") ? "Nome:" : "Razão Social:"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f8f1126a-31d0-4ad7-81b9-34319d38059f" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="169" y="25" width="386" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="dbae1c0e-5803-4169-a7de-23b95502eb41" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="49" width="169" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoPessoa}.equalsIgnoreCase("Física") ? "CPF:" : "CNPJ:"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="548b2c04-ba81-413f-972c-618a9491e969" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="169" y="49" width="386" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroIdentificacao}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="234645e3-0e7a-46eb-a9a4-3aa1ff41e662" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="74" width="169" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Papel:"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4aa0df13-21ae-4e0e-a189-b4a9908a0955" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="169" y="74" width="386" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomePapel}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="7a870c4c-fd4f-4678-8f7a-9b691f03076c" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="0" y="0" width="555" height="25" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="12" isBold="true" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[Partícipes do Processo]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="bda7dec1-31ae-4c9f-bff2-d8da62097061" x="0" y="99" width="555" height="1" forecolor="#999999">
+					<printWhenExpression><![CDATA[$F{numeroLinha} <= ($F{total} - 1)]]></printWhenExpression>
+				</reportElement>
+			</line>
+		</band>
+	</detail>
+</jasperReport>

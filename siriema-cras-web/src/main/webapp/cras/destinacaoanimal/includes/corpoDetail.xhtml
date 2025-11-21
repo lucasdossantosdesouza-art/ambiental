@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+	
+	<p:panel styleClass="box-panel">
+
+		<p:fieldset>
+			<p:panelGrid>
+			
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Data do Manejo" /></p:column>
+					<p:column>
+						<h:outputText id="attr_dataManejo" value="#{destinacaoAnimalMB.model.dataManejo}">
+							<f:convertDateTime type="date" pattern="dd/MM/yyyy"/>
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Técnico responsável"/></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoAnimalMB.model.tecnicoResponsavel.nomeCompleto}" />
+					</p:column>
+				</p:row>
+		
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Destinação"/></p:column>
+					<p:column>
+						<h:outputText id="attr_tipoDestinacao" value="#{destinacaoAnimalMB.model.tipoDestinacao.valor}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{destinacaoAnimalMB.model.tipoDestinacao != 'SOLTURA' and destinacaoAnimalMB.model.tipoDestinacao != 'FUGA' and destinacaoAnimalMB.model.tipoDestinacao != 'OUTRO' }">
+					<p:column styleClass="detail_label"><h:outputLabel value="PF/PJ"/></p:column>
+					<p:column>
+						<h:outputText id="attr_pessoaNome" value="#{destinacaoAnimalMB.model.pessoaResponsavel.nomeCompleto}"/>							
+					</p:column>
+				</p:row>
+							
+				<p:row rendered="#{destinacaoAnimalMB.model.tipoDestinacao eq 'SOLTURA'}">
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Imóvel de Soltura" />
+					</p:column>
+					<p:column>
+						<h:outputText id="attr_imovelNome" value="#{destinacaoAnimalMB.model.imovelSoltura.nome}" />
+					</p:column>
+				</p:row>
+
+				<p:row rendered="#{destinacaoAnimalMB.model.tipoDestinacao eq 'SOLTURA'}">
+					<p:column styleClass="detail_label"><h:outputLabel value="Local de Destinação"/></p:column>
+					<p:column>
+						<h:outputText id="attr_localDestinacao" value="#{destinacaoAnimalMB.model.localDestinacao.local}"/>
+					</p:column>
+				</p:row>
+												
+					
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Observações" /></p:column>
+					<p:column>
+						<h:outputText value="#{fn:replace(destinacaoAnimalMB.model.observacoes,'\\n','&lt;br/&gt;')}" escape="false"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Animal" /></p:column>
+					<p:column>
+						<h:outputText styleClass="form_output" value="#{destinacaoAnimalMB.model.animal.nomeCompleto}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Recinto de Origem" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoAnimalMB.model.recintoOrigem.nome}" />
+					</p:column>
+				</p:row>
+		
+			</p:panelGrid>
+			
+		</p:fieldset>
+	
+	</p:panel>
+
+</ui:composition>

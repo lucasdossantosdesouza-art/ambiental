@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui">
+	 
+	 <p:fieldset>
+	 
+	 	<p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+			value="#{imovelCarMB.listProcessoAdministrativoDocumentos}" var="pad">
+
+			<p:column headerText="Documentos anexados durante a inscrição">
+				<h:outputText value="#{pad.documento.nome}" />
+			</p:column>
+			
+			<p:column headerText="Visualizar" style="width:111px;text-align:center;" styleClass="remover">
+				<p:commandLink styleClass="ui-icon icon-visualizar2"  
+								update=":principal:dialogViewDocumento"
+								oncomplete="widgetViewDocumento.show();">
+					<f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}" value="#{pad.arquivo}"/>
+				</p:commandLink>
+			</p:column >
+			
+			<p:column headerText="Detalhes" styleClass="remover" style="width: 111px;">
+				<p:commandLink styleClass="ui-icon  icon-detail"
+					update=":principal:detailAccordion:dialogDetailDocumento"
+					oncomplete="varDetailDocumento.show();" title="Visualizar Detalhes">
+					<f:setPropertyActionListener
+						target="#{imovelCarMB.processoAdministrativoDocumento}"
+						value="#{pad}" />
+				</p:commandLink>
+			</p:column>
+		</p:dataTable>
+			
+	 	<ui:repeat var="entry" value="#{imovelCarMB.mapParticipesDocumento}" varStatus="status">
+				<p:spacer height="10"/>
+				
+				<p:panelGrid style="background-color:#E1E1E1;">
+					<p:row>
+				        <p:column styleClass="form_output">				
+							
+							<p:panel rendered="#{entry.key.pessoa.tipoPessoa == 'FISICA'}">
+								<a onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{entry.key.pessoa.id}',850,600,1)" style="margin-right:8px;text-decoration: underline; cursor: pointer;"  title="Detalhes do Partícipe">
+									#{entry.key.pessoa.nomeCompleto} (#{imovelCarMB.getPapeisFromListParticipes(entry.key.pessoa)})
+								</a>
+							</p:panel>
+							
+							<p:panel rendered="#{entry.key.pessoa.tipoPessoa == 'JURIDICA'}">
+								<a onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{entry.key.pessoa.id}',850,600,1)" style="margin-right:8px;text-decoration: underline; cursor: pointer;"  title="Detalhes do Partícipe">
+									#{entry.key.pessoa.nomeCompleto} (#{imovelCarMB.getPapeisFromListParticipes(entry.key.pessoa)})
+								</a>
+							</p:panel>
+						</p:column>
+				    </p:row>
+				</p:panelGrid>
+				
+				<p:panelGrid style="background-color:#EEEEEE; border: 1px; border-color: black;">
+					 <p:row>
+				    	<p:column styleClass="subpanel">
+					    	<p:dataTable var="documento" value="#{entry.value}" styleClass="hide-column-names" emptyMessage="Nenhum registro encontrado.">
+							    <p:column headerText="Tipo de Documento">
+							        <h:outputText value="#{documento.documento.nome}" />
+							    </p:column>
+	
+								<p:column headerText="Visualizar" styleClass="remover"
+									style="width: 111px;">
+									<p:commandLink styleClass="ui-icon icon-visualizar2"
+										update=":principal:detailAccordion:dialogViewDocumento"
+										oncomplete="widgetViewDocumento.show();" title="Visualizar Documento">
+										<f:setPropertyActionListener
+											target="#{imovelCarMB.caminhoArquivoVisualizador}"
+											value="#{documento.arquivo}" />
+									</p:commandLink>
+								</p:column>
+								
+								<p:column headerText="Detalhes" styleClass="remover"
+									style="width: 111px;">
+									<p:commandLink styleClass="ui-icon  icon-detail"
+										update=":principal:detailAccordion:dialogDetailDocumento"
+										oncomplete="varDetailDocumento.show();" title="Visualizar Detalhes">
+										<f:setPropertyActionListener
+											target="#{imovelCarMB.processoAdministrativoDocumento}"
+											value="#{documento}" />
+									</p:commandLink>
+								</p:column>
+							</p:dataTable>
+				    	</p:column>
+				    </p:row>
+				</p:panelGrid>
+			</ui:repeat>
+			
+			<p:spacer height="10"/>
+			
+			<p:outputPanel rendered="#{!imovelCarMB.listProcessoAdministrativoAnaliseTecnica.isEmpty() and imovelCarMB.model.situacaoProcesso == 'ATIVO'}">
+				<p:panelGrid style="background-color:#E1E1E1;">
+					<p:row>
+				        <p:column styleClass="form_output">				
+							<h:outputText value="Documentos anexados durante a analise técnica"/>
+						</p:column>
+				    </p:row>
+				</p:panelGrid>
+				
+				<p:panelGrid style="background-color:#EEEEEE; border: 1px; border-color: black;">
+					 <p:row>
+				    	<p:column styleClass="subpanel">	
+					    	<p:dataTable var="documento" value="#{imovelCarMB.listProcessoAdministrativoAnaliseTecnica}" styleClass="hide-column-names" emptyMessage="Nenhum registro encontrado.">
+							    <p:column headerText="Tipo de Documento">
+							        <h:outputText value="#{documento.documento.nome}" />
+							    </p:column>
+	
+								<p:column headerText="Visualizar" styleClass="remover"
+									style="width: 111px;">
+									<p:commandLink styleClass="ui-icon icon-visualizar2"
+										update=":principal:detailAccordion:dialogViewDocumento"
+										oncomplete="widgetViewDocumento.show();" title="Visualizar Documento">
+										<f:setPropertyActionListener
+											target="#{imovelCarMB.caminhoArquivoVisualizador}"
+											value="#{documento.arquivo}" />
+									</p:commandLink>
+								</p:column>
+								
+								<p:column headerText="Detalhes" styleClass="remover"	
+									style="width: 111px;">
+									<p:commandLink styleClass="ui-icon icon-detail"
+										update=":principal:detailAccordion:dialogDetailDocumento"
+										oncomplete="varDetailDocumento.show();" title="Visualizar Detalhes">
+										<f:setPropertyActionListener
+											target="#{imovelCarMB.processoAdministrativoDocumento}"
+											value="#{documento}" />
+									</p:commandLink>
+								</p:column>
+							</p:dataTable>
+				    	</p:column>
+				    </p:row>
+				</p:panelGrid>
+			</p:outputPanel>
+			
+			<p:spacer height="15"/>
+			
+			<p:outputPanel rendered="#{securityMB.codigo == 'MOD_CAR'}">
+				<p:fieldset legend="Documentos anexados pelo Técnico do ÓRGÃO AMBIENTAL antes da Análise">
+					<p:dataTable id="tableDocumentosTecnicos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+						value="#{imovelCarMB.listDocumentoTecnicoCars}" var="dtc">
+			
+						<p:column headerText="Descrição">
+							<h:outputText value="#{dtc.descricao}" />
+						</p:column>
+						
+						<p:column headerText="Técnico">
+							<h:outputText value="#{dtc.tecnicoCadastrante.nomePessoa}" />
+						</p:column>
+						
+						<p:column headerText="Data/Hora">
+							<h:outputText value="#{dtc.dataCriacao}">
+								<f:convertDateTime pattern="dd/MM/yyyy 'às' HH:mm" locale="pt,BR"/>
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="Visualizar" styleClass="remover"
+							style="width: 111px;">
+							<p:commandLink styleClass="ui-icon icon-visualizar2"
+								update=":principal:detailAccordion:dialogViewDocumento"
+								oncomplete="widgetViewDocumento.show();" title="Visualizar Documento">
+								<f:setPropertyActionListener
+									target="#{imovelCarMB.caminhoArquivoVisualizador}"
+									value="#{dtc.arquivo}" />
+							</p:commandLink>
+						</p:column>
+					</p:dataTable>
+				</p:fieldset>
+			</p:outputPanel>
+
+		 	<p:spacer height="15"/>
+
+		 <p:outputPanel rendered="#{securityMB.codigo == 'MOD_CAR' or imovelCarMB.mostraAnexoSimpleDetail == 4}">
+			 <p:fieldset legend="Documentos do Cancelamento do CAR">
+				 <p:dataTable id="tableDocumentosCancelamentoCAR" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+							  value="#{imovelCarMB.listProcessoAdministrativoCancelamentoCAR}" var="dc">
+
+					 <p:column headerText="Descrição">
+						 <h:outputText value="#{dc.descricao}" />
+					 </p:column>
+
+					 <p:column headerText="Anexado Por">
+						 <h:outputText value="#{dc.pessoa.nomePessoa}" />
+					 </p:column>
+
+					 <p:column headerText="Data/Hora">
+						 <h:outputText value="#{dc.dataEnvio}">
+							 <f:convertDateTime pattern="dd/MM/yyyy 'às' HH:mm" locale="pt,BR"/>
+						 </h:outputText>
+					 </p:column>
+
+					 <p:column headerText="Visualizar" styleClass="remover"
+							   style="width: 111px;">
+						 <p:commandLink styleClass="ui-icon icon-visualizar2"
+										update=":principal:detailAccordion:dialogViewDocumento"
+										oncomplete="widgetViewDocumento.show();" title="Visualizar Documento">
+							 <f:setPropertyActionListener
+									 target="#{imovelCarMB.caminhoArquivoVisualizador}"
+									 value="#{dc.arquivo}" />
+						 </p:commandLink>
+					 </p:column>
+				 </p:dataTable>
+			 </p:fieldset>
+		 </p:outputPanel>
+
+		 <p:spacer height="15"/>
+
+		 	<p:outputPanel rendered="#{(securityMB.codigo == 'MOD_CAR') or (securityMB.codigo == 'EXT_CAR')}">
+				<p:fieldset legend="Pareceres">
+					<p:dataTable id="tablePareceres" widgetVar="tablePareceresWidget" emptyMessage="Nenhum registro encontrado."
+								 value="#{imovelCarMB.listPareceres}" var="parecer">
+
+						<p:column headerText="Autor">
+							<h:outputText value="#{parecer.pessoa.nome}" />
+						</p:column>
+
+						<p:column headerText="Tipo" style="text-align:center;">
+							<h:outputText value="#{parecer.tipo.valor}" />
+						</p:column>
+
+						<p:column headerText="Data de Criação" style="text-align:center;">
+							<h:outputText value="#{parecer.data}" >
+								<f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="Público" style="text-align:center;">
+							<h:outputText value="#{parecer.publico ? 'Sim' : 'Não'}" />
+						</p:column>
+
+						<p:column headerText="Arquivo" style="text-align:center; height: auto;">
+							<p:commandButton icon="pos-11-8" type="push" process="@this"
+											 update=":principal:detailAccordion:dialogArquivoParecer"
+											 rendered="#{parecer.publico or (!parecer.publico and securityMB.codigo == 'MOD_CAR')}"
+											 oncomplete="widgetArquivoParecer.show();">
+								<f:setPropertyActionListener target="#{imovelCarMB.arquivoParecer}" value="#{parecer.arquivo}"/>
+							</p:commandButton>
+						</p:column>
+					</p:dataTable>
+				</p:fieldset>
+			</p:outputPanel>
+	 </p:fieldset>
+
+
+	<p:dialog id="dialogArquivoParecer" header="Visualizar Arquivo do Parecer" widgetVar="widgetArquivoParecer"
+			  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+		<c:choose>
+			<c:when test="#{imovelCarMB.arquivoParecer.endsWith('.pdf')}">
+				<p:media value="#{imovelCarMB.arquivoParecer}" height="570" width="760" style="border0">
+					O seu navegador não consegue exibir arquivos em formato PDF,
+					<h:outputLink value="#{imovelCarMB.arquivoParecer}">clique aqui</h:outputLink>
+					para fazer o download sem visualizá-lo.
+				</p:media>
+			</c:when>
+			<c:otherwise>
+				<p:graphicImage value="#{imovelCarMB.arquivoParecer}" />
+			</c:otherwise>
+		</c:choose>
+	</p:dialog>
+	 
+	 <p:dialog id="dialogDetailDocumento" widgetVar="varDetailDocumento" closeOnEscape="true" modal="true">
+	 	<p:fieldset>
+	 		<p:panelGrid>
+		 		<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo"/></p:column>	
+					<p:column>
+						<h:outputText value="#{imovelCarMB.processoAdministrativoDocumento.documento.nome}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{imovelCarMB.processoAdministrativoDocumento.descricao != null}">
+					<p:column styleClass="detail_label"><h:outputLabel value="Descrição"/></p:column>
+					<p:column>
+						<h:outputText value="#{imovelCarMB.processoAdministrativoDocumento.descricao}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Data de Anexo"/></p:column>	
+						<p:column>
+						<h:outputText value="#{imovelCarMB.processoAdministrativoDocumento.dataAnalise}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{imovelCarMB.processoAdministrativoDocumento.pessoa.nomePessoa != null}">
+					<p:column styleClass="detail_label"><h:outputLabel value="Anexado Por"/></p:column>
+					<p:column>
+						<h:outputText value="#{imovelCarMB.processoAdministrativoDocumento.pessoa.nomePessoa}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Técnico responsável pela análise"/></p:column>
+					<p:column >
+						<h:outputText value="#{imovelCarMB.processoAdministrativoDocumento.tecnicoResponsavelAnalise.nomePessoa}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Situação"/></p:column>
+					<p:column>
+						<h:outputText value="#{imovelCarMB.processoAdministrativoDocumento.situacao.valor}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Obrigatório"/></p:column>
+					<p:column >
+						<h:outputText value="#{imovelCarMB.processoAdministrativoDocumento.obrigatorio ? 'Sim' : 'Não'}" />
+					</p:column>
+				</p:row>
+				
+		 	</p:panelGrid>
+	 	</p:fieldset>
+	 </p:dialog>
+	 
+	 <p:dialog id="dialogViewDocumento" header="Visualizar Documento" widgetVar="widgetViewDocumento" closable="true"
+			dynamic="true" modal="true"	height="600" width="800" appendTo="@(body)" resizable="false">
+			<p:panelGrid id="panelGridDialogView">
+
+				<p:row>
+					<p:column>
+						<p:media rendered="#{imovelCarMB.caminhoArquivoVisualizador.endsWith('.pdf')}" value="#{imovelCarMB.caminhoArquivoVisualizador}"
+							 height="600" width="740" style="border:0px">  
+	    					O seu navegador não pode exibir arquivos em formato PDF, 
+	    					<h:outputLink value="#{imovelCarMB.caminhoArquivoVisualizador}">clique aqui</h:outputLink> para fazer o download.  
+						</p:media>
+				
+						<p:graphicImage rendered="#{not imovelCarMB.caminhoArquivoVisualizador.endsWith('.pdf')}" value="#{imovelCarMB.caminhoArquivoVisualizador}"/>
+						
+					</p:column>
+				</p:row>
+		
+			</p:panelGrid>
+ 	</p:dialog>
+</ui:composition>

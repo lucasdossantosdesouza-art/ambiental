@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CADASTROS_SISEA',false,'VIEW')}" />
+		<f:event type="preRenderView" listener="#{acaoEducacaoLocalizarMB.setExterno(true)}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{acaoEducacaoLocalizarMB.viewFilter}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{acaoEducacaoLocalizarMB.clearFilters}" update="panelLocalizarAcaoEducacao" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{acaoEducacaoLocalizarMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Ação de Educação Ambiental</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel id="panelLocalizarAcaoEducacao" styleClass="localizar_panel" widgetVar="widgetLocalizar" toggleable="true" collapsed="false">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Número" /></p:column>
+						<p:column>
+							<p:inputText value="#{acaoEducacaoLocalizarMB.filters['id']}" styleClass="mask_int"
+								size="5" maxlength="7" title="Número da Ação de Educação Ambiental." />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Envolvido" /></p:column>
+						<p:column>
+							<sgi:searchPessoa tipoIdentificacaoPessoa="CNPJ"/>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Data de Cadastro" />
+						</p:column>
+						<p:column>
+							<p:calendar 
+								value="#{acaoEducacaoLocalizarMB.filters['dataCadastro']}"
+								styleClass="mask_calendar"
+								title="Data de Cadastro"
+								pattern="dd/MM/yyyy" mode="popup"
+								navigator="true" locale="pt"
+								converterMessage="A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{acaoEducacaoLocalizarMB.filters['situacao']}" title="Situação" converter="situacaoAcaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoAcaoMB.list}" var="situacaoAcao" itemLabel="#{situacaoAcao.valor}" itemValue="#{situacaoAcao}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Motivação" /></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{acaoEducacaoLocalizarMB.motivacaoDualList}" style="margin:0;" var="motivacoes" showSourceFilter="true"
+									itemLabel="#{motivacoes.nome}" showTargetFilter="true" filterMatchMode="contains"
+									itemValue="#{motivacoes}" converter="motivacaoAcaoPickConverter">
+								</p:pickList>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temática" /></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{acaoEducacaoLocalizarMB.tematicaDualList}" style="margin:0;" var="tematicas" showSourceFilter="true"
+									itemLabel="#{tematicas.nome}" showTargetFilter="true" filterMatchMode="contains"
+									itemValue="#{tematicas}" converter="tematicaAcaoPickConverter">
+								</p:pickList>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Público Alvo" /></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{acaoEducacaoLocalizarMB.publicoDualList}" style="margin:0;" var="publicosAlvo" showSourceFilter="true"
+									itemLabel="#{publicosAlvo.nome}" showTargetFilter="true" filterMatchMode="contains"
+									itemValue="#{publicosAlvo}" converter="publicoAcaoPickConverter">
+								</p:pickList>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2" styleClass="subpanel">
+							<p:panelGrid id="abrangenciaPanel">
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Área de Abrangência"/></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_areaAbrangencia" value="#{acaoEducacaoLocalizarMB.filters['areaAbrangencia']}" title="Área de Abrangência" converter="areaAbrangenciaAcaoConverter" >
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{areaAbrangenciaAcaoMB.list}" var="areaAbrangenciaAcao" itemLabel="#{areaAbrangenciaAcao.valor}" itemValue="#{areaAbrangenciaAcao}"/>
+											<p:ajax event="change" update="abrangenciaPanel" process="attr_areaAbrangencia" />
+										</h:selectOneMenu>
+									</p:column>
+								</p:row>
+								
+								<p:row rendered="#{acaoEducacaoLocalizarMB.filters['areaAbrangencia'] == 'MUNICIPAL'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_municipoAbrangencia" value="#{acaoEducacaoLocalizarMB.filters['municipoAbrangencia']}" title="Município" converter="municipioConverter" >
+											<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+										</h:selectOneMenu>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

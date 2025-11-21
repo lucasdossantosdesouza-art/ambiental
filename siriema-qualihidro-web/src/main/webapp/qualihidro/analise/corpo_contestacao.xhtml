@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+
+		<p:fieldset>
+				<p:panelGrid >
+				
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Nº da Amostra" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.coletaParametroMonitoramento.amostra.numero}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Parâmetro de Análise" /></p:column>
+						<p:column>
+							<h:outputText escape="false" value="#{analiseMB.model.coletaParametroMonitoramento.parametroMonitoramento.nomeExpressoComo}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Situação" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.situacao.valor}"/>
+						</p:column>
+						
+					</p:row>
+					
+					<p:row rendered="#{analiseMB.model.situacao eq 'REPETIDA' or analiseMB.model.situacao eq 'DESPREZADA'}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Justificativa" /></p:column>
+						<p:column>
+							<h:outputText escape="false" value="#{fn:replace(analiseMB.model.justificativa,'\\n','&lt;br/&gt;')}" />
+						</p:column>
+						
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Técnico Responsável" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.tecnicoResponsavel.nomeCompleto}"/>
+						</p:column>
+						
+					</p:row>
+								
+			
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Data de Início" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.dataInicio}">
+								<f:convertDateTime type="date" pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						
+							<h:outputLabel styleClass="form_label" value="Hora de Início" style="margin:0 35px 0 40px"/>
+							<h:outputText id="attr_horaInicio" value="#{analiseMB.horaInicio}"/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Data de Término" /></p:column>
+						<p:column>
+							<h:outputText id="attr_dataTermino" value="#{analiseMB.dataTermino}">
+								<f:convertDateTime type="date" pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						
+							<h:outputLabel styleClass="form_label" value="Hora de Término" style="margin:0 20px 0 40px"/>
+						
+							<h:outputText id="attr_horaTermino" value="#{analiseMB.horaTermino}"/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Arquivo de Cálculo" /></p:column>
+						<p:column>
+							<h:outputLink value="#{request.contextPath}#{analiseMB.model.arquivoCalculo}" target="_blank">#{analiseMB.model.arquivoCalculo}</h:outputLink>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Observações" /></p:column>
+						<p:column>
+							<h:outputText id="attr_observacoes" value="#{analiseMB.model.observacoes}"/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Gerou Resíduos?" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.residuos eq false ? 'Não' : 'Sim'}"/>
+						</p:column>
+					</p:row>
+			
+					<p:row rendered="#{analiseMB.model.residuos}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Resíduos" /></p:column>
+						<p:column>
+							<h:outputText id="attr_descritivoResiduos" value="#{analiseMB.model.descritivoResiduos}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Resultado" /></p:column>
+						<p:column>
+							<p:inputText id="attr_valor" value="#{analiseMB.model.coletaParametroMonitoramento.valor}" required="true"
+										 requiredMessage="Resultado - Preenchimento obrigatório" size="50" maxlength="20"
+										 title="Resultado do Parâmetro de Monitoramento analisado." />
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+
+			<p:outputPanel id="contescacaoParametros">
+				<p:fieldset legend="Solicitações de Correções">
+					<p:panelGrid id="panelGridDataTableContestacao">
+						<p:row>
+							<p:column colspan="4">
+								<p:outputPanel id="outputPanelContestacao">
+									<p:dataTable id="dataTableContestacaoParametro" value="#{analiseMB.model.coletaParametroMonitoramento.coletaParametroMonitoramentoContestacoes}"
+												 var="coletaParametroMonitoramentoContestacao" emptyMessage="Nenhum registro encontrado.">
+										<p:column headerText="Solicitação de Correção">
+											<h:outputText value="#{coletaParametroMonitoramentoContestacao.descricao}" escape="false" />
+										</p:column>
+										<p:column headerText="Solicitante" style="width:150px">
+											<h:outputText value="#{coletaParametroMonitoramentoContestacao.responsavelContestacao.nome}" />
+										</p:column>
+										<p:column headerText="Data" style="alignment:center; width:70px">
+											<h:outputText value="#{coletaParametroMonitoramentoContestacao.dataContestacao}">
+												<f:convertDateTime pattern="dd/MM/yyyy"/>
+											</h:outputText>
+										</p:column>
+										<p:column headerText="Situação" style="alignment:center; width:70px">
+											<h:outputText value="#{coletaParametroMonitoramentoContestacao.situacaoContestacaoColeta.valor}" />
+										</p:column>
+									</p:dataTable>
+								</p:outputPanel>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:outputPanel>
+			
+			<p:outputPanel id="variaveisAnalise">
+					<p:fieldset legend="Variáveis de Análise">
+						<p:panelGrid id="panelGridDataTable">
+													
+							<p:row>
+								<p:column colspan="2">
+									<p:outputPanel id="outputPanelVariavel">
+										<p:dataTable id="dataTableVariavelAnalise" value="#{analiseMB.model.variavelAnalises}" var="variavelAnalise" emptyMessage="Nenhum registro encontrado.">
+											<p:column headerText="Variável de Análise">
+												<h:outputText value="#{variavelAnalise.nomeVariavel}" escape="false" />
+											</p:column>
+											
+											<p:column headerText="Valor">
+												<h:outputText value="#{variavelAnalise.valorVariavel}" escape="false" />
+											</p:column>
+														
+										</p:dataTable>
+									</p:outputPanel>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				</p:outputPanel>
+				
+</ui:composition>

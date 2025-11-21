@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="pageHead">
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/processooutorga.js"/>
+	</ui:define>
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PROCESSOOUTORGA',false,'INSERT')}" />
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-cancelar" type="push"
+					immediate="true"
+					action="#{processoOutorgaMB.saveRelatorioFotografico}"
+					widgetVar="cancelarGeneric"
+					onclick="disableButton(cancelarGeneric)" />
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{processoOutorgaMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+			
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Entrega do Relatório Fotográfico - #{processoOutorgaMB.model.numero} </ui:define>
+
+	<ui:define name="corpo">
+		<h:panelGroup styleClass="warnbox" layout="block" rendered ="#{processoOutorgaMB.model=='PRAZO_RELATORIO_VENCIDO'}" >
+			A entrega deste Relatório Fotográfico está ocorrendo fora do prazo estipulado de 
+			<h:outputText value="#{processoOutorgaMB.model.tipoProcesso.prazoCumprimento}" />
+			dias.   
+		</h:panelGroup>
+		
+		<p:fieldset legend="Entrega do Relatório Fotográfico">
+			<p:panelGrid id="relatorioFotografico">
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Anexar arquivo" />
+					</p:column>
+					<p:column>
+						<sgi:autoFileUpload id="id-relatorio"
+							listener="#{processoOutorgaMB.uploadRelatorioFotografico}"
+							prependId="uploadPrepend2"
+							value="#{processoOutorgaMB.relatorioFotografico.arquivo}"
+							allowTypes="/\.(pdf)$/i"
+							invalidTypeMessage="O formato do arquivo deve ser PDF."
+							required="false" >
+						</sgi:autoFileUpload>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</ui:define>
+</ui:composition>

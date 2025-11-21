@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoExecucaoPradaCARMS_subadesaoPRA" language="groovy" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="d612ac73-fa64-4a6f-b55a-e7a2fde20864">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/jcafure/Documentos/GIT/siriema/siriema-car-web/src/main/webapp/reports/"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select pa.id, pic.numero numAutoInfracao, pic.anoEmissao, o.nome orgaoEmissor from f_PassivoInfracaoCar pic
+		 join f_Orgao o on o.pkOrgao = pic.orgao_id
+		 join f_ProcessoAdministrativo pa on pa.id = $P{id}]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="numAutoInfracao" class="java.lang.String"/>
+	<field name="anoEmissao" class="java.lang.String"/>
+	<field name="orgaoEmissor" class="java.lang.String"/>
+	<group name="g1">
+		<groupExpression><![CDATA[$F{id}]]></groupExpression>
+		<groupHeader>
+			<band height="40">
+				<staticText>
+					<reportElement mode="Opaque" x="1" y="1" width="554" height="20" backcolor="#C0C0C0" uuid="34b832dd-2b27-40cf-891c-60ed9e9e1270"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[AUTO (S) DE INFRAÇÃO (ÕES) SUJEITO A SUSPENSÃO DAS SANÇÕES PELA ADESÃO AO PRA - MS MAIS SUSTENTÁVEL ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="20" width="206" height="20" uuid="3d5ed53b-88ab-4628-aaed-9bef163c862f"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Nº DO AUTO DE INFRAÇÃO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="206" y="20" width="199" height="20" uuid="a8f0f492-073b-476b-a7e6-728a9f0c3acb"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ANO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="405" y="20" width="150" height="20" uuid="fc88c7ea-15e3-402a-966a-b5b6cd25c7db"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ÓRGÃO EMISSOR]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="g2">
+		<groupExpression><![CDATA[$F{id}]]></groupExpression>
+		<groupHeader>
+			<band height="24">
+				<subreport>
+					<reportElement x="1" y="0" width="554" height="24" uuid="9e14d8e0-c1e6-40af-adcf-8dc49573b907"/>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subadesaoPRA_subPassivoInfracaoCar.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+</jasperReport>

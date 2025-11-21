@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_EIXODESENVOLVIMENTO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar" action="#{eixoDesenvolvimentoMB.save}" ajax="false" widgetVar="salvarGeneric" onclick="disableButton(salvarGeneric)" oncomplete="enableButton(salvarGeneric)"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true"
+				action="#{eixoDesenvolvimentoMB.cancel}" widgetVar="cancelarGeneric" onclick="disableButton(cancelarGeneric)" oncomplete="enableButton(cancelarGeneric)"/>
+				
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Eixo de Desenvolvimento</ui:define>
+			
+	<ui:define name="corpo">
+		<p:tabView styleClass="box-panel" id="tabEixo">
+			<p:tab title="Dados Gerais">
+			
+				<p:fieldset>
+					<p:panelGrid>
+
+						<p:row rendered="#{empty eixoDesenvolvimentoMB.model.id}">
+							<p:column styleClass="form_label"><h:outputLabel value="Aproximação"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_aproximacao" value="#{eixoDesenvolvimentoMB.model.aproximacao}" title="Aproximação" required="true" requiredMessage="Aproximação - Preenchimento obrigatório." 
+									converter="aproximacaoConverter" >
+									<f:selectItems value="#{aproximacaoMB.listOrderedBy('numero')}" var="aproximacao" itemLabel="#{aproximacao.numero}" itemValue="#{aproximacao}"/>
+									<p:ajax event="change" listener="#{eixoDesenvolvimentoMB.changeAproximacao}" update=":principal:tabEixo:zonaPickList :principal:tabEixo:potencialPickList :principal:tabEixo:arcoPickList" immediate="false"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{not empty eixoDesenvolvimentoMB.model.id}">
+							<p:column styleClass="form_label"><h:outputLabel value="Aproximação"/></p:column>
+							<p:column>
+								<h:outputText value="#{eixoDesenvolvimentoMB.model.aproximacao.numero}" styleClass="form_output"/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+							<p:column>
+								<p:inputText id="attr_sigla" value="#{eixoDesenvolvimentoMB.model.sigla}"
+									size="10" maxlength="10" title="Sigla do Eixo de Desenvolvimento." 
+									required="true" requiredMessage="Sigla - Preenchimento obrigatório." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+							<p:column>
+								<p:inputText id="attr_nome" value="#{eixoDesenvolvimentoMB.model.nome}"
+									size="80" maxlength="150" title="Nome do Potencial Corredor de Biodiversidade." 
+									required="true" requiredMessage="Nome - Preenchimento obrigatório." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+							<p:column>
+								<p:inputTextarea id="attr_descricao" styleClass="normalCase" value="#{eixoDesenvolvimentoMB.model.descricao}"
+									cols="80" title="Descrição do Potencial Corredor de Biodiversidade." 
+									required="true" requiredMessage="Descrição - Preenchimento obrigatório."/><sgi:requiredField/>
+							</p:column>
+						</p:row>
+								
+					</p:panelGrid>
+				</p:fieldset>
+		
+			</p:tab>
+			
+			<p:tab title="Zonas Ecológicas Econômicas">
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column colspan="2">
+								<h:outputText value="Identifique as Zonas Ecológicas Econômicas englobadas pelo Eixo de Desenvolvimento:"/>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Zonas Ecológicas Econômicas"/></p:column>
+							<p:column>
+								<h:panelGrid columns="2" >
+									<p:pickList id="zonaPickList" value="#{eixoDesenvolvimentoMB.zonaEcologicaEconomicaDualList}" var="zonaEcologicaEconomica" converter="zonaEcologicaEconomicaPickConverter" style="margin:0;"
+										itemLabel="#{zonaEcologicaEconomica.nome}" itemValue="#{zonaEcologicaEconomica}" filterMatchMode="contains" showSourceFilter="true"
+										required="true" requiredMessage="É necessário no mínimo uma Zona Ecológica associada.">
+										<f:facet name="sourceCaption">Disponíveis</f:facet>
+										<f:facet name="targetCaption">Selecionados</f:facet>
+									</p:pickList><sgi:requiredField/>
+								</h:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			
+			<p:tab title="Potenciais Corredores">
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column colspan="2">
+								<h:outputText value="Identifique os Potencias Corredores de Biodiversidade englobados pelo Eixo de Desenvolvimento:"/>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Potenciais Corredores"/></p:column>
+							<p:column>
+								<h:panelGrid columns="2" >
+									<p:pickList id="potencialPickList" value="#{eixoDesenvolvimentoMB.potencialCorredorBiodiversidadeDualList}" var="potencialCorredorBiodiversidade" converter="potencialCorredorBiodiversidadePickConverter" style="margin:0;"
+										itemLabel="#{potencialCorredorBiodiversidade.nome}" itemValue="#{potencialCorredorBiodiversidade}" filterMatchMode="contains" showSourceFilter="true"
+										required="true" requiredMessage="É necessário no mínimo um Potencial Corredor de Biodiversidade associado.">
+										<f:facet name="sourceCaption">Disponíveis</f:facet>
+										<f:facet name="targetCaption">Selecionados</f:facet>
+									</p:pickList><sgi:requiredField/>
+								</h:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			
+			<p:tab title="Arcos de Expansão">
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column colspan="2">
+								<h:outputText value="Identifique os Arcos de Expansão englobados pelo Eixo de Desenvolvimento:"/>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Arcos de Expansão"/></p:column>
+							<p:column>
+								<h:panelGrid columns="2" >
+									<p:pickList id="arcoPickList" value="#{eixoDesenvolvimentoMB.arcoExpansaoDualList}" var="arcoExpansao" converter="arcoExpansaoPickConverter" style="margin:0;"
+										itemLabel="#{arcoExpansao.nome}" itemValue="#{arcoExpansao}" filterMatchMode="contains" showSourceFilter="true"
+										required="true" requiredMessage="É necessário no mínimo um Arco de Expansão associado.">
+										<f:facet name="sourceCaption">Disponíveis</f:facet>
+										<f:facet name="targetCaption">Selecionados</f:facet>
+									</p:pickList><sgi:requiredField/>
+								</h:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			
+			<p:tab title="Municípios">			
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column colspan="2">
+								<h:outputText value="Identifique os Municípios abrangidos pelo Eixo de Desenvolvimento:"/>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Municípios"/></p:column>
+							<p:column>
+								<h:panelGrid columns="2" >
+									<p:pickList value="#{eixoDesenvolvimentoMB.municipioDualList}" var="municipio" converter="municipioPickConverter" style="margin:0;"
+										itemLabel="#{municipio.nome}" itemValue="#{municipio}" filterMatchMode="contains" showSourceFilter="true"
+										required="true" requiredMessage="É necessário no mínimo um Município associado.">
+										<f:facet name="sourceCaption">Disponíveis</f:facet>
+										<f:facet name="targetCaption">Selecionados</f:facet>
+									</p:pickList><sgi:requiredField/>
+								</h:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			<ui:include src="../georreferenciamento/shapefiles.xhtml">
+				<ui:param name="actionBean" value="#{eixoDesenvolvimentoMB}" />
+				<ui:param name="required" value="#{true}" />
+			</ui:include>
+		</p:tabView>
+	</ui:define>
+	
+</ui:composition>
+	

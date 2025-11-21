@@ -1,0 +1,865 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laudoConstatacao" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="db2d9740-dce0-4160-9afa-3d049a0c88ff">
+	<property name="ireport.zoom" value="1.500000000000009"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="38"/>
+	<subDataset name="Auto" uuid="0c656a8a-bdd1-4511-a666-669177370f48">
+		<queryString language="SQL">
+			<![CDATA[SELECT * FROM
+f_AutoInfracao]]>
+		</queryString>
+		<field name="id" class="java.lang.Integer"/>
+		<field name="numero" class="java.lang.String"/>
+		<field name="numeroSerie" class="java.lang.String"/>
+		<field name="dataHoraEmissao" class="java.sql.Timestamp"/>
+		<field name="infracoes" class="java.sql.Clob"/>
+		<field name="artigosInfringidos" class="java.sql.Clob"/>
+		<field name="valorMulta" class="java.lang.Double"/>
+		<field name="situacaoPagamento" class="java.lang.Integer"/>
+		<field name="autoDigitalizado" class="java.lang.String"/>
+		<field name="laudoConstatacao_id" class="java.lang.Integer"/>
+		<field name="situacao_id" class="java.lang.Integer"/>
+		<field name="tecnicoResponsavel_id" class="java.lang.Integer"/>
+	</subDataset>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[1]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\jrsilva\\Desktop\\Relatorios Siriema\\Subs\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+	(SELECT value as secretaria FROM x_sys_cfg AS sys
+	 LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+	WHERE name = 'NOME.SECRETARIA') as secretaria,
+	 via,
+     f_LaudoConstatacao."id" AS f_LaudoConstatacao_id,
+     f_LaudoConstatacao."numero" AS f_LaudoConstatacao_numero,
+     f_LaudoConstatacao."fiscalizacao_id" AS f_LaudoConstatacao_fiscalizacao_id,
+     f_LaudoConstatacao."dataHoraEmissao" AS f_LaudoConstatacao_dataHoraEmissao,
+	 f_municipioLavratura."nome" as f_municipioLavratura_nome,
+     f_Fiscalizacao."id" AS f_Fiscalizacao_id,
+     f_Fiscalizacao."pessoaFiscalizada_id" AS f_Fiscalizacao_pessoaFiscalizada_id,
+     f_pessoa."pkpessoa" AS f_pessoa_pkpessoa,
+     f_pessoa.tipo AS f_pessoa_tipo,
+     f_pessoa."cpf" AS f_pessoa_cpf,
+     f_pessoa."nome" AS f_pessoa_nome,
+     f_pessoa."rg" AS f_pessoa_rg,
+     f_pessoa.orgaoemissor as f_pessoa_orgaoemissor,
+     f_pessoa."cnpj" AS f_pessoa_cnpj,
+     f_pessoa."razaosocial" AS f_pessoa_razaosocial,
+     f_pessoa."nomefantasia" AS f_pessoa_nomefantasia,
+     f_pessoa."inscricaoestadual" AS f_pessoa_inscricaoestadual,
+     f_pessoa."cep" AS f_pessoa_cep,
+     f_pessoa."fkmunicipio" AS f_pessoa_fkmunicipio,
+     f_pessoa."fkestado" AS f_pessoa_fkestado,
+     f_pessoa."endereco" AS f_pessoa_endereco,
+     f_pessoa.profissao AS f_pessoa_profissao,
+     dbo.getlistAtividadesByPessoa(f_pessoa."pkpessoa") as f_pessoa_atividades,
+     f_pessoa."complemento" AS f_pessoa_complemento,
+     f_Fiscalizacao."telefoneOcasiao" AS f_pessoa_telefone,
+     f_Fiscalizacao."descritivoLocal" AS f_Fiscalizacao_descritivoLocal,
+     f_Fiscalizacao."latitude" AS f_Fiscalizacao_latitude,
+     f_Fiscalizacao."longitude" AS f_Fiscalizacao_longitude,
+     f_Fiscalizacao."municipio_id" AS f_Fiscalizacao_municipio_id,
+     f_Fiscalizacao."contatoOcasiao" AS f_Fiscalizacao_contatoOcasiao,
+     f_Fiscalizacao."cargoOcasiao" AS f_Fiscalizacao_cargoOcasiao,
+     f_Fiscalizacao."dataHoraRealizacao" AS f_Fiscalizacao_dataHoraRealizacao,
+     f_LaudoConstatacao."numero" AS f_LaudoConstatacao_numero,
+     f_municipio."nome" AS f_municipio_nome,
+     f_estado."uf" AS f_estado_uf,
+     f_municipio_pessoa.nome AS nome_municipio_pessoa,
+     f_estado_pessoa.nome AS nome_estado_pessoa,
+     f_estado_pessoa.uf AS uf_estado_pessoa
+FROM
+     "f_LaudoConstatacao" f_LaudoConstatacao
+     LEFT JOIN "f_Fiscalizacao" f_Fiscalizacao ON f_LaudoConstatacao."fiscalizacao_id" = f_Fiscalizacao."id"
+     LEFT JOIN f_pessoa ON f_Fiscalizacao."pessoaFiscalizada_id" = f_pessoa."pkpessoa"
+	 LEFT JOIN "dbo"."f_municipio" f_municipioLavratura on 	f_municipioLavratura.pkmunicipio = f_LaudoConstatacao.municipioLavratura_id
+     LEFT JOIN "dbo"."f_municipio" f_municipio ON f_Fiscalizacao."municipio_id" = f_municipio."pkmunicipio"
+     LEFT JOIN "dbo"."f_estado" f_estado ON f_municipio."fkestado" = f_estado."pkestado"
+     LEFT JOIN "dbo"."f_municipio" f_municipio_pessoa ON f_municipio_pessoa.pkmunicipio = f_pessoa.fkmunicipio
+     LEFT JOIN "dbo"."f_estado" f_estado_pessoa ON f_estado_pessoa.pkestado = f_pessoa.fkestado
+     CROSS JOIN
+		(
+		Select '1ª Via: Contato' as via, 1 as sequence
+		UNION
+		SELECT '2ª Via: Processo' as via, 2 as sequence
+		UNION
+		SELECT '3ª Via: Emitente' as via, 3 as sequence
+		) x
+
+WHERE
+     f_LaudoConstatacao."id" = $P{id}
+
+ORDER BY sequence]]>
+	</queryString>
+	<field name="secretaria" class="java.lang.String"/>
+	<field name="via" class="java.lang.String"/>
+	<field name="f_LaudoConstatacao_id" class="java.lang.Integer"/>
+	<field name="f_LaudoConstatacao_numero" class="java.lang.String"/>
+	<field name="f_LaudoConstatacao_fiscalizacao_id" class="java.lang.Integer"/>
+	<field name="f_LaudoConstatacao_dataHoraEmissao" class="java.sql.Timestamp"/>
+	<field name="f_municipioLavratura_nome" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_id" class="java.lang.Integer"/>
+	<field name="f_Fiscalizacao_pessoaFiscalizada_id" class="java.lang.Integer"/>
+	<field name="f_pessoa_pkpessoa" class="java.lang.Integer"/>
+	<field name="f_pessoa_tipo" class="java.lang.Integer"/>
+	<field name="f_pessoa_cpf" class="java.lang.String"/>
+	<field name="f_pessoa_nome" class="java.lang.String"/>
+	<field name="f_pessoa_rg" class="java.lang.String"/>
+	<field name="f_pessoa_orgaoemissor" class="java.lang.String"/>
+	<field name="f_pessoa_cnpj" class="java.lang.String"/>
+	<field name="f_pessoa_razaosocial" class="java.lang.String"/>
+	<field name="f_pessoa_nomefantasia" class="java.lang.String"/>
+	<field name="f_pessoa_inscricaoestadual" class="java.lang.String"/>
+	<field name="f_pessoa_cep" class="java.lang.String"/>
+	<field name="f_pessoa_fkmunicipio" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkestado" class="java.lang.Integer"/>
+	<field name="f_pessoa_endereco" class="java.lang.String"/>
+	<field name="f_pessoa_profissao" class="java.lang.String"/>
+	<field name="f_pessoa_atividades" class="java.lang.String"/>
+	<field name="f_pessoa_complemento" class="java.lang.String"/>
+	<field name="f_pessoa_telefone" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_descritivoLocal" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_latitude" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_longitude" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_municipio_id" class="java.lang.Integer"/>
+	<field name="f_Fiscalizacao_contatoOcasiao" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_cargoOcasiao" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_dataHoraRealizacao" class="java.sql.Timestamp"/>
+	<field name="f_municipio_nome" class="java.lang.String"/>
+	<field name="f_estado_uf" class="java.lang.String"/>
+	<field name="nome_municipio_pessoa" class="java.lang.String"/>
+	<field name="nome_estado_pessoa" class="java.lang.String"/>
+	<field name="uf_estado_pessoa" class="java.lang.String"/>
+	<group name="Via" isResetPageNumber="true">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band/>
+		</groupHeader>
+	</group>
+	<group name="Notificado 0">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band height="56">
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="7c0b5696-34c1-4568-b940-bd1b306acdf7" x="300" y="39" width="255" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{f_pessoa_inscricaoestadual} == null ? ($F{f_pessoa_rg} == null ? "" : ($F{f_pessoa_rg} +" " + $F{f_pessoa_orgaoemissor} + "/" + $F{uf_estado_pessoa})) : $F{f_pessoa_inscricaoestadual}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="7bceea2e-1438-44f5-bb6e-7a25e75df33a" x="17" y="30" width="266" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[CPF/CNPJ:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="1819fbb4-d75d-4c1f-92d0-8c5027bbefe1" x="0" y="39" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[02]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="99937709-d142-441d-a80c-edd9f71ef3c3" stretchType="RelativeToBandHeight" x="17" y="11" width="538" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2" rightIndent="20" spacingAfter="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_pessoa_razaosocial} != null) ?
+$F{f_pessoa_razaosocial} : $F{f_pessoa_nome}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="6fb17db4-99a1-4d35-9671-070f7bcb40aa" x="16" y="1" width="536" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Nome/Razão Social:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="67c7e788-e2df-4ed0-9afd-00d6ed861765" x="283" y="39" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[03]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="cef98f61-87ca-4c14-a830-25b6d55a018a" x="17" y="39" width="266" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_pessoa_cnpj} == null) ?
+$F{f_pessoa_cpf} : $F{f_pessoa_cnpj}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="86f7ade2-9eb7-43ca-8f13-f6577f0791a6" x="0" y="11" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[01]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="d08478a4-8e96-433f-8eba-ba26f50e996c" x="300" y="30" width="253" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[RG/Inscrição Estadual:]]></text>
+				</staticText>
+			</band>
+			<band height="27">
+				<staticText>
+					<reportElement uuid="4ff8102d-1fe9-46d1-89b4-da30a72f131d" x="16" y="1" width="533" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Endereço Completo (Rua/Av. nº, aptº, bairro, município, cep):]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+					<reportElement uuid="27340178-3e5a-44e4-bc08-eff399f79809" positionType="Float" x="17" y="15" width="538" height="12"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2" rightIndent="15" spacingAfter="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_pessoa_endereco} != null ? $F{f_pessoa_endereco} : "") + " " + ($F{f_pessoa_complemento}!=null?$F{f_pessoa_complemento}:"") + ", " + ($F{nome_municipio_pessoa} != null ? $F{nome_municipio_pessoa} : "") + "/" + ($F{uf_estado_pessoa} != null ? $F{uf_estado_pessoa} : "") + ($F{f_pessoa_cep} != null ? ", "+ $F{f_pessoa_cep} : "")]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="df396419-484c-4b07-aa93-ea81596b2b4b" positionType="FixRelativeToBottom" x="0" y="10" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[04]]></text>
+				</staticText>
+			</band>
+			<band height="27">
+				<staticText>
+					<reportElement uuid="96092eb8-9e69-4bb1-b604-145f954038d4" positionType="FixRelativeToBottom" x="0" y="9" width="17" height="18"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[05]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="6afbd0ed-176d-4aaf-a6f4-a43def6a7c9f" positionType="Float" x="17" y="11" width="538" height="16"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2" rightIndent="20"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_pessoa_tipo} == 0) ?
+$F{f_pessoa_profissao} : $F{f_pessoa_atividades}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="3b54e43a-dd28-4133-9574-fb87f927eabb" x="17" y="0" width="533" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Profissão/Atividade:]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Notificado Local">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band height="26" splitType="Stretch">
+				<staticText>
+					<reportElement uuid="451da4a2-3d37-4e96-9218-38fe85add915" x="17" y="0" width="536" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Local:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="fef99aa0-d102-4103-b95c-fc2563c977d3" positionType="FixRelativeToBottom" x="0" y="8" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[06]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+					<reportElement uuid="dcabd725-b840-46c0-89fc-e407fe255b98" positionType="Float" stretchType="RelativeToTallestObject" x="17" y="13" width="538" height="12"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" isItalic="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single" leftIndent="2" rightIndent="20"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{f_Fiscalizacao_descritivoLocal}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Notificado 2">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band height="53">
+				<staticText>
+					<reportElement uuid="ec741ec6-a580-427f-afef-b1c4f87b653e" positionType="FixRelativeToBottom" x="283" y="9" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[09]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="8a7b82fe-30d3-4c3a-9633-349f32722519" positionType="FixRelativeToBottom" x="17" y="0" width="121" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Data da Fiscalização:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="b8dc1c4e-f4c7-41ea-a198-6ace735a9a8d" positionType="FixRelativeToBottom" x="0" y="9" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[07]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="878d500c-1f03-4781-8c3e-6308a85ec31d" positionType="FixRelativeToBottom" x="17" y="27" width="536" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Coordenadas Geográficas:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="92974afa-58e7-498c-8321-609b47006646" positionType="FixRelativeToBottom" x="300" y="9" width="255" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{f_municipio_nome}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="771653e6-fb3c-4c77-b43c-7ec9f9d9b687" positionType="FixRelativeToBottom" x="17" y="36" width="538" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_Fiscalizacao_latitude} != null && $F{f_Fiscalizacao_longitude} != null) ?
+$F{f_Fiscalizacao_latitude}+ " " +$F{f_Fiscalizacao_longitude} : null]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="ac09ae1b-2a86-4d83-a1d8-2872b77bb6b5" positionType="FixRelativeToBottom" x="17" y="9" width="121" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" isItalic="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA["" + new java.text.SimpleDateFormat("dd/MM/yyyy").format($F{f_Fiscalizacao_dataHoraRealizacao})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="d0fc17b8-0cae-4c4c-9991-ee852cc600bf" positionType="FixRelativeToBottom" x="301" y="0" width="252" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Município:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="8e07fd76-888b-4f50-9f43-329e13eee587" positionType="FixRelativeToBottom" x="0" y="36" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[10]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="c85705f8-4ce9-4b6b-827a-7b6efcd0400a" positionType="FixRelativeToBottom" x="138" y="9" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[08]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="472571cf-8685-4d25-a344-ecec0a42fc43" positionType="FixRelativeToBottom" x="155" y="0" width="128" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Hora da Fiscalização:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="45205b3b-03e5-40d7-901f-e6cf3f0eaa64" positionType="FixRelativeToBottom" x="155" y="9" width="128" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" isItalic="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{f_Fiscalizacao_dataHoraRealizacao}==null?"":("" + new java.text.SimpleDateFormat("HH:mm").format($F{f_Fiscalizacao_dataHoraRealizacao}))]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="33" splitType="Stretch">
+				<staticText>
+					<reportElement uuid="506e92aa-b4c0-417a-b91a-33317b88ecf4" positionType="FixRelativeToBottom" x="283" y="12" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[12]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="82058bd7-556e-4cec-a250-5d494e46c2c6" positionType="FixRelativeToBottom" x="453" y="12" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[13]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+					<reportElement uuid="23da6d1e-cc8c-4f4a-a799-5690cea058e3" positionType="Float" stretchType="RelativeToTallestObject" x="299" y="12" width="154" height="17" isPrintWhenDetailOverflows="true"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2" rightIndent="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{f_Fiscalizacao_cargoOcasiao} == null ? "" : $F{f_Fiscalizacao_cargoOcasiao}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="bc4ed8bb-3ce5-414e-bdb3-0e11adf41a86" positionType="Float" stretchType="RelativeToTallestObject" x="16" y="15" width="267" height="14" isPrintWhenDetailOverflows="true"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2" rightIndent="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{f_Fiscalizacao_contatoOcasiao}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="b1c83a32-143a-4864-997f-0fd4b64a32bb" positionType="Float" stretchType="RelativeToTallestObject" x="470" y="12" width="85" height="17" isPrintWhenDetailOverflows="true"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{f_pessoa_telefone}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="6d4fd35f-6c76-4bd9-8f75-3fa3d7c05e88" positionType="FixRelativeToBottom" x="0" y="12" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[11]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="9217f6a1-332c-4960-8937-5b600a22b678" x="18" y="3" width="264" height="12"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Contato por ocasião da fiscalização:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="6a954325-7028-413c-940b-fe92ea1b81e6" x="299" y="0" width="153" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Cargo:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="6e04a0e2-cc4f-4a8f-ba00-77679b44d889" x="472" y="0" width="82" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Telefone:]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Legislacao">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band height="42">
+				<subreport>
+					<reportElement uuid="fc0f4a29-da33-4e78-942c-c54fdf3c8daf" x="22" y="15" width="531" height="20"/>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["subNotificacaoLaudo.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement uuid="5437f426-59b8-465b-9e39-beced65fbf0f" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="6" width="17" height="33"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[14]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="1dbd1274-0d8c-4f12-b026-5e11bbfb13a1" isPrintRepeatedValues="false" x="17" y="3" width="536" height="14" isPrintInFirstWholeBand="true"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Top">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Na forma da legislação vigente, fica V.Sª ciente de que em fiscalização na data, hora e local acima descritos, foi constatado:]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Local">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band height="32">
+				<staticText>
+					<reportElement uuid="de287bec-2055-4e53-b819-60f21f4ddb44" x="17" y="0" width="256" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Local / Data:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="c0ff84a1-879e-4c89-a89d-9237f538e961" x="17" y="9" width="260" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_municipioLavratura_nome} != null ? $F{f_municipioLavratura_nome} : "")+", " + new java.text.SimpleDateFormat("d 'de' MMMM 'de' yyyy",new Locale("pt","br")).format($F{f_LaudoConstatacao_dataHoraEmissao})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="9df9e754-0a99-4d2b-bd02-5dfb73c041cc" x="0" y="9" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[15]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Assinatura1" minHeightToStartNewPage="200" footerPosition="ForceAtBottom">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band height="41">
+				<staticText>
+					<reportElement uuid="c438bd2d-3429-4fb6-86ea-0e6d6966db06" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="8" width="17" height="33"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[16]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="4489603b-7ce1-4308-ac3c-67cc8601bd58" isPrintRepeatedValues="false" x="17" y="2" width="253" height="14" isPrintInFirstWholeBand="true"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Top">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Assinatura, matrícula e carimbo do(s) fiscal(ais):]]></text>
+				</staticText>
+				<subreport>
+					<reportElement uuid="ed1d65cc-a0e6-449b-80d2-e1f56746b138" x="20" y="12" width="533" height="17"/>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["subAssinaturaFiscal.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Assinatura2">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band height="33">
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="669e983a-ae5d-4ad4-9c82-5f9d116b8d69" x="18" y="11" width="537" height="17"/>
+					<box leftPadding="3">
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+				</textField>
+				<staticText>
+					<reportElement uuid="b277cad9-3173-40f5-880f-23186b5c742b" x="1" y="11" width="17" height="17"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[17]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="3cb668b3-fd97-4a74-9ba7-1334ad040b60" x="18" y="2" width="536" height="14"/>
+					<box leftPadding="3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Recebi a 1ª via deste Laudo de Constatação (assinatura do contato):]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<pageHeader>
+		<band height="123" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement uuid="9f9c7d04-0027-4564-bf13-e7a149459f93" mode="Transparent" x="455" y="89" width="99" height="15" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box leftPadding="5"/>
+				<textElement verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{f_LaudoConstatacao_numero}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="3c60b924-9319-4c88-835a-838448958997" mode="Transparent" x="9" y="70" width="357" height="34" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="20" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" isPdfEmbedded="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Laudo de Constatação]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="57bdccc7-208a-47d2-b721-29399381a67c" x="81" y="0" width="471" height="60"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n" + $F{secretaria} + "\n" + "ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="7fbf4e2b-1d02-44b0-8ef6-5258833625ca" mode="Opaque" x="0" y="108" width="554" height="15" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<image onErrorType="Blank">
+				<reportElement uuid="8b9fca29-313e-4c23-9d1b-0577afcc30f6" x="1" y="-1" width="76" height="69"/>
+				<imageExpression><![CDATA["../resources/img/logo_imasul.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="796ac243-fecc-4106-8ec2-7ac12a6225fe" mode="Transparent" x="407" y="89" width="48" height="15" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Nº:]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnFooter>
+		<band height="44">
+			<line>
+				<reportElement uuid="c2c7c37f-1716-4134-9d2a-a7fd17a82f4e" x="0" y="19" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="0dc6e3ba-1850-4b66-ab6e-b28fa823bd3d" x="0" y="0" width="555" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isItalic="true" pdfFontName="Helvetica-BoldOblique"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{via}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="33975054-a3d9-499c-b222-693cf92ce18c" mode="Opaque" x="1" y="20" width="538" height="18" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font size="7" isBold="false" isItalic="false" pdfFontName="Helvetica-Oblique"/>
+				</textElement>
+				<text><![CDATA[Rua Desembargador Leão Neto do Carmo, Quadra 03 - Setor 03 - Parque dos Poderes - Campo Grande/MS - CEP 79031-902
+Telefone: (67)3318-5600]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" evaluationTime="Group" evaluationGroup="Via" isBlankWhenNull="true">
+				<reportElement uuid="c4ee0a32-4ed1-4dfe-91ef-79edb9f1697c" x="539" y="-2" width="16" height="17"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="77b260ec-71e6-4cac-bd68-fdf0a62f2a09" x="524" y="-2" width="12" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[de]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="1537a2c4-943f-48ae-bb59-6e094c5e7962" x="506" y="-2" width="16" height="17"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

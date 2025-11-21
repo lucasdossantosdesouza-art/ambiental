@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+				xmlns:rich="http://richfaces.org/rich"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView"
+				 listener="#{securityMB.check('MOD_PAUTADEFISCALIZACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{pautaFiscalizacaoMB}"
+							 value="#{pautaFiscalizacaoMB.model.numero}" showDelete="false" />
+
+
+				<p:commandButton value="Cancelar" icon="icon-recusar" type="push"
+								 update="dialogCancelar" id="cancelarpautaFiscalizacao"
+								 action="#{pautaFiscalizacaoMB.validarCancelar}"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR')}"
+								 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error) cancelar.show()" />
+
+				<p:commandButton value="Excluir" id="excluirButton"
+								 icon="icon-excluir" update="confirmExclusao"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE')}"
+								 action="#{pautaFiscalizacaoMB.validarExclusao}"
+								 oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){if (args &amp;&amp; !args.warning) widgetExclusao.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+								 action="#{pautaFiscalizacaoMB.viewFilter}" />
+
+				<p:separator rendered="#{not pautaFiscalizacaoMB.filters.isEmpty()}" />
+
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir"
+								 update="datatablePanel, toolbar"
+								 actionListener="#{pautaFiscalizacaoMB.clearFilters}"
+								 rendered="#{not pautaFiscalizacaoMB.filters.isEmpty()}" />
+
+				<p:separator rendered="#{pautaFiscalizacaoMB.renderedClearFilters()}" />
+
+				<p:commandButton value="#{pautaFiscalizacaoMB.verificaNomeEnvioPauta()}" icon="icon-send" id="btnEnvioPauta"
+								 update="datatablePanel, toolbar"
+								 actionListener="#{pautaFiscalizacaoMB.validarEnvioPautaMovel}"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}" />
+
+				<p:separator rendered="#{pautaFiscalizacaoMB.renderedClearFilters()}" />
+
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+
+		<p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao"
+						 header="Confirmar Exclusão" severity="alert">
+			<f:facet name="message">
+				Deseja realmente excluir o registro selecionado?
+				<p:separator style="visibility:hidden" />#{pautaFiscalizacaoMB.model.numero}
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+							 update=":principal:#{datatable.targetId}"
+							 action="#{pautaFiscalizacaoMB.delete}" oncomplete="widgetExclusao.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push"
+							 immediate="true" onclick="widgetExclusao.hide()" />
+		</p:confirmDialog>
+
+		<p:confirmDialog id="dialogCancelar" header="Confirmar Cancelamento"
+						 severity="alert" widgetVar="cancelar">
+			<f:facet name="message">
+				Deseja realmente cancelar o Auto de Infração selecionado?
+				<p:separator style="visibility:hidden" />#{pautaFiscalizacaoMB.model.numero}
+			</f:facet>
+			<p:commandButton value="Sim" update="messages"
+							 onclick="cancelar.hide()" action="#{pautaFiscalizacaoMB.cancelar}"
+							 ajax="false" />
+			<p:commandButton value="Não" onclick="cancelar.hide()" type="button" />
+		</p:confirmDialog>
+
+	</ui:define>
+
+	<ui:define name="titulo">Pauta de Fiscalização</ui:define>
+
+	<ui:define name="corpo">
+		<style>
+			div.ui-dt-c {
+				padding-left: 3.8px !important;
+			}
+		</style>
+		<span>#{pautaFiscalizacaoMB.clearCache()}</span>
+		<p:outputPanel id="datatablePanel" >
+			<p:dataTable id="datatable" widgetVar="datatableWidget"
+						 value="#{pautaFiscalizacaoMB.isPesquisa ? pautaFiscalizacaoMB.list : pautaFiscalizacaoMB.lazyList}" var="pautaFiscalizacao"
+						 styleClass="scroll left custonTable" selectionMode="single"
+						 tableStyle="table-layout: fixed; max-width: 100%"
+						 selection="#{pautaFiscalizacaoMB.model}" rowKey="#{pautaFiscalizacao.id}"
+						 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10"
+						 rowsPerPageTemplate="10,25,50,100"
+						 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+						 first="#{preferenciaMB.first}"
+						 emptyMessage="Nenhum registro encontrado." lazy="#{not pautaFiscalizacaoMB.isPesquisa}">
+
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}" />
+				<p:ajax event="rowSelect" update=":principal:btnEnvioPauta" />
+
+				<p:column headerText="Número da Pauta" sortBy="#{pautaFiscalizacao.numero}"  style="width: 12%; text-align: center">
+					<h:outputText value="#{pautaFiscalizacao.numero}" />
+				</p:column>
+
+				<p:column headerText="Data Fiscalização"
+						  sortBy="#{pautaFiscalizacao.dataInicioFiscalizacao}" style="width: 8%; text-align: center">
+					<h:outputText value="#{pautaFiscalizacao.dataInicioFiscalizacao}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+					<p:outputPanel rendered="#{pautaFiscalizacao.dataFimFiscalizacao != null}" >
+						a
+						<h:outputText  value="#{pautaFiscalizacao.dataFimFiscalizacao}">
+							<f:convertDateTime pattern=" dd/MM/yyyy" />
+						</h:outputText>
+					</p:outputPanel>
+				</p:column>
+
+				<p:column headerText="Pessoas Fiscalizadas"  style="width: 25%;padding-top: 10px 0px">
+					<ui:repeat value="#{pautaFiscalizacao.itensPautaFiscalizacao}" var="itens"
+								size="#{pautaFiscalizacao.itensPautaFiscalizacao.size() > pautaFiscalizacaoMB.getMaxValueView()  ? pautaFiscalizacaoMB.getMaxValueView() : pautaFiscalizacao.itensPautaFiscalizacao.size()}">
+						<h:outputText  title="#{pautaFiscalizacao.getListPessoasFiscalizadas()}" value="#{itens.getPessoaFiscalizada()}"/>
+					</ui:repeat>
+				</p:column>
+
+				<p:column headerText="Fiscais"  style="width: 15%;white-space: pre">
+					<ui:repeat  value="#{pautaFiscalizacao.fiscais}" var="tec"
+								size="#{pautaFiscalizacao.fiscais.size() > pautaFiscalizacaoMB.getMaxValueView()  ? pautaFiscalizacaoMB.getMaxValueView() : pautaFiscalizacao.fiscais.size()}">
+						<h:outputText value="#{tec.tecnico.nome}" title="#{pautaFiscalizacao.getListFiscais()}"/><br/>
+					</ui:repeat>
+
+				</p:column>
+
+				<!--<p:column headerText="Municípios"  style="width: 11%; text-align: center;white-space:pre;">-->
+					<!--<ui:repeat value="#{pautaFiscalizacao.municipios}" var="munic"-->
+							   <!--size="#{pautaFiscalizacao.municipios.size() > pautaFiscalizacaoMB.getMaxValueView()  ? pautaFiscalizacaoMB.getMaxValueView() : pautaFiscalizacao.municipios.size()}">-->
+						<!--<h:outputText value="#{munic.municipio.nome}" title="#{pautaFiscalizacaoMB.getListMunicipios()}" /><br/>-->
+					<!--</ui:repeat>-->
+				<!--</p:column>-->
+
+				<p:column headerText="Recebimento da Fiscalização"
+						  sortBy="#{pautaFiscalizacao.dataRecebimentoFiscalizacao}" style="width: 10%; text-align: center">
+					<h:outputText value="#{pautaFiscalizacao.dataRecebimentoFiscalizacao}">
+						<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="% Concluída"  style="width: 10%; text-align: center">
+					<h:outputText value="#{pautaFiscalizacao.getPorcentagemConcluida()}" />
+				</p:column>
+
+				<p:column headerText="Situação"  style="width: 10%; text-align: center">
+					<h:outputText  value="#{pautaFiscalizacao.situacao.valor}" />
+				</p:column>
+
+				<p:column headerText="Providências/ Justificativa" style="width: 8%; text-align: center">
+					<p:column colspan="2">
+						<h:graphicImage rendered="#{pautaFiscalizacao.situacao != null and pautaFiscalizacao.situacao.valor == 'Realizada'}"
+										alt="Possui providências."
+										title="Providências"
+										value="/resources/img/icon_conflito.png"
+										style="width: 25%;margin-right: 5px"/>
+						<h:graphicImage rendered="#{pautaFiscalizacao.justificativa != null}"
+										alt="Possui justificativa."
+										title="Justificativa"
+										value="/resources/img/icon-chat-message-50.png"
+										style="width: 25%"/>
+
+					</p:column>
+					<!--<h:outputText  value="#{pautaFiscalizacao.justificativa}" />-->
+				</p:column>
+
+				<f:facet name="footer">
+					Total de #{pautaFiscalizacaoMB.isPesquisa ? pautaFiscalizacaoMB.list.size() : pautaFiscalizacaoMB.lazyList.rowCount} registros.
+				</f:facet>
+
+			</p:dataTable>
+		</p:outputPanel>
+	</ui:define>
+
+</ui:composition>

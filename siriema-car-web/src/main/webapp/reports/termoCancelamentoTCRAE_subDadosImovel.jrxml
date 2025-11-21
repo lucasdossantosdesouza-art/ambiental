@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoTCRAE_subDadosImovel" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e0478d15-3717-48f0-8dec-d21ebcda495a">
+	<property name="ireport.zoom" value="2.1435888100000104"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idCarDoador" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT TOP 1
+	i.nome AS nome_imovel,
+	i.areatotal AS area_total,
+	m.nome AS municipio,
+	c.centroide AS centroide,
+	dit.matricula AS numeroMatricula,
+	dit.folha AS folhaTCRAE,
+	dit.livro AS livroCartorio,
+	dit.nomeCartorio AS nomeCartorio,
+	mc.nome AS municipio_cartorio,
+	dit.livroFolha AS livroFolha,
+	pa.numero AS numeroCar
+FROM
+dbo.getDadosImovelTCRAEByCarId($P{idCarDoador}) dit ,
+	dbo.f_CAR AS c
+	LEFT JOIN f_imovel AS i ON i.pkimovel = c.imovel_id
+	LEFT JOIN f_municipio AS m ON m.pkmunicipio = i.fkmunicipio
+	LEFT JOIN f_DocumentoPropriedadeImovel AS doc ON doc.cAR_id = c.id
+	LEFT JOIN f_estado AS e ON i.fkestado = e.pkestado
+	LEFT JOIN f_municipio AS mc ON doc.municipioCartorio_id = mc.pkmunicipio
+	LEFT JOIN F_ProcessoAdministrativo AS pa ON pa.id = c.id
+WHERE
+	c.id = $P{idCarDoador}]]>
+	</queryString>
+	<field name="nome_imovel" class="java.lang.String"/>
+	<field name="area_total" class="java.lang.Double"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="centroide" class="java.lang.String"/>
+	<field name="numeroMatricula" class="java.lang.String"/>
+	<field name="folhaTCRAE" class="java.lang.String"/>
+	<field name="livroCartorio" class="java.lang.String"/>
+	<field name="nomeCartorio" class="java.lang.String"/>
+	<field name="municipio_cartorio" class="java.lang.String"/>
+	<field name="livroFolha" class="java.lang.String"/>
+	<field name="numeroCar" class="java.lang.String"/>
+	<detail>
+		<band height="92" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="e5d9513e-b40c-497b-8bf5-9f3502499984" x="0" y="0" width="555" height="24" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="ff672c9e-d83e-47fd-88ef-7af9d7d8d88a" x="0" y="24" width="555" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="16c21fb2-6a55-464b-84f0-68edd9090ff1" x="0" y="47" width="157" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="a6ed1ad5-7c04-4990-b501-96845d36dd71" x="0" y="0" width="555" height="24"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DO IMÓVEL DO TÍTULO]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="72f8588e-f35e-42af-b8c2-e0dcb7e2f277" x="157" y="24" width="398" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome_imovel}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="074ec718-e604-4819-96f6-866ef6a24fa5" x="0" y="24" width="157" height="23"/>
+				<box leftPadding="3">
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[3.1 Nome da Propriedade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b6d53440-f36b-4adf-8958-13d1c2e6cbf3" x="0" y="52" width="157" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[3.2 Número de inscrição no CARMS:		]]></text>
+			</staticText>
+			<textField pattern="###0.0000" isBlankWhenNull="true">
+				<reportElement uuid="24345082-a0cf-4572-abfb-17c5d744ea9c" x="157" y="47" width="398" height="23"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroCar}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="f9f3f296-7715-43e2-bc97-754e58e6e903" x="0" y="69" width="157" height="23"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[3.3 Município:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="a3442571-ca73-46d8-bbdb-fa344d06d19c" x="157" y="69" width="398" height="23"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{municipio}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="21">
+			<elementGroup>
+				<subreport>
+					<reportElement uuid="efea03a3-2701-40b5-8258-bb55522fa23d" x="0" y="0" width="555" height="21"/>
+					<subreportParameter name="idCarDoador">
+						<subreportParameterExpression><![CDATA[$P{idCarDoador}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["termoCancelamentoTCRAE_subDadosImovel_subDadosCartorio.jasper"]]></subreportExpression>
+				</subreport>
+			</elementGroup>
+		</band>
+	</detail>
+</jasperReport>

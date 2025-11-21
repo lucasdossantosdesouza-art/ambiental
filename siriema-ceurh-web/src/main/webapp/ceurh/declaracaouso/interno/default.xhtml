@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('CEURH_DECLARACAOUSO',false,'VIEW')}"/>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Validar" icon="icon-validar" type="push" 
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ACEITARDURH,RECUSARDURH')}"
+					action="#{declaracaoUsoMB.validarDeclaracaoUso}"
+					widgetVar="validar" onclick="disableButton(validar)" oncomplete="enableButton(validar)"/>
+
+				<p:commandButton id="usoOutorgavel" value="Uso Outorgável" icon="icon-receber" update="usoOutorgavelDialog"
+								 rendered="#{securityMB.hasUserPermissionInModule('CEURH_DECLARACAOUSO',false,'OUTORGAVELDURH')}"
+								 title="Tornar Outorgável" actionListener="#{declaracaoUsoMB.validarUsoOutorgavel}" type="push"
+								 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){outorgavel.show();}"/>
+
+				<p:confirmDialog id="usoOutorgavelDialog" widgetVar="outorgavel" severity="alert" header="Confirmar alteração">
+					<f:facet name="message">
+						Deseja realmente Marcar Declaração de Uso como Sujeita a Outorga?
+						<p:separator style="visibility:hidden" />Nº #{declaracaoUsoMB.model.numero}
+					</f:facet>
+					<p:commandButton value ="Sim" icon="pos-5-10" process="usoOutorgavelDialog"
+									 actionListener="#{declaracaoUsoMB.validarUsoOutorgavel}"
+									 action="#{declaracaoUsoMB.outorgaDeclaracaoUso}"
+									 update="datatable"
+									 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){outorgavel.hide();}" />
+					<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+									 onclick="outorgavel.hide()" />
+				</p:confirmDialog>
+
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+					action="#{declaracaoUsoMB.viewDetailInterno}" 
+					widgetVar="detalhes" onclick="disableButton(detalhes)" oncomplete="enableButton(detalhes)"/>
+					
+				<p:separator/>
+					
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push" styleClass="#{declaracaoUsoMB.filters.isEmpty() ? '' : 'activated'}"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					action="#{declaracaoUsoMB.viewFilter}"/>
+					
+				<p:separator/>
+
+				<p:menuButton value = "Certificados" iconPos="right" styleClass="selecaoVisao">
+					<p:menuitem id="imprimeCertificadoID" value="Imprimir Certificado" icon="icon-imprimir"
+								action="#{declaracaoUsoMB.validaImprimir}" type="push"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirCertificadoCL')[0].onclick(); }"/>
+
+					<p:menuitem value="Imprimir Protocolo" icon="icon-imprimir"
+								action="#{declaracaoUsoMB.validaImprimirCertificadoInscricao}" type="push"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirCertificadoInscricao')[0].onclick(); }"/>
+				</p:menuButton>
+
+				<p:commandLink id="imprimirCertificadoCL" action="#{declaracaoUsoMB.imprimir}"
+							   process="@none"  ajax="false" target="_blank" />
+
+				<p:commandLink id="imprimirCertificadoInscricao" action="#{declaracaoUsoMB.imprimirCertificadoInscricao}"
+							   process="@none"  ajax="false" target="_blank" />
+
+				<p:commandButton id="usoInsignificante" value="Uso Insignificante" icon="icon-anular" update="attr_usoInsignificanteDialog,usoInsignificanteDialog"
+					rendered="#{securityMB.hasUserPermissionInModule('CEURH_DECLARACAOUSO',false,'UPDATE_USOINSIGNIFICANTE')}"
+					title="Tornar Insignificante" actionListener="#{declaracaoUsoMB.validaTornarUsoInsignificante}" type="push"
+					oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){insignificante.show();}"/>
+				
+				<p:confirmDialog id="usoInsignificanteDialog" widgetVar="insignificante" severity="alert" header="Confirmar alteração">
+					<p:messages for="attr_usoInsignificante" globalOnly="false" autoUpdate="true" closable="true" />
+					<f:facet name="message">
+						Deseja realmente marcar a Declaração de Uso como Insignificante?
+						<p:separator style="visibility:hidden" />Nº #{declaracaoUsoMB.model.numero}
+					</f:facet>
+					<br/>Justificativa<br/>
+					<p:inputTextarea id="attr_usoInsignificanteDialog"
+						value="#{declaracaoUsoMB.model.justificativaUsoInsignificante}" rows="4" cols="70"
+						title="Justificativa"/>
+					<sgi:requiredField/>
+					<br/>
+					<p:commandButton value ="Sim" icon="pos-5-10" process="usoInsignificanteDialog"
+						actionListener="#{declaracaoUsoMB.tornarEnviada}"
+						update="datatable" 
+						oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){insignificante.hide();}" />
+					<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+						onclick="insignificante.hide()" />
+				</p:confirmDialog>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Declarações de Uso de Recursos Hídricos</ui:define>
+
+	<ui:define name="corpo" >
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{declaracaoUsoMB.lazyList}" var="declaracaoUso" 
+			selectionMode="single" selection="#{declaracaoUsoMB.model}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			lazy="true" first="#{preferenciaMB.first}" 
+ 			sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado.">
+			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+			
+			<p:column headerText="Número" sortBy="#{declaracaoUso.numero}">
+			<h:graphicImage rendered="#{declaracaoUsoMB.hasNotificacao(declaracaoUso)}" alt="Essa DURH possui notificação que necessitam de sua intervenção."
+						value="#{request.contextPath}/resources/img/icon_atencao.png" style="margin-right:4px;"  />
+			<h:graphicImage rendered="#{declaracaoUso.hasDocumento}" alt="Essa DURH possui documento anexado."
+						value="#{request.contextPath}/resources/img/icon_anexo.png" style="margin-right:4px;"  />
+				<h:outputText value="#{declaracaoUso.numero}" />
+			</p:column>
+			
+			<p:column headerText="Ponto de Interferência" sortBy="#{declaracaoUso.tipoPontoInterferencia}">
+				<h:outputText value="#{declaracaoUso.tipoPontoInterferencia.valor}" />
+			</p:column>
+
+			<p:column headerText="Finalidade de Uso" sortBy="#{declaracaoUso.tipoFinalidadeUso}">
+				<h:outputText value="#{declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUso.tipoPontoInterferencia)}" />
+			</p:column>
+			
+			<p:column headerText="CPF/CNPJ" sortBy="#{declaracaoUso.requerente.numeroIdentificacao}" >
+				<h:outputText value="#{declaracaoUso.requerente.numeroIdentificacao}" />
+			</p:column>
+
+			<p:column headerText="Requerente" sortBy="#{declaracaoUso.requerente.nomePessoa}">
+				<h:outputText value="#{declaracaoUso.requerente.nomePessoa}" />
+			</p:column>
+
+			<p:column headerText="Situação" sortBy="#{declaracaoUso.situacao}">
+				<h:outputText value="#{declaracaoUso.situacao.valor}" />
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{declaracaoUsoMB.lazyList.rowCount} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+
+</ui:composition>

@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="analise.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE_OUTORGA',false,'ANALISAR_PROCESSO')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar" styleClass="toolbar">
+            <p:toolbarGroup align="left">
+
+                <p:commandButton widgetVar="concluirWidget" value="Concluir"
+                                 action="#{analiseOutorgaMB.validaDeferimentoDisponibilidadeHidrica}"
+                                 id="attr_concluir"
+                                 title="Concluir Etapa"
+                                 icon="ui-icon-circle-check"
+                                 rendered="#{!analiseOutorgaMB.isIndiceFinal() and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CONCLUIR_ETAPA_PROCESSO')}"
+                                 disabled="#{analiseOutorgaMB.getAnaliseTecnica().getConcluida() || !analiseOutorgaMB.podeConcluirEtapaAtual()}"
+                                 immediate="true"
+                                 update="confirmConclusao"
+                                 oncomplete="widgetConfirmConclusao.show()"/>
+
+                <p:separator
+                        rendered="#{!analiseOutorgaMB.isIndiceFinal() and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CONCLUIR_ETAPA_PROCESSO')}"/>
+
+                <p:commandButton value="Anterior"
+                                 icon="icon-previous"
+                                 rendered="#{analiseOutorgaMB.indice > 0}"
+                                 action="#{analiseOutorgaMB.voltar}"
+                                 update="panelDadosProcesso, breadcrumb, toolbar"/>
+
+                <p:commandButton value="Próxima"
+                                 icon="icon-next"
+                                 action="#{analiseOutorgaMB.avancar}"
+                                 rendered="#{!analiseOutorgaMB.isIndiceFinal()}"
+                                 update="panelDadosProcesso, breadcrumb, toolbar"/>
+
+                <p:separator rendered="#{!analiseOutorgaMB.isIndiceFinal()}"/>
+
+                <p:commandButton value="Próxima"
+                                 icon="icon-next"
+                                 action="#{analiseOutorgaMB.avancar}"
+                                 rendered="#{analiseOutorgaMB.isIndiceFinal()}"
+                                 update="panelDadosProcesso, breadcrumb, toolbar"/>
+
+                <p:commandButton id="dynaButton" value="Registro de Pendência" type="button" icon="pos-5-2"
+                                 iconPos="right"
+                                 rendered="#{!analiseOutorgaMB.isIndiceFinal() and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PENDENCIA,INSERT_PENDENCIA')}"/>
+
+                <p:menu overlay="true" trigger="dynaButton" my="left top" at="left bottom">
+                    <p:menuitem value="A partir do modelo" icon="ui-icon-clipboard"
+                                actionListener="#{analiseOutorgaMB.validaRegistroPendencia}"
+                                oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetPendenciaModelo').show();}"
+                                update="pendenciaModelo"
+                                rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA')}"/>
+
+                    <p:menuitem value="Redigir Nova" actionListener="#{analiseOutorgaMB.validaRegistroPendencia}"
+                                oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetNovaPendencia').show();}"
+                                icon="ui-icon-pencil" update="panelNovaPendencia"
+                                rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA')}"/>
+
+                    <p:separator
+                            rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PENDENCIA')}"/>
+
+                    <p:menuitem value="Ver Pendência" global="false" onclick="PF('widgetVerPendencias').show();"
+                                process="@none" icon="ui-icon-note"
+                                rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PENDENCIA')}"/>
+                </p:menu>
+
+                <p:commandButton value="Condicionantes" id="dynaButtonCondicionante" type="button" icon="pos-5-2"
+                                 iconPos="right"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_CONDICIONANTE_PROCESSO')}"/>
+
+                <p:menu overlay="true" trigger="dynaButtonCondicionante" my="left top" at="left bottom">
+
+                    <p:menuitem value="Redigir Nova"
+                                oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetNovaCondicionante').show();}"
+                                icon="ui-icon-pencil" update="panelNovaPendencia"
+                                rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_CONDICIONANTE_PROCESSO')}"/>
+
+                    <p:separator
+                            rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_CONDICIONANTE_PROCESSO')}"/>
+
+                    <p:menuitem value="Ver Condicionantes" oncomplete="PF('widgetVercondicionantes').show();"
+                                update=":principal:verCondicionantes"
+                                process="@this" icon="ui-icon-note"
+                                rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_CONDICIONANTE_PROCESSO')}"/>
+                </p:menu>
+
+                <ui:include src="opcoes/menu.xhtml"/>
+                <p:separator/>
+
+                <p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar"
+                                 action="#{analiseOutorgaMB.viewAnalise}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+        <p:sticky target="toolbar"/>
+
+        <p:confirmDialog id="confirmConclusao" widgetVar="widgetConfirmConclusao" header="Confirmar Conclusão"
+                         severity="alert">
+            <f:facet name="message">
+                <p:fieldset id="confirm" style="padding-bottom: 2px;">
+                    <p:panelGrid style="max-width:500px;">
+                        <p:row>
+                            <p:column styleClass="subpanel" colspan="2">
+                                <p:panelGrid id="panelConclusao">
+                                    <p:row>
+                                        <p:column style="margin-right:0px;padding:0px;">
+                                            <h:outputText
+                                                    value="A etapa #{analiseOutorgaMB.etapaAtualAnalise.valor} será concluída. A análise dessa etapa foi"/>
+                                        </p:column>
+                                        <p:column style="margin: 0;">
+                                            <p:selectOneRadio value="#{analiseOutorgaMB.etapaDeferida}"
+                                                              disabled="#{analiseOutorgaMB.etapaAtualAnalise == 'DISPONIBILIDADE_HIDRICA' and analiseOutorgaMB.vazaoInsuficiente and not analiseOutorgaMB.getAnyMemoriaCalculoReprovada()}">
+                                                <f:selectItem itemLabel="Deferida" itemValue="#{true}"/>
+                                                <f:selectItem itemLabel="Indeferida" itemValue="#{false}"/>
+                                                <p:ajax update="panelConclusao" event="change"/>
+                                            </p:selectOneRadio>
+                                        </p:column>
+                                    </p:row>
+                                    <p:row id="justDeferimento"
+                                           rendered="#{analiseOutorgaMB.verificarFinalidadeOutorga()}">
+                                        <p:column style="margin: 0px;">
+                                            <h:outputText value="Justificativa de Deferimento"/>
+                                        </p:column>
+                                        <p:column>
+                                            <p:inputTextarea style="width:300px;" row="6" cols="60" maxlength="500"
+                                                             value="#{analiseOutorgaMB.analiseTecnica.justificativaDeferimento}"/>
+                                        </p:column>
+                                    </p:row>
+                                </p:panelGrid>
+                            </p:column>
+                        </p:row>
+                    </p:panelGrid>
+                </p:fieldset>
+            </f:facet>
+            <p:commandButton value="Sim" icon="pos-5-10" action="#{analiseOutorgaMB.concluirEtapa}" type="push"
+                             update="panelDadosProcesso, breadcrumb, toolbar, confirJustificativa" process="confirm"
+                             oncomplete="widgetConfirmConclusao.hide()" ajax="false"/>
+            &nbsp;<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+                                   onclick="widgetConfirmConclusao.hide()"/>
+        </p:confirmDialog>
+    </ui:define>
+
+    <ui:define name="corpo">
+        <p:breadCrumb id="breadcrumb" styleClass="breadcrumb" style="font-size:11px">
+            <p:menuitem value="Análise de Processo - Outorga" action="#{analiseOutorgaMB.viewAnalise}"/>
+            <c:forEach var="menu" items="#{analiseOutorgaMB.listBreadCrumb}" varStatus="i">
+                <p:menuitem value="#{menu}"
+                            disabled="#{i.index eq analiseOutorgaMB.getIndiceDaPagina(analiseOutorgaMB.paginaAtual)}"
+                            action="#{analiseOutorgaMB.setPaginaAtual(i.index)}"
+                            update="panelDadosProcesso, breadcrumb, toolbar"
+                            style="#{i.index != analiseOutorgaMB.getIndiceDaPagina(analiseOutorgaMB.paginaAtual) ? 'opacity:0.6' : 'opacity:10' }"/>
+            </c:forEach>
+        </p:breadCrumb>
+
+        <ui:include src="./includes_detail/informacaodoprocessodeprerequisito.xhtml"></ui:include>
+
+        <p:panel id="panelDadosProcesso" styleClass="box-panel">
+            <h:panelGroup styleClass="greenbox" layout="block"
+                          rendered="#{analiseOutorgaMB.analiseTecnica.concluida != null ? analiseOutorgaMB.analiseTecnica.concluida : false}">
+                <h:graphicImage value="/resources/img/icon_completed.gif"/> A análise técnica dessa etapa foi concluída.
+            </h:panelGroup>
+            <ui:include src="includes/#{analiseOutorgaMB.paginaAtual}.xhtml">
+                <ui:param name="bean" value="#{analiseOutorgaMB}"></ui:param>
+            </ui:include>
+            <ui:include src="includes_detail/dialogdetaildocumento.xhtml"/>
+            <ui:include src="includes_detail/dialogviewdocumento.xhtml">
+                <ui:param name="bean" value="#{analiseOutorgaMB}"></ui:param>
+            </ui:include>
+        </p:panel>
+
+        <p:dialog widgetVar="widgetNovaPendencia" id="novaPendencia" header="Nova Pendência" resizable="false"
+                  closeOnEscape="true" modal="true">
+
+            <p:messages for="novaPendencia" globalOnly="false" autoUpdate="true" closable="true"/>
+
+            <p:fieldset>
+                <p:panelGrid id="panelNovaPendencia">
+                    <p:row>
+                        <p:column>
+                            <p:inputTextarea rows="10" cols="92" value="#{analiseOutorgaMB.pendencia.descricao}"
+                                             styleClass="normalCase"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column style="text-align: right;">
+                            <p:commandButton value="Salvar" styleClass="ui-priority-primary"
+                                             actionListener="#{analiseOutorgaMB.registrarNovaPendencia}"
+                                             oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetNovaPendencia').hide();}"
+                                             update="panelNovaPendencia, panelDadosProcesso, breadcrumb, toolbar, verPendecias"
+                                             rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA')}"/>
+
+                            <p:spacer width="10px"/>
+
+                            <p:commandButton value="Cancelar" styleClass="ui-priority-primary" type="button"
+                                             onclick="PF('widgetNovaPendencia').hide();"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+        </p:dialog>
+
+        <p:dialog widgetVar="widgetPendenciaModelo" id="pendenciaModelo" header="Modelos de Pêndencia" width="850"
+                  resizable="false" closeOnEscape="true" modal="true">
+
+            <p:messages for="pendenciaModelo" globalOnly="false" autoUpdate="true" closable="true"/>
+
+            <p:dataTable id="datatablePendenca" var="modeloPendencia"
+                         value="#{analiseOutorgaMB.listModeloPendenciaOutorga}" widgetVar="modeloPendenciaTable"
+                         filteredValue="#{analiseOutorgaMB.filteredModelosPendencia}"
+                         emptyMessage="Nenhum Modelo de Pendência encontrado."
+                         rows="5" paginator="true" rowsPerPageTemplate="5,10,15" paginatorPosition="bottom"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+                <p:ajax event="filter" global="false"/>
+
+                <f:facet name="header">
+                    <p:outputPanel style="text-align: left;">
+                        <h:outputText value="Pesquisar"/><p:spacer width="12"/>
+                        <p:inputText id="globalFilter" onkeyup="PF('modeloPendenciaTable').filter()"
+                                     style="width:150px"/>
+                    </p:outputPanel>
+                </f:facet>
+
+                <p:column style="width:16px">
+                    <p:rowToggler/>
+                </p:column>
+
+                <p:column headerText="Modelo de Pendência" filterBy="#{modeloPendencia.descricao}"
+                          filterMatchMode="contains"
+                          styleClass="truncate" filterStyle="display: none;">
+                    <h:outputText value="#{modeloPendencia.descricao}" styleClass="normalCase"/>
+                </p:column>
+
+                <p:column headerText="Adicionar" style="width: 80px; text-align: center;">
+                    <p:commandButton icon="ui-icon-plusthick" title="Adicionar" type="push" process="@this"
+                                     action="#{analiseOutorgaMB.registrarModeloDePendencia(modeloPendencia)}"
+                                     update=":principal:fieldVerPendencia"/>
+                </p:column>
+
+                <p:rowExpansion styleClass="gray-panel">
+                    <h:outputText value="#{modeloPendencia.descricao}" styleClass="normalCase"/>
+                </p:rowExpansion>
+            </p:dataTable>
+        </p:dialog>
+
+        <p:dialog widgetVar="widgetVerPendencias" id="verPendecias" header="Pendências da Etapa" resizable="false"
+                  closeOnEscape="true"
+                  onHide="cancelEditPendencia()" modal="true">
+
+            <p:messages for="dialogVerPendenciaMensagem" globalOnly="false" autoUpdate="true" closable="true"/>
+
+            <p:fieldset id="fieldVerPendencia">
+                <p:dataTable id="datatable" var="pendenciaAnalise"
+                             value="#{analiseOutorgaMB.listPendenciaAnaliseTecnicas()}"
+                             emptyMessage="Não existem pendências registradas para essa etapa."
+                             style="width:600px !important" rendered="#{not analiseOutorgaMB.editarPendencia}">
+
+                    <p:column style="width:16px">
+                        <p:rowToggler/>
+                    </p:column>
+
+                    <p:column headerText="Número" styleClass="truncate">
+                        <h:outputText value="#{pendenciaAnalise.pendencia.ordem}"/>
+                    </p:column>
+
+                    <p:column headerText="Descrição" styleClass="truncate">
+                        <h:outputText value="#{pendenciaAnalise.pendencia.descricao}" styleClass="normalCase"/>
+                    </p:column>
+
+                    <p:column headerText="Opções" style="width: 80px; text-align: center;">
+                        <p:commandButton icon="ui-icon-pencil" title="Editar" type="push" process="@this"
+                                         rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA')}"
+                                         actionListener="#{analiseOutorgaMB.viewEditPendencia(pendenciaAnalise)}"
+                                         oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){editPendencia();}"/>
+
+                        <p:spacer width="5"/>
+
+                        <p:commandButton icon="ui-icon-closethick" title="Remover" type="push" process="@this"
+                                         update="datatable"
+                                         action="#{analiseOutorgaMB.deletePendenciaAnaliseTecnica(pendenciaAnalise)}"/>
+                    </p:column>
+
+                    <p:rowExpansion styleClass="gray-panel">
+                        <h:outputText value="#{pendenciaAnalise.pendencia.descricao}" styleClass="normalCase"/>
+                    </p:rowExpansion>
+                </p:dataTable>
+
+                <p:panelGrid id="panelEditarPendencia" rendered="#{analiseOutorgaMB.editarPendencia}">
+                    <p:row>
+                        <p:column>
+                            <p:inputTextarea rows="10" cols="92" maxlength="1024"
+                                             value="#{analiseOutorgaMB.pendenciaAnaliseTecnicaEdit.pendencia.descricao}"
+                                             styleClass="normalCase"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column style="text-align: right;">
+                            <p:commandButton value="Salvar" styleClass="ui-priority-primary"
+                                             actionListener="#{analiseOutorgaMB.updatePendencia}"
+                                             update=":principal:fieldVerPendencia"/>
+
+                            <p:spacer width="10px"/>
+
+                            <p:commandButton value="Cancelar" type="push"
+                                             action="#{analiseOutorgaMB.cancelEditPendencia}"
+                                             update=":principal:fieldVerPendencia"
+                                             styleClass="ui-priority-primary"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+        </p:dialog>
+
+        <ui:include src="dialognovacondicionante.xhtml"/>
+        <ui:include src="dialogviewcondicionante.xhtml"/>
+
+        <p:remoteCommand name="editPendencia" update=":principal:fieldVerPendencia"/>
+        <p:remoteCommand name="cancelEditPendencia" update=":principal:fieldVerPendencia">
+            <f:setPropertyActionListener value="{false}" target="#{analiseOutorgaMB.editarPendencia}"/>
+        </p:remoteCommand>
+    </ui:define>
+</ui:composition>
+	

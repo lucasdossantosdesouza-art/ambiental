@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset id="painelMestreDocumento" legend="Atualização de Matrícula">
+
+		<p:outputPanel id="documentosTable" style="width:100%;float:left;">
+			<p:dataTable var="documentoPropriedadeImovel" value="#{imovelCarMB.documentoPropriedadeImovelCompensacoesList}"
+						 emptyMessage="Nenhum documento adicionado." sortBy="#{documentoPropriedadeImovel.relacaoPosse.nome}">
+
+				<p:column headerText="Tipo de Relação" style="text-align:center">
+					<h:outputText value="#{documentoPropriedadeImovel.relacaoPosse.tipo.valor}"/>
+				</p:column>
+
+				<p:column headerText="Tipo de Documento">
+					<h:outputText value="#{documentoPropriedadeImovel.relacaoPosse.nome}" />
+				</p:column>
+
+				<p:column headerText="Data do Documento" style="text-align:center">
+					<h:outputText value="#{documentoPropriedadeImovel.data}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="Área Total (ha)">
+					<h:outputText value="#{documentoPropriedadeImovel.areaTotal}" style="text-align:right;display:block;">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputText>
+				</p:column>
+
+				<p:column  headerText="Opções" styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-5-8" title="Editar" type="push"
+									 actionListener="#{imovelCarMB.atualizarDocumentoPropriedadeImovel(documentoPropriedadeImovel)}"
+									 process="@this"
+									 update=":principal:tabView:painelMestreDocumento" />
+
+				</p:column>
+
+				<p:columnGroup type="footer">
+					<p:row>
+						<p:column colspan="3" style="text-align:right;font-size:0.9em;" footerText="Área Total Documentada (ha)" />
+						<p:column style="text-align:right;font-size:0.9em;"
+								  footerText="#{not empty imovelCarMB.model.imovel.areaTotalDocumentada ? imovelCarMB.model.imovel.areaTotalDocumentada : 0.0}" />
+						<p:column footerText="" />
+					</p:row>
+				</p:columnGroup>
+
+			</p:dataTable>
+		</p:outputPanel>
+
+
+		<p:fieldset id="panelDocumento" styleClass="gray-panel">
+
+			<p:fieldset style="border:1px solid #B9B9B9;" rendered="#{not empty imovelCarMB.documentoPropriedadeImovel.relacaoPosse}" id="fsPanelDocumento">
+				<p:panelGrid id="pgFieldSetPanelDocumento">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Relação"/></p:column>
+						<p:column>
+							<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+								<p:selectOneRadio disabled="true" id="attr_relacaoPosse" value="#{imovelCarMB.tipoRelacaoPosse}" title="Zona de Localização do Imóvel" converter="tipoRelacaoPosseConverter" >
+									<f:selectItems value="#{tipoRelacaoPosseMB.list}" var="tipoRelacaoPosse" itemLabel="#{tipoRelacaoPosse.valor}" itemValue="#{tipoRelacaoPosse}" />
+									<p:ajax event="change" process="@this" update=":principal:tabView:panelDocumento, :principal:tabView:proprietariosPanel" />
+								</p:selectOneRadio><sgi:requiredField/>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Documento"/></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{imovelCarMB.documentoPropriedadeImovel.relacaoPosse}" title="Relação de Propriedade/Posse"
+											 converter="relacaoPosseConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{relacaoPosseMB.listByTipo(imovelCarMB.tipoRelacaoPosse)}" var="relacaoPosse" itemLabel="#{relacaoPosse.nome}" itemValue="#{relacaoPosse}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row id="rowPanelDocumento">
+						<p:column styleClass="form_label"><h:outputLabel value="Documento Digitalizado" /></p:column>
+						<p:column>
+							<sgi:autoFileUpload
+									prependId="uploadDocumentoPropriedadeImovel"
+									listener="#{imovelCarMB.uploadDocumentoPropriedadeImovel}"
+									value="#{imovelCarMB.documentoPropriedadeImovel.arquivo}"
+									allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+									invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+									onStart="disableButton(btnDocumentoPropriedadeImovel)" onComplete="enableButton(btnDocumentoPropriedadeImovel)"
+									required="#{imovelCarMB.requiredDocumentoDigitalizado}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data do Documento" /></p:column>
+						<p:column>
+							<p:calendar styleClass="mask_calendar" locale="pt"
+										navigator="true"
+										immediate="true"
+										widgetVar="calendarDate"
+										onclick="if(calendarDate.jqEl[0].value == ''){ calendarDate.setDate(new Date());}"
+										converterMessage="Data do Documento - A data informada não é válida."
+										pattern="dd/MM/yyyy" maxlength="10" id="attr_dataDocumento"
+										maxdate="today" yearRange="c-100:c" value="#{imovelCarMB.documentoPropriedadeImovel.data}" >
+								<f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+							</p:calendar>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column colspan="2" style="padding:0;margin:0;">
+
+							<p:outputPanel id="painelSelecaoRelacaoPosse">
+								<p:panelGrid rendered="#{imovelCarMB.tipoRelacaoPosse == 'PROPRIEDADE'}">
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Tipo de Cartório"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_tipoCartorio" value="#{imovelCarMB.documentoPropriedadeImovel.tipoCartorio}" title="Tipo de Cartório"
+															 converter="tipoCartorioConverter" >
+												<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+												<f:selectItems value="#{tipoCartorioMB.list}" var="tipoCartorio" itemLabel="#{tipoCartorio.valor}" itemValue="#{tipoCartorio}"/>
+											</h:selectOneMenu><sgi:requiredField/>
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Nome do Cartório" /></p:column>
+										<p:column>
+											<p:inputText id="attr_cartorio" value="#{imovelCarMB.documentoPropriedadeImovel.nomeCartorio}"
+														 size="50" maxlength="200" title="Nome do Cartório da Escritura do Imóvel." /><sgi:requiredField/>
+										</p:column><sgi:requiredField/>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Comarca" /></p:column>
+										<p:column>
+											<h:panelGroup layout="block" styleClass="form_column">
+												<h:outputText value="Estado" styleClass="small" /><br/>
+												<h:selectOneMenu id="attr_estadoComarca" value="#{imovelCarMB.cartorioEstado}"
+																 converter="estadoConverter"
+																 title="Estado da Comarca" hideNoSelectionOption="true" style="width:160px;">
+													<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+													<f:selectItems value="#{estadoMB.list}" var="estado"
+																   itemLabel="#{estado.nome}" itemValue="#{estado}" />
+													<p:ajax event="change" process="@this" update="attr_municipioComarca"
+															oncomplete="resetMunicipioComarca()" />
+												</h:selectOneMenu>
+											</h:panelGroup>
+											<h:panelGroup layout="block" styleClass="form_column">
+												<h:outputText value="Município" styleClass="small" /><br/>
+												<h:selectOneMenu id="attr_municipioComarca"
+																 value="#{imovelCarMB.documentoPropriedadeImovel.municipioCartorio}"
+																 converter="municipioConverter"
+																 title="Município da Comarca" hideNoSelectionOption="true" style="width:160px;" >
+													<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+													<f:selectItems value="#{municipioMB.listByEstado(imovelCarMB.cartorioEstado)}"
+																   var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+												</h:selectOneMenu><sgi:requiredField/>
+											</h:panelGroup>
+
+											<p:remoteCommand name="resetMunicipioComarca" immediate="true">
+												<c:if test="#{not empty imovelCarMB.documentoPropriedadeImovel.municipioCartorio}">
+													<f:setPropertyActionListener
+															target="#{imovelCarMB.documentoPropriedadeImovel.municipioCartorio}"
+															value="#{null}" />
+												</c:if>
+											</p:remoteCommand>
+
+										</p:column><sgi:requiredField/>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Matrícula/Registro" /></p:column>
+										<p:column>
+											<p:inputText id="attr_numero" value="#{imovelCarMB.documentoPropriedadeImovel.matriculaCartorio}"
+														 size="10" maxlength="25" title="Número da Matrícula/Registro da Escritura do Imóvel." /><sgi:requiredField/>
+										</p:column><sgi:requiredField/>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Livro" /></p:column>
+										<p:column>
+											<p:inputText id="attr_livro" value="#{imovelCarMB.documentoPropriedadeImovel.livroCartorio}"
+														 size="6" maxlength="15" title="Livro da Escritura do Imóvel." /><sgi:requiredField/>
+										</p:column><sgi:requiredField/>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Folha(s)" /></p:column>
+										<p:column>
+											<p:inputText id="attr_folha" value="#{imovelCarMB.documentoPropriedadeImovel.folhaCartorio}"
+														 size="6" maxlength="15" title="Folha(s) do Livro da Escritura do Imóvel." /><sgi:requiredField/>
+										</p:column><sgi:requiredField/>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label">
+											<h:outputLabel value="O perímetro do Imóvel é certificado pelo INCRA?" /></p:column>
+										<p:column>
+											<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+												<p:selectOneRadio id="attr_possuiPerimetroCertificado"
+																  value="#{imovelCarMB.documentoPropriedadeImovel.perimetroCertificado}"
+																  styleClass="form_radio"
+																  title="Especifica se o perímetro do Imóvel é certificado pelo INCRA."
+																  onchange="onChangeToggle(this,'render_possuiPerimetroCertificado')">
+													<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+													<f:selectItem itemLabel="Não" itemValue="#{false}" />
+												</p:selectOneRadio><sgi:requiredField/>
+											</p:panelGrid>
+
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="CCIR/INCRA" /></p:column>
+										<p:column>
+											<p:panelGrid id="painelINCRA" columns="3" columnClasses="no-padding">
+												<p:column>
+													<p:inputText id="attr_ccirIncra" value="#{imovelCarMB.documentoPropriedadeImovel.numeroCCIR}" size="14" maxlength="25"
+																 title="Número de inscrição do Imóvel no Cadastro de Imóvel Rural do INCRA." styleClass="number" />
+													<h:graphicImage id="render_possuiPerimetroCertificado2" width="14" height="14" style="margin-left:4px;"
+																	styleClass="#{imovelCarMB.documentoPropriedadeImovel.perimetroCertificado ? 'rendered-show' : 'rendered-hide'}"
+																	title="Preenchimento obrigatório" value="/resources/img/icon_required.gif" />
+												</p:column>
+
+												<p:column>
+													<p:outputPanel id="render_possuiPerimetroCertificado3"
+																   styleClass="#{imovelCarMB.documentoPropriedadeImovel.perimetroCertificado ? 'rendered-show' : 'rendered-hide'}">
+														<h:outputLabel value="Número de Certificação do INCRA "/>
+														<p:spacer width="5"/>
+														<p:inputText id="attr_certificacaoIncra2"
+																	 value="#{imovelCarMB.documentoPropriedadeImovel.numeroCertificacao}"
+																	 size="50" maxlength="36" title="Número de certificação do perímetro do Imóvel no INCRA." />
+													</p:outputPanel>
+												</p:column>
+											</p:panelGrid>
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="NIRF(Número de Inscrição na Receita Federal)" /></p:column>
+										<p:column>
+											<p:inputText id="attr_nirf" value="#{imovelCarMB.documentoPropriedadeImovel.nirf}"
+														 size="14" maxlength="25" title="Número do Imóvel na Receita Federal." />
+										</p:column>
+									</p:row>
+
+								</p:panelGrid>
+
+								<p:panelGrid rendered="#{imovelCarMB.tipoRelacaoPosse != 'PROPRIEDADE'}">
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Órgão emissor"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_orgao" value="#{imovelCarMB.documentoPropriedadeImovel.orgao}" title="Órgão emissor"
+															 converter="orgaoConverter" >
+												<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+												<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+											</h:selectOneMenu><sgi:requiredField/>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+
+								<c:choose>
+									<c:when test="#{imovelCarMB.tipoRelacaoPosse == 'PROPRIEDADE'}">
+										<c:set var="labelAreaDocumento" value="Área Total Matriculada (ha)" scope="view" />
+										<c:set var="headerPessoaDocumento" value="Proprietários deste documento:" scope="view" />
+										<c:set var="labelPessoaDocumento" value="Proprietário: " scope="view" />
+										<c:set var="emptyMessageDocumento" value="Não há proprietários associados a esse documento." scope="view" />
+									</c:when>
+									<c:when test="#{imovelCarMB.tipoRelacaoPosse == 'POSSE'}">
+										<c:set var="labelAreaDocumento" value="Área Total da Posse (ha)" scope="view" />
+										<c:set var="headerPessoaDocumento" value="Adicione os Posseiros deste documento:" scope="view" />
+										<c:set var="labelPessoaDocumento" value="Posseiro: " scope="view" />
+										<c:set var="emptyMessageDocumento" value="Não há posseiros associados a esse documento." scope="view" />
+									</c:when>
+									<c:otherwise>
+										<c:set var="labelAreaDocumento" value="Área Total da Concessão (ha)" scope="view" />
+										<c:set var="headerPessoaDocumento" value="Adicione os Concessionários deste documento:" scope="view" />
+										<c:set var="labelPessoaDocumento" value="Concessionário: " scope="view" />
+										<c:set var="emptyMessageDocumento" value="Não há concessionários associados a esse documento." scope="view" />
+									</c:otherwise>
+								</c:choose>
+
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="#{labelAreaDocumento}" />
+						</p:column>
+						<p:column>
+							<p:inputText id="attr_areaTotalDocumentada" value="#{imovelCarMB.documentoPropriedadeImovel.areaTotal}" styleClass="mask_number"
+										 size="14" maxlength="16" title="#{labelAreaDocumento}." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</p:inputText><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label" style="vertical-align: bottom;" colspan="2">
+							<h:outputLabel value="#{headerPessoaDocumento}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column colspan="2" style="padding:0;">
+							<p:panelGrid id="proprietariosPanel" style="background-color:#E1E1E1;">
+								<p:row>
+									<p:column style="text-align:right;width:25%">
+										<h:outputLabel value="#{labelPessoaDocumento}"/>
+									</p:column>
+
+
+
+									<p:column style="text-align:left">
+
+									</p:column>
+
+									<p:column rendered="#{imovelCarMB.tipoRelacaoPosse != 'PROPRIEDADE'}">
+										<p:fileUpload styleClass="auto-upload"
+													  label="Importar #{imovelCarMB.tipoRelacaoPosse == 'POSSE' ? 'Posseiros' : 'Concessionários'}"
+													  fileUploadListener="#{imovelCarMB.uploadDocumentoConcessionarios}" auto="true"
+													  dragDropSupport="false" showButtons="false" allowTypes="/(\.|\/)(csv|xlsx?)$/i"
+													  invalidTypeMessage="O formato do arquivo deve ser xlsx ou csv."
+													  update=":principal:tabView:proprietariosTable :principal:tabView:proprietariosPanel"/>
+									</p:column>
+									<p:column rendered="#{imovelCarMB.tipoRelacaoPosse != 'PROPRIEDADE'}">
+										<h:outputLink target="_blank" value="#{request.contextPath}/public/static/Modelo-Importacao-Pessoa.zip"
+													  style="color: inherit" title="Faça o download aqui dos arquivos de modelo para a importação.">
+											<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+										</h:outputLink>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+
+							<p:outputPanel id="proprietariosTable">
+								<p:dataTable value="#{imovelCarMB.listDocumentoPropriedadePessoa}" var="documentoPropriedadePessoa"
+											 styleClass="scroll left" style="background-color:#E1E1E1;padding:0 4px;" emptyMessage="#{emptyMessageDocumento}">
+									<p:column headerText="CPF/CNPJ">
+										<h:outputText value="#{documentoPropriedadePessoa.pessoa.numeroIdentificacao}" />
+									</p:column>
+
+									<p:column headerText="Nome/Razão Social">
+										<h:outputText value="#{documentoPropriedadePessoa.pessoa.nomePessoa}" />
+									</p:column>
+
+								</p:dataTable>
+
+								<hr class="separator" style="margin:0;"/>
+
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+
+			<p:outputPanel id="panelBotoes" style="font-size:0.9em;float:right;margin:8px 4px 8px;" rendered="#{not empty imovelCarMB.documentoPropriedadeImovel.relacaoPosse}">
+				<p:commandButton value="#{imovelCarMB.documentoPropriedadeImovel.isPersistent() ? 'Cancelar' : 'Limpar Campos'}"
+								 styleClass="button_detail" style="font-size:inherit;"
+								 id="limparDocumentoPropriedadeImovel" title="Limpa o conteúdo dos campos do formulario acima." process="@this" immediate="true"
+								 actionListener="#{imovelCarMB.resetDocumentoPropriedadeImovel}" update=":principal:tabView:panelDocumento :principal:tabView:panelBotoes"/>
+
+				<p:spacer width="8" />
+
+				<p:commandButton
+						value="#{imovelCarMB.documentoPropriedadeImovel.isPersistent() ? 'Atualizar Documento' : 'Adicionar Documento'}"
+						styleClass="button_detail" style="font-size:inherit;" widgetVar="btnDocumentoPropriedadeImovel"
+						actionListener="#{imovelCarMB.addDocumentoPropriedadeImovel}"
+						process="@this, :principal:tabView:panelDocumento" update="@none"
+						oncomplete="if(args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){atualizaDocumentosPropriedade();}" />
+
+				<p:remoteCommand name="atualizaDocumentosPropriedade" process="@this" immediate="true"
+								 update=":principal:tabView:documentosTable, :principal:tabView:panelDocumento, :principal:tabView:panelBotoes"/>
+			</p:outputPanel>
+
+		</p:fieldset>
+
+
+	</p:fieldset>
+
+
+
+</ui:composition>

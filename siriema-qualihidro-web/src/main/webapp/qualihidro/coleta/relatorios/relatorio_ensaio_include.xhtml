@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:dataTable id="datatable" value="#{coletaMB.getRelatoriosEnsaioWrapperByColeta(coleta)}" var="relatorio"
+					 styleClass="scroll left" emptyMessage="Não foram selecionados parâmetros para a impressão do Relatório de Ensaio desta coleta.">
+
+			<p:column headerText="Relatório" style="width:100px;" styleClass="center" >
+				<p:outputLabel value="#{relatorio.numero}" />
+			</p:column>
+
+			<p:column headerText="Data Emissão" style="width:100px;" styleClass="center" >
+				<p:outputLabel value="#{relatorio.dataEmissao}">
+					<f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+				</p:outputLabel>
+			</p:column>
+
+			<p:column headerText="Interessado" >
+				<p:outputLabel value="#{relatorio.interessado.pessoa.nomePessoa eq null ? relatorio.interessado.pessoa.nomeRazao : relatorio.interessado.pessoa.nomePessoa}" />
+			</p:column>
+
+			<p:column headerText="Opção" styleClass="center form_label" style="width:140px;">
+				<p:commandButton value="Baixar Relatório" icon="pos-15-4" ajax="false"
+								 title="Clique aqui para fazer o Download do relatório"
+								 style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+					<p:fileDownload value="#{coletaMB.downloadRelatorioEnsaio(relatorio)}" />
+				</p:commandButton>
+			</p:column>
+		</p:dataTable>
+
+	</p:fieldset>
+
+</ui:composition>

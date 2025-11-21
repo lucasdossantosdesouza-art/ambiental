@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANIMAL',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{animalMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes do Animal</ui:define>
+
+	<ui:define name="corpo" >
+		<p:panel styleClass="box-panel">
+	
+			<p:fieldset>
+				<p:panelGrid>
+				
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="RG" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.id}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Espécie" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.especieAnimal.nome} - #{animalMB.model.especieAnimal.especieAnimal.nomeCientifico}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Sexo" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.sexo.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Idade" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.idadeAdmissao.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Estado de Saúde" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.estadoSaudeAdmissao.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Está no CRAS" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.propriedadesAnimal.presenteCRAS == 'true' ? 'Sim' : 'Não' }" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Óbito" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.propriedadesAnimal.obito == 'true' ? 'Sim' : 'Não'}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Recinto Atual" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.propriedadesAnimal.recintoAtual.nome}" />
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:fieldset legend="Admissão">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Número" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.admissaoAnimal.id}" />
+						</p:column>
+						
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Entrada" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.admissaoAnimal.dataEntrada}" >
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Procedência" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.admissaoAnimal.tipoProcedencia.nome}" />
+						</p:column>
+						
+						<p:column styleClass="detail_label" ><h:outputLabel value="Orgão de Procedência" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.admissaoAnimal.orgaoProcedencia.nome}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Município" /></p:column>
+						<p:column colspan="3">
+							<h:outputText value="#{animalMB.model.admissaoAnimal.municipioApreensao.nome} (#{animalMB.model.admissaoAnimal.municipioApreensao.estado.uf})" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Histórico" /></p:column>
+						<p:column colspan="3">
+							<h:outputText value="#{fn:replace(animalMB.model.admissaoAnimal.historico,'\\n','&lt;br/&gt;')}" escape="false"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Técnico de Recebimento" /></p:column>
+						<p:column colspan="3">
+							<h:outputText value="#{animalMB.model.admissaoAnimal.tecnicoRecebimento.nome}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		
+			<p:fieldset legend="Manejos">
+				<p:panelGrid>
+				
+					<p:row>
+						<p:column>
+							<p:dataTable id="datatableManejoAnimais" widgetVar="datatableWidget" value="#{animalMB.listManejoAnimais}" var="manejoAnimal" 
+								styleClass="scroll left" rowKey="#{manejoAnimal.id}"
+								paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+								paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					 			emptyMessage="Nenhum registro encontrado." >
+					 			
+								<p:column headerText="Número" styleClass="center">
+									<h:outputText value="#{manejoAnimal.id}"/>
+								</p:column>
+							
+								<p:column headerText="Tipo de Manejo" styleClass="center">
+									<h:outputText value="#{manejoAnimal.tipoManejo.valor}"/>
+								</p:column>
+								
+								<p:column headerText="Data" styleClass="center">
+									<h:outputText value="#{manejoAnimal.dataManejo}">
+										<f:convertDateTime pattern="dd/MM/yyyy" />
+									</h:outputText>
+								</p:column>
+								
+								<p:column headerText="Recinto" styleClass="center">
+									<h:outputText value="#{manejoAnimal.recintoOrigem.nome}"/>
+								</p:column>
+								
+								<p:column headerText="Responsável" styleClass="center">
+									<h:outputText value="#{manejoAnimal.tecnicoResponsavel.nome}"/>
+								</p:column>
+								
+								<p:column style="width:5px;">
+									<p:commandButton type="button" icon="pos-11-8" title="Detalhes do Manejo."
+										onclick="doPopup('/cras/#{manejoAnimal.tipoManejo.nomePasta}/simpleDetail.xhtml?id=#{manejoAnimal.id}',800,600,1)"/>
+								</p:column>
+								
+							</p:dataTable>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

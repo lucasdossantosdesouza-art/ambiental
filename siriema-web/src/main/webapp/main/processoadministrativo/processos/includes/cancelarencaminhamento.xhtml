@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Dados do Processo">
+		<p:panelGrid id="panelGridDadosProcesso">
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="Número do Processo" /></p:column>
+				<p:column style="width:100px;">
+					<p:inputText value="#{bean.numeroProcesso}" style="font-weight:bold;color: #616161"/>
+					&nbsp;&nbsp;
+					<p:commandButton 
+						icon="pos-11-8" 
+						type="push"
+						actionListener="#{processoAdministrativoMB.getProcessoByNumero}" 
+						update="panelGridDadosProcesso">
+					</p:commandButton><sgi:requiredField/><br/>
+					<h:outputText value="#{bean.messageCancelamento}" style="font-weight:bold;color:#616161;font-size:0.9em"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="Tipo de Processo:" /></p:column>
+				<p:column>
+					<h:outputText value="#{bean.model.tipoProcesso.nome}" style="font-weight:bold;color:#616161;"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column  styleClass="detail_label"/>
+				<p:column style="text-align:left;">
+					<p:commandButton value="Adicionar"
+						type="push" 
+						actionListener="#{bean.addTramitacaoParaCancelamento}"
+						update="datatableParaEncaminhamento, panelGridDadosProcesso"/>
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:spacer height="5px"/>
+	
+	<p:fieldset legend="Processos Ecaminhados">
+		<p:dataTable
+			id="datatableParaEncaminhamento"
+			rowIndexVar="rowIndex"
+			rowStyleClass="#{(rowIndex mod 2) eq 0 ? 'highlight1' : 'highlight2'}"
+			value="#{bean.listTramitacaoParaCancelarEncaminhamento}" 
+			var="tramitacao"
+			emptyMessage="Nenhum registro encotrado.">
+		
+			<p:column headerText="Processo" style="text-align:center">
+				<h:outputText value="#{tramitacao.processoAdministrativo.numero}"/>
+			</p:column>
+			
+			<p:column headerText="Ecaminhamento" style="text-align:center">
+				<h:outputText value="Cancelado"/>
+			</p:column>
+			
+			<p:column headerText="Excluir" style="text-align:center">
+				<p:commandButton icon="pos-6-9" title="Excluir" 
+					actionListener="#{bean.removerTramitacaoParaCancelamento(tramitacao)}" 
+					update="datatableParaEncaminhamento" process="@this"/>
+		   </p:column>
+		</p:dataTable>
+	</p:fieldset>
+</ui:composition>
+	

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:confirmDialog width="300" id="confirmExclusaoArquivo" widgetVar="widgetExclusaoArquivo" header="Confirmar Exclusão"
+		appendTo="@(body)" severity="alert"  >
+		<f:facet name="message">
+			Deseja realmente excluir o arquivo selecionado?
+			<p>O arquivo será excluído permanentemente.</p>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10" update=":principal:tabView:arquivosDataTable" process="@this"
+			action="#{laudoConstatacaoMB.removeUploadedFile}"
+			oncomplete="widgetExclusaoArquivo.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+			onclick="widgetExclusaoArquivo.hide()" />
+	</p:confirmDialog>
+	
+	<p:dialog id="dialogView" header="Visualizar Documento" widgetVar="widgetView" 
+			dynamic="true" modal="true"	height="600" width="800"  resizable="false">
+			<p:panelGrid id="panelGridDialogView">
+				<p:row>
+					<p:column>
+						<c:choose>
+						<c:when test="#{fn:endsWith(laudoConstatacaoMB.arquivoSelecionado.arquivo,'.pdf')}">
+						<p:media value="#{laudoConstatacaoMB.arquivoSelecionado.arquivo}" height="570" width="760" style="border:0px">  
+							O seu navegador não exibir arquivos em formato PDF, <h:outputLink value="#{laudoConstatacaoMB.arquivoSelecionado.arquivo}">clique</h:outputLink> para fazer o download sem visualiza-lo.  
+						</p:media>
+						</c:when>
+						<c:otherwise>
+							<p:graphicImage value="#{laudoConstatacaoMB.arquivoSelecionado.arquivo}" />
+						</c:otherwise>
+						</c:choose>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+ 	</p:dialog>
+	
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Número de Série do Laudo" /></p:column>
+				<p:column>
+					<p:inputText id="attr_numeroSerie" value="#{laudoConstatacaoMB.numeroSerie}"
+						size="70" maxlength="15" title="Número de série do Laudo de Contatação." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Arquivo" /></p:column>
+				<p:column>
+					<p:fileUpload label="Selecionar Arquivos" multiple="true" auto="true"
+						fileUploadListener="#{laudoConstatacaoMB.uploadArquivos}"
+						update=":principal:tabView:attr_numeroSerie arquivosDataTable" process="@this attr_numeroSerie" />
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:outputPanel id="arquivosDataTable">
+			<p:dataTable value="#{laudoConstatacaoMB.model.laudoDigitalizados}" var="arquivos" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+				<p:column headerText="Arquivo">
+					<h:outputLink target="_blank" value="#{request.contextPath}#{arquivos.arquivo}"><h:outputText value="#{arquivos.arquivo}" /></h:outputLink>
+				</p:column>
+				
+				<p:column headerText="Número de Série do Laudo" styleClass="center">
+					<h:outputText value="#{arquivos.numeroSerie}"/>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center">
+					<p:commandButton icon="pos-11-8" 
+						rendered="#{not empty arquivos.arquivo}"
+						oncomplete="widgetView.show();"
+						update=":principal:tabView:dialogView" immediate="true">
+						<f:setPropertyActionListener value="#{arquivos}" target="#{laudoConstatacaoMB.arquivoSelecionado}"/>
+					</p:commandButton>
+					
+					<p:spacer width="8"/>
+				
+					<p:commandButton update=":principal:tabView:arquivosDataTable" process=":principal:tabView:arquivosDataTable" 
+						icon="ui-icon pos-7-9" oncomplete="widgetExclusaoArquivo.show();"
+					    title="Remover Arquivo">
+						<f:setPropertyActionListener value="#{arquivos}" target="#{laudoConstatacaoMB.arquivoSelecionado}"/> 
+					</p:commandButton>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+</ui:composition>

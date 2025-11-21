@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'CANCELAR_PROCESSO')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton id="btnCancelar" value="Confirmar" type="push" icon="icon-gravar" action="#{analiseCarMB.cancelarProcesso}"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR_PROCESSO')}"/>&nbsp;
+				<p:commandButton value="Cancelar" icon="icon-cancelar" action="#{analiseCarMB.viewDefaultRedirect}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Cancelamento do Processo - #{analiseCarMB.model.numero}</ui:define>
+
+	<ui:define name="corpo">
+		<p:fieldset>
+			<p:panelGrid id="panelGridCancelar">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número do CAR" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.numero}" />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Data da inscrição" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.dataInicio}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Etapa" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.tramitacaoAtual.etapa.nome}" />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Setor Atual" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.tramitacaoAtual.centroInformacao.nome} [#{analiseCarMB.model.tramitacaoAtual.centroInformacao.sigla}]" />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Fator Motivador do Cancelamento" />
+					</p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_condicaoAnalise" value="#{analiseCarMB.model.condicaoAnaliseSicar}" title="Fator Motivador do Cancelamento"
+										 requiredMessage="Fator Motivador Cancelamento - Preenchimento obrigatório." converter="condicaoAnaliseSicarConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue=""/>
+							<f:selectItems value="#{analiseCarMB.grupoCancelados}" var="condicaoAnalise" itemLabel="#{condicaoAnalise.descricao}" itemValue="#{condicaoAnalise}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column>
+						<h:outputLabel value="Justificativa" />
+					</p:column>
+					<p:column>
+						<p:inputTextarea id="attr_justificativa" value="#{analiseCarMB.model.justificativaCancelamento}"
+										 rows="6" cols="100" maxlength="1024"/><sgi:requiredField/>
+					</p:column>
+				</p:row>
+
+			</p:panelGrid>
+		</p:fieldset>
+		<p:fieldset legend="Anexar Documentos" style="margin:0px;">
+			<p:panelGrid>
+				<p:row>
+					<p:column colspan="2" style="padding:0 0 6px;">
+						<h:panelGroup styleClass="infobox" layout="block">
+							Atenção! Para os documentos que exigem assinatura, é necessário reconhecimento em
+							cartório das assinaturas de todos os proprietários do imóvel. Uma procuração devidamente assinada será aceita como alternativa.
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição do Documento" /></p:column>
+					<p:column>
+						<p:inputText id="attr_nome_doc" value="#{analiseCarMB.processoAdministrativoDocumento.descricao}"
+									 size="50" maxlength="100" title="Nome do documento."/><sgi:requiredField/>
+
+					</p:column>
+
+				</p:row>
+
+				<p:row>
+					<p:column />
+					<p:column>
+						<h:panelGroup id="panelUpload" >
+							<sgi:autoFileUpload prependId="uploadArquivoDocumento"
+												listener="#{analiseCarMB.uploadArquivoDocumentoCancelamentoCAR}"
+												value="#{analiseCarMB.processoAdministrativoDocumento.arquivo}"
+												allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+												invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG." />
+						</h:panelGroup>
+					</p:column>
+
+				</p:row>
+
+				<p:row >
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarDocumento" widgetVar="btnAddDocumento"
+										 actionListener="#{analiseCarMB.addDocumento}" styleClass="button_detail"
+										 process="@this :principal:panelUpload :principal:attr_nome_doc"
+										 update="@this :principal:panelTableDocumentos :principal:panelUpload :principal:attr_nome_doc"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<p:outputPanel id="panelTableDocumentos">
+				<p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+							 value="#{analiseCarMB.documentos}" var="documento">
+
+					<p:columnGroup type="header">
+						<p:row>
+							<p:column />
+							<p:column style="text-align:center;width: 111px;">
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column headerText="Descrição" />
+							<p:column headerText="Opções" style="width: 111px;" />
+						</p:row>
+					</p:columnGroup>
+
+					<p:column headerText="Descrição">
+						<h:outputText value="#{documento.descricao}" />
+					</p:column>
+
+					<p:column headerText="Opções" styleClass="center">
+						<p:commandButton icon="pos-11-8" title="visualizar" update=":principal:viewDialogViewdocumento"
+										 oncomplete="widgetViewDocumento.show();" process="@this">
+							<f:setPropertyActionListener target="#{analiseCarMB.caminhoArquivoVisualizador}" value="#{documento.arquivo}" />
+						</p:commandButton>
+
+						<p:spacer width="5" />
+
+						<p:commandButton icon="pos-6-9" title="remover" update=":principal:confirmExclusaoDocumentoCancelamento"
+										 oncomplete="widgetExclusaoDocumentoCancelamento.show();" immediate="true">
+							<f:setPropertyActionListener
+									target="#{analiseCarMB.processoAdministrativoDocumento}"
+									value="#{documento}"/>
+						</p:commandButton>
+					</p:column>
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+		<p:confirmDialog id="confirmExclusaoDocumentoCancelamento" widgetVar="widgetExclusaoDocumentoCancelamento"
+						 header="Confirmar Exclusão"
+						 severity="alert">
+			<f:facet name="message">
+				Deseja realmente excluir o documento selecionado?
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+							 action="#{analiseCarMB.removerDocumento}"
+							 oncomplete="widgetExclusaoDocumentoCancelamento.hide()"
+							 process="@this" update="tableDocumentos"/>
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+							 onclick="widgetExclusaoDocumentoCancelamento.hide()"/>
+		</p:confirmDialog>
+		<h:panelGroup id="viewDialogViewdocumento">
+			<ui:include src="/car/analise/includes_detail/dialogviewdocumento.xhtml" >
+				<ui:param name="bean" value="#{analiseCarMB}" />
+			</ui:include>
+		</h:panelGroup>
+		<h:panelGroup id="viewDialogGaleriaDocumento">
+			<ui:include src="/car/analise/includes_detail/dialoggaleriadocumento.xhtml" >
+				<ui:param name="bean" value="#{analiseCarMB}" />
+			</ui:include>
+		</h:panelGroup>
+	</ui:define>
+
+</ui:composition>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+        <ui:define name="security">
+            <f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP',false,'ANALISAR_OFICIO_MP')}"/>
+        </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbarMenuOficio">
+                <p:toolbarGroup align="left">
+
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Concluir" id="idConcluir" type="push"  immediate="true" action="#{oficioMinisterioPublicoInternoMB.concluirOficio()}"/>
+                </p:toolbarGroup>
+
+                </p:toolbarGroup>
+
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Parecer" icon="ui-icon-clipboard" id="idParecer" type="push"
+                                     immediate="true" action="#{oficioMinisterioPublicoInternoMB.carregarPareceres()}"/>
+                </p:toolbarGroup>
+
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Anexar Documentos" icon="ui-icon-folder-collapsed"
+                                 id="idAnexarDocumento" type="push"  immediate="true"
+                                 action="#{documentosAnexadosMB.viewDocumentosAnexados}"/>
+
+                <p:commandButton value="Diligências" icon="ui-icon-folder-collapsed"
+                                 id="idADiligencias" type="push"  immediate="true"
+                                 action="#{diligenciaOficioMinisterioPublicoInternoMB.carregarDiligencias}"/>
+
+                <p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar"
+                                 immediate="true" action="#{oficioMinisterioPublicoInternoMB.cancelarAnaliseOficio}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        </ui:define>
+        <ui:define name="titulo">Análise de Ofício - #{oficioMinisterioPublicoInternoMB.model.numero}</ui:define>
+
+        <ui:define name="corpo">
+            <p:fieldset>
+                <p:panelGrid id="painelDadosOficio">
+                    <p:row>
+                        <p:column>
+                            <p:panelGrid>
+                                <p:row>
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Númeração" /></p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numero}" styleClass="form_output"/>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Número do Ofício do MP" /></p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numeroOficio}"/>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Requerente" /></p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.requerente.nomePessoa}"/>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Resumo" /></p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.descricao}"/>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row rendered="#{oficioMinisterioPublicoInternoMB.model.dataEdicao != null}">
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Data da Última Edição" /></p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.dataEdicao}">
+                                            <f:convertDateTime pattern="dd'/'MM'/'yyyy" locale="pt_BR"/>
+                                        </h:outputText>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Etapa" /></p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.etapa.nome}"/>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Setor Atual" /></p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.centroInformacao.nome}"/>
+                                    </p:column>
+                                </p:row>
+                                </p:panelGrid>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset legend="Documentos Anexados">
+                <p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+                             value="#{oficioMinisterioPublicoInternoMB.model.documentos}" var="documento">
+                <p:columnGroup type="header">
+
+                    <p:row>
+                        <p:column headerText="Descrição do Documento"  />
+                        <p:column headerText="Visualizar" style="width: 111px;" />
+                        <p:column headerText="Baixar" style="width: 100px;" />
+                    </p:row>
+
+                </p:columnGroup>
+
+                    <p:column headerText="Documento">
+                        <h:outputText value="#{documento.descricao}" />
+                    </p:column>
+
+                    <p:column headerText="Visualizar" styleClass="remover">
+                        <p:commandLink styleClass="ui-icon icon-visualizar2" update=":principal:dialogViewDocumento"
+                          oncomplete="widgetViewDocumento.show();">
+                        <f:setPropertyActionListener target="#{oficioMinisterioPublicoInternoMB.caminhoArquivoVisualizador}" value="#{documento.arquivo}"/>
+                        </p:commandLink>
+                    </p:column >
+
+
+                    <p:column headerText="Baixar" styleClass="remover">
+
+                        <p:commandLink styleClass="ui-icon icon_download" ajax="false" process="@this">
+                            <p:fileDownload  value="#{fileDownloadUtil.downloadFile(documento.arquivo)}" />
+                        </p:commandLink>
+                    </p:column >
+                </p:dataTable>
+            </p:fieldset>
+
+            <ui:include src="/oficio/analise/includes/dialogviewdocumento.xhtml" >
+                <ui:param name="bean" value="#{oficioMinisterioPublicoInternoMB}" />
+            </ui:include>
+
+        </ui:define>
+
+    </ui:composition>

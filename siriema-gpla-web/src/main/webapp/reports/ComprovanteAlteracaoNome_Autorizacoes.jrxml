@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ComprovanteAlteracaoNome_Comunicados" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isSummaryWithPageHeaderAndFooter="true" uuid="d56111bd-20a8-4ed4-a25d-e1416cf72e64">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT licenca.numeracaoAnual as numeroLicenca,
+       tipoempreendimento.nome as nomeTipoEmpreendimento,
+       processo.numero as numeroProcesso,
+       tipoProcesso.sigla
+FROM f_licenca licenca
+     INNER JOIN f_processo processo ON processo.pkProcesso = licenca.fkprocesso
+     INNER JOIN f_pessoaprocesso ON f_pessoaprocesso.fkProcesso = licenca.fkprocesso
+     INNER JOIN f_pessoa pessoa ON pessoa.pkpessoa = f_pessoaprocesso.fkPessoa
+     INNER JOIN f_tipoprocesso tipoProcesso ON tipoProcesso.pkTipoProcesso = processo.fkTipoProcesso
+     INNER JOIN f_empreendimento empreendimento ON empreendimento.pkEmpreendimento = processo.fkEmpreendimento
+     INNER JOIN f_tipoempreendimento tipoempreendimento ON tipoempreendimento.pkTipoEmpreendimento = empreendimento.fkTipoEmpreendimento
+WHERE tipoProcesso.emissaolicenca = 0
+      AND licenca.dataValidade >= CURRENT_TIMESTAMP
+      AND licenca.situacao = 0
+      AND f_pessoaprocesso.fkPapel = 1
+      AND f_pessoaprocesso.fkpessoa = $P{id};]]>
+	</queryString>
+	<field name="numeroLicenca" class="java.lang.String"/>
+	<field name="nomeTipoEmpreendimento" class="java.lang.String"/>
+	<field name="numeroProcesso" class="java.lang.String"/>
+	<field name="sigla" class="java.lang.String"/>
+	<group name="Autorizacoes">
+		<groupHeader>
+			<band height="45">
+				<staticText>
+					<reportElement uuid="8373b499-a2d2-419d-beb8-0fdcbb5185e4" positionType="Float" isPrintRepeatedValues="false" x="0" y="0" width="555" height="45" isPrintInFirstWholeBand="true"/>
+					<box>
+						<pen lineWidth="0.5" lineColor="#CBDABA"/>
+						<topPen lineWidth="0.5" lineColor="#CBDABA"/>
+						<leftPen lineWidth="0.5" lineColor="#CBDABA"/>
+						<bottomPen lineWidth="0.5" lineColor="#CBDABA"/>
+						<rightPen lineWidth="0.5" lineColor="#CBDABA"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="false" isPdfEmbedded="false"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[As Autorizações/Licenças abaixo relacionadas deverão ser expedidas, mediante o agendamento, junto a Central de Atendimento do ÓRGÃO AMBIENTAL. Favor entrar em contato através do email atendimento@imasul.ms.gov.br solicitando agendamento para retirada das mesmas.]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<detail>
+		<band height="18" splitType="Stretch">
+			<ellipse>
+				<reportElement uuid="8ae8deaa-be10-42a2-b5b5-f6c56412bb6c" x="24" y="8" width="3" height="3" backcolor="#000000"/>
+			</ellipse>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="3f88266e-a779-4684-ae65-fbf8bba33475" x="0" y="0" width="555" height="18" isRemoveLineWhenBlank="true"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#CBDABA"/>
+					<topPen lineWidth="0.5" lineColor="#CBDABA"/>
+					<leftPen lineWidth="0.5" lineColor="#CBDABA"/>
+					<bottomPen lineWidth="0.5" lineColor="#CBDABA"/>
+					<rightPen lineWidth="0.5" lineColor="#CBDABA"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font pdfFontName="Helvetica" isPdfEmbedded="true"/>
+					<paragraph leftIndent="35"/>
+				</textElement>
+				<textFieldExpression><![CDATA["<style isBold='true' pdfFontName='Helvetica-Bold'>Processo "+$F{numeroProcesso}+" - "+$F{sigla}+" N° "+$F{numeroLicenca}+"</style> - "+$F{nomeTipoEmpreendimento}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ListagemArrecadacaoDiaria" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="45055224-0c85-429e-889f-dc9a0a69774e">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="dataInicioCredito" class="java.lang.String"/>
+	<parameter name="dataFimCredito" class="java.lang.String"/>
+	<parameter name="dataInicioMovimento" class="java.lang.String"/>
+	<parameter name="dataFimMovimento" class="java.lang.String"/>
+	<parameter name="numeroGuia" class="java.lang.String"/>
+	<parameter name="formaPagamento" class="java.lang.String"/>
+	<parameter name="REPORT_PATH" class="java.lang.String">
+		<defaultValueExpression><![CDATA["C:\\Sistemas\\siriema\\trunk\\www\\florestal\\Reports"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[Declare @dataInicioCredito varchar(10)
+Declare @dataFimCredito varchar(10)
+Declare @dataInicioMovimento varchar(10)
+Declare @dataFimMovimento varchar(10)
+Declare @numeroGuia int
+Declare @formaPagamento int
+
+Set @dataInicioCredito = $P{dataInicioCredito}
+Set @dataFimCredito = $P{dataFimCredito}
+Set @dataInicioMovimento = $P{dataInicioMovimento}
+Set @dataFimMovimento = $P{dataFimMovimento}
+Set @numeroGuia = convert(int, $P{numeroGuia})
+Set @formaPagamento = convert(int, $P{formaPagamento})
+
+
+exec sp_relatorioListagemArrecadacaoDiaria
+@dataInicioCredito, @dataFimCredito, @dataInicioMovimento, @dataFimMovimento, @numeroGuia, @formaPagamento]]>
+	</queryString>
+	<field name="pkMovimentoArquivoRetorno" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="valorMovimento" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="dataCadastro" class="java.sql.Timestamp">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="dataMovimento" class="java.sql.Timestamp">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="dataCredito" class="java.sql.Timestamp">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="dataVencimento" class="java.sql.Timestamp">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="numeroSequencialMovimento" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="codigoBoleto" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="descFormaPagamento" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="fkarquivoRetorno" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="numerosequencialarquivo" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<variable name="valorTotalRecebido" class="java.lang.Float" calculation="Sum">
+		<variableExpression><![CDATA[$F{valorMovimento}.floatValue()]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="88" splitType="Stretch">
+			<staticText>
+				<reportElement x="132" y="27" width="295" height="35" uuid="4920b2a3-ed04-4303-a07b-7af75aa6156b"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Relatório Retorno - Arrecadação Diária]]></text>
+			</staticText>
+			<image>
+				<reportElement x="0" y="0" width="132" height="86" uuid="dd3c68b4-5655-4275-9b69-9efa4c19ddca"/>
+				<imageExpression><![CDATA[$P{REPORT_PATH} + File.separator + "imgs"+File.separator +"logo.png"]]></imageExpression>
+			</image>
+			<line>
+				<reportElement key="line-3" mode="Opaque" x="0" y="86" width="555" height="1" forecolor="#000000" backcolor="#FFFFFF" uuid="bc334b40-c812-4366-a73e-1f3e0331e1cd"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="21">
+			<rectangle>
+				<reportElement x="-1" y="1" width="555" height="19" backcolor="#CBDABA" uuid="37852071-79fb-49d8-b4af-cf48f231f653"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="83" y="0" width="103" height="20" uuid="fc2aa11a-1d3d-416d-a241-e2b7ad259ea7"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Data Movimento]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="186" y="0" width="105" height="20" uuid="7a0f4c64-09a7-4304-aebf-d577cc928b07"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Data Vencimento]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="0" width="83" height="20" uuid="13763326-37dd-43ea-9c8c-01686eea0e4e"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font fontName="Verdana" size="9" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Nr. Guia]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="468" y="1" width="86" height="20" uuid="72dbc95d-8e59-4acb-84a9-d56d924aee75"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Verdana" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Vlr. Rec]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="291" y="0" width="82" height="20" uuid="7856ce3f-5021-4963-ade1-e1c0a8b2cab4"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Dada Crédito]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="373" y="1" width="85" height="20" uuid="fcbbef62-7b94-40c0-9eab-7629de9061c0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Verdana" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Forma Pgto.]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy">
+				<reportElement x="291" y="0" width="82" height="15" uuid="47bb3477-93e6-4be7-bb5a-b26fedbf5f37"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{dataCredito}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="-1" y="0" width="84" height="15" uuid="21fb01ab-6d5d-4c46-ac9c-b44615903f7e"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigoBoleto}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="83" y="0" width="103" height="15" uuid="dfbab7d5-2288-4331-a863-b4e9898ad080"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{dataMovimento}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="186" y="0" width="105" height="15" uuid="fd50bd71-1590-44e7-8539-3d39232faf09"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{dataVencimento}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="373" y="0" width="85" height="14" uuid="53d5c629-8898-4e14-a61f-d0163494c661"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{descFormaPagamento}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="false">
+				<reportElement x="468" y="0" width="86" height="15" uuid="8356ba66-9d62-4f80-89da-bde1d23b898e"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{valorMovimento}.floatValue()]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="21" splitType="Stretch">
+			<rectangle>
+				<reportElement x="-1" y="1" width="555" height="19" backcolor="#F1FBF1" uuid="e8d86057-6199-4d9a-9d62-943334d4528b"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="-1" y="0" width="39" height="20" uuid="6e0e9652-8cfd-4115-b297-de63fffd63aa"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Guias:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="38" y="0" width="81" height="20" uuid="82efcea0-1bef-45f1-9b27-f0bc269133a4"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}.toString()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="278" y="0" width="116" height="20" uuid="70e0e175-179e-4302-a572-b3ee81f664bb"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Verdana" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Vlr. Total Recebido:]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="394" y="0" width="160" height="20" uuid="4b3638d2-0254-4aed-89ff-5679e45d2fb2"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Verdana" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{valorTotalRecebido}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	
+	<ui:remove>
+	<p:row>
+		<p:column><h:outputLabel value="Arquivo Shape .shp" /></p:column>
+		<p:column>
+			<sgi:fileUpload id="attr_shapeFileSHP" value="#{barramentoMB.model.shapeFileSHP}"
+				bean="#{barramentoMB}" uploadTo="#{barramentoMB.shapeFileSHP}" attrName="shapeFileSHP" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column><h:outputLabel value="Arquivo Shape .dbf" /></p:column>
+		<p:column>
+			<sgi:fileUpload id="attr_shapeFileDBF" value="#{barramentoMB.model.shapeFileDBF}"
+				bean="#{barramentoMB}" uploadTo="#{barramentoMB.shapeFileDBF}" attrName="shapeFileDBF" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column><h:outputLabel value="Arquivo Shape .shx" /></p:column>
+		<p:column>
+			<sgi:fileUpload id="attr_shapeFileSHX" value="#{barramentoMB.model.shapeFileSHX}"
+				bean="#{barramentoMB}" uploadTo="#{barramentoMB.shapeFileSHX}" attrName="shapeFileSHX" />
+		</p:column>
+	</p:row>
+	</ui:remove>
+	
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Latitude da Coordenada de Entrada" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.latitude}" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Longitude da Coordenada de Entrada" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.longitude}" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Altimetria da Coordenada de Entrada (m)" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.altimetria}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Latitude da Coordenada do Eixo" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.latitudeEixo}" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Longitude da Coordenada do Eixo" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.longitudeEixo}" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Altimetria da Coordenada do Eixo (m)" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.altimetriaEixo}" >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Projeção" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.projecaoLocalizacaoPonto.nome}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Usuário já faz uso da água? " /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.usaAgua ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.possuiLicensaAutorizacao.valor}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label"><h:outputLabel value="Obtido Por"/></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.referencia}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Corpo D'água" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.corpoDagua.nome}" rendered="#{not barramentoMB.showDescricaoCorpoDagua}" />
+			<h:outputText value="#{barramentoMB.model.descricaoCorpoDagua}" rendered="#{barramentoMB.showDescricaoCorpoDagua}" />
+		</p:column>
+	</p:row>
+
+	<p:row rendered="#{not empty barramentoMB.model.corpoDagua.codigoOtto}">
+		<p:column styleClass="detail_label"><h:outputLabel value="Código Otto"/></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.corpoDagua.codigoOtto}" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Bacia" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.bacia.nome}" />
+		</p:column>
+	</p:row>
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.subBacia.nome}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Município" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.municipioPonto.nome}" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Área do Reservatório (m²)" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.areaReservatorio}" >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Capacidade Máxima de Acumulação (m³)" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.capacidadeAcumulacao}" >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Altura da lâmina d'água a montante (m)" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.profundidadeEixo}" >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Borda livre (m)" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.bordaLivre}" >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Vazão Defluente" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.vazaoCaptacao}" >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Este barramento é utilizado somente como armazenamento de água?" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.armazenamentoAgua ? 'Sim' : 'Não'}" >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Este Barramento já está construido?" /></p:column>
+		<p:column>
+			<h:outputText value="#{barramentoMB.model.barramentoConstruido ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+
+</ui:composition>

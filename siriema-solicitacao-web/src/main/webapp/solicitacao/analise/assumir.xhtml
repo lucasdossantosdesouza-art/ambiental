@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:panel id="assumirSolicitacaoServicoPanel" styleClass="localizar_panel" widgetVar="widgetAssumir" toggleable="true" collapsed="true">
+        <p:fieldset legend="Deseja assumir a solicitação de serviço abaixo em sua pauta ?">
+        <p:panelGrid>
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Protocolo" /></p:column>
+                <p:column>
+                    <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.numero}" />
+                </p:column>
+
+            </p:row>
+            <p:row rendered="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.carOrigem != null}">
+                <p:column styleClass="form_label"><h:outputLabel value="Número do CAR" /></p:column>
+                <p:column>
+                    <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.carOrigem}" />
+                </p:column>
+
+            </p:row>
+
+            <p:row rendered="#{solicitacaoServicoInternoMB.solicitacaoWrapper.tipoSolicitacao != null}">
+                <p:column styleClass="form_label"><h:outputLabel value="Tipo da solicitação" /></p:column>
+                <p:column>
+                    <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.tipoSolicitacao.valor}" />
+                </p:column>
+
+            </p:row>
+
+            <p:row rendered="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.enquadramentoPrioridade != null}">
+                <p:column styleClass="form_label"><h:outputLabel value="Enquadramento da prioridade" /></p:column>
+                <p:column>
+                    <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.enquadramentoPrioridade.valor}" />
+                </p:column>
+
+            </p:row>
+
+            <p:row rendered="#{solicitacaoServicoInternoMB.solicitacaoWrapper.dataEdicao != null}">
+                <p:column styleClass="form_label">
+                    <h:outputLabel value="Data da última edição" />
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.dataEdicao}" >
+                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                </p:column>
+
+            </p:row>
+
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Etapa" /></p:column>
+                <p:column>
+                    <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.nomeEtapa}" />
+                </p:column>
+
+            </p:row>
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Setor Atual" /></p:column>
+                <p:column>
+                    <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.siglaSetor}"/>
+                </p:column>
+
+            </p:row>
+
+            <p:row>
+                <p:column></p:column>
+                <p:column colspan="2">
+                    <p:commandButton id="btnAssumir" value="Assumir" action="#{solicitacaoServicoInternoMB.assumirSolicitacaoServico}"
+                                     oncomplete="widgetAssumir.toggle();" update="datapanelPanel"/>
+
+                    <p:commandButton value="Cancelar" oncomplete="widgetAssumir.toggle();"/>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+
+</ui:composition>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoTransferenciaCotas_subDadosImovelDetentorCotas" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="9836f2c7-b013-4bec-8544-90ebd267d57a">
+	<property name="ireport.zoom" value="1.6105100000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="IdCar" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT top 1
+  i.nome AS nome_imovel,
+  i.areatotal AS area_total,
+  m.nome AS municipio,
+  c.centroide AS centroide,
+  dit.livroFolha AS livroFolha,
+  dit.nomeCartorio AS nomeCartorio,
+  mu.nome AS municipioCartorio,
+  dit.matricula AS matricula
+
+FROM
+dbo.getDadosImovelTCRAEByCarId($P{IdCar}) dit,
+dbo.f_CAR AS c
+LEFT JOIN dbo.f_imovel AS i ON i.pkimovel = c.imovel_id
+LEFT JOIN dbo.f_municipio AS m ON m.pkmunicipio = i.fkmunicipio
+LEFT JOIN dbo.f_DocumentoPropriedadeImovel AS dp ON dp.cAR_id = c.id
+LEFT JOIN dbo.f_municipio AS mu ON mu.pkmunicipio = dp.municipioCartorio_id
+WHERE
+c.id = $P{IdCar};]]>
+	</queryString>
+	<field name="nome_imovel" class="java.lang.String"/>
+	<field name="area_total" class="java.lang.Double"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="centroide" class="java.lang.String"/>
+	<field name="livroFolha" class="java.lang.String"/>
+	<field name="nomeCartorio" class="java.lang.String"/>
+	<field name="municipioCartorio" class="java.lang.String"/>
+	<field name="matricula" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="24">
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" mode="Opaque" x="0" y="0" width="555" height="24" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DO IMÓVEL DETENTOR DAS COTAS DO TÍTULO DE COTAS DE RESERVA AMBIENTAL ESTADUAL]]></text>
+			</staticText>
+		</band>
+	</title>
+	<detail>
+		<band height="120">
+			<rectangle>
+				<reportElement uuid="da64e003-798e-4b9a-985d-0584539f89d6" mode="Transparent" x="0" y="20" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="da64e003-798e-4b9a-985d-0584539f89d6" mode="Transparent" x="0" y="60" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="da64e003-798e-4b9a-985d-0584539f89d6" mode="Transparent" x="0" y="80" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="da64e003-798e-4b9a-985d-0584539f89d6" mode="Transparent" x="0" y="100" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="da64e003-798e-4b9a-985d-0584539f89d6" mode="Transparent" x="0" y="40" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="3d9c8199-51bb-425b-a398-6f4e55e2db2a" x="0" y="0" width="211" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 2.1 Nome da Propriedade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3d9c8199-51bb-425b-a398-6f4e55e2db2a" x="0" y="20" width="211" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 2.2 Área Total da Propriedade(ha):]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3d9c8199-51bb-425b-a398-6f4e55e2db2a" x="0" y="40" width="211" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 2.4 Coordenadas do Centro da propriedade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3d9c8199-51bb-425b-a398-6f4e55e2db2a" x="0" y="60" width="211" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 2.5 Nº(s) da(s) Matrícula(s) do Imóvel:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3d9c8199-51bb-425b-a398-6f4e55e2db2a" x="0" y="80" width="211" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 2.6 Nº(s) do(s) Livro(s) / Nº(s)folha(s):	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3d9c8199-51bb-425b-a398-6f4e55e2db2a" x="0" y="100" width="211" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 2.7 Cartório(s)/Comarca:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3d9c8199-51bb-425b-a398-6f4e55e2db2a" x="281" y="20" width="61" height="20"/>
+				<box>
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 2.3 Município:	]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ae585ed3-1081-459f-9691-434a4c3b1296" x="211" y="0" width="344" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome_imovel}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="ae585ed3-1081-459f-9691-434a4c3b1296" x="211" y="20" width="70" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{area_total}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ae585ed3-1081-459f-9691-434a4c3b1296" x="342" y="20" width="213" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{municipio}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ae585ed3-1081-459f-9691-434a4c3b1296" x="211" y="40" width="344" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{centroide}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ae585ed3-1081-459f-9691-434a4c3b1296" x="211" y="60" width="344" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{matricula}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ae585ed3-1081-459f-9691-434a4c3b1296" x="211" y="80" width="344" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{livroFolha}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ae585ed3-1081-459f-9691-434a4c3b1296" x="211" y="100" width="344" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeCartorio}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="da64e003-798e-4b9a-985d-0584539f89d6" mode="Transparent" x="0" y="0" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+<composite:interface>
+	<composite:attribute name="valueSelectPais" required="true" type="br.gov.ms.imasul.siriema.entity.Pais" />
+	<composite:attribute name="valueSelectEstado" required="true" type="br.gov.ms.imasul.siriema.entity.Estado" />
+	<composite:attribute name="valueSelectMunicipio" required="true" type="br.gov.ms.imasul.siriema.entity.Municipio" />
+	<composite:attribute name="valueInputEstado" />
+	<composite:attribute name="valueInputMunicipio" />
+</composite:interface>
+<composite:implementation>
+	<c:set var="paisHasEstados" value="#{empty cc.attrs.valueSelectPais or paisMB.hasEstados(cc.attrs.valueSelectPais)}" />
+	<c:set var="estadoHasMunicipios" value="#{paisHasEstados or estadoMB.hasMunicipios(cc.attrs.valueSelectEstado)}" />
+
+	<h:panelGroup layout="block" styleClass="form_column">
+		<h:outputText value="País" styleClass="small" /><br/>
+		<h:selectOneMenu id="componentPais" value="#{cc.attrs.valueSelectPais}" converter="paisConverter" hideNoSelectionOption="true"
+			required="#{cc.attrs.required}" requiredMessage="País - Preenchimento Obrigatório" style="width:150px;">
+			<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+			<f:selectItems value="#{paisMB.list}" var="pais" itemLabel="#{pais.nome}" itemValue="#{pais}" />
+			<p:ajax event="change" process="@this" update="panelEstado" oncomplete="resetEstado()" />
+		</h:selectOneMenu>
+	</h:panelGroup>
+
+	<h:panelGroup id="panelEstado" layout="block" styleClass="form_column">
+		<c:choose>
+		<c:when test="#{paisHasEstados}">
+		<h:outputText value="Estado" styleClass="small" /><br/>
+		<h:selectOneMenu id="componentEstado" value="#{cc.attrs.valueSelectEstado}" converter="estadoConverter" hideNoSelectionOption="true"
+			required="#{cc.attrs.required}" requiredMessage="Estado - Preenchimento Obrigatório" style="width:150px;">
+			<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+			<f:selectItems value="#{estadoMB.listByPais(cc.attrs.valueSelectPais)}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}" />
+			<p:ajax event="change" process="@this" update="panelMunicipio" oncomplete="resetMunicipio()" />
+		</h:selectOneMenu>
+		</c:when>
+		<c:otherwise>
+			<h:outputText value="Estado/Província" styleClass="small" /><br/>
+			<p:inputText id="componentEstado" value="#{cc.attrs.valueInputEstado}" style="width:150px;" maxlength="50"
+				required="#{cc.attrs.required}" requiredMessage="Estado/Província - Preenchimento Obrigatório" />
+		</c:otherwise>
+		</c:choose>
+	</h:panelGroup>
+
+	<h:panelGroup id="panelMunicipio" layout="block" styleClass="form_column">
+		<c:choose>
+		<c:when test="#{estadoHasMunicipios}">
+		<h:outputText value="Município" styleClass="small" /><br/>
+		<h:selectOneMenu id="componentMunicipio" value="#{cc.attrs.valueSelectMunicipio}" converter="municipioConverter" hideNoSelectionOption="true" 
+			required="#{cc.attrs.required}" requiredMessage="Município - Preenchimento Obrigatório" style="width:150px;">
+			<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+			<f:selectItems value="#{municipioMB.listByEstado(cc.attrs.valueSelectEstado)}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+		</h:selectOneMenu>
+		</c:when>
+		<c:otherwise>
+			<h:outputText value="Cidade/Município" styleClass="small" /><br/>
+			<p:inputText id="componentMunicipio" value="#{cc.attrs.valueInputMunicipio}" style="width:150px;" maxlength="50"
+				required="#{cc.attrs.required}" requiredMessage="Cidade/Município - Preenchimento Obrigatório" />
+		</c:otherwise>
+		</c:choose>
+	</h:panelGroup>
+
+
+	<ui:fragment rendered="#{cc.attrs.required}">
+	<h:panelGroup layout="block" style="float:left;">
+		<h:outputText value="" styleClass="small" /><br/>
+		<sgi:requiredField/>
+	</h:panelGroup>
+	</ui:fragment>
+
+	<p:remoteCommand name="resetEstado" immediate="true" update="panelMunicipio">
+		<c:if test="#{not empty cc.attrs.valueSelectEstado}"><f:setPropertyActionListener target="#{cc.attrs.valueSelectEstado}" value="#{null}" /></c:if>
+		<c:if test="#{not empty cc.attrs.valueInputEstado}"><f:setPropertyActionListener target="#{cc.attrs.valueInputEstado}" value="#{null}" /></c:if>
+		<c:if test="#{not empty cc.attrs.valueSelectMunicipio}"><f:setPropertyActionListener target="#{cc.attrs.valueSelectMunicipio}" value="#{null}" /></c:if>
+		<c:if test="#{not empty cc.attrs.valueInputMunicipio}"><f:setPropertyActionListener target="#{cc.attrs.valueInputMunicipio}" value="#{null}" /></c:if>
+	</p:remoteCommand>
+
+	<p:remoteCommand name="resetMunicipio" immediate="true">
+		<c:if test="#{not empty cc.attrs.valueSelectMunicipio}"><f:setPropertyActionListener target="#{cc.attrs.valueSelectMunicipio}" value="#{null}" /></c:if>
+		<c:if test="#{not empty cc.attrs.valueInputMunicipio}"><f:setPropertyActionListener target="#{cc.attrs.valueInputMunicipio}" value="#{null}" /></c:if>
+	</p:remoteCommand>
+
+</composite:implementation>
+</html>

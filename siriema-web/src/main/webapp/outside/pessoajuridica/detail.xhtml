@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{pessoaJuridicaMB.preRenderDetailExterno}" />
+	</ui:define>
+
+	<ui:define name="pageHead">
+	<style type="text/css">
+		.ui-datatable ul.ui-datalist-data {
+			margin-bottom:0;
+		}
+	</style>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Editar" icon="icon-alterar" type="push"
+					action="#{pessoaJuridicaMB.viewEditExterno}"
+					rendered="#{pessoaJuridicaMB.abaAtual ne 'tabDocumentacao'}"/>
+					<p:commandButton value="Alterar Razão Social" icon="icon-alterar" type="push"
+									action="#{pessoaJuridicaMB.viewEditNome}"
+									rendered="#{securityMB.hasUserPermissionInModule('EXT_ITEM_CAD_PJ',false,'UPDATE')}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes Pessoa Jurídica</ui:define>
+
+	<ui:define name="corpo" >
+		<p:tabView id="tabViewPessoaJuridica" styleClass="box-panel">
+			<p:ajax event="tabChange" listener="#{pessoaJuridicaMB.onTabChange}" update="@form" />
+
+			<p:tab tid="tabDados" title="Dados Pessoais">
+				<ui:include src="/main/pessoajuridica/includes_detail/dadospessoais.xhtml" />
+			</p:tab>
+
+			<p:tab id="tabRepresentantesLegais" title="Representantes Legais">
+				<ui:include src="/main/pessoajuridica/includes_detail/representanteslegais.xhtml" />
+			</p:tab>
+
+			<p:tab id="tabContatos" title="Contatos">
+				<ui:include src="/main/pessoajuridica/includes_detail/contatos.xhtml" />
+			</p:tab>
+
+			<p:tab id="tabEndereco" title="Endereço">
+				<ui:include src="/main/pessoajuridica/includes_detail/endereco.xhtml" />
+			</p:tab>
+
+			<p:tab id="tabRamoDeAtividade" title="Ramo de Atividade">
+				<ui:include src="/main/pessoajuridica/includes_detail/ramoatividade.xhtml" />
+			</p:tab>
+
+			<p:tab id="tabDocumentacao" title="Documentação ">
+				<ui:include src="/outside/pessoajuridica/includes/documentacaoDetail.xhtml"/>
+			</p:tab>
+
+			<p:tab id="tabAlteracaoCadastral" title="Histórico de R. Social" rendered="#{not empty pessoaJuridicaMB.listPessoaAlteracaoCadastrais()}" >
+				<ui:include src="/outside/pessoajuridica/includes/alteracaocadastral.xhtml" />
+			</p:tab>
+
+		</p:tabView>
+	</ui:define>
+
+</ui:composition>

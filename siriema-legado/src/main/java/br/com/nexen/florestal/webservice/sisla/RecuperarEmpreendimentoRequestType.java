@@ -1,0 +1,98 @@
+
+package br.com.nexen.florestal.webservice.sisla;
+
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlType;
+
+
+/**
+ * <p>Java class for recuperarEmpreendimentoRequestType complex type.
+ * 
+ * <p>The following schema fragment specifies the expected content contained within this class.
+ * 
+ * <pre>
+ * &lt;complexType name="recuperarEmpreendimentoRequestType">
+ *   &lt;complexContent>
+ *     &lt;restriction base="{http://www.w3.org/2001/XMLSchema}anyType">
+ *       &lt;all>
+ *         &lt;element name="gid" type="{http://www.w3.org/2001/XMLSchema}int"/>
+ *         &lt;element name="idEmpreendimento" type="{http://www.w3.org/2001/XMLSchema}int"/>
+ *         &lt;element name="tipoEmpreendimento" type="{http://www.w3.org/2001/XMLSchema}string"/>
+ *       &lt;/all>
+ *     &lt;/restriction>
+ *   &lt;/complexContent>
+ * &lt;/complexType>
+ * </pre>
+ * 
+ * 
+ */
+@XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(name = "recuperarEmpreendimentoRequestType", propOrder = {
+
+})
+public class RecuperarEmpreendimentoRequestType {
+
+    protected int gid;
+    protected int idEmpreendimento;
+    @XmlElement(required = true)
+    protected String tipoEmpreendimento;
+
+    /**
+     * Gets the value of the gid property.
+     * 
+     */
+    public int getGid() {
+        return gid;
+    }
+
+    /**
+     * Sets the value of the gid property.
+     * 
+     */
+    public void setGid(int value) {
+        this.gid = value;
+    }
+
+    /**
+     * Gets the value of the idEmpreendimento property.
+     * 
+     */
+    public int getIdEmpreendimento() {
+        return idEmpreendimento;
+    }
+
+    /**
+     * Sets the value of the idEmpreendimento property.
+     * 
+     */
+    public void setIdEmpreendimento(int value) {
+        this.idEmpreendimento = value;
+    }
+
+    /**
+     * Gets the value of the tipoEmpreendimento property.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getTipoEmpreendimento() {
+        return tipoEmpreendimento;
+    }
+
+    /**
+     * Sets the value of the tipoEmpreendimento property.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setTipoEmpreendimento(String value) {
+        this.tipoEmpreendimento = value;
+    }
+
+}

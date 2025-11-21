@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{analiseMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes da Análise</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+	
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Nº da Amostra" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.coletaParametroMonitoramento.amostra.numero}" styleClass="form_output"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Parâmetro de Monitoramento" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.coletaParametroMonitoramento.parametroMonitoramento.nome}" />
+							<h:outputText escape="false" rendered="#{analiseMB.model.coletaParametroMonitoramento.parametroMonitoramento.expressoComo != null}" 
+								value=" (#{analiseMB.model.coletaParametroMonitoramento.parametroMonitoramento.expressoComo})" />
+						</p:column>
+						
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Situação" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.situacao.valor}"/>
+						</p:column>
+						
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Data e Hora de Término" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.dataHoraTermino}">
+								<f:convertDateTime type="date" pattern="dd/MM/yyyy HH:mm"/>
+							</h:outputText>
+						</p:column>
+						
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Técnico responsável" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.tecnicoResponsavel.nomeCompleto}"/>
+						</p:column>
+						
+					</p:row>
+					
+	
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Justificativa" /></p:column>
+						<p:column>
+							<h:outputText escape="false" value="#{fn:replace(analiseMB.model.justificativa,'\\n','&lt;br/&gt;')}" />
+						</p:column>
+					</p:row>
+	
+				</p:panelGrid>
+			</p:fieldset>
+
+		</p:panel>		
+	</ui:define>
+
+</ui:composition>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:o="http://omnifaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+>
+
+    <o:importConstants type="br.gov.ms.imasul.siriema.domain.GrupoAreaImovel"
+                       var="GrupoAreaImovel"/>
+
+
+    <p:growl id="msgs" showDetail="true"/>
+
+
+    <p:fieldset id="grupoAreasImovel">
+
+        <!-- 1) Área do Imóvel -->
+        <ui:include src="/WEB-INF/includes/shape-section.xhtml">
+            <ui:param name="secId" value="areaImovel"/>
+            <ui:param name="legend" value="Área do Imóvel"/>
+            <ui:param name="grupo" value="#{GrupoAreaImovel.AREAS_DO_IMOVEL}"/>
+            <ui:param name="bean" value="#{imovelCarMB}"/>
+
+            <ui:param name="atualiza" value=":principal:tabView:areasDoImovel:grupoAreasImovel"/>
+        </ui:include>
+    </p:fieldset>
+
+
+    <p:fieldset id="grupoAreasCoberturaSolo">
+        <!-- 2) Cobertura do Solo -->
+        <ui:include src="/WEB-INF/includes/shape-section.xhtml">
+            <ui:param name="secId" value="coberturaSolo"/>
+            <ui:param name="legend" value="Cobertura do Solo"/>
+            <ui:param name="grupo" value="#{GrupoAreaImovel.COBERTURA_DO_SOLO}"/>
+            <ui:param name="bean" value="#{imovelCarMB}"/>
+        </ui:include>
+    </p:fieldset>
+
+    <!--3) Servidão Administrativa -->
+    <ui:include src="/WEB-INF/includes/shape-section.xhtml">
+        <ui:param name="secId" value="servidao"/>
+        <ui:param name="legend" value="Servidão Administrativa"/>
+        <ui:param name="grupo" value="#{GrupoAreaImovel.SERVIDAO_ADMINISTRATIVA}"/>
+        <ui:param name="bean" value="#{imovelCarMB}"/>
+    </ui:include>
+
+
+    <p:fieldset id="grupoAreasUsoRestrito">
+        <!-- 4) APP / Uso restrito -->
+        <ui:include src="/WEB-INF/includes/shape-section.xhtml">
+            <ui:param name="secId" value="appUsoRestrito"/>
+            <ui:param name="legend" value="APP / Uso restrito"/>
+            <ui:param name="grupo" value="#{GrupoAreaImovel.APP_USO_RESTRITO}"/>
+            <ui:param name="bean" value="#{imovelCarMB}"/>
+        </ui:include>
+    </p:fieldset>
+
+    <p:fieldset id="grupoAreasReservaLegal">
+
+        <!-- 5) Reserva legal -->
+        <ui:include src="/WEB-INF/includes/shape-section.xhtml">
+            <ui:param name="secId" value="reservaLegal"/>
+            <ui:param name="legend" value="Reserva legal"/>
+            <ui:param name="grupo" value="#{GrupoAreaImovel.RESERVA_LEGAL}"/>
+            <ui:param name="bean" value="#{imovelCarMB}"/>
+        </ui:include>
+
+    </p:fieldset>
+
+
+
+    <p:fieldset id="grupoAreasEmbargadas">
+        <!-- 6) Uso do Solo / Área Embargada -->
+        <ui:include src="/WEB-INF/includes/shape-section.xhtml">
+            <ui:param name="secId" value="usoSoloEmbargada"/>
+            <ui:param name="legend" value="Uso do Solo / Área Embargada"/>
+            <ui:param name="grupo" value="#{GrupoAreaImovel.USO_DO_SOLO_AREA_EMBARGADA}"/>
+            <ui:param name="bean" value="#{imovelCarMB}"/>
+        </ui:include>
+    </p:fieldset>
+
+
+    <p:fieldset>
+
+        <p:panelGrid columns="2" cellpadding="5" style="margin-top:18px">
+        <h:outputLabel value="Desenhar Áreas:">
+        </h:outputLabel>
+        <h:commandLink id="botaoVisualizarMapa"
+                       target="_blank"
+                       ajax="false"
+                       actionListener="#{imovelCarMB.viewDesenhoCarEdite}">
+            <h:graphicImage value="/resources/img/icon_map_edit.png"
+                            title="Mapa do Imóvel"
+                            alt="Mapa do Imovel" width="80" height="80"/>
+        </h:commandLink>
+        </p:panelGrid>
+
+    </p:fieldset>
+    <p:fieldset>
+
+        <p:panelGrid columns="2" cellpadding="5" style="margin-top:18px">
+            <h:outputLabel value="Sistema de Referência/Projeção:">
+                <sgi:requiredField/>
+            </h:outputLabel>
+
+            <h:selectOneMenu id="attr_projecao"
+                             value="#{imovelCarMB.model.projecaoGeorreferenciamento}"
+                             title="Projeção" converter="projecaoConverter">
+                <f:selectItem itemLabel="Selecione ..." itemValue=""/>
+                <f:selectItems value="#{imovelCarMB.projecoes}" var="projecao"
+                               itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+            </h:selectOneMenu>
+
+        </p:panelGrid>
+
+    </p:fieldset>
+
+
+
+
+    <p:spacer height="8"/>
+
+    <p:confirmDialog global="true" appendTo="@(body)"
+                     showEffect="fade" hideEffect="fade">
+        <p:commandButton value="Sim" type="button"
+                         styleClass="ui-confirmdialog-yes"/>
+        <p:commandButton value="Não" type="button"
+                         styleClass="ui-confirmdialog-no ui-button-secondary"/>
+    </p:confirmDialog>
+
+</ui:composition>

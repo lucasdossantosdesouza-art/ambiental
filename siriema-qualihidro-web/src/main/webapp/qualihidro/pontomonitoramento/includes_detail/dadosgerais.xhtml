@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:dialog id="inserirCoordenadasDialog" widgetVar="inserirCoordenadasWidget" header="Inserir Coordenadas" >
+		<p:fieldset>
+			<p:panelGrid id="panelGridBoxInserirCoordenadas">
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Latitude" /></p:column>
+					<p:column>
+						- <h:outputText value="#{pontoMonitoramentoMB.model.latGrau}" styleClass="mask_int"
+							size="3" maxlength="2" title="Graus da Latitude do Ponto de Monitoramento." />&deg;
+						<h:outputText value="#{pontoMonitoramentoMB.model.latMin}" styleClass="mask_int"
+							size="3" maxlength="2" title="Minutos da Latitude do Ponto de Monitoramento." 
+							validatorMessage="O campo de minutos da Latitude de Entrada não está entre os valores esperados de 0 e 59.">
+							
+							</h:outputText>&apos;
+						<h:outputText value="#{pontoMonitoramentoMB.model.latSeg}" styleClass="mask_double_complete"
+							size="10" maxlength="5" title="Segundos da Latitude do Ponto de Monitoramento." 
+							validatorMessage="O campo de segundos da Latitude de Entrada não está entre os valores esperados de 0 e 59.99.">
+							
+							</h:outputText>&quot;
+					</p:column>
+				</p:row>
+		
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Longitude" /></p:column>
+					<p:column>
+						- <h:outputText value="#{pontoMonitoramentoMB.model.longGrau}" styleClass="mask_int"
+							size="3" maxlength="2" title="Graus da Longitude do Ponto de Monitoramento." />&deg;
+						<h:outputText value="#{pontoMonitoramentoMB.model.longMin}" styleClass="mask_int"
+							size="3" maxlength="2" title="Minutos da Longitude do Ponto de Monitoramento." 
+							validatorMessage="O campo de minutos da Longitude de Entrada não está entre os valores esperados de 0 e 59.">
+							
+							</h:outputText>&apos;
+						<h:outputText value="#{pontoMonitoramentoMB.model.longSeg}" styleClass="mask_double_complete"
+							size="10" maxlength="5" title="Segundos da Longitude do Ponto de Monitoramento." 
+							validatorMessage="O campo de segundos da Longitude de Entrada não está entre os valores esperados de 0 e 59.99.">
+							
+							</h:outputText>&quot;
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Projeção"/></p:column>
+					<p:column>
+						<h:outputText id="attr_projecaoLocalizacaoPonto" value="#{pontoMonitoramentoMB.model.projecaoLocalizacaoPonto}" title="Projeção" >
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column colspan="2">
+						<p:commandButton value="Ok" icon="pos-5-10" process="panelGridBoxInserirCoordenadas"
+							update="@form"
+							actionListener="#{pontoMonitoramentoMB.setCoordenadas}"
+							oncomplete="inserirCoordenadasWidget.hide()" />
+						<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+							onclick="inserirCoordenadasWidget.hide()" />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:dialog>
+				
+	<p:fieldset>
+		<p:panelGrid styleClass="panel-clear">
+			<p:row>
+				<p:column style="width:210px; border-right:1px solid #E1E1E1;">
+					<p:panelGrid columns="1">
+						<p:commandButton style="width:180px;" value="Visualizar Coordenadas" icon="pos-11-8"
+							update="@none" immediate="true"
+							onclick="abre_mapa_sisla_detail('#{pontoMonitoramentoMB.latitudeSisla}', '#{pontoMonitoramentoMB.longitudeSisla}', '#{facesContext.externalContext.getInitParameter('sisla.properties.URL')}', 'corpos_dagua_siriema_ativo%20pontos_monitoramento_siriema','monitoramento')"
+							disabled="#{empty pontoMonitoramentoMB.model.latitude or empty pontoMonitoramentoMB.model.longitude}" />
+					</p:panelGrid>
+				</p:column>
+				<p:column>
+					<p:panelGrid>
+						<p:row>
+							<p:column style="text-align:center;" styleClass="detail_label"><h:outputLabel value="Latitude" /></p:column>
+							<p:column style="text-align:center;" styleClass="detail_label"><h:outputLabel value="Longitude" /></p:column>
+							<p:column style="text-align:center;" styleClass="detail_label"><h:outputLabel value="Projeção" /></p:column>
+						</p:row>
+						<p:row>
+							<p:column style="text-align:center;"><h:outputText value="#{empty pontoMonitoramentoMB.model.latitude ? '---' : pontoMonitoramentoMB.model.latitude }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty pontoMonitoramentoMB.model.longitude ? '---' : pontoMonitoramentoMB.model.longitude }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty pontoMonitoramentoMB.model.projecaoLocalizacaoPonto.nome ? '---' : pontoMonitoramentoMB.model.projecaoLocalizacaoPonto.nome }" /></p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:fieldset>
+		<p:panelGrid>
+
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Número" /></p:column>
+				<p:column>
+					<h:outputText id="attr_numero" value="#{pontoMonitoramentoMB.model.numero}" style="font-weight:bold"/>
+				</p:column>
+			</p:row>
+
+		
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Código do ÓRGÃO AMBIENTAL" /></p:column>
+				<p:column>
+					<h:outputText id="attr_codigoIMASUL" value="#{pontoMonitoramentoMB.model.codigoIMASUL}"
+						size="50" maxlength="50" title="Código único criado pelo ÓRGÃO AMBIENTAL para identificação do Ponto de Monitoramento." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Código da ANA" /></p:column>
+				<p:column>
+					<h:outputText id="attr_codigoANA" value="#{pontoMonitoramentoMB.model.codigoANA}"
+						size="50" maxlength="20" title="Código identificador do Ponto de Monitoramento na Agência Nacional de Águas (ANA)." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Altimetria (m)" /></p:column>
+				<p:column>
+					<h:outputText id="attr_altimetria" value="#{pontoMonitoramentoMB.model.altimetria}" styleClass="mask_number"
+						size="50" maxlength="20" title="Altimetria do Ponto de Monitoramento medida em metros (m)." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Descritivo da Localização" /></p:column>
+				<p:column>
+					<h:outputText id="attr_descritivoLocalizacao" value="#{pontoMonitoramentoMB.model.descritivoLocalizacao}"
+						title="Descritivo da localização do Ponto de Monitoramento." 
+						/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Município"/></p:column>
+				<p:column>
+					<h:outputText value="#{empty pontoMonitoramentoMB.model.municipioLocalizacaoPonto.nome ? '--' : pontoMonitoramentoMB.model.municipioLocalizacaoPonto.nome }" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Ares de Drenagem (km²)" /></p:column>
+				<p:column>
+					<h:outputText id="attr_aresDrenagem" value="#{pontoMonitoramentoMB.model.aresDrenagem}" styleClass="mask_number"
+						size="50" maxlength="20" title="Ares de drenagem do Ponto de Monitoramento." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Forma de Acesso"/></p:column>
+				<p:column>
+					<h:outputText id="attr_formaAcesso" value="#{pontoMonitoramentoMB.model.formaAcesso.valor}" title="Forma de Acesso" required="true" requiredMessage="Forma de Acesso - Preenchimento obrigatório." >
+					</h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Descritivo do Acesso" /></p:column>
+				<p:column>
+					<h:outputText id="attr_descritivoAcesso" value="#{pontoMonitoramentoMB.model.descritivoAcesso}"
+						title="Descritivo do acesso ao Ponto de Monitoramento." 
+						/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Medidor de Vazão do Corpo D'água"/></p:column>
+				<p:column>
+					<h:outputText id="attr_medidorVazao" value="#{pontoMonitoramentoMB.model.medidorVazao.valor}" title="Medidor de Vazão do Corpo D'água" required="true" requiredMessage="Medidor de Vazão do Corpo D'água - Preenchimento obrigatório." >
+					</h:outputText>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column colspan="2" style="padding:0;margin:0;">
+					<p:panelGrid id="tipoSistemaLoad">
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Sistema"/></p:column>
+							<p:column>
+								<h:outputText id="attr_tipoSistema" value="#{pontoMonitoramentoMB.model.tipoSistema.valor}" title="Tipo de Sistema" required="true" requiredMessage="Tipo de Sistema - Preenchimento obrigatório." >
+								</h:outputText>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{pontoMonitoramentoMB.model.tipoSistema == 'ÁGUAS_SUPERFICIAIS'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Tipo do Corpo D'água"/></p:column>
+							<p:column>
+								<h:outputText id="attr_tipoCorpoDagua" value="#{pontoMonitoramentoMB.model.tipoCorpoDagua.nome}" title="Tipo do Corpo D'água" required="true" requiredMessage="Tipo do Corpo D'água - Preenchimento obrigatório." >
+								</h:outputText>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{pontoMonitoramentoMB.model.tipoSistema == 'ÁGUAS_SUPERFICIAIS' and pontoMonitoramentoMB.model.tipoCorpoDagua.mapeado == true}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Corpo D'água"/></p:column>
+							<p:column>
+								<h:outputText rendered="#{not empty pontoMonitoramentoMB.model.corpoDagua.nome}" value="#{pontoMonitoramentoMB.model.corpoDagua.nome}" />
+								<h:outputText rendered="#{empty pontoMonitoramentoMB.model.corpoDagua.nome}" value="#{pontoMonitoramentoMB.model.nomeCorpoDagua}" 
+										size="50" required="true" requiredMessage="Corpo D'água - Preenchimento obrigatório"/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{pontoMonitoramentoMB.model.tipoSistema == 'ÁGUAS_SUPERFICIAIS'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Espécie do Sistema"/></p:column>
+							<p:column>
+								<h:outputText id="attr_especieSistema" value="#{pontoMonitoramentoMB.model.especieSistema.valor}" title="Espécie do Sistema" required="true" requiredMessage="Espécie do Sistema - Preenchimento obrigatório." >
+								</h:outputText>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{pontoMonitoramentoMB.model.tipoSistema == 'ÁGUAS_SUBTERRANEAS'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Aquífero"/></p:column>
+							<p:column>
+								<h:outputText value="#{pontoMonitoramentoMB.model.nomeCorpoDagua}" title="Aquífero" required="true" requiredMessage="Aquífero - Preenchimento obrigatório." >
+								</h:outputText>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{pontoMonitoramentoMB.model.tipoSistema == 'EFLUENTES'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Efluente"/></p:column>
+							<p:column>
+								<h:outputText id="attr_tipoEfluente" value="#{pontoMonitoramentoMB.model.tipoEfluente}" title="Tipo de Efluente" required="true" requiredMessage="Tipo de Efluente - Preenchimento obrigatório." >
+								</h:outputText>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:fieldset legend="Padrões de Qualidade">
+		<p:panelGrid>
+			<p:row>
+				<p:column>
+					<p:dataTable  value="#{pontoMonitoramentoMB.model.padraoQualidades}" var="padraoQualidade" emptyMessage="Nenhum registro encontrado.">
+							<p:column headerText="Matriz">
+								<h:outputText value="#{padraoQualidade.matriz.nome}" />
+							</p:column>
+							
+							<p:column headerText="Padrão de Qualidade">
+								<h:outputText value="#{padraoQualidade.padraoQualidade.nome}" />
+							</p:column>
+	
+						</p:dataTable>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>

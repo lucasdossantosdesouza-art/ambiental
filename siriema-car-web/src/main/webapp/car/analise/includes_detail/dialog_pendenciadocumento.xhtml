@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:remoteCommand process="@this" name="resetButton" actionListener="#{imovelCarMB.resetAtualizandoDadosPessoais}" update="dialogPendenciaDocumento, :principal:detailAccordion:buttonAtualizarDocumentacao"/>
+	
+	<p:dialog id="dialogPendenciaDocumento" widgetVar="dialogDocumento" header="Documentação dos Partícipes"
+			modal="true" width="800"  closeOnEscape="true" onHide="resetButton();" style="min-height: 300px;">
+		<p:outputPanel id="panelPendenciaDocumentosPessoais">
+			<p:toolbar id="toolbarPendenciaDocumento" rendered="#{imovelCarMB.atualizandoDocumentosPessoais}">
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Salvar" icon="icon-gravar"
+						actionListener="#{imovelCarMB.salvarDocumentosPessoaisPendentes}" 
+						process=":principal:panelPendenciaDocumentosPessoais" update=":principal:panelPendenciaDocumentosPessoais"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+			
+			<p:messages for="dialogPendenciaDocumento" autoUpdate="true" closable="true" />		
+			
+			<p:fieldset rendered="#{imovelCarMB.atualizandoDocumentosPessoais}">
+				
+				<p:panelGrid id="panelPendenciaDocumento">
+					<c:forEach items="#{imovelCarMB.listDocumentosPessoais}" var="pessoaDocumento" varStatus="status">
+						<p:row rendered="#{status.first}">
+							<p:column colspan="2">
+								<p:outputLabel value="#{imovelCarMB.listDocumentosPessoais.get(0).pessoa.nomeCompleto}" />
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel>
+									#{pessoaDocumento.documento.nome}
+									<h:outputLink rendered="#{pessoaDocumento.documento.arquivoModelo != null}" 
+										target="_blank" value="#{request.contextPath}#{pessoaDocumento.documento.arquivoModelo}" 
+										style="color: #3C667C">Baixe aqui o modelo.
+									</h:outputLink>
+								</h:outputLabel>
+							</p:column>
+							<p:column>
+								<sgi:autoFileUpload
+									id="id-#{pessoaDocumento.documento.id}"
+									prependId="upload#{pessoaDocumento.documento.id}"
+									listener="#{imovelCarMB.uploadArquivoDocumentosPessoais}"
+									value="#{pessoaDocumento.arquivo}"
+									allowTypes="/\.(pdf|gif|jpe?g|png)$/"
+									invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG." 
+									required="true">
+								</sgi:autoFileUpload>
+							</p:column>
+						</p:row>
+					</c:forEach>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:spacer height="8"/>
+			
+			<p:outputPanel rendered="#{not imovelCarMB.atualizandoDocumentosPessoais}">
+				<p:dataTable id="dataTableParticipesPendentes" var="participe" value="#{imovelCarMB.participesDocumentoPendente}"
+					emptyMessage="Não há documentação pendente">
+				    <p:column headerText="CPF/CNPJ">
+				        <h:outputText value="#{participe.pessoa.numeroIdentificacao}" />
+				    </p:column>
+				 
+				    <p:column headerText="Nome/Razão Social">
+				        <h:outputText value="#{participe.pessoa.nomeRazao}" />
+				    </p:column>
+				 
+				    <p:column headerText="Papel">
+				        <h:outputText value="#{participe.papel.nome}" />
+				    </p:column>
+				 
+				    <p:column headerText="Documentação" style="text-align: center;">
+				        <p:commandButton value="Atualizar" type="push" actionListener="#{imovelCarMB.carregaDocumentosPessoaisPendentes(participe)}"
+				        		update=":principal:panelPendenciaDocumentosPessoais" />
+				    </p:column>
+				</p:dataTable>
+			</p:outputPanel>
+		</p:outputPanel>
+ 	</p:dialog>
+</ui:composition>

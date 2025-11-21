@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report_solicitacaoOutorga" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ce7a44c8-bdb2-4c95-a3fb-3f88569b5680">
+	<property name="ireport.zoom" value="1.3310000000000004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\dbsilva\\Desktop\\Export\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT * FROM f_ProcessoOutorga po
+INNER JOIN  f_ProcessoAdministrativo pa on pa.id = po.id
+INNER JOIN f_TipoProcessoOutorga tpo on tpo.id = pa.tipoProcesso_id
+LEFT OUTER JOIN f_SituacaoPagamentoProcesso sp on sp.id = po.situacaoPagamentoProcesso_id
+ WHERE po.id = $P{id}]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="passoAtual" class="java.lang.Integer"/>
+	<field name="situacaoPagamentoProcesso_id" class="java.lang.Integer"/>
+	<field name="situacaoOutorga_id" class="java.lang.Integer"/>
+	<field name="DTYPE" class="java.lang.String"/>
+	<field name="numero" class="java.lang.String"/>
+	<field name="numeroSPI" class="java.lang.String"/>
+	<field name="dataCriacao" class="java.sql.Timestamp"/>
+	<field name="dataInicio" class="java.sql.Timestamp"/>
+	<field name="referencia_id" class="java.lang.Integer"/>
+	<field name="situacaoProcesso_id" class="java.lang.Integer"/>
+	<field name="tramitacaoAtual_id" class="java.lang.Integer"/>
+	<field name="categoria_id" class="java.lang.Integer"/>
+	<field name="tipoProcesso_id" class="java.lang.Integer"/>
+	<field name="dataFormacao" class="java.sql.Timestamp"/>
+	<field name="responsavelFormacao_id" class="java.lang.Integer"/>
+	<field name="tipoCobranca_id" class="java.lang.Integer"/>
+	<field name="prazoValidadeOutorga" class="java.lang.Integer"/>
+	<field name="valor" class="java.lang.String"/>
+	<pageHeader>
+		<band height="130">
+			<textField>
+				<reportElement uuid="0a6d1fae-e3c7-44ae-8cb4-0f16d6cc9719" x="0" y="104" width="554" height="25" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="1.0" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Solicitação de Processo de Outorga - Processo Nº:"+ $F{numero}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="2" y="15" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="456" y="15" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="1ba8093e-d702-4bb0-894f-833885522f82" x="104" y="15" width="349" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n"
++$P{secretaria}+
+"\nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="101" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="8d922c20-fe3b-4530-9a47-442cff7741af" positionType="Float" isPrintRepeatedValues="false" x="0" y="1" width="555" height="25"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$F{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoOutorga_subreportDadosGerais.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="263dcda2-1085-42c7-9d00-57744629351b" positionType="Float" isPrintRepeatedValues="false" x="0" y="26" width="555" height="25"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$F{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoOutorga_subreportDeclaracaoUso.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport isUsingCache="false">
+				<reportElement uuid="3f4cd34f-1aa3-4708-943f-2bb6ad54a34e" positionType="Float" isPrintRepeatedValues="false" x="0" y="51" width="555" height="25"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$F{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoOutorga_subParticipeProcesso.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport isUsingCache="false" runToBottom="false">
+				<reportElement uuid="4a3f890b-19dc-45f5-951e-88bfed5eafab" positionType="Float" isPrintRepeatedValues="false" x="0" y="76" width="555" height="25"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$F{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoOutorga_subreportDocumentos.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="20">
+			<textField evaluationTime="Report">
+				<reportElement uuid="81edbaf8-a896-4073-95d7-d20392c8408a" x="246" y="-1" width="34" height="20" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2d992d5f-99d9-4348-8336-c3d0ab20ae90" x="230" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="3877f504-3396-44d3-8e34-d68bac04a794" x="358" y="1" width="145" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Impresso pelo Siriema em]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="01011e4a-f569-4557-beaa-3c90dad660e3" x="503" y="1" width="50" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

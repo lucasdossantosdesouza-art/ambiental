@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_APROXIMACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{aproximacaoMB}" value="#{aproximacaoMB.model.numero}" />
+				<p:button
+					value="Carta Síntese" icon="pos-16-9" type="push" id="visualizarMapa"
+					disabled="#{aproximacaoMB.model.id == null}"
+					onclick="window.open('#{facesContext.externalContext.getInitParameter('sisla.properties.URL')}#{aproximacaoMB.viewMap}')"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VISUALIZARMAPA')}" />
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Aproximações</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{aproximacaoMB.list}" var="aproximacao" styleClass="scroll left" 
+			selectionMode="single" selection="#{aproximacaoMB.model}" rowKey="#{aproximacao.id}" 
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+			
+			<p:column headerText="Número" sortBy="#{aproximacao.numero}" >
+				<h:outputText value="#{aproximacao.numero}"/>
+			</p:column>
+			
+			<p:column headerText="Data de Início" sortBy="#{aproximacao.mesAnoInicio}" >
+				<h:outputText value="#{aproximacao.mesAnoInicio}"/>
+			</p:column>
+			
+			<p:column headerText="Data de Término" sortBy="#{aproximacao.mesAnoTermino}" >
+				<h:outputText value="#{aproximacao.mesAnoTermino}"/>
+			</p:column>
+			
+			<p:column headerText="Data da Publicação" sortBy="#{aproximacao.dataPublicacao}" >
+				<h:outputText value="#{aproximacao.dataPublicacao}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{aproximacaoMB.list.size()} registros.
+			</f:facet>
+			
+			<p:ajax event="rowSelect" update=":principal:visualizarMapa" />
+			<p:ajax event="rowUnselect" update=":principal:visualizarMapa" />
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

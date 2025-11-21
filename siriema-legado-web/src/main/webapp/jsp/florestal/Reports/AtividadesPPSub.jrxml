@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="AtividadesPPSub"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="538"
+		 pageHeight="170"
+		 columnWidth="538"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="AllSectionsNoDetail"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="pkCte" isForPrompting="false" class="java.lang.Integer">
+		<defaultValueExpression ><![CDATA[new Integer("7")]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[SELECT capp.fkcte, 
+	cast(apai.codigo as character varying) +'.'+ cast(app.codigo as character varying) + ' '+ app.nome as nome,
+	pp.nome as potencialpoluidor
+FROM f_cteatividadepotencialmentepoluidora capp
+INNER JOIN f_atividadepotencialmentepoluidora app 
+	ON capp.fkatividadepotencialmentepoluidora = app.pkatividadepotencialmentepoluidora
+INNER JOIN f_atividadepotencialmentepoluidora apai 
+	ON app.fkatividadepotencialmentepoluidora = apai.pkatividadepotencialmentepoluidora
+INNER JOIN f_potencialpoluidor pp on app.fkpotencialpoluidor = pp.pkpotencialpoluidor
+WHERE capp.fkcte = $P{pkCte}
+AND (
+	(capp.datainicioatividadedeclaradaibama  <= convert(DATETIME,convert(VARCHAR(12),getdate(),103),103)
+		AND capp.datafimatividadedeclaradaibama IS NULL)
+	OR (capp.datainicioatividadedeclaradaibama  <= convert(DATETIME,convert(VARCHAR(12),getdate(),103),103)
+		AND capp.datafimatividadedeclaradaibama >= convert(DATETIME,convert(VARCHAR(12),getdate(),103),103))
+)
+order by apai.codigo, app.codigo]]></queryString>
+
+	<field name="fkcte" class="java.lang.Integer"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="potencialpoluidor" class="java.lang.String"/>
+
+	<variable name="numberFormat" class="java.text.NumberFormat" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[NumberFormat.getNumberInstance(new Locale("pt", "BR"))]]></variableExpression>
+	</variable>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="false" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="42"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Opaque"
+						x="8"
+						y="8"
+						width="511"
+						height="14"
+						forecolor="#000000"
+						backcolor="#F1FBF1"
+						key="textField-2"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" lineSpacing="Single">
+						<font fontName="Arial" pdfFontName="Helvetica" size="8" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" pdfEncoding ="Cp1252" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["Atividade: "+$F{nome}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Opaque"
+						x="8"
+						y="23"
+						width="511"
+						height="14"
+						forecolor="#000000"
+						backcolor="#FFFFFF"
+						key="textField-3"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" lineSpacing="Single">
+						<font fontName="Arial" pdfFontName="Helvetica" size="8" isBold="false" isItalic="false" isUnderline="false" isPdfEmbedded ="false" pdfEncoding ="Cp1252" isStrikeThrough="false" />
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["Potencial Poluidor: "+ $F{potencialpoluidor}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

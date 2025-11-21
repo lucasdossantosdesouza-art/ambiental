@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_EXT_DECLARACAOTFRM',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Avançar" icon="pos-3-4" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT')}"
+					action="#{declaracaoTFRMMB.viewConfirmacaoDeclaracaoTFRM}" />
+				<sgi:saveBar bean="#{declaracaoTFRMMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Nova Declaração da TFRM</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+			<h:panelGroup rendered="#{not empty declaracaoTFRMMB.model.id}" styleClass="tooltip" layout="block">
+				A retificação da Declaração da TFRM acarretará a geração de um novo DAEMS.
+			</h:panelGroup>
+
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Ano / Mês de Referência"/></p:column>
+						<p:column style="width:100px;">
+							<h:selectOneMenu id="attr_anoReferencia" value="#{declaracaoTFRMMB.model.anoReferencia}" title="Ano de Referência" hideNoSelectionOption="true" 
+								required="true" requiredMessage="Ano de Referência - Preenchimento obrigatório.">
+								<f:selectItems value="#{declaracaoTFRMMB.listAnoReferencia}" var="ano" itemLabel="#{ano}" itemValue="#{ano}"/>
+							</h:selectOneMenu>
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_mesReferencia" value="#{declaracaoTFRMMB.model.mesReferencia}" title="Mês de Referência" hideNoSelectionOption="true" 
+								required="true" requiredMessage="Mês de Referência - Preenchimento obrigatório." 
+								converter="mesesAnoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{mesesAnoMB.list}" var="mesesAno" itemLabel="#{mesesAno.valor}" itemValue="#{mesesAno}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:fieldset legend="Extrações">
+				<p:panelGrid id="panelGridExtracoes">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Minério"/></p:column>
+						<p:column colspan="2">
+							<h:selectOneMenu id="attr_minerio" value="#{declaracaoTFRMMB.extracao.minerio}" title="Minério" hideNoSelectionOption="true" 
+								required="false" requiredMessage="Minério - Preenchimento obrigatório." 
+								converter="minerioConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{minerioMB.listOrderedBy('nome')}" var="minerio" itemLabel="#{minerio.nome}" itemValue="#{minerio}"/>
+							</h:selectOneMenu><sgi:requiredField/> 
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel escape="false" value="Quantidade Extraída e Destinada para &lt;em&gt;DENTRO&lt;/em&gt; do Estado (t)" /></p:column>
+						<p:column colspan="2">
+							<p:inputText id="attr_quantidadeDentroEstado" value="#{declaracaoTFRMMB.extracao.quantidadeDentroEstado}" styleClass="mask_number"
+								size="20" maxlength="20" title="Quantidade de Minério Extraída e Destinada para Dentro do Estado." 
+								required="false" requiredMessage="Quantidade Extraída e Destinada para Dentro do Estado (t) - Preenchimento obrigatório." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+							</p:inputText><sgi:requiredField/>
+							<h:outputText styleClass="small" style="margin-left:20px" value="*Será considerada uma precisão de 3 casas decimais"/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel escape="false" value="Quantidade Extraída e Destinada para &lt;em&gt;FORA&lt;/em&gt; do Estado (t)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_quantidadeForaEstado" value="#{declaracaoTFRMMB.extracao.quantidadeForaEstado}" styleClass="mask_number"
+								size="20" maxlength="20" title="Quantidade de Minério Extraída e Destinada para Fora do Estado." 
+								required="false" requiredMessage="Quantidade Extraída e Destinada para Fora do Estado (t) - Preenchimento obrigatório." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+							</p:inputText><sgi:requiredField/>
+							<h:outputText styleClass="small" style="margin-left:20px" value="*Será considerada uma precisão de 3 casas decimais"/>
+						</p:column>
+					</p:row>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="" /></p:column>
+							<p:column>
+								<p:commandButton id="inserirExtracao" value="Adicionar" action="#{declaracaoTFRMMB.addExtracao}"
+									 process="panelGridExtracoes" update="datatableExtracoes panelGridExtracoes" />
+							</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="3">
+							<p:outputPanel id="panelDataTableExtracoes">
+								<p:dataTable id="datatableExtracoes" widgetVar="datatableWidget" value="#{declaracaoTFRMMB.extracoes}" var="extracao" 
+									styleClass="scroll left" rowKey="#{extracao.id}" emptyMessage="Nenhum registro encontrado." >
+								
+									<p:column headerText="Minério" styleClass="center">
+										<h:outputText value="#{extracao.minerio.nome}"/>
+										<f:facet name="footer">
+											Total
+										</f:facet>
+									</p:column>
+									
+									<p:column headerText="Para dentro do Estado (t)" styleClass="center">
+										<h:outputText value="#{extracao.quantidadeDentroEstado}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+										</h:outputText>
+										<f:facet name="footer">
+											<h:outputText value="#{declaracaoTFRMMB.getQuantidadeTotalDentroEstado()}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+											</h:outputText>
+										</f:facet>
+									</p:column>
+									
+									<p:column headerText="Para fora do Estado (t)" styleClass="center">
+										<h:outputText value="#{extracao.quantidadeForaEstado}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3"/>
+										</h:outputText>
+										<f:facet name="footer">
+											<h:outputText value="#{declaracaoTFRMMB.getQuantidadeTotalForaEstado()}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+											</h:outputText>
+										</f:facet>
+									</p:column>
+									
+									<p:column headerText="Total Extraído (t)" styleClass="center">
+										<h:outputText value="#{declaracaoTFRMMB.getTotalExtraidoMinerio(extracao)}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+										</h:outputText>
+										<f:facet name="footer">
+											<h:outputText value="#{declaracaoTFRMMB.getQuantidadeTotalExtraida()}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+											</h:outputText>
+										</f:facet>
+									</p:column>									
+									
+									<p:column styleClass="remover">
+										<p:commandLink value="X" styleClass="ui-icon pos-3-13" update=":principal:panelDataTableExtracoes"
+											immediate="true" actionListener="#{declaracaoTFRMMB.removeExtracao(extracao)}" />
+									</p:column>
+								</p:dataTable>
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

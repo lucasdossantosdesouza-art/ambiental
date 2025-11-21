@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:fieldset legend="Procuradores/Designados/Representantes Legais">
+    <p:fieldset styleClass="gray-panel">
+        <h:panelGroup styleClass="infobox" layout="block">
+            Aqui você pode remover um atual ou até mesmo incluir um novo Procurador ao seu CAR. Atenção!
+            Todos os Procuradores informados devem estar identificados como tal em ao menos um Proprietário do CAR.
+        </h:panelGroup>
+        <p:panelGrid id="panelGridProcuradores">
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="CPF do Procurador:"/></p:column>
+                <p:column>
+                    <p:autoComplete id="attr_numeroIdentificacao"  immediate="false"
+                                    styleClass="cpfAutocomplete"
+                                    style="margin-left: -106px;"
+                                    completeMethod="#{pessoaFisicaMB.autoComplete}" converter="pessoaFisicaConverter"
+                                    forceSelection="true" size="14" minQueryLength="14" maxlength="14"
+                                    var="pessoaFisica" itemLabel="#{pessoaFisica.cpf}-#{pessoaFisica.nome}" itemValue="#{pessoaFisica}">
+
+                        <p:ajax event="itemSelect" listener="#{demandaMB.handleSelectPessoaFisica}"  update="attr_numeroIdentificacao attr_nomePessoa"
+                                immediate="true" process="@this"/>
+                    </p:autoComplete>
+
+                </p:column>
+                <p:column styleClass="form_label"><h:outputLabel value="Nome do Procurador:"/></p:column>
+                <p:column style="text-align:left; width:25%">
+                    <h:outputText id="attr_nomePessoa" value="#{demandaMB.pessoa.nome}"
+                                  style="margin-left: -100px; font-weight: bold; " ></h:outputText>
+                </p:column>
+
+                <p:column style="font-size:0.9em;padding-left: 1px;left: -68px;">
+                    <p:commandButton value="Adicionar"
+                                     action="#{imovelCarMB.addRepresentanteComoProcurador(demandaMB.pessoa)}"
+                                     oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){resetPessoa()}"
+                                     update="dataTableProcuradores panelGridProcuradores"
+                                     style="font-size:0.9em;"/>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+
+        <p:remoteCommand name="resetPessoa" immediate="true" update="panelGridProcuradores">
+            <f:setPropertyActionListener target="#{demandaMB.pessoa}" value="#{null}" />
+        </p:remoteCommand>
+
+        <p:outputPanel>
+            <p:dataTable value="#{imovelCarMB.listProcuradoresImovel}"
+                         var="procurador" id="dataTableProcuradores"
+                         styleClass="scroll left" style="background-color:#E1E1E1;padding:0 4px;"
+                         emptyMessage="Não há procuradores associados a esse documento.">
+                <p:column headerText="Nome">
+                    <h:outputText style="text-align:center" value="#{procurador.pessoa.nomePessoa}"/>
+                </p:column>
+                <p:column headerText="CPF">
+                    <h:outputText styleClass="center" value="#{procurador.pessoa.numeroIdentificacao}"/>
+                </p:column>
+                <p:column headerText="Remover" styleClass="center" style="width:90px;">
+                    <p:column styleClass="remover">
+                        <p:commandButton icon="pos-6-9" title="remover" update=":principal:"
+                                         immediate="true" actionListener="#{imovelCarMB.deleteRepresentantesComoProcurador(procurador)}"/>
+                    </p:column>
+                </p:column>
+            </p:dataTable>
+            <hr class="separator" style="margin:0;"/>
+        </p:outputPanel>
+    </p:fieldset>
+ </p:fieldset>
+</ui:composition>

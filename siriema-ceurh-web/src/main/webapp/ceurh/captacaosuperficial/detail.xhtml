@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:include src="/ceurh/pontointerferencia/detail.xhtml">
+	   	<ui:param name="pontoInterferenciaMB" value="#{captacaoSuperficialMB}" />
+	</ui:include>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Usuário já faz uso da água? " /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.usaAgua ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.possuiLicensaAutorizacao.valor}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{captacaoSuperficialMB.model.fonteCaptacaoSuperficial.id == 0}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Corpo D'água" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.corpoDagua.nome}" rendered="#{not captacaoSuperficialMB.showDescricaoCorpoDagua}" />
+			<h:outputText value="#{captacaoSuperficialMB.model.descricaoCorpoDagua}" rendered="#{captacaoSuperficialMB.showDescricaoCorpoDagua}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{captacaoSuperficialMB.model.fonteCaptacaoSuperficial.id == 0 and not empty captacaoSuperficialMB.model.corpoDagua.codigoOtto}">
+		<p:column styleClass="detail_label"><h:outputLabel value="Código Otto"/></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.corpoDagua.codigoOtto}"/>
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Bacia" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.bacia.nome}" />
+		</p:column>
+	</p:row>
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.subBacia.nome}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{captacaoSuperficialMB.model.fonteCaptacaoSuperficial.id == 0}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Margem do Corpo Hídrico" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.margemCaptacao.valor}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{captacaoSuperficialMB.model.fonteCaptacaoSuperficial.id == 1 and not empty captacaoSuperficialMB.model.fonteCaptacaoSuperficial}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Fonte de Captação" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.fonteCaptacaoSuperficial.valor}" />
+		</p:column>
+	</p:row>	
+	
+	<ui:include src="/ceurh/captacao/detail.xhtml">
+	   	<ui:param name="captacaoMB" value="#{captacaoSuperficialMB}" />
+	</ui:include>
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Forma de Captação" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.formaCaptacao.valor}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="A Captação é realizada a partir de um Barramento?" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.captacaoBarramento.valor}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{captacaoSuperficialMB.model.captacaoBarramento == 'SIM'}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="O Barramento em que está sendo realizada a Captação é do mesmo requerente?" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.barramentoMesmoRequerente ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{captacaoSuperficialMB.model.barramentoMesmoRequerente and captacaoSuperficialMB.model.captacaoBarramento == 'SIM'}" >
+		<p:column styleClass="detail_label" ><h:outputLabel value="Declaração de Uso do Barramento" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.declaracaoUsoBarramentoCaptacao.numero}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{not captacaoSuperficialMB.model.barramentoMesmoRequerente and captacaoSuperficialMB.model.captacaoBarramento == 'SIM'}" >
+		<p:column styleClass="detail_label" ><h:outputLabel value="Nome Reservatório" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSuperficialMB.model.nomeReservatorio}" />
+		</p:column>
+	</p:row>
+	
+</ui:composition>

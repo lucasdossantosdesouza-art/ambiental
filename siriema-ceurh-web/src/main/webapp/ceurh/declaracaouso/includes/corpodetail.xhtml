@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi" xmlns:o="http://java.sun.com/jsf/html">
+
+	<h:outputScript library="js" name="pontointerferencia.js" />
+
+		<p:panel styleClass="box-panel">
+			<p:accordionPanel id="accordiondeclaracaouso">
+				<p:tab id="tabdeclaracaouso" title="Declaração de Uso">
+					<p:fieldset style="margin:0;">
+						<p:panelGrid id="detaildeclaracaouso">
+
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Número" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.numero}"/></p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Requerente" /></p:column>
+								<p:column>
+									<h:commandLink rendered="#{declaracaoUsoMB.model.requerente.tipoPessoa == 'FISICA'}"
+										onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{declaracaoUsoMB.model.requerente.id}',800,600,1)"
+										title="Detalhes do Requerente">
+										<h:outputText value="#{declaracaoUsoMB.model.requerente.nomeCompleto}" style="margin-right:8px;" />
+									</h:commandLink>
+									<h:commandLink rendered="#{declaracaoUsoMB.model.requerente.tipoPessoa == 'JURIDICA'}"
+										onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{declaracaoUsoMB.model.requerente.id}',800,600,1)"
+										title="Detalhes do Requerente">
+										<h:outputText value="#{declaracaoUsoMB.model.requerente.nomeCompleto}" style="margin-right:8px;" />
+									</h:commandLink>
+									<h:commandLink rendered="#{declaracaoUsoMB.model.requerente.tipoPessoa == 'TECNICO'}"
+												   onclick="doPopup('/main/tecnico/simpleDetail.xhtml?id=#{declaracaoUsoMB.model.requerente.id}',800,600,1)"
+												   title="Detalhes do Requerente">
+										<h:outputText value="#{declaracaoUsoMB.model.requerente.nomeCompleto}" style="margin-right:8px;" />
+									</h:commandLink>
+								</p:column>
+							</p:row>
+
+							<p:row rendered="#{not empty declaracaoUsoMB.model.declaracaoUsoEmpreendimentos}">
+								<p:column styleClass="detail_label" ><h:outputLabel value="Empreendimento" /></p:column>
+								<p:column>
+									<p:dataList value="#{declaracaoUsoMB.model.declaracaoUsoEmpreendimentos}" var="declaracaoEmpreendimento"
+										styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+										<p:column headerText="Empreendimento">
+											<h:commandLink onclick="doPopup('/main/empreendimento/simpleDetail.xhtml?id=#{declaracaoEmpreendimento.empreendimento.id}',800,500,1)"
+												title="Detalhes do Empreendimento">
+												<h:outputText value="#{declaracaoEmpreendimento.empreendimento.nome}" style="margin-right:8px;" />
+											</h:commandLink>
+										</p:column>
+									</p:dataList>
+								</p:column>
+							</p:row>
+
+							<p:row rendered="#{not empty declaracaoUsoMB.model.responsavelTecnico}">
+								<p:column styleClass="detail_label" ><h:outputLabel value="Responsável Técnico" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.responsavelTecnico.nomeCompleto}" /></p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Situação" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.situacao.valor}"/></p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Data de Criação" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.dataCriacao}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText></p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Data de Envio" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.dataEnvio}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText></p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Data da Validação" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.dataValidacao}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText></p:column>
+							</p:row>
+
+							<p:row rendered="#{not empty declaracaoUsoMB.model.tecnicoAtualizacao}">
+								<p:column styleClass="detail_label" ><h:outputLabel value="Técnico da Validação" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.tecnicoAtualizacao.nomePessoa}"/></p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Observações da Validação" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.observacoes}"/></p:column>
+							</p:row>
+
+							<p:row rendered="#{declaracaoUsoMB.model.situacao == 'RETIFICADA'}">
+								<p:column styleClass="detail_label" ><h:outputLabel value="Declaração de Uso Gerada" /></p:column>
+								<p:column><h:commandLink action="#{declaracaoUsoMB.viewDetailGerada()}" value="#{declaracaoUsoMB.gerada.numero}" /></p:column>
+							</p:row>
+
+							<p:row rendered="#{declaracaoUsoMB.model.situacao eq 'CANCELADA'}" >
+								<p:column styleClass="detail_label" ><h:outputLabel value="Justificativa do Cancelamento" /></p:column>
+								<p:column><h:outputText value="#{declaracaoUsoMB.model.justificativa}"/></p:column>
+							</p:row>
+
+						</p:panelGrid>
+					</p:fieldset>
+				</p:tab>
+
+				<p:tab id="tabpontointerferencia" title="Ponto de Interferência: #{declaracaoUsoMB.model.tipoPontoInterferencia.valor}">
+					<p:fieldset style="margin:0;">
+						<p:panelGrid id="detailpontointerferencia" >
+							<ui:include src="#{declaracaoUsoMB.sourcePage}"/>
+						</p:panelGrid>
+						<ui:include src="/ceurh/captacao/dialogviewdocumento.xhtml">
+						   	<ui:param name="bean" value="#{captacaoSubterraneaMB}" />
+						</ui:include>
+					</p:fieldset>
+
+					<p:spacer height="8" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'BARRAMENTO'
+															and declaracaoUsoMB.model.tipoPontoInterferencia != 'OUTROSUSOS'}"/>
+
+					<p:fieldset legend="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'
+																		? 'Regime de Lançamento' : 'Regime de Captação'}"
+						rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'BARRAMENTO'
+											and declaracaoUsoMB.model.tipoPontoInterferencia != 'OUTROSUSOS'}">
+						<p:outputPanel>
+							<p:dataTable id="dataTableVazaoCaptacao"
+								value="#{declaracaoUsoMB.listConfiguracaoVazaoCaptacao}"
+								var="configuracao" styleClass="scroll left"
+								emptyMessage="Nenhum registro encontrado.">
+
+								<p:column styleClass="toggler">
+									<p:rowToggler />
+								</p:column>
+
+								<p:column headerText="Ano(s)">
+									<h:outputText
+										value="#{declaracaoUsoMB.intervaloAnosByConfiguracaoVazaoCaptacao(configuracao)}" />
+								</p:column>
+
+								<p:column headerText="Meses do Ano">
+									<h:outputText
+										value="#{declaracaoUsoMB.mesesAnoByConfiguracaoVazaoCaptacao(configuracao)}" />
+								</p:column>
+
+								<p:rowExpansion>
+									<p:panelGrid>
+										<p:row>
+											<p:column styleClass="detail_label">
+												<h:outputLabel
+													value="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'
+																		? 'Vazão Máxima de Lançamento' : 'Vazão de Captação Máxima Instantânea'}" />
+
+											</p:column>
+
+											<p:column>
+												<h:outputText value="#{configuracao.unidadeCapacidade}" />
+											</p:column>
+										</p:row>
+
+										<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+											<p:column styleClass="detail_label">
+												<h:outputLabel value="Vazão Média de Lançamento" />
+											</p:column>
+											<p:column>
+												<h:outputText value="#{configuracao.unidadeVazaoMedia}" />
+											</p:column>
+										</p:row>
+
+										<p:row>
+											<p:column styleClass="detail_label">
+												<h:outputLabel value="Horas por Dia" />
+											</p:column>
+											<p:column>
+												<h:outputText
+													value="#{configuracao.horasDia} h #{configuracao.minutosDia} m" />
+											</p:column>
+										</p:row>
+
+										<p:row>
+											<p:column styleClass="detail_label">
+												<h:outputLabel value="Dias por Mês -  #{declaracaoUsoMB.model.tipoPontoInterferencia.valor }#{barramentoMB.model.armazenamentoAgua}"/>
+											</p:column>
+											<p:column>
+												<h:outputText value="#{configuracao.diaMes}" />
+											</p:column>
+										</p:row>
+									</p:panelGrid>
+								</p:rowExpansion>
+							</p:dataTable>
+						</p:outputPanel>
+					</p:fieldset>
+				</p:tab>
+
+				<p:tab rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'BARRAMENTO' || !declaracaoUsoMB.getIsArmazenamentoAgua()}"
+					   id="tabfinalidadeuso" title="Finalidade de Uso: #{declaracaoUsoMB.model.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUsoMB.model.tipoPontoInterferencia)}">
+					<p:fieldset style="margin:0;" styleClass="tabfinalidade">
+						<ui:include src="#{declaracaoUsoMB.sourcePageFinalidadeUso}"/>
+					</p:fieldset>
+				</p:tab>
+
+				<p:tab id="tabpendencia" title="Pendências">
+					<p:fieldset style="margin:0;">
+						<p:panelGrid id="detailpendencia" >
+
+							<p:row>
+								<p:column style="padding:0;">
+									<p:dataTable id="datatable" emptyMessage="Nenhum registro encontrado."
+										value="#{pendenciaMB.listPendencias}" var="pendencia"
+										paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+										paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+
+										<p:column styleClass="toggler">
+						            		<p:rowToggler />
+						        		</p:column>
+
+										<p:column headerText="Pendência" sortBy="#{pendencia.titulo}" style="width:40%">
+											<h:outputText value="#{pendencia.titulo}"/>
+										</p:column>
+
+										<p:column headerText="Data" sortBy="#{pendencia.dataCriacao}" >
+											<h:outputText value="#{pendencia.dataCriacao}">
+												<f:convertDateTime pattern="dd/MM/yyyy" />
+											</h:outputText>
+										</p:column>
+
+										<p:column headerText="Situação" sortBy="#{pendencia.situacao.valor}" >
+											<h:outputText value="#{pendencia.situacao.valor}" />
+										</p:column>
+
+										<p:rowExpansion>
+											<p:panelGrid>
+
+												<p:row>
+													<p:column styleClass="detail_label"><h:outputLabel value="Título da Pendência"/></p:column>
+													<p:column>
+														<h:outputText value="#{pendencia.titulo}" />
+													</p:column>
+												</p:row>
+
+												<p:row>
+													<p:column styleClass="detail_label"><h:outputLabel value="Descrição da Pendência"/></p:column>
+													<p:column>
+														<h:outputText value="#{pendencia.descricao}" escape="false" />
+													</p:column>
+												</p:row>
+
+												<p:row>
+													<p:column styleClass="detail_label"><h:outputLabel value="Situação"/></p:column>
+													<p:column>
+														<h:outputText value="#{pendencia.situacao.valor}"/>
+													</p:column>
+												</p:row>
+
+												<p:row>
+													<p:column styleClass="detail_label"><h:outputLabel value="Técnico do ÓRGÃO AMBIENTAL Responsável"/></p:column>
+													<p:column>
+														<h:outputText value="#{pendencia.tecnicoAtualizacao.nomePessoa}"/>
+													</p:column>
+												</p:row>
+
+											</p:panelGrid>
+										</p:rowExpansion>
+									</p:dataTable>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				</p:tab>
+
+				<p:tab id="tabRetificacoes" title="Retificações">
+					<p:fieldset style="margin:0;">
+						<p:panelGrid id="detailretificacaoes" >
+
+							<p:row>
+								<p:column style="padding:0;">
+									<p:dataTable id="datatableRef" emptyMessage="Nenhum registro encontrado." rendered="true"
+										value="#{declaracaoUsoMB.listReferenciaDeclaracaoUso}" var="referencia"
+										paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+										paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+
+						        		<p:column headerText="Numero" sortBy="#{referencia.numero}" style="width:40%">
+											<h:outputText value="#{referencia.numero}"/>
+										</p:column>
+
+										<p:column headerText="Ponto de Interferência" sortBy="#{referencia.pontoInterferencia.valor}" style="width:45%">
+											<h:outputText value="#{referencia.tipoPontoInterferencia.valor}"/>
+										</p:column>
+
+									    <p:column headerText="Finalidade de Uso" sortBy="#{referencia.tipoFinalidadeUso.valor}" style="width:40%">
+											<h:outputText value="#{referencia.tipoFinalidadeUso.getValorByPontoInterferencia(referencia.tipoPontoInterferencia)}"/>
+										</p:column>
+
+										<p:column headerText="Situação" sortBy="#{referencia.situacao.valor}" style="width:40%">
+											<h:outputText value="#{referencia.situacao.valor}"/>
+										</p:column>
+
+									    <p:column headerText="Data Retificação" sortBy="#{referencia.dataRetificacao}" style="width:40%">
+											<h:outputText value="#{referencia.dataRetificacao}">
+											    <f:convertDateTime pattern="dd/MM/yyyy"/>
+											</h:outputText>
+
+										</p:column>
+
+										<p:column headerText="Visualizar" style="width:40%" styleClass="center">
+											<p:commandButton icon="pos-11-8" styleClass="ui-priority-primary"
+											      onclick="doPopup('/ceurh/declaracaouso/interno/simpleDetail.xhtml?id=#{referencia.id}',800,500,1)">
+
+											</p:commandButton>
+
+										</p:column>
+
+
+									</p:dataTable>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+
+
+				</p:tab>
+
+
+				<p:tab id="tabDocumentos" title="Documentos" rendered="#{!empty declaracaoUsoMB.documentosDeclaracaoUso ? true : false}" >
+					<p:fieldset style="margin:0;">
+						<p:panelGrid id="detailDocumentos">
+
+							<p:row>
+								<p:column style="padding:0;">
+									<p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+										value="#{declaracaoUsoMB.documentosDeclaracaoUso}" var="documento">
+
+										<p:columnGroup type="header">
+											<p:row>
+												<p:column headerText="" />
+												<p:column headerText="" />
+												<p:column headerText="" />
+												<p:column headerText="" />
+												<p:column style="text-align:center;width: 111px;">
+													<f:facet name="header">
+														<p:commandButton value="Galeria" style="width: 111px; font-size: 0.9em;"
+															update=":principal:dialogGaleriaDocumento" oncomplete="widgetGaleriaDocumento.show();" />
+													</f:facet>
+												</p:column>
+											</p:row>
+
+											<p:row>
+												<p:column headerText="Descrição" />
+												<p:column headerText="Responsável" />
+												<p:column headerText="CPF/CNPJ" />
+												<p:column headerText="Data de Anexo" />
+												<p:column headerText="Opções" style="width: 111px;" />
+											</p:row>
+										</p:columnGroup>
+
+										<p:column headerText="Descrição">
+											<h:outputText value="#{documento.descricao}" />
+										</p:column>
+
+										<p:column headerText="Responsável" styleClass="center">
+											<h:outputText value="#{empty documento.pessoaResponsavel.nomePessoa? '---' : documento.pessoaResponsavel.nomePessoa}" />
+										</p:column>
+
+										<p:column headerText="CPF/CNPPJ" styleClass="center">
+											<h:outputText value="#{empty documento.pessoaResponsavel.numeroIdentificacao ? '---' : documento.pessoaResponsavel.numeroIdentificacao}" />
+										</p:column>
+
+										<p:column headerText="Data de Anexo"  styleClass="center">
+											<h:outputText value="#{empty documento.dataDeAnexo ? '---' : documento.dataDeAnexo}">
+												<f:convertDateTime pattern="dd/MM/yyyy"/>
+											</h:outputText>
+
+										</p:column>
+
+										<p:column headerText="Opções" styleClass="center">
+											<p:commandButton icon="pos-11-8" title="visualizar" update=":principal:dialogViewDocumento"
+												oncomplete="widgetViewDocumento.show();">
+												<f:setPropertyActionListener target="#{declaracaoUsoMB.caminhoArquivoVisualizador}"
+													value="#{documento.arquivo}" />
+											</p:commandButton>
+
+											<p:spacer width="5" />
+										</p:column>
+									</p:dataTable>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				</p:tab>
+				<p:tab id="tabinteressados" title="Usuários Complementares" rendered="#{not empty declaracaoUsoMB.model.interessadoDeclaracaoUsos}">
+					<p:fieldset style="margin:0;">
+						<p:panelGrid id="detailinteressados" >
+							<p:row>
+								<p:column style="padding:0;">
+									<p:dataTable id="datatableInteressados" emptyMessage="Nenhum registro encontrado."
+												 value="#{declaracaoUsoMB.model.interessadoDeclaracaoUsos}" var="interessadoDeclaracaoUso"
+												 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+												 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+
+										<p:column headerText="Pessoa" sortBy="#{interessadoDeclaracaoUso.interessado.nomeCompleto}" style="width:40%">
+											<h:outputText value="#{interessadoDeclaracaoUso.interessado.nomeCompleto}"/>
+										</p:column>
+
+										<p:column headerText="Responsável" sortBy="#{interessadoDeclaracaoUso.pessoaResponsavel.nomeCompleto}" style="width:40%">
+											<h:outputText value="#{interessadoDeclaracaoUso.pessoaResponsavel.nomePessoa}"/>
+										</p:column>
+
+										<p:column headerText="Data" sortBy="#{interessadoDeclaracaoUso.interessado.dataCadastro}" >
+											<h:outputText value="#{interessadoDeclaracaoUso.dataInclusao}">
+												<f:convertDateTime pattern="dd/MM/yyyy" />
+											</h:outputText>
+										</p:column>
+
+									</p:dataTable>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				</p:tab>
+
+
+				<p:tab id="tabHistoricoBlockchain" title="Histórico Blockchain">
+					<p:tabView id="tabCrud" styleClass="box-panel tabView">
+						<p:tab id="tab1" title="Declaração de Uso">
+							<p:fieldset style="margin:0;">
+								<p:panelGrid id="detailhistoricoblockchainDeclaracaoUso" >
+									<p:row>
+										<p:column style="padding:0;">
+											<p:dataTable id="datatableHist" emptyMessage="Nenhum registro encontrado." rendered="true"
+														 value="#{declaracaoUsoMB.listHistoricoBlockchainDeclaracaoUso}" var="historico"
+														 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+														 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+
+												<p:column headerText="Data Registro" sortBy="#{historico.data}" style="width:12%">
+													<h:outputText value="#{historico.data}">
+														<f:convertDateTime pattern="dd/MM/yyyy"/>
+													</h:outputText>
+												</p:column>
+
+												<p:column headerText="Usuário" sortBy="#{historico.usuario}" style="width:13%">
+													<h:outputText value="#{historico.usuario}"/>
+												</p:column>
+
+												<p:column headerText="Hash Blockchain" sortBy="#{historico.hashblockchain}" style="width:68%">
+													<h:outputText value="#{historico.hashblockchain}"/>
+												</p:column>
+
+												<p:column headerText="QRCode" sortBy="#{historico.hashblockchain}" style="width:7%">
+													<p:commandButton icon="pos-11-8" styleClass="ui-priority-primary"
+																	 onclick="doPopup('#{declaracaoUsoMB.urlBlockchainQRCode}#{historico.hashblockchain}',300,300,1)">
+													</p:commandButton>
+												</p:column>
+
+												<p:column headerText="Blockchain Miltec" sortBy="#{historico.hashblockchain}" style="width:10%">
+													<p:commandButton icon="ui-icon-transferthick-e-w" styleClass="ui-priority-primary"
+																	 onclick="javascript:window.open('http://continuus.miltecti.com.br/block/#{historico.hashblockchain}', '_blank');">
+													</p:commandButton>
+												</p:column>
+											</p:dataTable>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:fieldset>
+						</p:tab>
+
+						<p:tab id="tab2" title="Pendência">
+							<p:fieldset style="margin:0;">
+								<p:panelGrid id="detailhistoricoblockchainPendencia" >
+									<p:row>
+										<p:column style="padding:0;">
+											<p:dataTable id="datatableHistPendencia" emptyMessage="Nenhum registro encontrado." rendered="true"
+														 value="#{declaracaoUsoMB.listHistoricoBlockchainPendencia}" var="historicoPendencia"
+														 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+														 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+
+												<p:column headerText="Data Registro" sortBy="#{historicoPendencia.data}" style="width:12%">
+													<h:outputText value="#{historicoPendencia.data}">
+														<f:convertDateTime pattern="dd/MM/yyyy"/>
+													</h:outputText>
+												</p:column>
+
+												<p:column headerText="Usuário" sortBy="#{historicoPendencia.usuario}" style="width:13%">
+													<h:outputText value="#{historicoPendencia.usuario}"/>
+												</p:column>
+
+												<p:column headerText="Hash Blockchain" sortBy="#{historicoPendencia.hashblockchain}" style="width:68%">
+													<h:outputText value="#{historicoPendencia.hashblockchain}"/>
+												</p:column>
+
+												<p:column headerText="QRCode" sortBy="#{historicoPendencia.hashblockchain}" style="width:7%">
+													<p:commandButton icon="pos-11-8" styleClass="ui-priority-primary"
+																	 onclick="doPopup('#{declaracaoUsoMB.urlBlockchainQRCode}#{historicoPendencia.hashblockchain}',300,300,1)">
+													</p:commandButton>
+												</p:column>
+											</p:dataTable>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:fieldset>
+						</p:tab>
+					</p:tabView>
+				</p:tab>
+
+
+			</p:accordionPanel>
+		</p:panel>
+
+		<ui:include src="/main/components/dialogviewdocumento.xhtml" >
+			<ui:param name="bean" value="#{declaracaoUsoMB}" />
+		</ui:include>
+
+		<ui:include src="/main/components/dialoggaleriadocumento.xhtml" >
+			<ui:param name="bean" value="#{declaracaoUsoMB}" />
+		</ui:include>
+</ui:composition>

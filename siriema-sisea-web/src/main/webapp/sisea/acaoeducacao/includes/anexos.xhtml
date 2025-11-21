@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:confirmDialog width="300" id="confirmExclusaoArquivo" widgetVar="widgetExclusaoArquivo" header="Confirmar Exclusão"
+		appendTo="@(body)" severity="alert"  >
+		<f:facet name="message">
+			Deseja realmente excluir o arquivo selecionado?
+			<p>O arquivo será excluído permanentemente.</p>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10" update=":principal:tabviewacaoeducacao:arquivosDataTable" process="@this"
+			action="#{acaoEducacaoMB.removeUploadedFile}"
+			oncomplete="widgetExclusaoArquivo.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+			onclick="widgetExclusaoArquivo.hide()" />
+	</p:confirmDialog>
+	
+	<h:panelGroup styleClass="infobox" layout="block">
+		Insira aqui os arquivos referentes à Ação de Edução Ambiental, como por exemplo: proposta, projeto da ação, materiais confeccionados durante a ação (folders, cartazes, cartilhas, revistas, entre outros), relatórios, etc.
+	</h:panelGroup>		
+	
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Arquivo" /></p:column>
+				<p:column>
+					<p:fileUpload label="Selecionar Arquivos" multiple="true" auto="true"
+						fileUploadListener="#{acaoEducacaoMB.uploadArquivos}"
+						update="arquivosDataTable" />
+				</p:column>
+			</p:row>
+			<ui:remove>
+			<p:row>
+				<p:column></p:column>
+				<p:column>
+					<p:commandButton value="Adicionar" id="adicionarParceiro" action="#{acaoEducacaoMB.addParceiro}" process="tabviewpessoafisica:parceirosPanel" update="tabviewpessoafisica:parceirosDataTable tabviewpessoafisica:parceirosPanel"/>
+				</p:column>
+			</p:row>
+			</ui:remove>
+		</p:panelGrid>
+		
+		<p:outputPanel id="arquivosDataTable">
+			<p:dataTable value="#{acaoEducacaoMB.acaoEducacaoArquivos}" var="arquivos" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+				<p:column headerText="Arquivo">
+					<h:outputLink target="_blank" value="#{request.contextPath}#{arquivos.arquivo}"><h:outputText value="#{arquivos.arquivo}" /></h:outputLink>
+				</p:column>
+				<p:column headerText="Data de Inclusão">
+					<h:outputText value="#{arquivos.dataArquivo}">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+				<p:column styleClass="remover">
+					<p:commandButton update=":principal:tabviewacaoeducacao:arquivosDataTable" process=":principal:tabviewacaoeducacao:arquivosDataTable" 
+						icon="ui-icon pos-7-9" oncomplete="widgetExclusaoArquivo.show();"
+					    title="Remover Arquivo" style="float:left;">
+						<f:setPropertyActionListener value="#{arquivos}" target="#{acaoEducacaoMB.arquivoSelecionado}"/> 
+					</p:commandButton>
+					
+					<ui:remove>
+						<p:commandLink update=":principal:tabviewacaoeducacao:arquivosDataTable" styleClass="ui-icon pos-3-13"
+							process=":principal:tabviewacaoeducacao:arquivosDataTable" actionListener="#{acaoEducacaoMB.removeUploadedFile(arquivos)}" >
+						</p:commandLink>
+					</ui:remove>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+
+</ui:composition>

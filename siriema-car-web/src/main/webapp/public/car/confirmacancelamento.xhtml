@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/public.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{analiseCarMB.validaCancelamento}" />
+	</ui:define>
+	
+	<ui:define name="viewParam">
+		<f:metadata>
+			<f:viewParam name="c" value="#{analiseCarMB.idProcesso}" />
+		</f:metadata>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton action="/jsp/core/login/Login.jsp" value="Acessar o Sistema" ajax="false"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Justificativa para o cancelamento</ui:define>
+			
+	<ui:define name="corpo">
+		<p:fieldset>
+			<p:panelGrid>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Número do CAR" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseCarMB.model.numero}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column>
+							<h:outputLabel value="Justificativa" />
+						</p:column>
+						<p:column>
+							<h:outputText id="attr_justificativa" value="#{analiseCarMB.model.justificativaCancelamento}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+		</p:fieldset>
+	</ui:define>
+</ui:composition>
+	

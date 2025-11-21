@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CAR',false,'INSERT')}"/>
+		<f:event type="preRenderView" listener="#{imovelCarMB.preRenderViewImovel}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript">
+			function changeMask(obj){
+				$("[id*='attr_numeroIdentificacaoPessoa']").toggleClass("cpf cnpj");
+				if (obj.value() == "cnpj") {
+					$("[id*='attr_numeroIdentificacaoPessoa']").attr('maxlength','18');	
+				} else {
+					$("[id*='attr_numeroIdentificacaoPessoa']").attr('maxlength','14');
+				}
+			}
+			function showTable(){
+				$("[id*='searchImovelTable']").show();	
+			}			
+		</script>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+					<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" 
+						immediate="true" action="#{imovelCarMB.cancel}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:breadCrumb styleClass="breadcrumb">  
+    		<p:menuitem value="Welcome" action="#{imovelCarMB.viewHome}"/>
+    		<p:menuitem value="Proprietário/Procurador" action="#{imovelCarMB.viewCadastrante}" />
+    		<p:menuitem value="Imóvel cadastrado/Novo Imóvel" disabled="true" />
+    	</p:breadCrumb>
+	</ui:define>
+
+	<ui:define name="titulo">Nova Inscrição de Imóvel&nbsp;
+		<h:outputText value="#{imovelCarMB.posse eq imovelCarMB.PROP ? '(Proprietário/Posseiro/Concessionário)' : '(Procurador/Designado/Representante Legal)' }"
+			style="color: #008000; font-size:12px" />
+	</ui:define>
+			
+	<ui:define name="corpo">
+		<p:fieldset style="min-height:190px;" styleClass="box-panel">
+			<p:panelGrid columns="2" columnClasses="center" style="margin:30px 0;">
+
+				<p:commandButton value="Cadastrar Novo Imóvel" action="#{imovelCarMB.viewNew}"
+					type="push" immediate="true" styleClass="button-blue" style="width:200px; height:100px;"
+					widgetVar="button2" onclick="disableButton(button2)"/>
+
+			</p:panelGrid>
+		</p:fieldset>
+
+		<p:dialog id="requerenteDlg" widgetVar="requerenteWdg" modal="true"
+			header="Identificar Imóvel" 
+			closable="true" closeOnEscape="true"
+			resizable="true" width="600" minWidth="400">
+		
+			<p:fieldset styleClass="localizar_panel">
+				<p:dataTable value="#{imovelMB.listByProprietarioCAR}" var="imovel" emptyMessage="Nenhum registro encontrado" 
+					selectionMode="single" selection="#{imovelMB.imovelSelected}" rowKey="#{imovel.id}" 
+					paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+					
+						<p:column headerText="Nome">
+							<h:outputText value="#{imovel.nome}" />
+						</p:column>
+						
+						<p:column headerText="Município da Sede">
+							<h:outputText value="#{imovel.municipio.nome}" />
+						</p:column>
+						
+						<p:ajax event="rowSelect" listener="#{imovelCarMB.atualizaInformacoesImovel}" oncomplete="requerenteWdg.hide();" />
+		
+				</p:dataTable>
+			</p:fieldset>
+		</p:dialog>
+
+		<p:dialog id="procuradorDlg" widgetVar="procuradorWdg" modal="true"
+			header="Localizar Imóvel" 
+			closable="true" closeOnEscape="true"
+			resizable="true" width="600" minWidth="400">
+			
+			<p:messages for="componentMessages" globalOnly="false" autoUpdate="true" closable="true" />
+
+	 		<p:fieldset>
+				<p:panelGrid id="searchImovelPanel">
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Identificação da Pessoa" /></p:column>
+						<p:column>
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Tipo" styleClass="small" /><br/>
+								<h:selectOneMenu id="attr_tipoIdentificacaoPessoa" onchange="changeMask(this);" >
+									<f:selectItem itemLabel="CPF" itemValue="cpf" />
+									<f:selectItem itemLabel="CNPJ" itemValue="cnpj" />
+								</h:selectOneMenu>
+							</h:panelGroup>
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Número" styleClass="small" /><br/>
+								<p:inputText id="attr_numeroIdentificacaoPessoa" value="#{imovelMB.filters['documento']}" styleClass="cpf"
+									size="20" maxlength="14" title="CPF da Pessoa."/>
+							</h:panelGroup>
+						</p:column><sgi:requiredField/>
+					</p:row>
+											
+					<p:row>
+						<p:column styleClass="form_label"></p:column>
+						<p:column>
+							<p:commandButton value="Localizar" id="localizar"
+								action="#{imovelMB.searchListCAR}"
+								process="searchImovelPanel"
+								update="searchImovelPanel searchImovelTable"
+								oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){showTable();}" />
+						</p:column>
+					</p:row>
+	
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:outputPanel id="searchImovelTable" style="display:none" >
+				<p:dataTable value="#{imovelMB.listOrderedBy('nome')}" var="imovel" 
+					selectionMode="single" rowKey="#{imovel.id}" emptyMessage="Nenhum imóvel encontrado."
+					paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+	
+					<p:column headerText="Nome">
+						<h:outputText value="#{imovel.nome}" />
+					</p:column>
+					
+					<p:column headerText="Proprietário">
+						<h:outputText value="#{imovel.primeiroProprietario.nomePessoa}" />
+					</p:column>
+					
+					<p:ajax event="rowSelect" listener="#{imovelCarMB.atualizaInformacoesImovel}" oncomplete="procuradorWdg.hide();" />
+	
+				</p:dataTable>
+			</p:outputPanel>
+
+		</p:dialog>
+
+	</ui:define>
+	
+</ui:composition>
+	

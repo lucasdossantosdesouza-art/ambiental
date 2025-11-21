@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid id="pessoaImovelPanel">
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Proprietário"/></p:column>
+				<p:column>
+					<sgi:searchPessoa setTo="#{imovelMB.pessoaImovel.pessoa}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Relação de Propriedade/Posse"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_relacaoPosse" value="#{imovelMB.pessoaImovel.relacaoPosse}" title="Relação de Propriedade/Posse"
+								converter = "relacaoPosseConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{relacaoPosseMB.listOrderedBy('nome')}" var="relacaoPosse" itemLabel="#{relacaoPosse.nome}" itemValue="#{relacaoPosse}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			
+			<p:row>
+				<p:column></p:column>
+				<p:column>
+					<p:commandButton value="Adicionar" id="adicionarPessoaImovel" action="#{imovelMB.addPessoaImovel}" process=":principal:tabImovel:pessoaImovelPanel" update=":principal:tabImovel:pessoaImovelDataTable :principal:tabImovel:pessoaImovelPanel"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+		<p:outputPanel id="pessoaImovelDataTable">
+			<p:dataTable value="#{imovelMB.model.pessoaImoveis}" var="pessoaImovel" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+				<p:column headerText="CPF/CNPJ" rendered="#{!pessoaImovel.delete}">
+					<h:outputText value="#{pessoaImovel.pessoa.numeroIdentificacao}" />
+				</p:column>
+				<p:column headerText="Nome/Razão Social" rendered="#{!pessoaImovel.delete}">
+					<h:outputText value="#{pessoaImovel.pessoa.nomePessoa}" />
+				</p:column>
+				<p:column headerText="Relação de Propriedade/Posse" rendered="#{!pessoaImovel.delete}">
+					<h:outputText value="#{pessoaImovel.relacaoPosse.nome}" />
+				</p:column>
+
+				<p:column styleClass="remover" rendered="#{!pessoaImovel.delete}">
+					<p:commandLink update=":principal:tabImovel:pessoaImovelDataTable" styleClass="ui-icon pos-3-13"
+						process=":principal:tabImovel:pessoaImovelDataTable" actionListener="#{imovelMB.deletePessoaImovel(pessoaImovel)}" >
+					</p:commandLink>
+				</p:column>
+
+			</p:dataTable>
+		</p:outputPanel>
+		
+	</p:fieldset>
+
+</ui:composition>

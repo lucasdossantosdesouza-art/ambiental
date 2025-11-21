@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Dados da Finalidade">
+		<p:panelGrid id="outrasFinalidadesPanel">
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_reusoAgua" value="#{outrasFinalidadesMB.model.reusoAgua}" 
+						title="Identifica se a Finalidade de Uso faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Descrição da Atividade" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_descricao" value="#{outrasFinalidadesMB.model.descricao}" autoResize="false" 
+						maxlength="0" title="Descrição da Atividade." rows="15" cols="70" 
+						required="true" requiredMessage="Descrição da Atividade - Preenchimento obrigatório" /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+						
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and not empty declaracaoUsoMB.listDeclaracoesUsoOrigem}">
+				<p:column styleClass="form_label"><h:outputLabel value="DURH de Origem"/></p:column>
+				<p:column >
+					<h:selectOneMenu value="#{declaracaoUsoMB.model.durhOrigem}"
+						title="DURH de Origem" converter="declaracaoUsoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{declaracaoUsoMB.listDeclaracoesUsoOrigem}" var="declaracao" itemLabel="#{declaracao.numero} - #{declaracao.tipoPontoInterferencia.valor}" itemValue="#{declaracao}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:fieldset legend="Caracterização do Efluente Bruto" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+		
+		<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Atenção: Informar somente os valores dos parâmetros estimados no seu Empreendimento.
+			</h:panelGroup>
+			
+		<p:fieldset legend="Parâmetro de Qualidade"  style="margin-top:10px;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{outrasFinalidadesMB.model.dbo}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{outrasFinalidadesMB.model.temperatura}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{outrasFinalidadesMB.model.nitrogenioAmoniacalTotal}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{outrasFinalidadesMB.model.fosforoTotal}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		
+		<p:fieldset legend="Tipo de Tratamento"  style="margin-top:15px;">
+			<p:panelGrid id="panelTipoTratamento">
+					<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Tratamento" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoTratamentoEfluente" value="#{outrasFinalidadesMB.model.tipoTratamento}"
+							title="Tipo de Tratamento utilizado no Efluente lançado no Ponto de Interferência."
+							required="true" requiredMessage="Tipo de Tratamento - Preenchimento obrigatório">
+							<f:selectItem itemLabel="Selecione o tipo de tratamento ..." itemValue="" />
+							<f:selectItems value="#{tipoTratamentoEfluenteMB.list}" var="tipoTratamentoEfluente" 
+								itemLabel="#{tipoTratamentoEfluente.nome}" itemValue="#{tipoTratamentoEfluente}" />
+						</h:selectOneMenu>
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and outrasFinalidadesMB.model.tipoTratamento.nome == 'OUTRO'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+					<p:column>
+						<p:inputText value="#{outrasFinalidadesMB.model.descricaoTipoTratamento}" 
+							size="50" maxlength="255" title="Descreva qual o tipo de tratamento." required="true" requiredMessage="Descrição - Preenchimento Obrigatório."/><sgi:requiredField />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:spacer height="10"/>
+			
+			<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Favor informar a eficiência Média de Remoção (%) para os paramentos abaixo:
+			</h:panelGroup>
+			
+			<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{outrasFinalidadesMB.model.mediaDbo}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{outrasFinalidadesMB.model.mediaTemperatura}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{outrasFinalidadesMB.model.mediaNitrogenioAmoniacalTotal}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{outrasFinalidadesMB.model.mediaFosforoTotal}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+	</p:fieldset>
+
+</ui:composition>

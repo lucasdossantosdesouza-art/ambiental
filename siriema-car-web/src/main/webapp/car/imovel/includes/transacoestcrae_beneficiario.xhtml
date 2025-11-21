@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:of="http://omnifaces.org/functions"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+>
+
+
+    <p:fieldset legend="Requerente Principal" id="fsRequerentePrincipal">
+        <h:panelGroup styleClass="infobox" layout="block">
+            Informe aqui o nome do requerente do CAR no qual deve ser emitida a documentação da Compensação de Reserva Legal
+        </h:panelGroup>
+
+        <p:row>
+            <p:column styleClass="form_label">
+                <h:outputLabel  style="padding-right: 20px" value="Requerente Principal"/>
+            </p:column>
+            <p:column>
+                <h:selectOneMenu id="attr_requerente_principal"  value="#{imovelCarMB.requerentePrincipalTransacaoMovimentacao}" converter="pessoaGenericaConverter">
+                    <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                    <f:selectItems value="#{imovelCarMB.buscarListaRequerentes()}" var="pessoa" itemLabel="#{pessoa.nomePessoa}" itemValue="#{pessoa}" />
+                </h:selectOneMenu>
+                <sgi:requiredField/>
+
+                <p:commandButton icon="icon-aceitar" type="push" ajax="true"
+                                 actionListener="#{imovelCarMB.salvarRequerentePrincipal()}"
+                                 process="@this, fsRequerentePrincipal"
+                                 update="attr_requerente_principal"
+                                 style="margin-left: 30px"
+                >
+                </p:commandButton>
+
+                <p:commandButton icon="icon-recusar" type="push" ajax="true"
+                                 actionListener="#{imovelCarMB.excluirRequerentePrincipal()}"
+                                 process="@this, fsRequerentePrincipal"
+                                 update="attr_requerente_principal"
+                                 style="margin-left: 30px"
+                >
+                </p:commandButton>
+
+            </p:column>
+        </p:row>
+
+    </p:fieldset>
+
+
+    <h:panelGroup styleClass="warnbox" layout="block">
+        Selecione a compensação na qual deseja acessar a documentação.
+    </h:panelGroup>
+
+    <p:fieldset legend="Alternativas pretendidas para regularização do Passivo de Reserva Legal" id="fsAlternativasRL">
+
+        <p:dataTable var="movimentacaoCompensacao" value="#{imovelCarMB.listMovimentacoesTCRAEDoBeneficiario}" emptyMessage="Nenhum registro encontrado." id="tblMovimentacaoCompensacao">
+            <p:column styleClass="toggler">
+                <p:rowToggler />
+            </p:column>
+            <p:column rendered="#{empty imovelCarMB.getTransferenciaByTransacao(movimentacaoCompensacao.transacaoMovimentacaoCompensacao)}"
+                      headerText="Detentor das Cotas" style="width:25%;">
+                <h:outputText value="#{movimentacaoCompensacao.carOrigem.numero}" />
+            </p:column>
+            <p:column rendered="#{not empty imovelCarMB.getTransferenciaByTransacao(movimentacaoCompensacao.transacaoMovimentacaoCompensacao)}"
+                      headerText="Detentor das Cotas" style="width:25%;">
+                <h:outputText value="#{imovelCarMB.getTransferenciaByTransacao(movimentacaoCompensacao.transacaoMovimentacaoCompensacao).contaCorrentePessoaDestino.pessoa.nomePessoa
+                .concat(' - ').concat(imovelCarMB.getTransferenciaByTransacao(movimentacaoCompensacao.transacaoMovimentacaoCompensacao).contaCorrentePessoaDestino.pessoa.numeroIdentificacao)}" />
+            </p:column>
+
+            <p:column headerText="Bioma" style="width:15%;" styleClass="center">
+                <h:outputText value="#{movimentacaoCompensacao.bioma.nome}" />
+            </p:column>
+            <p:column headerText="Cotas" style="width:15%;" styleClass="center">
+                <h:outputText value="#{movimentacaoCompensacao.valor}">
+                 <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="2" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="Situação" style="width:15%;" styleClass="center">
+                <h:outputText value="#{movimentacaoCompensacao.situacaoMovimentoCompensacao.valor}" />
+            </p:column>
+            <p:column style="width:auto;" headerText="Documentação" styleClass="center">
+                <p:commandButton disabled="#{movimentacaoCompensacao.situacaoMovimentoCompensacao.valor == 'Cancelado'}"
+                                 icon="ui-icon-extlink"
+                                 id="btnDocumentacao"
+                                 title="Documentação"
+                                 oncomplete="widgetViewTransacoesTCRAEDocumentacaoBeneficiario.show();"
+                                 update="@([id$=transacoestcrae_documentacao_beneficiario]) :principal:dialogViewTransacoesTCRAEDocumentacaoBeneficiario">
+                    <f:setPropertyActionListener value="#{movimentacaoCompensacao}" target="#{imovelCarMB.movimentacaoCompensacaoTcrae}"/>
+                </p:commandButton>
+                <p:commandButton disabled="#{movimentacaoCompensacao.transacaoMovimentacaoCompensacao.situacaoTransacaoMovimentacaoCompensacao != 'APROVADA' and
+                                             movimentacaoCompensacao.transacaoMovimentacaoCompensacao.situacaoTransacaoMovimentacaoCompensacao != 'CANCELADA'}"
+                                 icon="ui-icon-circle-close"
+                                 id="btnCancelamento"
+                                 title="Cancelamento"
+                                 oncomplete=" widgetViewCancelamentoTransacoesTCRAE.show();"
+                                 update="@([id$=transacoestcrae_cancelamento_tcrae]) :principal:dialogViewCancelamentoTransacoesTCRAE">
+                    <f:setPropertyActionListener value="#{movimentacaoCompensacao}" target="#{imovelCarMB.movimentacaoCompensacaoTcrae}"/>
+                </p:commandButton>
+            </p:column>
+            <ui:include src="movimentacao_transacaotcrae_rowexpansion.xhtml"/>
+        </p:dataTable>
+    </p:fieldset>
+</ui:composition>

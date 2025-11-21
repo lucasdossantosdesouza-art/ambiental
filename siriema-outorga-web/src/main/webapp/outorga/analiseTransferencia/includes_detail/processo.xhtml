@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:fieldset>
+
+        <p:outputPanel id="panelProcesso"	style="width:100%;float:left;margin-top:10px;">
+
+            <p:panelGrid>
+
+                <p:row>
+                    <p:column styleClass="detail_label">
+                        <h:outputLabel value="Número do Processo" />
+                    </p:column>
+                    <p:column>
+                        <h:commandLink onclick="doPopup('/outorga/analise/simpleDetail.xhtml?id=#{bean.model.processoOutorgaTransferido.id}',900,550,1)"
+                                       title="Detalhes do Processo Outorga A ser Transferido" >
+                            <h:outputText value="#{analiseTransferenciaOutorgaMB.model.processoOutorgaTransferido.numero}"/>
+                        </h:commandLink>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label">
+                        <h:outputLabel value="Tipo do Processo" />
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{analiseTransferenciaOutorgaMB.model.processoOutorgaTransferido.tipoProcesso.nome}" />
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label">
+                        <h:outputLabel value="Requerente Anterior" />
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{analiseTransferenciaOutorgaMB.getPessoaRequerenteAnterior().nomeCompleto}"
+                                      style="color: #008000; font-size:0.9em" styleClass="form_output" />
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label">
+                        <h:outputLabel value="Situação Processo" />
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{analiseTransferenciaOutorgaMB.model.processoOutorgaTransferido.situacaoOutorga.valor}"
+                                      styleClass="outorga-situacao#{outorga.situacaoOutorga.id}" />
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+
+            <p:spacer height="5px" />
+
+            <p:fieldset>
+
+                <p:dataTable var="declaracaoUso" value="#{analiseTransferenciaOutorgaMB.listDeclaracaoUsos}" emptyMessage="Nenhum documento adicionado.">
+
+                    <p:column headerText="Número" >
+                        <h:commandLink onclick="doPopup('/ceurh/declaracaouso/interno/simpleDetail.xhtml?id=#{declaracaoUso.id}',800,500,1)"
+                                       title="Detalhes da DURH">
+                            <h:outputText value="#{declaracaoUso.numero}"/>
+                        </h:commandLink>
+                    </p:column>
+
+                    <p:column headerText="Ponto de Interferência" sortBy="#{declaracaoUso.tipoPontoInterferencia}">
+                        <h:outputText value="#{declaracaoUso.tipoPontoInterferencia.valor}" />
+                    </p:column>
+
+                    <p:column headerText="Finalidade de Uso" sortBy="#{declaracaoUso.tipoFinalidadeUso}">
+                        <h:outputText
+                                value="#{declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUso.tipoPontoInterferencia)}" />
+                    </p:column>
+
+                    <p:column headerText="Requerente" sortBy="#{declaracaoUso.requerente.nomePessoa}">
+                        <h:outputText value="#{declaracaoUso.requerente.nomePessoa}" />
+                    </p:column>
+
+                    <ui:remove>
+                        <p:column headerText="Empreendimento" style="width:280px;" sortBy="#{declaracaoUso.empreendimento.nome}">
+                            <h:outputText value="#{declaracaoUso.empreendimento.nome}" />
+                        </p:column>
+                    </ui:remove>
+
+                    <p:column headerText="Situação" sortBy="#{declaracaoUso.situacao}">
+                        <h:outputText value="#{declaracaoUso.situacao.valor}" />
+                    </p:column>
+
+                </p:dataTable>
+
+            </p:fieldset>
+
+        </p:outputPanel>
+
+    </p:fieldset>
+
+</ui:composition>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PESSOAFISICA',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{pessoaFisicaMB}" value="#{pessoaFisicaMB.model.nome}" />
+				
+				<p:separator/>
+				
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push" styleClass="#{pessoaFisicaMB.filters.isEmpty() ? '' : 'activated'}"
+					oncomplete="widgetLocalizar.toggle();enableButton(localizar)"
+					widgetVar="localizar" onclick="disableButton(localizar)"/>
+					
+				<p:separator/>
+				
+				<p:commandButton value="Reenviar Senha" icon="pos-6-7"
+					update="confirmReenviaSenha"
+					oncomplete="if(datatableWidget.selection != 'null'){widgetReenviaSenha.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'REENVIARSENHA')}" />
+					
+				<p:commandButton value="Criar Técnico" icon="pos-10-7" type="push" update=":principal:panelCriarTecnico"
+					oncomplete="if(datatableWidget.selection != 'null'){widgetCriarTecnico.toggle()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"
+					widgetVar="criarTecnico"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CRIARTECNICO')}" >
+				</p:commandButton>
+				
+				<p:confirmDialog id="confirmReenviaSenha" widgetVar="widgetReenviaSenha" header="Confirmar Reenvio de Senha"
+					severity="alert"   rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'REENVIARSENHA')}" >
+					<f:facet name="message">
+						Deseja realmente gerar uma nova senha para o<br />registro selecionado e reenviá-la por e-mail?
+					</f:facet>
+					<p:commandButton value="Sim" icon="pos-5-10" action="#{pessoaFisicaMB.reenviaSenha}" oncomplete="widgetReenviaSenha.hide()" />
+					<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true" onclick="widgetReenviaSenha.hide()" />
+				</p:confirmDialog>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Pessoas Físicas</ui:define>
+
+	<ui:define name="corpo">
+		<ui:include src="localizar.xhtml" />
+		
+		<ui:include src="criartecnico.xhtml" />
+ 			
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{pessoaFisicaMB.lazyList}" var="pessoa" 
+			selectionMode="single" selection="#{pessoaFisicaMB.model}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			lazy="true" first="#{preferenciaMB.first}" 
+ 			sortBy="#{empty preferenciaMB.sortBy ? 'nome' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado.">
+			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+ 			
+			<p:column styleClass="toggler">
+           		<p:rowToggler />  
+       		</p:column>
+			
+			<p:column headerText="Nome" sortBy="#{pessoa.nome}">
+				<h:outputText value="#{pessoa.nome}"/>
+			</p:column>
+
+			<p:column headerText="CPF/Passaporte">
+				<h:outputText value="#{pessoa.numeroIdentificacao}"/>
+			</p:column>
+
+			<p:column headerText="Município (UF)" sortBy="#{pessoa.municipio.nome}">
+				<h:outputText rendered="#{not empty pessoa.municipio}" value="#{pessoa.municipio.nome} (#{pessoa.estado.uf})" />
+				<h:outputText rendered="#{empty pessoa.municipio and not empty pessoa.cidade}" value="#{pessoa.cidade}" />
+			</p:column>
+			
+			
+			<p:rowExpansion>  
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Conselho Profissional"/></p:column>
+						<p:column><h:outputText value="#{pessoa.conselhoProfissional.sigla}: #{pessoa.numeroConselhoProfissional} / #{pessoa.estadoEmissorConselhoProfissional.uf}"  rendered="#{not empty pessoa.conselhoProfissional and not empty pessoa.numeroConselhoProfissional and not empty pessoa.estadoEmissorConselhoProfissional}" /></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Telefone(s)"/></p:column>
+						<p:column>
+							<h:outputText value="#{pessoa.telefone}"/>
+							<h:outputText value="&nbsp;&nbsp;&nbsp;#{pessoa.telefoneAlternativo1}"/>
+							<h:outputText value="&nbsp;&nbsp;&nbsp;#{pessoa.telefoneAlternativo2}"/>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="E-mail"/></p:column>
+						<p:column><h:outputText value="#{pessoa.email}"/></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Endereço"/></p:column>
+						<p:column><h:outputText value="#{pessoa.endereco}"/></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Complemento"/></p:column>
+						<p:column><h:outputText value="#{pessoa.complemento}"/></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="CEP"/></p:column>
+						<p:column><h:outputText value="#{pessoa.cep}"/></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Caixa Postal"/></p:column>
+						<p:column><h:outputText value="#{pessoa.caixaPostal}"/></p:column>
+					</p:row>					
+				</p:panelGrid>
+        	</p:rowExpansion>			
+			
+			<f:facet name="footer">
+				Total de #{pessoaFisicaMB.lazyList.rowCount} registros.
+			</f:facet>
+			
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

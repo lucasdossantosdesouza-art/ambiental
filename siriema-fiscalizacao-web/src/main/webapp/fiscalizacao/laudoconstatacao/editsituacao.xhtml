@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_LAUDOCONSTATACAO',false,'UPDATE')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{laudoConstatacaoMB}" ajax="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Editar Laudo de Constatação</ui:define>
+			
+	<ui:define name="corpo">
+		<p:tabView id="tabView" styleClass="box-panel">
+			<p:tab title="Dados Gerais">
+				<p:panel styleClass="box-panel">
+		
+					<p:fieldset>
+						<p:panelGrid>
+							
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Número"/></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.numero}" styleClass="form_output"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="subpanel" colspan="2">
+								<p:panelGrid id="panelgridsituacao">
+									<p:row>
+										<p:column styleClass="detail_label"><h:outputLabel value="Situação"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_situacao" value="#{laudoConstatacaoMB.model.situacao}" title="Situação" hideNoSelectionOption="true" required="true" requiredMessage="Situação - Preenchimento obrigatório." 
+												converter="situacaoLaudoConstatacaoConverter" >
+												<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+												<f:selectItems value="#{situacaoLaudoConstatacaoMB.list}" var="situacaoLaudoConstatacao" itemLabel="#{situacaoLaudoConstatacao.valor}" itemValue="#{situacaoLaudoConstatacao}"/>
+												<p:ajax event="change" update=":principal:tabView:panelgridsituacao" immediate="true" process="@this"/>
+											</h:selectOneMenu><sgi:requiredField/>		
+											
+											<h:outputLabel styleClass="form_label"
+												rendered="#{laudoConstatacaoMB.model.situacao eq 'DADO_CIENCIA'}" 
+												value="Data da Ciência:" style="margin:0 35px 0 40px"/>
+											
+											<h:outputText value="#{laudoConstatacaoMB.model.dataCiencia}" rendered="#{not empty laudoConstatacaoMB.model.dataCiencia and laudoConstatacaoMB.model.situacao eq 'DADO_CIENCIA'}">
+												<f:convertDateTime pattern="dd/MM/yyyy" />
+											</h:outputText>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Pessoa" /></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.fiscalizacao.pessoaFiscalizada.nomePessoa}" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Imóvel" /></p:column>
+								<p:column>
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.imovelFiscalizado != null}" value="#{laudoConstatacaoMB.model.fiscalizacao.imovelFiscalizado.nome}" />
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.imovelFiscalizado == null}" value="-" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Empreendimento" /></p:column>
+								<p:column>
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.empreendimentoFiscalizado != null}" value="#{laudoConstatacaoMB.model.fiscalizacao.empreendimentoFiscalizado.nome}" />
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.empreendimentoFiscalizado == null}" value="-" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Licença Ambiental" /></p:column>
+								<p:column>
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.licencaFiscalizada != null}" value="#{laudoConstatacaoMB.model.fiscalizacao.licencaFiscalizada.identificador}" />
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.licencaFiscalizada == null}" value="-" />
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{laudoConstatacaoMB.model.fiscalizacao.numeroLicenca != null}">
+								<p:column styleClass="detail_label" ><h:outputLabel value="Nº Licença Não Emitida Pelo AMBIENTAL" /></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.fiscalizacao.numeroLicenca}" />
+								</p:column>
+							</p:row>					
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Descritivo do Local da Fiscalização" /></p:column>
+								<p:column>
+									<h:outputText value="#{fn:replace(laudoConstatacaoMB.model.fiscalizacao.descritivoLocal,'\\n','&lt;br/&gt;')}" escape="false"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Município" /></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.fiscalizacao.municipio.nome}" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Latitude" /></p:column>
+								<p:column>
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.latitude != null}" value="#{laudoConstatacaoMB.model.fiscalizacao.latitude}" />
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.latitude == null}" value="-" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Longitude" /></p:column>
+								<p:column>
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.longitude != null}" value="#{laudoConstatacaoMB.model.fiscalizacao.longitude}" />
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.longitude == null}" value="-" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Projeção" /></p:column>
+								<p:column>
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.projecao != null}" value="#{laudoConstatacaoMB.model.fiscalizacao.projecao.nome}" />
+									<h:outputText rendered="#{laudoConstatacaoMB.model.fiscalizacao.projecao == null}" value="-" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Contato na Ocasião" /></p:column>
+								<p:column>
+									<h:outputText value="#{fn:replace(laudoConstatacaoMB.model.fiscalizacao.contatoOcasiao,'\\n','&lt;br/&gt;')}" escape="false"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Cargo do Contato" /></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.fiscalizacao.cargoOcasiao}" />
+								</p:column>
+							</p:row>
+					
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Telefone do Contato" /></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.fiscalizacao.telefoneOcasiao}" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Data/Hora de Emissão" /></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.dataHoraEmissao}" >
+										<f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Órgão Fiscalizador" /></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.orgaoEmissor.nome}" />
+								</p:column>
+							</p:row>
+		
+							<p:row rendered="#{laudoConstatacaoMB.model.orgaoEmissor.nome == 'IMASUL'}">
+								<p:column styleClass="detail_label" ><h:outputLabel value="Centro de Informação" /></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.centroInformacaoEmissor.nome}" />
+								</p:column>
+							</p:row>
+							
+						</p:panelGrid>
+					</p:fieldset>
+				
+					<p:fieldset legend="Técnicos Responsáveis">
+						<p:dataList id="dataList"
+							value="#{laudoConstatacaoMB.model.laudoTecnicos}" var="laudoTecnico"
+							styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+							
+							<p:column headerText="Técnicos">
+								<h:outputText value="#{laudoTecnico.tecnico.nome}" />
+							</p:column>
+						</p:dataList>
+					</p:fieldset>
+										
+				</p:panel>
+			</p:tab>
+			
+			<p:tab title="Itens">
+				<ui:include src="includes_editsituacao/itens.xhtml"/>
+			</p:tab>
+			
+			<p:tab title="Laudos Digitalizados"><ui:include src="includes_detail/laudodigitalizado.xhtml"/></p:tab>
+		</p:tabView>
+	</ui:define>
+	
+</ui:composition>

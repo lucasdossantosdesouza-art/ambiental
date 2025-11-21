@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_TERMOAPREENSAOPARALISACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{termoApreensaoParalisacaoMB}" value="#{termoApreensaoParalisacaoMB.model.numero}" />
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+					action="#{termoApreensaoParalisacaoMB.viewFilter}"/>
+				<p:commandButton value="Imprimir" icon="icon-imprimir" update="datatable"
+					oncomplete="if (args &amp;&amp; !args.error &amp;&amp; !args.warning){ $('#principal').prop('target','_blank'); $('#impressaoTermoApreensaoParalisacao')[0].onclick(); }"
+					action="#{termoApreensaoParalisacaoMB.validarImpressao}"/>
+
+				<p:commandButton value="Enviar Email" icon="icon-email" update="datatable"
+								 action="#{termoApreensaoParalisacaoMB.enviarEmailDownloadDoTermoDeApreensaoParalisacaoPorId}"/>
+
+				<p:commandLink id="impressaoTermoApreensaoParalisacao"
+							   action="#{termoApreensaoParalisacaoMB.realizarDownloadDoTermoDeApreensaoParalisacaoPorId}"
+							   process="@none"
+							   ajax="false" target="_blank"/>
+
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Termos de Fiscalização</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{termoApreensaoParalisacaoMB.list}" var="termoApreensaoParalisacao" styleClass="scroll left" 
+			selectionMode="single" selection="#{termoApreensaoParalisacaoMB.model}" rowKey="#{termoApreensaoParalisacao.id}" 
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+ 			
+ 			<p:column headerText="Número" sortBy="#{termoApreensaoParalisacao.numero}" styleClass="center">
+				<h:outputText value="#{termoApreensaoParalisacao.numero}"/>
+			</p:column>
+			
+			<p:column headerText="Tipo" sortBy="#{termoApreensaoParalisacao.tipoTermo.valor}" styleClass="center">
+				<h:outputText value="#{termoApreensaoParalisacao.tipoTermo.valor}" />
+			</p:column>
+			
+			<p:column  headerText="Data/Hora de Emissão" sortBy="#{termoApreensaoParalisacao.dataHoraEmissao}" styleClass="center">
+				<h:outputText value="#{termoApreensaoParalisacao.dataHoraEmissao}">
+					<f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="Nome/Razão Social" sortBy="#{termoApreensaoParalisacao.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomeCompleto}" styleClass="center">
+				<h:outputText value="#{termoApreensaoParalisacao.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomeCompleto}"/>
+			</p:column>
+
+			<p:column headerText="Encaminhado por email" sortBy="#{termoApreensaoParalisacao.dataDeDisponibilizacaoPorEmail}" width="70">
+				<h:graphicImage rendered="#{termoApreensaoParalisacao.dataDeDisponibilizacaoPorEmail != null}"
+								alt="Foi enviado por email."
+								title="#{termoApreensaoParalisacao.dadosDoEnvioDoEmail}"
+								value="#{request.contextPath}/resources/img/icon_email_monocromatico.png"
+								style="margin-left: 20px; margin-right: 20px;"/>
+			</p:column>
+
+			<f:facet name="footer">
+				Total de #{termoApreensaoParalisacaoMB.list.size()} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

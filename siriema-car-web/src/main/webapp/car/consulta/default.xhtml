@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CONSULTAS_CAR',false,'VIEW')}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+					action="#{imovelCarMB.viewDetail}" />
+			</p:toolbarGroup>			
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Processos de CAR</ui:define>
+
+	<ui:define name="corpo">
+		
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{imovelCarMB.listVisaoConsulta}" var="car"
+			selectionMode="single" selection="#{imovelCarMB.model}" rowKey="#{car.id}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+ 			
+ 			<p:column styleClass="toggler">  
+  				<p:rowToggler />  
+  			</p:column>
+			
+			<p:column headerText="Número" sortBy="#{car.numero}" styleClass="center">
+				<h:outputText value="#{not empty car.numero ? car.numero : '---'}" />
+			</p:column>
+			
+			<p:column headerText="Nome do Imóvel" sortBy="#{car.imovel.nome}" >
+				<h:outputText value="#{car.imovel.nome}" />
+			</p:column>
+			
+			<p:column headerText="Município da Sede" styleClass="center" sortBy="#{car.imovel.municipio.nome}">
+				<h:outputText value="#{car.imovel.municipio.nome}" />
+			</p:column>
+			
+			<p:column headerText="Situação" sortBy="#{car.situacaoCar}" styleClass="center">
+				<h:outputText value="#{car.situacaoCar.valor}" styleClass="car-situacao#{car.situacaoCar.id}" />
+			</p:column>
+			
+			<p:rowExpansion>
+				<p:panelGrid>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Roteiro de Acesso Detalhado" /></p:column>
+						<p:column>
+							<h:outputText value="#{car.imovel.roteiroAcesso}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Área Total Documentada" /></p:column>
+						<p:column>
+							<h:outputText value="#{car.imovel.areaTotal}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="CCIR/INCRA" /></p:column>
+						<p:column>
+							<h:outputText value="#{car.imovel.ccirIncra}" />
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+			</p:rowExpansion>
+			
+			<f:facet name="footer">
+				Total de #{imovelCarMB.list.size()} registros.
+			</f:facet>
+		</p:dataTable>
+    	
+	</ui:define>
+			
+</ui:composition>
+	

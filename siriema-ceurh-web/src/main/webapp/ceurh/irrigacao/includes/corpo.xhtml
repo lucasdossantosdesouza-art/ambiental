@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset >
+		
+		<h:panelGroup styleClass="warnbox" layout="block">
+			Adicione aqui todos os Sistemas de Irrigação da sua Declaração de Uso.
+		</h:panelGroup>
+	
+		<p:fieldset id="panelDocumento" styleClass="gray-panel">
+			
+			<p:fieldset >
+				<p:panelGrid id="irrigacaoPanel">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de sistema de Irrigação" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_metodoIrrigacao" value="#{irrigacaoMB.sistemaIrrigacao.metodoIrrigacao}" hideNoSelectionOption="true"
+								title="Método empregado na irrigação."
+								converter="metodoIrrigacaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{metodoIrrigacaoMB.list}" var="metodoIrrigacao" itemLabel="#{metodoIrrigacao.valor}" itemValue="#{metodoIrrigacao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column><h:outputLabel value="Identificação do sistema" /></p:column>
+						<p:column>
+							<p:inputText id="attr_identificacao" value="#{irrigacaoMB.sistemaIrrigacao.identificacao}"
+								size="50" maxlength="50" title="Identificação do sistema de Irrigação." />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_reusoAgua" value="#{irrigacaoMB.sistemaIrrigacao.reusoAgua}" style="width:165px;"
+								title="Identifica se a Irrigação faz Reuso da Água.">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row style="height: 100px !important">
+						<p:column styleClass="form_label formLabelTitle" colspan="2" style="padding-top: 22px; text-align: center;">
+							<h:outputLabel value="Adicione as culturas do sistema de irrigação"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+	
+				<p:panelGrid id="irrigacaoCulturaPanel" style="">
+					
+					<p:row>
+						<p:column styleClass="form_label"> <h:outputLabel value="Cultura" /> </p:column>
+						<p:column>
+							<h:selectOneMenu value="#{irrigacaoMB.irrigacaoCultura.cultura}" required="false"
+								title="Culturas que utilizam a água para irrigação.">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{culturaMB.listOrderedBy('nome')}" var="cultura"
+									itemLabel="#{cultura.nome}" itemValue="#{cultura}" />
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Início do Plantio" /></p:column>
+						<p:column>			
+							<p:inputMask id="date" value="#{irrigacaoMB.irrigacaoCultura.inicioPlantio}" mask="99/9999" 
+								converterMessage="Início do Plantio - A data informada não é válida.">
+								<f:convertDateTime pattern="MM/yyyy" />
+							</p:inputMask><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"> <h:outputLabel value="Meses do Ano" /> </p:column>
+						<p:column>
+							<p:selectCheckboxMenu value="#{irrigacaoMB.mesesAno}" label="Meses do Ano" converter="mesesAnoConverter"
+							 	required="false"
+							 	title="Meses do ano em que a irrigação é realizada para a cultura." style="width:300px;">
+			        			<f:selectItems value="#{mesesAnoMB.list}" var="ma" itemLabel="#{ma.valor}" />  
+			    			</p:selectCheckboxMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>	
+		
+					<p:row>
+						<p:column styleClass="form_label"> <h:outputLabel value="Área Irrigada (ha) da Cultura" /> </p:column>
+						<p:column>
+							<p:inputText value="#{irrigacaoMB.irrigacaoCultura.areaIrrigada}" styleClass="mask_number"
+								required="false"
+								title="Área Irrigada (ha) da Cultura">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</p:inputText><sgi:requiredField/>				
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"> <h:outputLabel value="" /> </p:column>
+						<p:column>
+							<p:commandButton value="Adicionar Cultura" id="adicionar" actionListener="#{irrigacaoMB.addIrrigacaoCultura}" 
+								process=":principal:irrigacaoCulturaPanel" update=":principal:irrigacaoCulturaPanel :principal:irrigacaoCulturaDataTable"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			
+				<p:outputPanel id="irrigacaoCulturaDataTable">
+					<p:dataTable value="#{irrigacaoMB.listIrrigacaoCultura}" var="ic" emptyMessage="Nenhum registro encontrado.">
+						<p:column headerText="Cultura">
+							<h:outputText value="#{ic.cultura.nome}" />
+						</p:column>
+						<p:column headerText="Mês" styleClass="center">
+							<h:outputText value="#{ic.mesesAno.valor}" />
+						</p:column>
+						<p:column headerText="Área Irrigada" styleClass="center">
+							<h:outputText value="#{ic.areaIrrigada}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+						<p:column headerText="Início do Plantio" styleClass="center">
+							<h:outputText value="#{ic.inicioPlantio}">
+								<f:convertDateTime pattern="MM/yyyy" />
+							</h:outputText>
+						</p:column>
+		
+						<p:column styleClass="remover">
+							<p:commandLink update=":principal:irrigacaoCulturaDataTable" styleClass="ui-icon pos-3-13"
+							process=":principal:irrigacaoCulturaDataTable" actionListener="#{irrigacaoMB.deleteIrrigacaoCultura(ic)}" />
+						</p:column>
+		
+					</p:dataTable>
+				</p:outputPanel>
+			
+			</p:fieldset>
+			
+			<p:panelGrid columns="1">
+				<p:commandButton id="addSistema" value="Adicionar Sistema" actionListener="#{irrigacaoMB.addSistema}" style="float:right;" styleClass="button_detail" 
+					 update=":principal:irrigacaoPanel :principal:irrigacaoCulturaPanel :principal:irrigacaoCulturaDataTable :principal:sistemaTable"/>
+			</p:panelGrid>
+			
+		</p:fieldset>
+		
+		<p:outputPanel id="sistemaTable">
+			<p:dataTable value="#{irrigacaoMB.mapSistemaIrrigacao.entrySet().toArray()}" var="si" emptyMessage="Nenhum registro encontrado.">
+				
+				<p:column styleClass="toggler">  
+	  				<p:rowToggler />  
+	  			</p:column>
+	  			
+	  			<p:column headerText="Tipo de Sistema">
+					<h:outputText value="#{si.key.metodoIrrigacao.valor}" />
+				</p:column>
+				
+				<p:column headerText="Identificação" styleClass="center">
+					<h:outputText value="#{si.key.identificacao != null ? si.key.identificacao : '--'}" />
+				</p:column>
+				
+				<p:column headerText="Reuso da Água" styleClass="center">
+					<h:outputText value="#{si.key.reusoAgua.valor}"/>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:15%">
+					<p:commandButton icon="pos-5-8" title="Editar"
+						actionListener="#{irrigacaoMB.editarSistema(si.key)}"
+						update=":principal:irrigacaoPanel :principal:irrigacaoCulturaPanel :principal:irrigacaoCulturaDataTable"/>
+					<p:spacer width="8" />
+					<p:commandButton icon="pos-6-9" title="Excluir"
+						actionListener="#{irrigacaoMB.deleteSistema(si.key)}"
+						update=":principal:sistemaTable">
+					</p:commandButton>
+				</p:column>
+
+				<p:rowExpansion>
+					<p:dataTable value="#{irrigacaoMB.mapSistemaIrrigacao[si.key]}" var="ic">
+
+						<p:column headerText="Cultivo" styleClass="center">
+							<h:outputText value="#{ic.cultura.nome}" />
+						</p:column>
+
+						<p:column headerText="Mês" styleClass="center">
+							<h:outputText value="#{ic.mesesAno.valor}" />
+						</p:column>
+
+						<p:column headerText="Início do Plantio" styleClass="center">
+							<h:outputText value="#{ic.inicioPlantio}">
+								<f:convertDateTime pattern="MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="Área Irrigada por Cultivo" styleClass="center">
+							<h:outputText value="#{ic.areaIrrigada}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+							</h:outputText>
+						</p:column>
+					</p:dataTable>
+				</p:rowExpansion>
+
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+
+</ui:composition>

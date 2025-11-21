@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="viewParam">
+		<f:metadata>
+			<f:viewParam name="pessoaFiscalizada" value="#{pautaFiscalizacaoMB.pessoaFiscalizada}"/>
+		</f:metadata>
+	</ui:define>
+
+	<p:outputPanel id="datatableLicensaAmbiental">
+		<p:dataTable id="datatableLicensa" widgetVar="datatableLicensaWidget"
+					 value="#{pautaFiscalizacaoMB.getListaLicencaMap(pessoaFiscalizada)}" var="licenca"
+					 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,20,30,40,50"
+					 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					 lazy="true" first="#{preferenciaMB.first}" rowKey="#{licenca != null ? licenca :  ''}"
+					 sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+					 sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+					 emptyMessage="Nenhum registro encontrado.">
+
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+
+
+				<!--<f:facet name="header">-->
+					<!--<p:selectBooleanCheckbox  value="#{pessoaFiscalizada.checkAllLicencaPautaFiscalizacao}" >-->
+						<!--<p:ajax event="change" listener="#{pautaFiscalizacaoMB.checkTodasLicenca(pessoaFiscalizada)}"-->
+								<!--update=":principal:detailAccordion checkBoxEFlorestal"/>-->
+					<!--</p:selectBooleanCheckbox>-->
+				<!--</f:facet>-->
+			<p:column styleClass="center" width="2%">
+				<h:form>
+					<h:form >
+						<p:selectBooleanCheckbox value="#{licenca.adicionadoAPauta}" id="checkBoxEFlorestal">
+							<p:ajax update="@form"/>
+						</p:selectBooleanCheckbox>
+					</h:form>
+				</h:form>
+			</p:column>
+
+			<p:column headerText="Número"  styleClass="center" >
+				<p:commandLink title="Detalhes processo"
+							   immediate="true"
+							   target="_Black"
+							   ajax="false"
+							   value="#{licenca.numeroProcesso}"
+							   onclick="doPopup('/jsp/servlet/xcontroller?XFWEB_FACADE=FacadeDetalheProcesso&amp;XFWEB_OID='+#{licenca.processo.getProcessoAdministrativoParticipes().get(0).getPkPessoaProcesso()}+'&amp;XFWEB_MOD_ID=1108&amp;XFWEB_MODEL=&amp;XFWEB_DESTINY=florestal/ProcessoAmbiental/View.jsp',500,500,1)"
+							   style="width: 2%;padding: 5px 10px 5px 0px">
+				</p:commandLink>
+
+
+				<!--<h:outputText value="#{licenca.numeroProcesso}" />-->
+			</p:column>
+
+			<p:column headerText="Tipo do Empreendimento"  styleClass="center">
+				<h:outputText title="#{licenca.processo.empreendimento.tipoEmpreendimento.nome}"  value="#{pautaFiscalizacaoMB.formatTipoEmpreendimento(licenca.processo.empreendimento.tipoEmpreendimento.nome)}" />
+			</p:column>
+
+			<p:column headerText="Requerente"  styleClass="center">
+				<h:outputText value="#{licenca.processo.pessoa.nome}" />
+			</p:column>
+
+			<p:column headerText="Responsável Atual"  styleClass="center">
+				<h:outputText value="#{licenca.processo.caminho.tecnico.nome == null ? '---':licenca.processo.caminho.tecnico.nome}" />
+			</p:column>
+
+			<p:column headerText="Municipio"  styleClass="center">
+				<h:outputText value="#{ licenca.processo.empreendimento.getEmpreendimentoMunicipios().size() > 0 ?
+				 		licenca.processo.empreendimento.getEmpreendimentoMunicipiosFormatados(): '---'}" />
+			</p:column>
+
+			<p:column headerText="Etapa"  styleClass="center">
+				<h:outputText value="#{licenca.processo.caminho.etapa.nome}" />
+			</p:column>
+
+			<p:column headerText="Licença Emitida"  styleClass="center" >
+				<p:commandLink rendered="#{licenca.situacao eq 'EMITIDA'}"
+							   title="Detalhes Licenca"
+							   immediate="true"
+							   value="#{licenca.numeracaoAnual}"
+							   onclick="doPopup('../../gpla/licenca/detail.xhtml?OId=#{licenca.getPkLicenca()}',700,500,1)"
+							   style="width: 2%;padding: 5px 10px 5px 0px">
+				</p:commandLink>
+
+				<h:outputText rendered="#{licenca.situacao != 'EMITIDA'}" value="Não" />
+
+			</p:column>
+
+			<f:facet name="footer">
+				Total de #{pautaFiscalizacaoMB.getListaLicencaMap(pessoaFiscalizada).size()} registros.
+			</f:facet>
+		</p:dataTable>
+	</p:outputPanel>
+
+</ui:composition>

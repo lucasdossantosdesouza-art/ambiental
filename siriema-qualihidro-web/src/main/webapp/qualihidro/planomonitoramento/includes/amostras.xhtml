@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset id="fieldsetAmostra">
+		<p:panelGrid id="panelGridAmostra">
+			<p:row>
+				<p:column colspan="2" styleClass="form_label">
+					<h:outputLabel rendered="#{not empty planoMonitoramentoMB.coletasPlanoMonitoramentoLaboratorio}"
+						value="Configure as Amostras e seus Parâmetros de Monitoramento que deverão ser coletados nos Pontos de Monitoramento." />
+					<h:outputLabel rendered="#{empty planoMonitoramentoMB.coletasPlanoMonitoramentoLaboratorio}"
+						value="Nenhuma coleta exige configuração de amostras." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{not empty planoMonitoramentoMB.coletasPlanoMonitoramentoLaboratorio}">
+				<p:column>
+					<ui:repeat var="coleta" value="#{planoMonitoramentoMB.coletasPlanoMonitoramentoLaboratorio}" varStatus="repeatColeta">
+						<p:dataTable id="dataTableAmostra" var="amostra"
+							value="#{planoMonitoramentoMB.getAllAmostrasByColeta(coleta)}"
+							styleClass="datatable-planomonitoramento" style="margin-bottom:12px;overflow:hidden;"
+							rowKey="#{amostra.id}" emptyMessage="Esta coleta não possui nenhuma amostra associada."
+							rendered="#{(repeatColeta.first and planoMonitoramentoMB.pontosNaoDefinidos) or planoMonitoramentoMB.localizarPontos}">
+							
+							<f:facet name="header">
+								<p:commandButton value="Amostra" icon="pos-3-9" title="Adicionar nova amostra"
+									action="#{amostraMB.viewNewDialog}"
+									update=":principal:tabView:dialogAmostra"
+									oncomplete="if(args&amp;&amp;!args.validationFailed&amp;&amp;!args.error&amp;&amp;!args.warning){accNovaAmostra.select(0);dialogAmostraVar.show();}">
+									<f:setPropertyActionListener target="#{amostraMB.coleta}" value="#{coleta}"/>
+								</p:commandButton><p:spacer width="8" />
+								<h:outputText value="#{coleta.pontoMonitoramento.numeroECodigoImasul}"/>
+							</f:facet>
+
+							<p:column styleClass="toggler">
+								<p:rowToggler />
+							</p:column>
+
+							<p:column headerText="Parâmetros da Amostra">
+								<ui:repeat value="#{planoMonitoramentoMB.getAllColetasParametroMonitoramentoByAmostra(amostra)}" var="coletaParametro" varStatus="repeat">
+									<h:outputText value="#{coletaParametro.parametroMonitoramento.nome}" />
+									<h:outputText value=", " rendered="#{!repeat.last}" />
+								</ui:repeat>
+							</p:column>
+							
+							<p:column headerText="Matriz" styleClass="center" style="width:25%">
+								<h:outputText value="#{amostra.matriz.nome}" />
+							</p:column>
+							
+							<p:column headerText="Capacidade" style="width:15%">
+								<h:outputText value="#{amostra.capacidadeTotal}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="2" />
+								</h:outputText> &nbsp; <h:outputText value="#{amostra.unidade.valor}"/>
+							</p:column>
+							
+							<p:column headerText="Opções" styleClass="center" style="width:15%">
+								<p:commandButton icon="pos-5-8" title="Editar"
+									update=":principal:tabView:dialogAmostra" 
+									oncomplete="accNovaAmostra.select(0);dialogAmostraVar.show();" action="#{amostraMB.viewEditDialog(amostra)}" >
+									<f:setPropertyActionListener target="#{amostraMB.coleta}" value="#{coleta}"/>
+								</p:commandButton>
+								<p:spacer width="8" />
+								<p:commandButton icon="pos-6-9" title="Excluir"
+									oncomplete="widgetExclusao.show()">
+									<f:setPropertyActionListener target="#{amostraMB.model}" value="#{amostra}"/>
+								</p:commandButton>
+							</p:column>
+							
+							<p:rowExpansion>
+								<p:panelGrid>
+									
+									<p:row>
+										<p:column styleClass="detail_label"><h:outputLabel value="Recipiente"/></p:column>
+										<p:column>
+											<h:outputText value="#{amostra.recipiente.nome}" />
+										</p:column>
+									</p:row>
+									
+									<p:row>
+										<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Preservação:"/></p:column>
+										<p:column>
+											<h:outputText value="#{amostra.tipoPreservacao.nome}" />
+										</p:column>
+									</p:row>
+									
+									<p:row>
+										<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Amostra:"/></p:column>
+										<p:column>
+											<h:outputText value="#{amostra.tipoAmostra.valor}" />
+										</p:column>
+									</p:row>
+									
+									<p:row>
+										<p:column styleClass="detail_label"><h:outputLabel value="Laboratório de Destino:"/></p:column>
+										<p:column>
+											<h:outputText value="#{amostra.laboratorioDestino.nome}" />
+										</p:column>
+									</p:row>
+									
+									<p:row rendered="#{amostra.quantidadeReplicas != 0}">
+										<p:column styleClass="detail_label"><h:outputLabel value="Quantidade de Réplicas"/></p:column>
+										<p:column>
+											<h:outputText value="#{amostra.quantidadeReplicas > 0 ? amostra.quantidadeReplicas : 'Não Possui Réplicas' }" />
+										</p:column>
+									</p:row>
+									
+								</p:panelGrid>
+				        	</p:rowExpansion>
+						</p:dataTable>
+					</ui:repeat>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:dialog id="dialogReplicaAmostra" 
+				widgetVar="dialogReplica" 
+				maximizable="false" 
+				minWidth="470" 
+				resizable="false">
+			
+			<p:fieldset style="padding:0;width: 600px;padding:5px;">
+				<p:messages for="dialogReplicaAmostraMessages" showDetail="true" autoUpdate="true" closable="true" />
+				
+				<h:panelGroup styleClass="infobox" layout="block" style="width: 580px;">
+					Foi identificado que uma amostra com características idênticas de parâmetros de monitoramento e matriz também pode ser criada para as coletas abaixo. 
+					Selecione as coletas em que deseja criar a amostra.
+				</h:panelGroup>
+				
+				<p:dataTable id="dataTableColeta" var="coleta" selection="#{planoMonitoramentoMB.coletasParaReplicacaoAmostraSelected}"
+					value="#{planoMonitoramentoMB.coletasParaReplicacaoAmostra}"
+					styleClass="datatable-planomonitoramento" style="margin-bottom:12px;overflow-y:auto;max-height:470px;"
+					rowKey="#{coleta.id}" emptyMessage="Registros não encontrado." scrollHeight="true" >
+					
+					<p:column selectionMode="multiple" style="width:2%;text-align:center"/>
+					
+					<p:column headerText="Ponto de Monitoramento" styleClass="center" style="width:25%">
+						<h:outputText value="#{coleta.pontoMonitoramento.numeroECodigoImasul}" />
+					</p:column>
+					
+				</p:dataTable>
+				
+				<p:panelGrid>
+					<p:row>
+						<p:column>
+							<p:commandButton value="Cancelar"
+								 style="float:right;"
+								 actionListener="#{planoMonitoramentoMB.cancelarDialogReplicacao}"
+								 oncomplete="dialogReplica.hide();"/> &nbsp;&nbsp;
+								 
+							<p:commandButton value="Prosseguir"
+								actionListener="#{planoMonitoramentoMB.replicarAmostraParaColeta}"
+								process="dialogReplicaAmostra"
+								update=":principal:tabView:panelGridAmostra, dialogReplicaAmostra, dataTableColeta"
+								oncomplete="if(args&amp;&amp;!args.validationFailed&amp;&amp;!args.error){dialogReplica.hide();}" 
+								style="float:right;"
+								/>		
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			
+			</p:fieldset>
+		</p:dialog>
+		
+		<p:confirmDialog id="confirmExclusaoAmostra" widgetVar="widgetExclusao" header="Confirmar Exclusão" severity="alert">
+			<f:facet name="message">
+				Deseja realmente excluir o registro selecionado?
+				<p:separator style="visibility:hidden" />
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+				action="#{amostraMB.deleteAmostra}" update=":principal:tabView:panelGridAmostra"
+				oncomplete="widgetExclusao.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetExclusao.hide()" />
+		</p:confirmDialog>
+		
+		<p:remoteCommand
+			name="replicarConfiguracao"
+			update=":principal:tabView:dialogReplicaAmostra, :principal:tabView:dataTableColeta"
+			oncomplete="if(args.isConfigReplicable){dialogReplica.show()}"
+			actionListener="#{planoMonitoramentoMB.recuperarColetasParaReplicarConfiguracao}" />
+		
+	</p:fieldset>
+	
+	<ui:include src="dialognewamostra.xhtml"/>
+	
+</ui:composition>

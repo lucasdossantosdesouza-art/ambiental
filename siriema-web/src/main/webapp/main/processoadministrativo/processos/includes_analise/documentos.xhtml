@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:toolbar id="toolbarParecer" style="padding: 5px 10px;margin: 5px 0;">
+		<p:toolbarGroup align="left">
+
+			<p:commandButton value="Novo" icon="icon-inserir" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_DOCUMENTO') and bean.podeEditarProcesso()}"
+				widgetVar="novoDocumento" onclick="disableButton(novoDocumento)"
+				actionListener="#{bean.resetDocumento}" update="panelGridDocumento"
+				oncomplete="enableButton(novoDocumento);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetDocumento.toggle();}" />
+
+			<p:commandButton value="Editar" icon="pos-5-8" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE_DOCUMENTO') and bean.podeEditarProcesso()}"
+				widgetVar="editarDocumento"
+				onclick="disableButton(editarDocumento);"
+				update="panelGridDocumento, datatable"
+				oncomplete="enableButton(editarDocumento);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetDocumento.toggle();}"
+				actionListener="#{bean.editarProcessoAdministrativoDocumento}" />
+
+			<p:commandButton value="Detalhes" 
+				icon="icon-visualizar" 
+				type="push"
+				rendered="true" 
+				widgetVar="detalhes" 
+				update="panelGridDetailsDocumento"
+				onclick="disableButton(detalhes)"
+				actionListener="#{bean.verDetalhesProcessoAdministrativoDocumento}"
+				oncomplete="enableButton(detalhes);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetDetailDocumento.toggle();}" />
+
+			<p:commandButton value="Excluir" icon="icon-excluir" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE_DOCUMENTO') and bean.podeEditarProcesso()}"
+				widgetVar="excluir" onclick="disableButton(excluir)"
+				actionListener="#{bean.excluirProcessoAdministrativoDocumento}"
+				update="datatable" oncomplete="enableButton(excluir);" />
+
+			<p:commandButton value="Galeria" icon="icon-galeria" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_DOCUMENTO') and bean.podeEditarProcesso()}"
+				widgetVar="galeria" onclick="disableButton(galeria)"
+				update=":principal:dialogGaleria"
+				oncomplete="enableButton(galeria);widgetGaleria.show();" />
+
+		</p:toolbarGroup>
+	</p:toolbar>
+	
+	<p:panel widgetVar="widgetDocumento" toggleable="true" collapsed="true" toggleOrientation="vertical" styleClass="localizar_panel"> 
+		<p:fieldset legend="#{bean.editar ? 'Editar Documento' : 'Novo Documento'}" id="fieldsetDocumentos">
+			<p:panelGrid id="panelGridDocumento">
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo:" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoDocumento" editable="true"
+							value="#{bean.documento.documento}"
+							title="Tipo de Documento" 
+							hideNoSelectionOption="true" converter="documentoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{documentoMB.listOrderedBy('nome')}" var="documento" 
+							itemLabel="#{documento.nome}" itemValue="#{documento}"/>
+							<p:ajax event="change" global="false"/>
+					</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+			
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Arquivo:" />
+					</p:column>
+					<p:column>
+						<sgi:autoFileUpload 
+							prependId="uploadArquivo"
+						 	value="#{bean.documento.arquivo}"
+						 	allowTypes="/(\.|\/)(pdf|gif|jpe?g|png)$/"
+						 	invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+						 	required="true"
+							listener="#{processoAdministrativoMB.uploadDocumento}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data de Recebimento:" />
+						</p:column>
+						<p:column>
+							<p:calendar id="attr_dataRecebimento" styleClass="mask_calendar" value="#{bean.documento.dataAnalise}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data Final - A data informada não é válida.">
+							</p:calendar><sgi:requiredField/>
+						</p:column>
+					</p:row>
+				
+				<p:row>
+					<p:column  styleClass="detail_label"/>
+					<p:column>
+						<p:commandButton 
+							value="#{bean.editar ? 'Alterar' : 'Salvar'}"
+							actionListener="#{bean.salvarProcessoAdministrativoDocumento}"
+							update="datatable, panelGridDocumento"
+							process="panelGridDocumento"
+							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetDocumento.toggle();}"	
+							/>
+						<p:commandButton 
+							value="Cancelar"
+							actionListener="#{bean.resetDocumento}"
+							update="panelGridDocumento, :principal:datatable"
+							oncomplete="widgetDocumento.toggle();"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+	
+	<p:panel widgetVar="widgetDetailDocumento" toggleable="true" collapsed="true" toggleOrientation="vertical" styleClass="localizar_panel"> 
+		<p:fieldset legend="Detalhes do Documento" id="fieldsetDetailsDocumentos">
+			<p:panelGrid id="panelGridDetailsDocumento">
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo:" /></p:column>
+					<p:column>
+						<h:outputText value="#{bean.documentoSelected.documento.nome}"/>	
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Anexado por:" /></p:column>
+					<p:column>
+						<h:outputText value="#{bean.documentoSelected.pessoa.nome}"/>	
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Anexado por:" /></p:column>
+					<p:column>
+						<h:outputText value="#{bean.documentoSelected.tecnicoResponsavelAnalise}"/>	
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Data da Analise do Documento:" /></p:column>
+					<p:column>
+						<h:outputText value="#{bean.documentoSelected.dataAnalise}">
+							<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+						</h:outputText>	
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Arquivo:" />
+					</p:column>
+					<p:column>
+						<p:commandButton 
+							icon="pos-11-8"
+							type="push" 
+							oncomplete="widgetArquivoDocumento.show()" 
+							update=":principal:dialogArquivoDocumento">
+							<f:setPropertyActionListener target="#{bean.arquivo}" value="#{bean.documentoSelected.arquivo}"/>
+						</p:commandButton>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column  styleClass="detail_label"/>
+					<p:column>
+						<p:commandButton 
+							value="Fechar"
+							type="push"
+							onclick="widgetDetailDocumento.toggle();"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+	
+	<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{bean.documentos}" var="documento" 
+		styleClass="scroll left" selection="#{processoAdministrativoMB.documentoSelected}" selectionMode="single" rowKey="#{documento.id}"
+		paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+		paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		emptyMessage="Nenhum registro encontrado.">
+
+		 <f:facet name="header">
+			Documento(s) do Processo
+		 </f:facet>
+		 
+		 <p:column headerText="Anexado Por">
+			<h:outputText value="#{documento.pessoa.nome}" />
+		</p:column>
+		
+		<p:column headerText="Tipo">
+			<h:outputText value="#{documento.documento.nome}" />
+		</p:column>
+		
+		<p:column headerText="Última Alteração" >
+			<h:outputText value="#{documento.dataAnalise}" >
+				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+			</h:outputText>
+		</p:column>
+		
+		<p:column headerText="Situação" >
+			<h:outputText value="#{documento.situacao.valor}" >
+				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+			</h:outputText>
+		</p:column>
+		
+		<p:column headerText="Arquivo" style="text-align:center;">
+			
+			<p:commandButton 
+				icon="pos-11-8"
+				type="push" 
+				oncomplete="widgetArquivoDocumento.show()" 
+				update=":principal:dialogArquivoDocumento" 
+				process="@this">
+				<f:setPropertyActionListener target="#{bean.arquivo}" value="#{documento.arquivo}"/>
+			</p:commandButton>
+			
+			<p:commandButton 
+				rendered="#{bean.podeEditarDocumento(documento) and not bean.podeEditarProcesso()}"
+				icon="pos-5-8" 
+				title="Editar"
+				update="datatable, :principal:panelGridDocumento"
+				actionListener="#{bean.editarProcessoAdministrativoDocumento}">
+				<f:setPropertyActionListener target="#{bean.documentoSelected}" value="#{documento}"/>	
+			</p:commandButton>
+
+			<p:commandButton
+				rendered="#{bean.podeEditarDocumento(documento) and not bean.podeEditarProcesso()}"
+				icon="pos-6-9" title="Excluir"
+				update="datatable, :principal:panelGridDocumento"
+				actionListener="#{bean.excluirProcessoAdministrativoDocumento}">
+				<f:setPropertyActionListener target="#{bean.documentoSelected}"
+					value="#{documento}" />
+			</p:commandButton>
+		</p:column>
+		
+		<f:facet name="footer">
+			Total de #{bean.documentos.size()} registros.
+		</f:facet>
+	</p:dataTable>
+	
+	<p:dialog id="dialogArquivoDocumento" header="Visualizar Documento anexado" widgetVar="widgetArquivoDocumento" 
+			modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+		<c:choose>
+			<c:when test="#{bean.arquivo.endsWith('.pdf')}">
+				<p:media value="#{bean.arquivo}" height="570" width="760" style="border:0">  
+					O seu navegador não consegue exibir arquivos em formato PDF, 
+					<h:outputLink value="#{bean.arquivo}">clique aqui</h:outputLink>
+					para fazer o download sem visualizá-lo.  
+				</p:media>
+			</c:when>
+			<c:otherwise>
+				<p:graphicImage value="#{bean.arquivo}" />
+			</c:otherwise>
+		</c:choose>
+	</p:dialog>
+	
+	<p:dialog  id="dialogGaleria" header="Galeria de Documentos" widgetVar="widgetGaleria" 
+			modal="true" width="800" height="600" appendTo="@(body)" resizable="false" closeOnEscape="true">
+			<p:fieldset>
+				<p:galleria var="arquivo" value="#{bean.documentosToGalleria}" autoPlay="false" panelWidth="700" panelHeight="500" style="border:none;">
+					<p:media rendered="#{arquivo.endsWith('.pdf')}" value="#{arquivo}" width="700" height="500" style="border:none;">  
+						O seu navegador não consegue exibir arquivos em formato PDF, 
+						<h:outputLink value="#{arquivo}">clique aqui</h:outputLink>
+						para fazer o download sem visualizá-lo.  
+					</p:media>
+					<p:graphicImage rendered="#{not arquivo.endsWith('.pdf')}" value="#{arquivo}" />
+			</p:galleria>
+			</p:fieldset>
+	</p:dialog>		
+</ui:composition>

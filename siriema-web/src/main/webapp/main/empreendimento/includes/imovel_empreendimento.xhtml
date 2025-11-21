@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:fieldset id="fieldImovelEmpreedimento" >
+        <h:panelGroup styleClass="infobox" layout="block">
+            ATENÇÃO! UTILIZE ESTE CADASTRO DE IMÓVEIS APENAS EM CASOS DE IMÓVEL EM ÁREA URBANA, OBRAS LINEARES OU SERVIDÃO ADMINISTRATIVA.
+            Os demais processos de Licenciamento Ambiental em área rural deverão ser solicitados vinculando o número do CADASTRO AMBIENTAL RURAL (CAR) do imóvel na tela de Empreendimentos.
+        </h:panelGroup>
+        <p:panelGrid id="searchPessoaImovelEmp">
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Proprietário"/></p:column>
+                <p:column>
+                    <p:column>
+                        <sgi:searchPessoa prependId="pessoa"
+                                          nomeSelectedPessoa="#{empty empreendimentoMB.proprietarioSelecionado.nomeCompleto ? '&nbsp;'
+                                           : empreendimentoMB.proprietarioSelecionado.nomeCompleto}"
+                                          setTo="#{empreendimentoMB.proprietarioSelecionado}" />
+                    </p:column>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{empty empreendimentoMB.imoveisEmpreendimento and empty empreendimentoMB.model.empreendimentoImoveis}">
+                <p:column></p:column>
+                <p:column>
+                    <p:commandButton value="Carregar imóveis por proprietário" title="Carregar imóveis por proprietário"
+                                     immediate="true" action="#{empreendimentoMB.validaPessoaSelecionada}"
+                                     process=":principal"
+                                     update="fieldImovelEmpreedimento searchPessoaImovelEmp panelImovelEmpreendimento"/>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+
+        <h:panelGrid id="panelImovelEmpreendimento" rendered="#{not empty empreendimentoMB.imoveisEmpreendimento}">
+                <p:dataTable id="datatableImoveisEmp"
+                             value="#{empreendimentoMB.imoveisEmpreendimento}" var="imovel"
+                             rowKey="#{imovel.id}" selectionMode="single" selection="#{empreendimentoMB.imovelDoProprietarioSelecionado}"
+
+                             emptyMessage="Nenhum registro encontrado.">
+
+                    <p:column headerText="Nome" sortBy="#{imovel.nome}" styleClass="center">
+                        <h:outputText value="#{imovel.nome}" />
+                    </p:column>
+
+
+                    <p:column headerText="Tipo do Imovel" styleClass="center">
+                        <h:outputText value="#{imovel.tipo.valor}"/>
+                    </p:column>
+
+                    <p:column headerText="Área Total Levantada (ha)" sortBy="#{imovel.areaTotal}" styleClass="center">
+                        <h:outputText value="#{imovel.areaTotal}"/>
+                    </p:column>
+
+                    <p:column headerText="Município da Sede(UF)" sortBy="#{imovel.municipio.nomeCompleto}" styleClass="center">
+                        <h:outputText value="#{imovel.municipio.nomeCompleto} " />
+                    </p:column>
+
+                </p:dataTable>
+
+            <p:commandButton value="Adicionar" title="adicionar" immediate="true"
+                             update="fieldImovelEmpreedimento"
+                              actionListener="#{empreendimentoMB.addImovelNoEmpreendimento(imovel)}"/>
+        </h:panelGrid>
+
+        <p:panelGrid id="panelInfoimovel" styleClass="panel-with-header" rendered="#{not empty empreendimentoMB.model.empreendimentoImoveis}">
+        <f:facet name="header">
+            <p:row><p:column colspan="2">Outras Informações de Inserção do Imóvel</p:column></p:row>
+        </f:facet>
+
+        <p:row>
+            <p:column styleClass="detail_label"><h:outputLabel value="Nome" /></p:column>
+            <p:column>
+                <h:outputText value="#{empreendimentoMB.empreendimentoImovel.imovel.nome}" styleClass="form_output"/>
+            </p:column>
+        </p:row>
+
+        <p:row>
+            <p:column styleClass="detail_label"><h:outputLabel value="Tipo do Imóvel" /></p:column>
+            <p:column>
+                <h:outputText value="#{empreendimentoMB.empreendimentoImovel.imovel.tipo.valor}"/>
+            </p:column>
+        </p:row>
+
+        <p:row>
+            <p:column styleClass="detail_label"><h:outputLabel value="Área Total Levantada" /></p:column>
+            <p:column>
+                <h:outputText value="#{empreendimentoMB.empreendimentoImovel.imovel.areaTotal}"/>
+            </p:column>
+        </p:row>
+
+        <p:row>
+            <p:column styleClass="detail_label"><h:outputLabel value="Município da Sede (UF)" /></p:column>
+            <p:column>
+                <h:outputText value="#{empreendimentoMB.empreendimentoImovel.imovel.municipio.nomeCompleto}"/>
+            </p:column>
+        </p:row>
+
+            <p:row>
+                <p:column>
+                    <p:commandButton value="Desvincular Imóvel Selecionado" title="remover"
+                                     immediate="true"
+                                     update="confirmExclusaoImovelEmpreendimento"
+                                     oncomplete="widgetExclusao.show()"/>
+                </p:column>
+            </p:row>
+
+        </p:panelGrid>
+
+        <p:confirmDialog id="confirmExclusaoImovelEmpreendimento" widgetVar="widgetExclusao"
+                         header="Confirmar Exclusão" severity="alert">
+            <f:facet name="message">
+                Deseja realmente desvincular o Imóvel #{empreendimentoMB.empreendimentoImovel.imovel.nome} do Empreendimento?
+                <p:separator style="visibility:hidden" />
+            </f:facet>
+            <p:commandButton value="Sim" icon="pos-5-10"
+                             action="#{empreendimentoMB.removerImovelDoEmpreendimento}"
+                             update="fieldImovelEmpreedimento"
+                             oncomplete="widgetExclusao.hide()" />
+            <p:commandButton value="Não" icon="pos-7-9" type="push"
+                             immediate="true" onclick="widgetExclusao.hide()" />
+        </p:confirmDialog>
+    </p:fieldset>
+
+</ui:composition>

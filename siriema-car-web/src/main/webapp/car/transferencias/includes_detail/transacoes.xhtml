@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+>
+
+    <script language="javascript">
+        $(function() {
+            $("a.linkTCRAE .ui-icon").click(function() {
+                $(this).toggleClass("ui-icon-plusthick ui-icon-minusthick");
+            });
+        });
+        $(function() {
+            $("a.contaLinkTCRAE .ui-icon").click(function() {
+                $(this).toggleClass("ui-icon-plusthick ui-icon-minusthick");
+            });
+        });
+    </script>
+
+    <p:fieldset>
+        <p:panel style="text-align: center" rendered="#{empty transferenciaCotasMB.getListTransferenciasCotasTCRAE()}">
+            <p:outputLabel value="Nenhum registro encontrado."/>
+        </p:panel>
+        <ui:repeat rendered="#{not empty transferenciaCotasMB.getListTransferenciasCotasTCRAE()}"
+                   value="#{transferenciaCotasMB.getListTransferenciasCotasTCRAE()}"
+                   var="transacaoTransferenciaCotasTcrae" varStatus="repeat" >
+            <p:fieldset styleClass="gray-panel" style="padding: 0 12;">
+
+                <h:panelGroup rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null}">
+                    <ui:include src="../includes_detail/transferenciapedido.xhtml"/>
+                    <ui:include src="panel_transacoestranferencias.xhtml">
+                        <ui:param name="transferencia" value="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE}" />
+                        <ui:param name="index" value="#{repeat.index}" />
+                    </ui:include>
+                </h:panelGroup>
+
+                <h:panelGroup rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null}">
+                    <ui:include src="../includes_detail/movimentacaopedido.xhtml"/>
+                    <ui:include src="panel_transacoesmovimentacoes.xhtml">
+                        <ui:param name="movimentacao" value="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao}" />
+                        <ui:param name="index" value="#{repeat.index}" />
+                    </ui:include>
+                </h:panelGroup>
+
+            </p:fieldset>
+        </ui:repeat>
+    </p:fieldset>
+</ui:composition>

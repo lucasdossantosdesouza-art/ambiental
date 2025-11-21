@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_EIXODESENVOLVIMENTO',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{eixoDesenvolvimentoMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes do Eixo de Desenvolvimento</ui:define>
+
+	<ui:define name="corpo" >
+		<p:tabView styleClass="box-panel" id="tabEixo">
+			<p:tab title="Dados Gerais">
+			
+				<p:fieldset>
+					<p:panelGrid>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Aproximação"/></p:column>
+							<p:column>
+								<h:outputText id="attr_aproximacao" value="#{eixoDesenvolvimentoMB.model.aproximacao.numero}"/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Nome" /></p:column>
+							<p:column>
+								<h:outputText id="attr_nome" value="#{eixoDesenvolvimentoMB.model.nome}"/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Sigla" /></p:column>
+							<p:column>
+								<h:outputText id="attr_sigla" value="#{eixoDesenvolvimentoMB.model.sigla}"/>
+							</p:column>
+						</p:row>
+						
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Descrição" /></p:column>
+							<p:column>
+								<h:outputText value="#{fn:replace(eixoDesenvolvimentoMB.model.descricao,'\\n','&lt;br/&gt;')}" escape="false"/>
+							</p:column>
+						</p:row>
+				
+					</p:panelGrid>
+				</p:fieldset>
+		
+			</p:tab>
+			
+			<p:tab title="Zonas Ecológicas Econômicas">
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column>
+								<p:dataList value="#{eixoDesenvolvimentoMB.model.eixoZonas}" var="collectionVar1" itemType="disc">  
+									#{collectionVar1.zonaEcologicaEconomica.nome}
+								</p:dataList>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			
+			<p:tab title="Potenciais Corredores">
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column>
+								<p:dataList value="#{eixoDesenvolvimentoMB.model.eixoPotencialCorredors}" var="collectionVar3" itemType="disc">  
+									#{collectionVar3.potencialCorredorBiodiversidade.nome}
+								</p:dataList>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			
+			</p:tab>
+			
+			<p:tab title="Arcos de Expansão">
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column>
+								<p:dataList value="#{eixoDesenvolvimentoMB.model.eixoArcos}" var="collectionVar4" itemType="disc">  
+									#{collectionVar4.arcoExpansao.nome}
+								</p:dataList>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			
+			<p:tab title="Municípios">			
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column>
+								<p:dataList value="#{eixoDesenvolvimentoMB.model.eixoMunicipios}" var="collectionVar2" itemType="disc">  
+									#{collectionVar2.municipio.nome}
+								</p:dataList>							
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			
+			<ui:include src="../georreferenciamento/shapefiles.xhtml">
+				<ui:param name="actionBean" value="#{eixoDesenvolvimentoMB}" />
+				<ui:param name="detail" value="#{true}" />
+			</ui:include>
+		</p:tabView>
+		
+	</ui:define>
+			
+</ui:composition>
+	

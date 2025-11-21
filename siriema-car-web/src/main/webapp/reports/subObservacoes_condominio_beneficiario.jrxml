@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subObservacoes_condominio_beneficiario" language="groovy" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8c83f12c-2377-4efb-a94a-fe20ffbb7730">
+	<property name="ireport.zoom" value="1.3310000000000004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT mc.valor AS valorTransacao, paCarOrigem.numero
+FROM f_MovimentacaoCompensacao AS mc
+  LEFT JOIN  f_ProcessoAdministrativo AS pa ON pa.id = mc.carDestino_id
+  LEFT JOIN f_ProcessoAdministrativo AS paCarOrigem ON paCarOrigem.id = mc.carOrigem_id
+WHERE mc.carDestino_id = $P{id} AND
+mc.razaoCompensacao_id = 1 AND
+mc.tipoAlternativaCompensacao_id =  2 AND
+mc.situacaoMovimentoCompensacao_id IN (1,4);]]>
+	</queryString>
+	<field name="valorTransacao" class="java.lang.Double"/>
+	<field name="numero" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="31" splitType="Stretch">
+			<ellipse>
+				<reportElement uuid="dbcb9db6-e0c0-4d3b-a6be-df184008f877" x="6" y="12" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000"/>
+			</ellipse>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="f96e4aaa-fd81-44e8-ad40-e264e27d7991" positionType="Float" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="13" y="-3" width="557" height="34" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Este CAR é beneficiário de "+new java.text.DecimalFormat("#,##0.0000").format($F{valorTransacao}) +" hectares de área proposta para a Reserva Legal em Condomínio alocada no "+$F{numero}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

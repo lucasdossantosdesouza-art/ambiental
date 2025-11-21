@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_GRUPOPARAMETRO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{grupoParametroLocalizarMB.viewFilter}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{grupoParametroLocalizarMB.clearFilters}" update="panelLocalizarGrupoParametro" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{grupoParametroLocalizarMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Grupo de Parâmetros</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel id="panelLocalizarGrupoParametro" styleClass="localizar_panel" widgetVar="widgetLocalizar" toggleable="true" collapsed="false">
+			<p:fieldset legend="Localizar Grupo de Parâmetros">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+						<p:column>
+							<p:inputText id="attr_nome" value="#{grupoParametroLocalizarMB.filters['nome']}"
+								size="50" maxlength="80" title="Nome do Grupo de Parâmetros."/>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Matriz"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_matriz" value="#{grupoParametroLocalizarMB.filters['matriz']}" title="Matriz" converter="matrizConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{matrizMB.list}" var="matriz" itemLabel="#{matriz.nome}" itemValue="#{matriz}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+			    	<p:row>
+			    		<p:column><h:outputLabel value="Parâmetros de Monitoramento"/></p:column>
+			    		<p:column>
+			    			<p:pickList id="pickListParametros" value="#{grupoParametroLocalizarMB.parametroMonitoramentosDualList}" style="margin:0;" 
+			    	            var="parametroMonitoramento"
+			        	        itemLabel="#{parametroMonitoramento.nome}  (#{parametroMonitoramento.determinacaoValor.valor})" itemValue="#{parametroMonitoramento}"
+			        	        converter="parametroMonitoramentoPickConverter" showSourceFilter="true" filterMatchMode="contains">
+			        	        
+			        	        <p:ajax event="transfer" listener="#{grupoParametroLocalizarMB.onTransfer}" process="pickListParametros" update="pickListParametros"/>
+			        	        
+			        	        </p:pickList>
+			    		</p:column>
+			    	</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:include src="/ceurh/pontointerferencia/viewpontointerferencia.xhtml" >
+	   	<ui:param name="pontoInterferenciaMB" value="#{captacaoSubterraneaMB}" />
+	   	<ui:param name="panelId" value="dadosMunicipio,dadosCorpoDaguaLoad" />
+	</ui:include>
+
+	
+	<p:fieldset legend="Dados do Ponto">
+	<p:panelGrid id="dadosDoPonto">
+		<p:row>
+			<p:column styleClass="subpanel" colspan="2" >
+				<p:panelGrid id="panelPoco">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Usuário já faz uso da água? " /></p:column>
+						<p:column>
+							<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+						
+							<h:selectOneRadio id="attr_usaAgua" value="#{captacaoSubterraneaMB.model.usaAgua}" styleClass="form_radio"
+								title="Identifica se o usuário ja faz uso da agua." 
+								required="true" requiredMessage="Usuário já faz uso da água?  - Preenchimento obrigatório." >
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								<p:ajax event="change" update="dadosDoPonto"/>
+							</h:selectOneRadio><sgi:requiredField/>
+							</p:panelGrid>
+							
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?"/></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_possuiLicensaAutorizacao" value="#{captacaoSubterraneaMB.model.possuiLicensaAutorizacao}" title="Possui Licença/Autorização Ambiental que contempla o uso de água?" hideNoSelectionOption="true" required="true" requiredMessage="Possui Licença/Autorização Ambiental que contempla o uso de água? - Preenchimento obrigatório." 
+					converter="possuiLicensaAutorizacaoConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{possuiLicensaAutorizacaoMB.list}" var="possuiLicensaAutorizacao" itemLabel="#{possuiLicensaAutorizacao.valor}" itemValue="#{possuiLicensaAutorizacao}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column colspan="2" style="padding:0;margin:0;">
+				<p:panelGrid id="dadosMunicipio">
+					<ui:include src="/ceurh/pontointerferencia/viewReferenciaMunicipio.xhtml">
+						<ui:param name="pontoInterferenciaMB" value="#{captacaoSubterraneaMB}" />
+					</ui:include>
+				</p:panelGrid>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Fonte de Captação" /></p:column>
+			<p:column styleClass="no-padding">
+				<h:selectOneRadio id="attr_fonteCaptacaoSubterranea" value="#{captacaoSubterraneaMB.model.fonteCaptacaoSubterranea}" title="Fonte de Captação Subterrânea do Ponto de Interferência." 
+					required="true" requiredMessage="Fonte de Captação Subterrânea do Ponto de Interferência - Preenchimento obrigatório" styleClass="form_radio" >
+					<f:selectItems value="#{fonteCaptacaoSubterraneaMB.list}" var="fonteCaptacaoSubterranea" itemLabel="#{fonteCaptacaoSubterranea.valor}" itemValue="#{fonteCaptacaoSubterranea}"/>
+					<p:ajax event="change" listener="#{captacaoSubterraneaMB.setCoordenadas()}" process="@this" update="dadosCorpoDaguaLoad" />
+				</h:selectOneRadio><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column colspan="2" style="padding:0;margin:0;">
+				<p:panelGrid id="dadosCorpoDaguaLoad">
+					<p:row rendered="#{not captacaoSubterraneaMB.model.usaAgua and captacaoSubterraneaMB.model.fonteCaptacaoSubterranea != 'NASCENTE'}">
+						<p:column styleClass="subpanel" colspan="2" >
+							<p:panelGrid id="panelPocoPerfurado">
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="O Poço está Perfurado?" /></p:column>
+									<p:column>
+										<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+											<h:selectOneRadio id="attr_pocoPerfurado" value="#{captacaoSubterraneaMB.model.pocoPerfurado}"
+												styleClass="form_radio" title="Identifica se o poço está perfurado." required="true"
+												requiredMessage="O Poço está Perfurado?  - Preenchimento obrigatório.">
+												<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+												<f:selectItem itemLabel="Não" itemValue="#{false}" />
+												<p:ajax event="change" process="@this" update="dadosCorpoDaguaLoad" />
+											</h:selectOneRadio>
+											<sgi:requiredField />
+										</p:panelGrid>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{captacaoSubterraneaMB.model.fonteCaptacaoSubterranea != 'NASCENTE' and (captacaoSubterraneaMB.model.usaAgua or captacaoSubterraneaMB.model.pocoPerfurado)}">
+						<p:column styleClass="subpanel" colspan="2" >
+							<p:panelGrid id="panelProfundidadeDiametro">
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Profundidade (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_profundidadecaptacao" value="#{captacaoSubterraneaMB.model.profundidade}" styleClass="mask_number" 
+											required="true" requiredMessage="Profundidade - Preenchimento obrigatório"
+											size="20" maxlength="20" title="Profundidade do Poço de Captação Subterrânea. Deve ser informado quando a Fonte de Captação for Poço Tubular ou Poço Cacimba." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+										</p:inputText><sgi:requiredField/>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Diâmetro do Poço (polegadas)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_diametroPoco" value="#{captacaoSubterraneaMB.model.diametroPoco}" styleClass="mask_number"
+											size="20" maxlength="20" title="Diâmetro do Poço (polegadas) da Captação Subterranea" 
+											required="true" requiredMessage="Diâmetro do Poço (polegadas) - Preenchimento obrigatório." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+										</p:inputText><sgi:requiredField/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Aquífero"/></p:column>
+						<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.DHlAfl ? '---' : captacaoSubterraneaMB.model.corpoDagua.DHlAfl}" /></p:column>
+					</p:row>
+					<p:row>
+						<p:column colspan="2" style="padding: 0;">
+							<p:panelGrid style="width: 95%; margin-left: 5%;" styleClass="ui-panelgrid-blank">
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Sigla"/></p:column>
+									<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.siglaUnid ? '---' : captacaoSubterraneaMB.model.corpoDagua.siglaUnid}" /></p:column>
+								</p:row>
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Nome da Unidade Estratigráfica Aflorante"/></p:column>
+									<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.nomUeAfl ? '---' : captacaoSubterraneaMB.model.corpoDagua.nomUeAfl}" /></p:column>
+								</p:row>
+
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Litologia da Unidade Estratigráfica Aflorante"/></p:column>
+									<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.litotipo ? '---' : captacaoSubterraneaMB.model.corpoDagua.litotipo}" /></p:column>
+								</p:row>
+
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Nome da Unidade Hidrográfica"/></p:column>
+									<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.nomeUnida ? '---' : captacaoSubterraneaMB.model.corpoDagua.nomeUnida}" /></p:column>
+								</p:row>
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Unidade Hidroestratigráfica Afluente"/></p:column>
+									<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.UHeAfl ? '---' : captacaoSubterraneaMB.model.corpoDagua.UHeAfl}" /></p:column>
+								</p:row>
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Categoria Visual da Unidade"/></p:column>
+									<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.clsStyle ? '---' : captacaoSubterraneaMB.model.corpoDagua.clsStyle}" /></p:column>
+								</p:row>
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Rótulo"/></p:column>
+									<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.rotulo ? '---' : captacaoSubterraneaMB.model.corpoDagua.rotulo}" /></p:column>
+								</p:row>
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Bacia"/></p:column>
+									<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.bacia.nome ? '---' : captacaoSubterraneaMB.model.bacia.nome}" /></p:column>
+								</p:row>
+
+								<p:row>
+									<p:column styleClass="form_label" style="padding-left: 25px;"><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)"/></p:column>
+									<p:column>
+										<h:outputText value="#{empty captacaoSubterraneaMB.model.subBacia.nome ? '---' : captacaoSubterraneaMB.model.subBacia.nome }" />
+									</p:column>
+								</p:row>
+
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+
+
+
+
+					<p:row rendered="#{captacaoSubterraneaMB.model.fonteCaptacaoSubterranea == 'NASCENTE'}">
+						<p:column styleClass="form_label"><h:outputLabel value="Forma de Captação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_formaCaptacao" value="#{captacaoSubterraneaMB.model.formaCaptacao}" title="FormaCaptacao" hideNoSelectionOption="true" required="true" requiredMessage="FormaCaptacao - Preenchimento obrigatório." 
+								converter="formaCaptacaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{formaCaptacaoMB.list}" var="formaCaptacao" itemLabel="#{formaCaptacao.valor}" itemValue="#{formaCaptacao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:column>
+			
+		</p:row>
+	</p:panelGrid>
+	</p:fieldset>
+	
+	<ui:include src="/ceurh/includes/vazao_captacao.xhtml">
+		<ui:param name="labelTitulo" value="Vazões de Captação"></ui:param>
+	</ui:include>
+	
+</ui:composition>

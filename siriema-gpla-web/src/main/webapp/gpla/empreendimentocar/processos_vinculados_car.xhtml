@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition template="/templates/simple.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi" xmlns:P="http://java.sun.com/jsf/html">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{processoVinculadoCarMB.preRenderViewEProcessosVinculadosCar}" />
+    </ui:define>
+    <ui:define name="pageHead">
+        <script type="text/javascript">
+            function ajustaNavegador() {
+                var ua = window.navigator.userAgent;
+                var msie = ua.indexOf("MSIE ");
+                //Verificia se é o browser usado é o IE
+                //A segunda verificação é por causa do IE 11
+                if (msie > 0 || !!navigator.userAgent.match(/Trident.*rv\:11\./))
+                    document.getElementById("arquivoLicenca").style.marginTop = "380px";
+            }
+        </script>
+        <style type="text/css">
+                .someCssClassName {
+                    background-image: url("/resources/img/icon_map.svg");
+                    height: 16px;
+                    width: 16px;
+                )
+            }
+        </style>
+    </ui:define>
+
+    <ui:define name="viewParam">
+        <f:metadata>
+            <f:viewParam name="OId" value="#{processoVinculadoCarMB.processoId}"/>
+            <f:viewParam name="CarId" value="#{processoVinculadoCarMB.carId}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="titulo">Processos Vinculados ao CAR</ui:define>
+
+    <ui:define name="corpo" >
+        <p:tabView id="tabProcessosVinculadosCAR">
+            <p:tab id="tabProcessosVinculados" title="Processos Externos ao SIRIEMA">
+                <p:outputPanel id="datatableProcessosVinculadosPanel">
+                    <p:dataTable id="datatableProcessosVinculados" widgetVar="datatableWidget" value="#{processoVinculadoCarMB.processosExternos}" var="processo" styleClass="scroll left"
+                                 selectionMode="single" selection="#{processoVinculadoCarMB.model}" rowKey="#{processo.id}"
+                                 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                 emptyMessage="Nenhum registro encontrado." >
+
+                        <p:column headerText="Número">
+                            <h:outputText value="#{processo.numeroProcesso}"/>
+                        </p:column>
+                    </p:dataTable>
+                </p:outputPanel>
+            </p:tab>
+            <p:tab id="tabProcessosSiriemaConcluidos" title="Processos SIRIEMA Concluídos">
+                <p:outputPanel id="datatableProcessosConcluidosPanel">
+                    <p:dataTable id="datatableProcessosConcluidos" widgetVar="datatableWidget" value="#{processoVinculadoCarMB.processosConcluidos}" var="dadosProcessoWrapper" styleClass="scroll left"
+                                 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                 emptyMessage="Nenhum registro encontrado." >
+
+                        <p:column headerText="Número">
+                            <h:outputText value="#{dadosProcessoWrapper.numeroProcesso}"/>
+                        </p:column>
+                        <p:column headerText="Atividade">
+                            <h:outputText value="#{dadosProcessoWrapper.tipoEmpreendimento.nome}"/>
+                        </p:column>
+                        <p:column headerText="Licença">
+                            <h:commandLink id="botaoImprimirLicenca"
+                                           styleClass="ui-corner-all"
+                                           style="align-content:center; display:block;background-color:#a0a0a0;border:1px solid #fff;height:24px;width:24px"
+                                           type="push"
+                                           immediate="true"
+                                           actionListener="#{processoVinculadoCarMB.imprimirLicenca(dadosProcessoWrapper)}" target="_blank" ajax="false">
+                                <h:graphicImage value="/resources/img/icon_imprimir.gif" style="height: 20px; width: 20px; margin-top: 2px; margin-left: 2px"
+                                                title="Imprimir a licença emitida." alt="Imprimir a licança emitida." />
+                            </h:commandLink>
+                        </p:column>
+                        <p:column headerText="Mapa">
+                            <h:commandLink id="botaoFerramentaDesenhoProcessoConcluidos"
+                                           styleClass="ui-corner-all center"
+                                           style="display:block;background-color:#a0a0a0;border:1px solid #fff;height:24px;width:24px"
+                                           type="push"
+                                           immediate="true"
+                                           actionListener="#{processoVinculadoCarMB.viewDesenho(dadosProcessoWrapper)}" target="_blank" ajax="false">
+                                <h:graphicImage value="/resources/img/icon_map.svg" style="height: 24px; width: 24px"
+                                                title="Ferramenta para visualização do mapa do empreendimento." alt="Ferramenta para visualização do mapa do empreendimento." />
+                            </h:commandLink>
+                        </p:column>
+
+                    </p:dataTable>
+                </p:outputPanel>
+            </p:tab>
+            <p:tab id="tabProcessosSiriemaAndamento" title="Processos SIRIEMA em Andamento">
+                <p:outputPanel id="datatableProcessosAndamentoPanel">
+                    <p:dataTable id="datatableProcessosAndamento" widgetVar="datatableWidget" value="#{processoVinculadoCarMB.processosEmAndamento}" var="dadosProcessoWrapper" styleClass="scroll left"
+                                 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                 emptyMessage="Nenhum registro encontrado." >
+
+                        <p:column headerText="Número">
+                            <h:outputText value="#{dadosProcessoWrapper.numeroProcesso}"/>
+                        </p:column>
+                        <p:column headerText="Atividade">
+                            <h:outputText value="#{dadosProcessoWrapper.tipoEmpreendimento.nome}"/>
+                        </p:column>
+                        <p:column headerText="Etapa">
+                            <h:outputText value="#{dadosProcessoWrapper.etapa}"/>
+                        </p:column>
+                        <p:column headerText="Mapa" styleClass="center">
+                            <h:commandLink id="botaoFerramentaDesenhoProcessoAndamento"
+                                           styleClass="ui-corner-all"
+                                           style="text-align:center; display:block;background-color:#a0a0a0;border:1px solid #fff;height:24px;width:24px"
+                                           type="push"
+                                           immediate="true"
+                                           actionListener="#{processoVinculadoCarMB.viewDesenho(dadosProcessoWrapper)}" target="_blank" ajax="false">
+                                <h:graphicImage value="/resources/img/icon_map.svg" style="text-align: center; height: 24px; width: 24px"
+                                                title="Ferramenta para visualização do mapa do empreendimento." alt="Ferramenta para visualização do mapa do empreendimento." />
+                            </h:commandLink>
+                        </p:column>
+
+                    </p:dataTable>
+                </p:outputPanel>
+            </p:tab>
+        </p:tabView>
+    </ui:define>
+
+</ui:composition>

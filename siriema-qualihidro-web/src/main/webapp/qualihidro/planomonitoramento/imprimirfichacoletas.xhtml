@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Gerar" icon="icon-gravar"
+					action="#{planoMonitoramentoMB.gerarFichaColeta}"
+					update="fichaColetaPanel"
+					oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#impressaoFichaColeta')[0].onclick(); }" />
+				
+				<p:commandButton value="Fechar" icon="icon-cancelar" type="push" immediate="true"
+					action="#{planoMonitoramentoMB.cancel}" />
+				
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Imprimir Ficha de Coleta</ui:define>
+	
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+		
+			<p:fieldset>
+				<p:panelGrid id="fichaColetaPanel">
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Plano de Monitoramento"/></p:column>
+						<p:column>
+							<h:outputText styleClass="form_output" value="#{planoMonitoramentoMB.model.nome}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Responsável"/></p:column>
+						<p:column style="padding-left:0px;">
+							<h:selectOneRadio value="#{planoMonitoramentoMB.responsavelImprimirColetas}">
+								<f:selectItem itemLabel="Órgão Ambiental" itemValue="IMASUL" />
+								<f:selectItem itemLabel="Terceiros" itemValue="TERCEIROS" />
+								<f:ajax render="fichaColetaPanel" execute="@this"/>
+							</h:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{planoMonitoramentoMB.responsavelImprimirColetas == 'IMASUL'}">
+						<p:column styleClass="form_label"><h:outputLabel value="Técnico responsável"/></p:column>
+						<p:column>
+							<h:panelGroup id="tecnicoWrap2" layout="block" style="float:left;">
+								<p:autoComplete value="#{planoMonitoramentoMB.tecnicoImprimirColetas}" immediate="false" 
+									completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+									forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+									itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+								</p:autoComplete>
+							</h:panelGroup><sgi:requiredField style="margin-top:4px;"/>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{planoMonitoramentoMB.responsavelImprimirColetas == 'TERCEIROS'}">
+						<p:column styleClass="form_label"><h:outputLabel value="Unidade Coletadora"/></p:column>
+						
+						<p:column>
+							<sgi:searchPessoa prependId="pessoa" style="margin-left:20px"
+								nomeSelectedPessoa="#{empty planoMonitoramentoMB.unidadeColetora.nomeCompleto ? '&nbsp;' : planoMonitoramentoMB.unidadeColetora.nomeCompleto}"
+								setTo="#{planoMonitoramentoMB.unidadeColetora}" /><sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{planoMonitoramentoMB.responsavelImprimirColetas == 'TERCEIROS'}">
+						<p:column styleClass="form_label"><h:outputLabel value="Pessoa Responsável"/></p:column>
+						
+						<p:column>
+							<p:inplace label="#{empty planoMonitoramentoMB.responsavelColeta ? 'Selecione uma pessoa ...' : planoMonitoramentoMB.responsavelColeta.nomeCompleto}"
+								effect="none" editor="true" saveLabel="Modificar" cancelLabel="Cancelar">
+								<p:ajax event="save" listener="#{planoMonitoramentoMB.autoCompleteResponsavelColeta}" update="fichaColetaPanel" />
+								<h:panelGroup layout="block" styleClass="form_column">
+									<p:inputText id="attr_cpf" styleClass="cpf select-responsaveltecnico" size="20" maxlength="14"
+										value="#{planoMonitoramentoMB.cpfResponsavelColeta}" />
+								</h:panelGroup>
+							</p:inplace><sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{planoMonitoramentoMB.responsavelImprimirColetas == 'IMASUL' and not planoMonitoramentoMB.pontosNaoDefinidos}">
+						<p:column colspan="2" >
+							<p:fieldset legend="Outros Técnicos">
+								
+								<p:panelGrid id="outrosTecnicosPanel">
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Técnico responsável"/></p:column>
+										<p:column>
+											<h:panelGroup id="tecnicoWrap" layout="block" style="float:left;">
+												<p:autoComplete id="attr_tecnicoAc" value="#{planoMonitoramentoMB.coletaTecnico.tecnico}" immediate="false" 
+													completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+													forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+													itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+												</p:autoComplete>
+											</h:panelGroup><sgi:requiredField style="margin-top:4px;"/>
+										</p:column>				
+									</p:row>
+									
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Ponto de Monitoramento"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_coleta"
+												value="#{planoMonitoramentoMB.coletaTecnico.coleta}">
+												<f:selectItem itemLabel="Selecione ..." itemValue="" />
+												<f:selectItems value="#{planoMonitoramentoMB.getColetasPlanoMonitoramento()}" var="coleta"
+													itemLabel="#{coleta.pontoMonitoramento.numeroECodigoImasul}"
+													itemValue="#{coleta}" />
+											</h:selectOneMenu><sgi:requiredField/>
+										</p:column>
+									</p:row>
+									
+									<p:row>
+										<p:column></p:column>
+										<p:column>
+											<p:commandButton value="Adicionar" id="adicionarOutrosTecnicos"
+												action="#{planoMonitoramentoMB.addOutroTecnico}"
+												process=":principal:outrosTecnicosPanel" 
+												update=":principal:outrosTecnicosPanel,:principal:outrosTecnicosTable"/>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+								
+								<p:outputPanel id="outrosTecnicosTable"  rendered="#{planoMonitoramentoMB.responsavelImprimirColetas == 'IMASUL'}">
+									<p:dataTable value="#{planoMonitoramentoMB.outrosTecnicos}" var="coletaTecnico" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+										<p:column headerText="Técnico">
+											<h:outputText value="#{coletaTecnico.tecnico.nomeCompleto}" />
+										</p:column>
+										
+										<p:column headerText="Ponto de monitoramento">
+											<h:outputText value="#{coletaTecnico.coleta.pontoMonitoramento.numeroECodigoImasul}" />
+										</p:column>
+										
+										<p:column styleClass="remover">
+											<p:commandLink actionListener="#{planoMonitoramentoMB.deleteOutroTecnico(coletaTecnico)}" styleClass="ui-icon pos-3-13"
+												update=":principal:outrosTecnicosTable"
+												process=":principal:outrosTecnicosTable" >
+											</p:commandLink>
+										</p:column>
+									</p:dataTable>
+								</p:outputPanel>
+								
+							</p:fieldset>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:commandLink id="impressaoFichaColeta" action="#{planoMonitoramentoMB.impressaoFichaColeta}" process="@none"  immediate="true" ajax="false" target="_blank" />
+			
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>

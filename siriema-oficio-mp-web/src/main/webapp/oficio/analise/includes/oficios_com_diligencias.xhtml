@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+
+			<p:outputPanel id="datapanelPanelOficiosComDiligencias">
+				<p:dataTable id="datatableOficiosComDiligencias" widgetVar="datatableOficioComDiligenciaWidget"
+							 value="#{oficioMinisterioPublicoInternoMB.listOficiosComDiligencias}" var="oficioComDiligencia"
+							 selectionMode="single" selection="#{oficioMinisterioPublicoInternoMB.oficioMinisterioPublico}"
+							 first="#{preferenciaMB.first}" rowKey="#{oficioComDiligencia.id}" rowsPerPageTemplate="10,25,50,100"
+							 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}"
+							 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks}
+       				    {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+							 emptyMessage="Nenhum registro encontrado.">
+
+					<p:column headerText="Numeração" sortBy="#{oficioComDiligencia.numero}"
+							  style="text-align:center; width:100px">
+						<h:outputText value="#{oficioComDiligencia.numero}" />
+					</p:column>
+
+					<p:column headerText="Número Ofício do Ministério Público"
+							  style="text-align:center; width:100px" sortBy="#{oficioComDiligencia.numeroOficio}">
+						<h:outputText value="#{oficioComDiligencia.numeroOficio}" />
+					</p:column>
+
+					<p:column headerText="Situação" sortBy="#{oficioComDiligencia.situacaoOficio}"
+							  style="text-align:center; width:100px">
+						<h:outputText value="#{oficioComDiligencia.situacaoOficio.valor}" />
+					</p:column>
+
+					<p:column headerText="Etapa Atual" sortBy="#{oficioComDiligencia.tramitacaoAtual.etapa.nome}"
+							  style="text-align:center; width:100px">
+						<h:outputText value="#{oficioComDiligencia.tramitacaoAtual.etapa.nome == null ? '----' : oficioComDiligencia.tramitacaoAtual.etapa.nome}" />
+					</p:column>
+
+					<p:column headerText="Dias Decorridos"
+							  style="text-align:center; width:100px;">
+						<h:outputText id="dias_#{oficioComDiligencia.id}" value="#{oficioMinisterioPublicoInternoMB.calculaTempoDecorridoCriacao(oficioComDiligencia)}" />
+					</p:column>
+
+				</p:dataTable>
+
+			</p:outputPanel>
+
+	</p:fieldset>
+
+</ui:composition>

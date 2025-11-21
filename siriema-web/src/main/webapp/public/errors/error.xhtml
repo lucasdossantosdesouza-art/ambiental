@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="pt-br" lang="pt-br"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:of="http://omnifaces.org/functions">
+	
+<f:view contentType="text/html" encoding="ISO-8859-1">
+
+	<h:head>
+		<f:facet name="first">
+			<title><ui:insert name="title">Licenciamento Ambiental</ui:insert></title>
+			<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+			<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+			<meta name="version" content="#{initParam.SIRIEMA_VERSION}" />
+			<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+			<meta http-equiv="Pragma" content="no-cache" />
+			<meta http-equiv="Expires" content="0" />
+		</f:facet>
+		<link rel="shortcut icon" type="image/jpeg" href="http://servicos.sgi.ms.gov.br/templates/images/logoms.png" />
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/960gs/master.css" />
+		<noscript>
+			<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/960gs/mobile.min.css" />
+		</noscript>
+		<script type="text/javascript">
+			var ADAPT_CONFIG = {
+			  path: '#{request.contextPath}/resources/960gs/',
+			  dynamic: true,
+			  range: [
+			    '0px    to 760px  = mobile.min.css',
+			    '760px  to 980px  = 720.min.css',
+			    '980px  to 1024px = 960.min.css',
+			    '1024px to 1600px = 1200.min.css',
+			    '1600px to 1940px = 1560.min.css',
+			    '1940px to 2540px = 1920.min.css',
+			    '2540px           = 2520.min.css'
+			  ]
+			};
+		</script>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/adapt.min.js"></script>
+		<style>
+			body {
+				background:url("/resources/img/bg_header_gray.jpg") no-repeat top #fff;
+				padding-top:22px;
+			}
+			#header #logo-ms {
+			    background-image:url("_");
+			    background-position:right center;
+			    background-repeat:no-repeat;
+			    height:65px;
+				margin:0;
+				width:40%;
+				float:right;
+			}
+			#header #logo-siriema {
+				background:url("/resources/img/_") no-repeat;
+				height:65px;
+				margin:0;
+				width:60%;
+				float:left;
+			}
+			#content .grid_12 {
+				margin-left:0;
+				margin-right:0;
+				width:100%;
+				float:left;
+			}
+			#footer{
+				background-image:url("/resources/img/bg_footer_gray.jpg");
+				background-repeat:repeat-x;
+			    border-top:1px solid #6294ad;
+			    padding:40px 0;
+				margin-top:10px;	
+				float:left;
+				width:100%;
+			}
+			#footer #logo-sgi {
+				margin:0 auto;
+				height:80px;
+				background: url("_") no-repeat 50% 50% ;
+			}
+			h1 {
+			    font:32px/0.8 Verdana;
+			    letter-spacing: -0.02em;
+			    border:none;
+			    padding:20px;
+			}
+			h2 {
+			    color:#707070;
+			}
+		</style>
+	</h:head>
+
+	<h:body>
+
+		<div id="header" class="container_12 clearfix">
+
+		</div>
+
+		<div id="content" class="container_12 clearfix">
+			<div class="grid_12" style="min-height: 300px;">
+				<br />
+				<h1>
+					<span>Erro :-(</span>
+				</h1>
+				<hr width="100%" size="1" color="silver" style="margin: 20px 0;" />
+				<p>
+					<ul>
+		                <li>Date/time: #{of:formatDate(now, 'yyyy-MM-dd HH:mm:ss')}</li>
+		                <li>User agent: #{header['user-agent']}</li>
+		                <li>User IP: #{empty header['x-forwarded-for'] ? request.remoteAddr : fn:split(header['x-forwarded-for'], ',')[0]}</li>
+		                <li>Request URI: <a href="#{requestScope['javax.servlet.error.request_uri']}">#{requestScope['javax.servlet.error.request_uri']}</a></li>
+		                <li>Ajax request: #{facesContext.partialViewContext.ajaxRequest ? 'Yes' : 'No'}</li>
+		                <li>Status code: #{requestScope['javax.servlet.error.status_code']}</li>
+		                <li>Exception type: #{requestScope['javax.servlet.error.exception_type']}</li>
+		                <li>Exception message: #{requestScope['javax.servlet.error.message']}</li>
+		                <li>Stack trace: <pre><code>#{of:printStackTrace(requestScope['javax.servlet.error.exception'])}</code></pre></li>
+		            </ul>
+		            <br />
+		             <h:outputScript rendered="#{facesContext.partialViewContext.ajaxRequest}">scrollTo(0, 0);</h:outputScript>
+				</p>
+			</div>
+		</div>
+
+		<div id="footer" class="container_12 clearfix">
+			<div id="logo-sgi"></div>
+		</div>
+	</h:body>
+</f:view>
+</html>

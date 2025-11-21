@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PESSOAFISICA',false,'VIEW')}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<style type="text/css"> 
+			.ui-datatable ul.ui-datalist-data {
+				margin-bottom:0;
+			}
+		</style>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{pessoaFisicaMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes Pessoa Física</ui:define>
+
+	<ui:define name="corpo" >
+		<p:tabView id="tabViewPessoaFisica" styleClass="box-panel">
+			<p:tab id="tabpessoafisica" title="Dados Pessoais">
+				<ui:include src="includes_detail/dadospessoais.xhtml" />
+			</p:tab>
+
+			<p:tab id="tabcontatos" title="Contato">
+				<ui:include src="includes_detail/contatos.xhtml" />				
+			</p:tab>
+
+			<p:tab id="tabEndereco" title="Endereço">
+				<ui:include src="includes_detail/endereco.xhtml" />
+			</p:tab>
+			
+			<p:tab id="tabDocumentacao" title="Documentação ">
+				<ui:include src="/main/pessoafisica/includes_detail/documentacaoInterno.xhtml"/>
+			</p:tab>
+			
+			<p:tab title="Histórico de Alterações de Nome" rendered="#{pessoaFisicaMB.listPessoaAlteracaoCadastrais().size() > 0}">
+				<ui:include src="includes_detail/alteracaocadastral.xhtml"/>
+			</p:tab>
+			
+			<p:tab title="Procuradores" rendered="#{pessoaFisicaMB.procuradoresPessoa().size() > 0}">
+				<ui:include src="includes_detail/procuradores.xhtml"/>
+			</p:tab>
+			
+		</p:tabView>
+		
+	</ui:define>
+			
+</ui:composition>
+	

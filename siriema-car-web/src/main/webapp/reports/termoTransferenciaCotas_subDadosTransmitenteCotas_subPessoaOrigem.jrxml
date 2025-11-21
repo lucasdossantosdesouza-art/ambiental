@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoTransferenciaCotas_subDadosTransmitenteCotas_subPessoaOrigem" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e4699c55-f18d-44ad-9415-90c4a40524f2">
+	<property name="ireport.zoom" value="1.6105100000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="IdContaCorrentePessoaOrigem" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT TOP 1
+        p.nomePessoa as nome,
+        p.numeroIdentificacao AS cpfCnpj,
+        p.rg AS rg,
+        p.profissao AS profissao,
+        p.endereco AS endereco,
+        p.cep AS cep,
+        m.nome as municipio,
+        e.uf as estado
+      FROM f_pessoa p
+        join f_estado as e on p.fkestado = e.pkestado
+        join f_ContaCorrentePessoa ccp on p.pkpessoa = ccp.pessoa_id
+        join f_municipio as m on p.fkmunicipio = m.pkmunicipio
+      WHERE ccp.id = $P{IdContaCorrentePessoaOrigem};]]>
+	</queryString>
+	<field name="nome" class="java.lang.String"/>
+	<field name="cpfCnpj" class="java.lang.String"/>
+	<field name="rg" class="java.lang.String"/>
+	<field name="profissao" class="java.lang.String"/>
+	<field name="endereco" class="java.lang.String"/>
+	<field name="cep" class="java.lang.String"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="estado" class="java.lang.String"/>
+	<title>
+		<band height="24">
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" mode="Opaque" x="0" y="0" width="555" height="24" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DO TRANSMITENTE DAS COTAS DO TÍTULO DE RESERVA AMBIENTAL ESTADUAL]]></text>
+			</staticText>
+		</band>
+	</title>
+	<detail>
+		<band height="100" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="365182ea-e5d3-4722-a4ca-799faf8e8d0d" mode="Transparent" x="0" y="80" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8ef1658e-9a39-4ec0-908e-8d1b7681fb5a" x="378" y="80" width="175" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cep}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="2d4328d8-b8f7-41fe-8171-3406382d9a76" x="0" y="59" width="133" height="20"/>
+				<box>
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[ 3.5 Endereço/Logradouro:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8ef1658e-9a39-4ec0-908e-8d1b7681fb5a" x="134" y="40" width="110" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{profissao}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="365182ea-e5d3-4722-a4ca-799faf8e8d0d" mode="Transparent" x="0" y="40" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8ef1658e-9a39-4ec0-908e-8d1b7681fb5a" x="287" y="20" width="266" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{rg}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8ef1658e-9a39-4ec0-908e-8d1b7681fb5a" x="134" y="20" width="110" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cpfCnpj}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="8369e6b9-2c33-4765-9af1-c41ad02bdc72" x="330" y="80" width="100" height="20"/>
+				<box>
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 3.7 CEP:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5f7bf982-f3aa-4592-a877-bd8cc994027b" x="0" y="80" width="133" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 3.6 Cidade/Estado:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6eb770e6-e7d8-46ce-ae47-ddac48c58b47" x="0" y="39" width="133" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ 3.4 Profissão ou Atividade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f2278a3d-36e4-4bb2-9647-e9e8ef1f6f57" x="0" y="19" width="134" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="0" leftPadding="0"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[ 3.2 CPF/CNPJ:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8ef1658e-9a39-4ec0-908e-8d1b7681fb5a" x="134" y="-1" width="420" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="365182ea-e5d3-4722-a4ca-799faf8e8d0d" mode="Transparent" x="0" y="20" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="-1" y="0" width="134" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="0" leftPadding="0"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[ 3.1 Nome ou Razão Social]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8ef1658e-9a39-4ec0-908e-8d1b7681fb5a" x="134" y="60" width="419" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{endereco}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8ef1658e-9a39-4ec0-908e-8d1b7681fb5a" x="134" y="80" width="197" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{municipio}+"/"+$F{estado}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4cddd287-1f75-45d1-84fb-b6dff92c87d8" x="244" y="19" width="43" height="20" isPrintWhenDetailOverflows="true"/>
+				<box>
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="8" isBold="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[ 3.3 RG:	]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="365182ea-e5d3-4722-a4ca-799faf8e8d0d" mode="Transparent" x="0" y="0" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="365182ea-e5d3-4722-a4ca-799faf8e8d0d" mode="Transparent" x="0" y="60" width="555" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+		</band>
+	</detail>
+</jasperReport>

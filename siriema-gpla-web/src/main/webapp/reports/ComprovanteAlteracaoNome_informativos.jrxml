@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ComprovanteAlteracaoNome_informativos" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="a16dc37b-548f-4858-997e-39ffce7eabd6">
+	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT licenca.numeracaoAnual as numeroLicenca,
+       tipoempreendimento.nome as nomeTipoEmpreendimento,
+       processo.numero as numeroProcesso,
+       tipoProcesso.sigla
+FROM f_licenca licenca
+     INNER JOIN f_processo processo ON processo.pkProcesso = licenca.fkprocesso
+     INNER JOIN f_pessoaprocesso ON f_pessoaprocesso.fkProcesso = licenca.fkprocesso
+     INNER JOIN f_pessoa pessoa ON pessoa.pkpessoa = f_pessoaprocesso.fkPessoa
+     INNER JOIN f_tipoprocesso tipoProcesso ON tipoProcesso.pkTipoProcesso = processo.fkTipoProcesso
+     INNER JOIN f_empreendimento empreendimento ON empreendimento.pkEmpreendimento = processo.fkEmpreendimento
+     INNER JOIN f_tipoempreendimento tipoempreendimento ON tipoempreendimento.pkTipoEmpreendimento = empreendimento.fkTipoEmpreendimento
+WHERE tipoProcesso.emissaolicenca = 1
+      AND (licenca.dataValidade >= CURRENT_TIMESTAMP OR licenca.dataValidade IS NULL)
+      AND licenca.situacao = 0
+      AND f_pessoaprocesso.fkPapel = 1
+      AND f_pessoaprocesso.fkpessoa = $P{id};]]>
+	</queryString>
+	<field name="numeroLicenca" class="java.lang.String"/>
+	<field name="nomeTipoEmpreendimento" class="java.lang.String"/>
+	<field name="numeroProcesso" class="java.lang.String"/>
+	<field name="sigla" class="java.lang.String"/>
+	<group name="Comunicado">
+		<groupHeader>
+			<band height="18">
+				<staticText>
+					<reportElement uuid="67b8e6a7-9487-4e62-8d32-753221cdb3c9" positionType="Float" isPrintRepeatedValues="false" x="0" y="0" width="555" height="18" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true"/>
+					<box>
+						<pen lineWidth="0.5" lineColor="#CBDABA"/>
+						<topPen lineWidth="0.5" lineColor="#CBDABA"/>
+						<leftPen lineWidth="0.5" lineColor="#CBDABA"/>
+						<bottomPen lineWidth="0.5" lineColor="#CBDABA"/>
+						<rightPen lineWidth="0.5" lineColor="#CBDABA"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="false" isPdfEmbedded="false"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Os Comunicados/Informativos abaixo relacionados deverão ser Impressos por V.Sa, no Sistema Siriema:]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="9169f210-718b-48f4-9513-5ad6f0f83bb9" stretchType="RelativeToTallestObject" x="0" y="0" width="555" height="22" isRemoveLineWhenBlank="true"/>
+				<box>
+					<pen lineWidth="0.5" lineColor="#CBDABA"/>
+					<topPen lineWidth="0.5" lineColor="#CBDABA"/>
+					<leftPen lineWidth="0.5" lineColor="#CBDABA"/>
+					<bottomPen lineWidth="0.5" lineColor="#CBDABA"/>
+					<rightPen lineWidth="0.5" lineColor="#CBDABA"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
+					<font pdfFontName="Helvetica" isPdfEmbedded="true"/>
+					<paragraph leftIndent="35" rightIndent="35"/>
+				</textElement>
+				<textFieldExpression><![CDATA["<style isBold='true' pdfFontName='Helvetica-Bold'> Processo "+$F{numeroProcesso}+" - "+$F{sigla}+" N° "+$F{numeroLicenca}+" - </style>" + $F{nomeTipoEmpreendimento}+""]]></textFieldExpression>
+			</textField>
+			<ellipse>
+				<reportElement uuid="4cd05518-1742-4f8a-a325-27d7e1b1fb3c" x="23" y="11" width="3" height="3" backcolor="#000000"/>
+			</ellipse>
+		</band>
+	</detail>
+</jasperReport>

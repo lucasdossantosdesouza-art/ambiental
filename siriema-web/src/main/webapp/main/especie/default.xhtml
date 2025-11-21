@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('GERAL_ESPECIE',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{especieMB}" value="#{especieMB.model.nome}" />
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Espécies</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" styleClass="scroll left"
+			emptyMessage="Nenhum registro encontrado" value="#{especieMB.list}"
+			var="especie" rowKey="#{especie.id}" selection="#{especieMB.model}"
+			selectionMode="single" paginator="true" paginatorPosition="bottom"
+			pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+			<p:column headerText="Nome" sortBy="#{especie.nome}">
+				<h:outputText value="#{especie.nome}" />
+			</p:column>
+
+		</p:dataTable>
+	</ui:define>
+
+</ui:composition>

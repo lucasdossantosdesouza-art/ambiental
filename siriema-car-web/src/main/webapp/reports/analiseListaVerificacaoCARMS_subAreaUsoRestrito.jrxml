@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="analiseListaVerificacaoCARMS_subAreaUsoRestrito" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="12f7a566-229e-4b66-a2be-3d0070c58bf1">
+	<property name="ireport.zoom" value="1.7715610000000013"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+	(CASE l.possuiAreaUsoRestrito
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_possuiAreaUsoRestrito,
+
+	 (CASE l.isInseridoPantanal
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_isInseridoPantanal,
+
+	 (CASE l.possuiInclinacao
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_possuiInclinacao
+
+FROM
+	dbo.f_ListaVerificacoes AS l
+WHERE car_id = $P{id}]]>
+	</queryString>
+	<field name="lv_possuiAreaUsoRestrito" class="java.lang.String"/>
+	<field name="lv_isInseridoPantanal" class="java.lang.String"/>
+	<field name="lv_possuiInclinacao" class="java.lang.String"/>
+	<detail>
+		<band height="72" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="c74175f2-5cf4-443d-a7fd-8b5bc7c32d81" positionType="Float" x="0" y="18" width="338" height="18"/>
+				<box leftPadding="3">
+					<pen lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Possui área de uso restrito?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b7d56be6-0198-4cc3-b673-83259e428361" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="0" y="0" width="554" height="18" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#999999"/>
+					<topPen lineWidth="0.5" lineColor="#999999"/>
+					<leftPen lineWidth="0.5" lineColor="#999999"/>
+					<bottomPen lineWidth="0.5" lineColor="#999999"/>
+					<rightPen lineWidth="0.5" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[ÁREA DE USO RESTRITO]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="d7311105-f890-42d3-bbcf-4a181e3fec60" positionType="Float" x="338" y="36" width="216" height="18"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_isInseridoPantanal}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="c9f42d5e-fa17-4059-8cd5-36d21f6520dc" positionType="Float" x="338" y="18" width="216" height="18"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_possuiAreaUsoRestrito}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="59e4f4bc-b0e3-4dda-9adc-1917e43f4b1b" positionType="Float" x="0" y="36" width="338" height="18"/>
+				<box leftPadding="3">
+					<pen lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[O imóvel está inserido em área de uso restrito da planície do pantanal?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="9305a41e-7793-49e8-99e1-08c62be022f4" positionType="Float" x="338" y="54" width="216" height="18"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_possuiInclinacao}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="6ecd45a8-328a-4a2a-ae8e-e3051be60ce0" positionType="Float" x="0" y="54" width="338" height="18"/>
+				<box leftPadding="3">
+					<pen lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[O imóvel possui área de uso restrito com inclinação de 25 a 45 graus de declividade?]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+<composite:interface>
+	<composite:attribute name="bean" required="true" />
+	<composite:attribute name="value" required="false" />
+	<composite:attribute name="showNew" default="true" />
+	<composite:attribute name="securityNew" default="INSERT" />
+	<composite:attribute name="showEdit" default="true" />
+	<composite:attribute name="securityEdit" default="UPDATE" />
+	<composite:attribute name="showDelete" default="true" />
+	<composite:attribute name="securityDelete" default="DELETE" />
+	<composite:attribute name="showDetail" default="true" />
+	<composite:attribute name="targetId" default="datatable" />
+	<composite:attribute name="valueNew" default="Novo" />	
+</composite:interface>
+<composite:implementation>
+	<p:commandButton value="#{cc.attrs.valueNew}" icon="icon-inserir" type="push"
+		rendered="#{cc.attrs.showNew and securityMB.hasUserPermissionInModule(securityMB.codigo,false,cc.attrs.securityNew)}"
+		action="#{cc.attrs.bean.viewNew}" />
+
+	<p:commandButton value="Editar" icon="icon-alterar" type="push"
+		rendered="#{cc.attrs.showEdit and securityMB.hasUserPermissionInModule(securityMB.codigo,false,cc.attrs.securityEdit)}"
+		action="#{cc.attrs.bean.viewEdit}" />
+
+	<p:commandButton value="Excluir" id="excluirButton" icon="icon-excluir" update="confirmExclusao"
+		rendered="#{cc.attrs.showDelete and securityMB.hasUserPermissionInModule(securityMB.codigo,false,cc.attrs.securityDelete)}" 
+		oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){widgetExclusao.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+
+	<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+		rendered="#{cc.attrs.showDetail}"
+		action="#{cc.attrs.bean.viewDetail}" />
+
+	<p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao" header="Confirmar Exclusão"
+		severity="alert" rendered="#{cc.attrs.showDelete}">
+		<f:facet name="message">
+			Deseja realmente excluir o registro selecionado? <br/>
+			<p style="margin:10px 0 0" >#{cc.attrs.value}</p>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10" update=":principal:#{cc.attrs.targetId}"
+			action="#{cc.attrs.bean.delete}"
+			oncomplete="widgetExclusao.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetExclusao').hide()" />
+	</p:confirmDialog>
+</composite:implementation>
+</html>

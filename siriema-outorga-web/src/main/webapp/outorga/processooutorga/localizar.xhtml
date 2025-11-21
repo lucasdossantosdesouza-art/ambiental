@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_PROCESSOOUTORGA',false,'VIEW')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Localizar" action="#{processoOutorgaMB.lazySearch}" icon="icon-localizar"/>
+                <p:commandButton value="Limpar" icon="icon-excluir" action="#{processoOutorgaMB.clearFilters}"
+                                 update="panelLocalizarProcessoOutorga" process="@this"/>
+                <p:commandButton value="Cancelar" icon="icon-cancelar" immediate="true"
+                                 action="#{processoOutorgaMB.cancel}" widgetVar="fechar"
+                                 onclick="disableButton(fechar)"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Localizar Processo de Outorga</ui:define>
+
+    <ui:define name="corpo">
+        <p:fieldset id="panelLocalizarProcessoOutorga">
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Número do Processo"/></p:column>
+                    <p:column><p:inputText id="attr_numeroProcesso" title="Número"
+                                           value="#{processoOutorgaMB.filters['numero']}"/></p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Número da DURH"/></p:column>
+                    <p:column><p:inputText id="attr_numeroDurh" title="Número da Declaração de Uso de Recursos Hidricos"
+                                           value="#{processoOutorgaMB.filters['numeroDurh']}"/></p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Nome do Requerente"/></p:column>
+                    <p:column><p:inputText id="attr_nomeRequerente" size="60" title="Nome do requerente"
+                                           value="#{processoOutorgaMB.filters['nomeRequerente']}"/></p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação"/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="tipoPessoa" value="#{processoOutorgaMB.tipoPessoa}"
+                                         title="Selecione o tipo de Identificação.">
+                            <f:selectItem id="identCpf" itemLabel="CPF" itemValue="CPF"/>
+                            <f:selectItem id="identCNPJ" itemLabel="CNPJ" itemValue="CNPJ"/>
+                            <p:ajax update="identificacaoCliente" event="change"/>
+                        </h:selectOneMenu>
+                        <p:inputText id="identificacaoCliente" value="#{processoOutorgaMB.filters['identificacao']}"
+                                     styleClass="#{processoOutorgaMB.tipoPessoa == 'CPF' ? 'cpf' : processoOutorgaMB.tipoPessoa == 'CNPJ' ? 'cnpj' : empty processoOutorgaMB.tipoPessoa ? 'cpf' : '' }"
+                                     size="30" style="margin-left:5px;"
+                                     title="Digite o número de identificação do Cliente"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Ponto de Interferência: "/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_tipoPontoInterferencia"
+                                         value="#{processoOutorgaMB.filters['tipoPontoInterferencia']}"
+                                         converter="tipoPontoInterferenciaConverter"
+                                         title="Tipo de Ponto de Interferência" style="width:50px auto;">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{tipoProcessoOutorgaMB.listTipoPontoInterferencias}"
+                                           var="tipoPontoInterferencia"
+                                           itemLabel="#{tipoPontoInterferencia.valor}"
+                                           itemValue="#{tipoPontoInterferencia}"/>
+                        </h:selectOneMenu>&nbsp;
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Finalidade de Uso: "/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_tipoFinalidadeUso"
+                                         value="#{processoOutorgaMB.filters['tipoFinalidadeUso']}"
+                                         title="Tipo de Finalida de Uso"
+                                         hideNoSelectionOption="true" converter="tipoFinalidadeUsoConverter">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{processoOutorgaMB.listFinalidadeUso}" var="tipoFinalidadeUso"
+                                           itemLabel="#{tipoFinalidadeUso.valor}" itemValue="#{tipoFinalidadeUso}"/>
+                        </h:selectOneMenu>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Tipos de Processo de Outorga"/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_tiposDeProcesso" value="#{processoOutorgaMB.filters['tipoProcesso']}"
+                                         converter="tipoProcessoOutorgaConverter" title="Tipo de ProcessoDeOutorga"
+                                         style="width:30px auto;">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{tipoProcessoOutorgaMB.list}"
+                                           var="tipoProcessoOutorga"
+                                           itemLabel="#{tipoProcessoOutorga.nome}"
+                                           itemValue="#{tipoProcessoOutorga}"/>
+                            <p:ajax event="change" listener="#{processoOutorgaMB.getListEtapa}"
+                                    update="attr_EtapaDoProcesso"/>
+                        </h:selectOneMenu>&nbsp;
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Etapa: "/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_EtapaDoProcesso" value="#{processoOutorgaMB.filters['etapa']}"
+                                         title="Etapas do Processo"
+                                         hideNoSelectionOption="true" converter="etapaConverter">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{processoOutorgaMB.listEtapa}" var="etapa"
+                                           itemLabel="#{etapa.nome}" itemValue="#{etapa}"/>
+                        </h:selectOneMenu>
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+        </p:fieldset>
+    </ui:define>
+
+</ui:composition>

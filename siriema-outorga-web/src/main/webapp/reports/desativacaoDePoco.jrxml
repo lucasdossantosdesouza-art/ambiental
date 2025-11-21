@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report_portariaOutorga" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ce7a44c8-bdb2-4c95-a3fb-3f88569b5680">
+	<property name="ireport.zoom" value="1.500000000000002"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="428"/>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["/home/desenvolvimento/Dev/Projetos/siriema/siriema-web/src/main/webapp/resources/img"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="nomeDiretor" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/desenvolvimento/Dev/Projetos/siriema/siriema-outorga-web/src/main/webapp/reports/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<parameter name="outorgaId" class="java.lang.Integer"/>
+	<parameter name="portaria_OutorgaId" class="java.lang.Integer"/>
+	<parameter name="assinaturaDigital" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME_TRANSPARENCIA" class="java.lang.String"/>
+	<parameter name="nome" class="java.lang.String"/>
+	<parameter name="cargo" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT  pa.numero AS numeroProcesso,
+        p.nomePessoa ,
+        p.numeroIdentificacao ,
+        pin.latitude ,
+        pin.longitude ,
+        tfu.valor AS finalidadeDeUso,
+        m.nome AS municipio,
+		du.numero AS durhNumero,
+		po.numero AS PortariaNumero,
+		pou.tipoDesativacaoPoco_id AS tipoDesativacaoPoco,
+		tpo.prazoCumprimento AS prazoCumprimento,
+	(SELECT value FROM x_sys_cfg AS sys
+	 LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+	 WHERE name = 'NOME.SECRETARIA') as secretaria,
+
+	(SELECT mode.value FROM dbo.x_sys_cfg AS cfg
+	 LEFT JOIN dbo.x_mod_cfg AS mode ON mode.fk_x_sys_cfg = cfg.pk_x_sys_cfg
+	 WHERE cfg.name = 'NOME.DIRETOR.INSTITUTO.MEIO.AMBIENTE') as nomeDiretor,
+	(SELECT mode.value FROM dbo.x_sys_cfg AS cfg
+	 LEFT JOIN dbo.x_mod_cfg AS mode ON mode.fk_x_sys_cfg = cfg.pk_x_sys_cfg
+	 WHERE cfg.name = 'CARGO.DIRETOR.INSTITUTO.MEIO.AMBIENTE') as cargoDiretor,
+    po.codigoSeguranca as codigoSeguranca
+
+FROM    dbo.f_ProcessoOutorga AS pou
+        LEFT JOIN dbo.f_ProcessoAdministrativo AS pa on pou.id = pa.id
+        LEFT JOIN dbo.f_TipoProcessoOutorga AS tpo ON tpo.id = pa.tipoProcesso_id
+		LEFT JOIN dbo.f_ProcessoAdministrativoParticipe AS pap ON pap.processoAdministrativo_id = pa.id
+        LEFT JOIN dbo.f_pessoa AS p ON p.pkpessoa = pap.pessoa_id
+        LEFT JOIN dbo.f_ProcessoOutorgaDeclaracaoUso AS pod ON pod.processoOutorga_id = pa.id
+        LEFT JOIN dbo.f_DeclaracaoUso AS du ON du.id = pod.declaracaoUso_id
+        LEFT JOIN dbo.f_PontoInterferencia AS pin ON pin.id = du.pontoInterferencia_id
+        LEFT JOIN dbo.f_TipoFinalidadeUso AS tfu ON tfu.id = du.tipoFinalidadeUso_id
+        LEFT JOIN dbo.f_municipio AS m ON m.pkmunicipio = pin.municipioPonto_id
+		LEFT JOIN dbo.f_PortariaOutorga AS po ON po.outorga_id = pa.id
+WHERE   pa.id = $P{outorgaId}
+        AND pap.papel_id = 1
+        AND pod.id = ( SELECT   MAX(id)
+                       FROM     dbo.f_ProcessoOutorgaDeclaracaoUso AS podd
+                       WHERE    podd.processoOutorga_id = pa.id
+                     )]]>
+	</queryString>
+	<field name="numeroProcesso" class="java.lang.String"/>
+	<field name="nomePessoa" class="java.lang.String"/>
+	<field name="numeroIdentificacao" class="java.lang.String"/>
+	<field name="latitude" class="java.lang.String"/>
+	<field name="longitude" class="java.lang.String"/>
+	<field name="finalidadeDeUso" class="java.lang.String"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="durhNumero" class="java.lang.String"/>
+	<field name="PortariaNumero" class="java.lang.String"/>
+	<field name="tipoDesativacaoPoco" class="java.lang.Integer"/>
+	<field name="prazoCumprimento" class="java.lang.Integer"/>
+	<field name="secretaria" class="java.lang.String"/>
+	<field name="nomeDiretor" class="java.lang.String"/>
+	<field name="cargoDiretor" class="java.lang.String"/>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<variable name="stringQrCode" class="java.lang.String">
+		<variableExpression><![CDATA[new String($P{SERVER_NAME}+"/#/validacaolicenca?qrcode="+$F{codigoSeguranca})]]></variableExpression>
+	</variable>
+	<title>
+		<band height="74">
+			<textField>
+				<reportElement uuid="9ad726b8-074f-4dd3-9564-8aa9b161c9b3" x="127" y="8" width="393" height="66"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA["GOVERNO DO ESTADO\n"
++ $F{secretaria} +
+"\n ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<image scaleImage="RetainShape" hAlign="Center">
+				<reportElement uuid="81a64a88-a737-45c1-beab-d967d6fa91d9" x="4" y="19" width="112" height="55"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/logo_governo.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<detail>
+		<band height="474" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="12a7da06-0161-4e64-8364-80db3c595d62" positionType="Float" x="64" y="18" width="368" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[AUTORIZAÇÃO PARA DESATIVAÇÃO DE POÇO TUBULAR]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="ea211f41-ead5-4487-9448-77bd772ecd48" positionType="Float" x="30" y="105" width="490" height="60"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA["       O Diretor Presidente do Instituto de Meio Ambiente - IMASUL, no uso das atribuições que lhe confere o art. 11, do Decreto n.º 12.725, de 10 de março de 2009 e considerando Decreto Estadual n.º 13.990, de 02 de julho de 2014, que regulamenta a Outorga de Direito de uso dos recursos hídricos de domínio do Estado,"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8ce38916-345f-444b-9974-cbf59b0a430c" positionType="Float" stretchType="RelativeToBandHeight" x="30" y="50" width="123" height="20"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Processo N° " + $F{numeroProcesso}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7a854302-e1f7-4453-bd70-bfeb2bba2327" positionType="Float" stretchType="RelativeToBandHeight" x="153" y="50" width="116" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{durhNumero}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="c9177944-9a0e-44c4-b4c9-cfc8d932bf74" positionType="Float" x="371" y="50" width="29" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+					<paragraph leftIndent="15"/>
+				</textElement>
+				<textFieldExpression><![CDATA["N°"]]></textFieldExpression>
+			</textField>
+			<textField pattern="&apos;Ano &apos;yyyy">
+				<reportElement uuid="aaa6fb15-5f2c-4b85-9974-c2c03fadfa2a" positionType="Float" x="476" y="50" width="44" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6792cb72-8e87-456d-96f1-1c858f1e30af" positionType="Float" x="269" y="50" width="102" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoDesativacaoPoco}.equals(Integer.valueOf("1")) ? "ADPT  Permanente" : "ADPT  Temporária"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="740e4f6c-44d9-4b97-b737-c6c9a3bd8c05" positionType="Float" x="30" y="175" width="490" height="35"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA["       Considerando a Resolução SEMADE nº 21 de 27 de novembro de 2015 que estabelece normas e procedimentos para outorga,"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="db5b591b-1d20-41de-88b7-586999eed83a" positionType="Float" x="30" y="220" width="490" height="55"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA["       Autoriza " + $F{nomePessoa} + " CNPJ/CPF nº " + $F{numeroIdentificacao} + " a desativar o poço tubular, referente ao processo n°" + $F{numeroProcesso} + ", nas coordenadas geográficas " + $F{latitude} + "S (Latitude) e " + $F{longitude} + "W (Longitude), com finalidade de " + $F{finalidadeDeUso} + ", município de " + $F{municipio} + "."]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="02e67962-d46e-4cd0-a1e7-57a05e603c1a" positionType="Float" x="30" y="285" width="490" height="35"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA["       Salientamos que a desativação deverá ser executada conforme procedimentos descritos na Resolução SEMADE nº 21 de 27 de novembro de 2015, que estabelece os procedimentos a serem adotados para desativação de poços tubulares."]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="0a7a1e2f-645a-4fd0-96a5-3744105756df" positionType="Float" x="30" y="330" width="490" height="35"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA["       O requerente deverá comprovar a desativação através de relatório fotográfico no prazo máximo de "+$F{prazoCumprimento}+" ("+new br.gov.ms.imasul.siriema.util.NumberUtil($F{prazoCumprimento}).getNumeroExtenso()+") dias contados da emissão desta autorização."]]></textFieldExpression>
+			</textField>
+			<textField pattern="&apos;Campo Grande, &apos;dd&apos; de &apos;MMMMM&apos; de &apos;yyyy">
+				<reportElement uuid="13efe1d5-4af9-4151-bdd8-e9d2b1c8ead8" positionType="Float" x="30" y="375" width="490" height="21"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8f838746-e5eb-49ec-a56a-513d1ae4776b" positionType="Float" x="400" y="50" width="76" height="20"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PortariaNumero}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="a516bdec-de0e-4bae-a726-f9a024524cf2" positionType="Float" mode="Transparent" x="64" y="418" width="378" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="9" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{nome} == null ?
+ ($F{nomeDiretor} == null ? " " : $F{nomeDiretor})
+ : $P{nome}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="65aedc38-a0b5-4975-9375-c32d9a0a506d" x="64" y="396" width="378" height="22"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="fed9d2c5-a5d8-44b1-a1d5-2d981b076a6d" positionType="Float" mode="Transparent" x="64" y="437" width="378" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="9" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{cargo} == null ?
+ ($F{cargoDiretor} == null ? " " : $F{cargoDiretor})
+ : $P{cargo}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="fed9d2c5-a5d8-44b1-a1d5-2d981b076a6d" positionType="Float" mode="Transparent" x="64" y="456" width="378" height="11" forecolor="#000000" backcolor="#FFFFFF">
+					<printWhenExpression><![CDATA[$P{assinaturaDigital}]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Assinado Digitalmente"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="2efaa4cd-f0a1-4ee7-baa5-69c927c46e17" x="0" y="0" width="555" height="20"/>
+				<subreportParameter name="assinaturaDigital">
+					<subreportParameterExpression><![CDATA[$P{assinaturaDigital}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="usuarioImpressao">
+					<subreportParameterExpression><![CDATA[$P{usuarioImpressao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="outorgaId">
+					<subreportParameterExpression><![CDATA[$P{outorgaId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SERVER_NAME_TRANSPARENCIA">
+					<subreportParameterExpression><![CDATA[$P{SERVER_NAME_TRANSPARENCIA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="portaria_OutorgaId">
+					<subreportParameterExpression><![CDATA[$P{portaria_OutorgaId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["portaria_subQRcode.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="19">
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="269" y="0" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="253" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

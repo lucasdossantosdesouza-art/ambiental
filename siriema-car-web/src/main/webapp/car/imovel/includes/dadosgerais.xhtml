@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset id="panelDadosImovel">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome do Imóvel" /></p:column>
+				<p:column>
+					<p:inputText id="attr_nome" value="#{imovelCarMB.imovel.nome}"
+						size="50" maxlength="150" title="Nome do Imóvel."/><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Município da Sede" />
+					<h:outputLabel id="dicaMunicipioSede">  
+	       				<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+	   				</h:outputLabel>  
+	    			<p:tooltip for="dicaMunicipioSede" value="Informar o Município em que a sede do Imóvel está localizada. 
+	    			Caso o Imóvel não possua sede, informar o Município em que a maior parte do Imóvel se encontra.." showEffect="fade" hideEffect="fade" 
+	    			style="width:600px; background-color : #FFFFCC" />
+				</p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_municipio" value="#{imovelCarMB.imovel.municipio}" converter="municipioConverter" hideNoSelectionOption="true">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{municipioMB.listByEstadoDefault('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Roteiro de Acesso Detalhado" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_roteiroAcesso"
+						value="#{imovelCarMB.imovel.roteiroAcesso}" rows="4" cols="50" maxlength="800"
+						title="Rua/Av, Número, Bairro, Próximo a"/><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Zona de Localização"/></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+						<p:selectOneRadio id="attr_tipoImovel" value="#{imovelCarMB.imovel.tipo}" title="Zona de Localização do Imóvel" converter="tipoImovelConverter" >
+							<f:selectItems  value="#{tipoImovelMB.tiposImovelVersaoAntigo}" var="tipoImovel" itemLabel="#{tipoImovel.valor}" itemValue="#{tipoImovel}"  />
+						</p:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="A Área Total Levantada do Imóvel era diferente em 22 de Julho de 2008?" /></p:column>
+				<p:column>
+					<p:panelGrid id="painelMarco" columns="3" columnClasses="no-padding">
+						<p:column>
+							<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+							<p:selectOneRadio id="attr_areaDiferenteAnteriorMarco" value="#{imovelCarMB.imovel.areaTotalDiferenteAnteriorMarco}" styleClass="form_radio"
+								title="Especifica se a área total levantada do Imóvel era diferente em 22 de Julho de 2008." onchange="onChangeToggle(this,'render_areaDiferenteAnteriorMarco')">
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</p:selectOneRadio><sgi:requiredField/>
+							</p:panelGrid>
+							
+						</p:column>
+						
+						<p:column>
+							<p:outputPanel id="render_areaDiferenteAnteriorMarco" styleClass="#{imovelCarMB.imovel.areaTotalDiferenteAnteriorMarco ? 'rendered-show' : 'rendered-hide'}">
+							<h:outputLabel value="Área Total do Imóvel em 22 de Julho de 2008 (ha)"/>
+							<p:inputText id="attr_areaTotalAnteriorMarco" value="#{imovelCarMB.imovel.areaTotalAnteriorMarco}" styleClass="mask_number "
+								size="14" maxlength="16" title="Área Total do Imóvel em 22 de Julho de 2008 (ha)" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</p:inputText><sgi:requiredField/>
+							</p:outputPanel>
+						</p:column>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="O Imóvel é destinado a abastecimento público, geração de energia ou tratamento de esgoto?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+					<p:selectOneRadio id="attr_eAbastecimentoPublico" value="#{imovelCarMB.imovel.destinacaoServicoPublico}" styleClass="form_radio"
+						title="Identifica se o Imóvel é destinado a abastecimento público, geração de energia ou tratamento de esgoto">
+						<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+						<f:selectItem itemLabel="Não" itemValue="#{false}" />
+					</p:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.isNaturezaJuridicaPublico}">
+				<p:column styleClass="form_label">
+					<h:outputLabel value="O Imóvel é utilizado como assentamento de reforma agrária?" />
+					<h:outputLabel id="dicaLoteAssentamento">  
+	       				 <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+	   				</h:outputLabel>  
+	    			<p:tooltip for="dicaLoteAssentamento" showEffect="fade" hideEffect="fade" style="width:600px; background-color : #FFFFCC">
+		    			<h:outputText escape="false" value="Imóvel de Assentamento de Reforma Agrária é aquele destinado aos beneficiários assentados, 
+		    			transmitindo a posse e o domínio provisório através do Contrato de Assentamento ou Contrato de Concessão de Uso."  />
+	    			</p:tooltip>
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+					<p:selectOneRadio id="attr_eLoteAssentamento" value="#{imovelCarMB.imovel.loteReformaAgraria}" styleClass="form_radio"
+						title="Identifica se o Imóvel é um lote de assentamento de reforma agrária" onchange="onChangeToggle(this,'render_eLoteAssentamento')">
+						<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+						<f:selectItem itemLabel="Não" itemValue="#{false}" />
+					</p:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row id="render_eLoteAssentamento1">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="render_eLoteAssentamento2" styleClass="#{imovelCarMB.imovel.loteReformaAgraria ? 'rendered-show' : 'rendered-hide'}">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Órgão do assentamento"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_orgaoAssentamento" value="#{imovelCarMB.imovel.orgaoAssentamento}" title="Orgao" 
+									converter="orgaoConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+			
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Nome do assentamento" /></p:column>
+							<p:column>
+								<p:inputText id="attr_nomeAssentamento" value="#{imovelCarMB.imovel.nomeAssentamento}"
+									size="50" maxlength="800" title="Nome do Projeto de Assentamento criado no imóvel." />
+								<sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Data de criação do assentamento" /></p:column>
+							<p:column>
+								 <p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data de criação do assentamento - A data informada não é válida."
+											pattern="dd/MM/yyyy" maxlength="10" id="attr_dataCriacao"
+											maxdate="today" yearRange="c-100:c" value="#{imovelCarMB.imovel.dataCriacaoAssentamento}" >
+											<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</p:calendar>
+								<sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Número de Lotes" /></p:column>
+							<p:column>
+								<p:inputText id="attr_loteAssentamento" value="#{imovelCarMB.imovel.numeroLotesAssentamento}" styleClass="mask_number"
+									size="25" maxlength="16" title="Número de lotes originados com o parcelamento do imóvel, que será utilizado no cálculo da fração média do assentamento." >
+									<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="0"/>
+								</p:inputText><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Código de Projeto do Assentamento" /></p:column>
+							<p:column>
+								<p:inputText id="attr_codigoProjeto" value="#{imovelCarMB.imovel.codigoProjetoAssentamento}"
+									size="25" maxlength="64" title="Código de Projeto do Assentamento.">
+								</p:inputText><sgi:requiredField/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+	</p:fieldset>
+
+	<ui:fragment rendered="#{imovelCarMB.model.tipoRetificacao != null and imovelCarMB.model.tipoRetificacao == 'DOCUMENTAL'}">
+		<p:confirmDialog id="retificacaoDoc"  widgetVar="confirmRetificacaoDocWdg" header="Aviso"  closable="false" >
+			<f:facet name="message">
+				<h:panelGroup styleClass="warnbox" layout="block" style="margin:16px 16px 0 0;">
+					Você só tem permissão para fazer a retificação parcial do CAR,<br/>  caso queria alterar
+					as etapas Georreferenciamento e Regularização de Passivos,<br/>  solicite a Liberação de
+					Retificação  Total  do  CAR  a SEDAM.
+				</h:panelGroup>
+			</f:facet>
+			<h:panelGroup layout="block" style="float:right;margin-right:8px;">
+				<p:commandButton value="OK" icon="pos-5-10" oncomplete="PF('confirmRetificacaoDocWdg').hide()"/>
+			</h:panelGroup>
+		</p:confirmDialog>
+		<script language="javascript">
+            $(function(){
+                PF('confirmRetificacaoDocWdg').show();
+            });
+		</script>
+	</ui:fragment>
+
+</ui:composition>

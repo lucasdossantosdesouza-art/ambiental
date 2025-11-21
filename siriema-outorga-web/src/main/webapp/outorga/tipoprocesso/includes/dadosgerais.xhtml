@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset >
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText id="attr_nome" value="#{tipoProcessoOutorgaMB.model.nome}"
+						size="50" maxlength="200" title="Nome do tipo de processo." 
+						required="true" requiredMessage="Nome - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+				<p:column>
+					<p:inputText id="attr_sigla" value="#{tipoProcessoOutorgaMB.model.sigla}"
+						size="20" maxlength="20" title="Sigla do tipo de processo." 
+						required="true" requiredMessage="Sigla - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Fluxo"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_fluxo" value="#{tipoProcessoOutorgaMB.model.fluxo}" title="Fluxo" hideNoSelectionOption="true" required="true" requiredMessage="Fluxo - Preenchimento obrigatório." 
+						converter="fluxoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{fluxoMB.listOrderedBy('nome')}" var="fluxo" itemLabel="#{fluxo.nome}" itemValue="#{fluxo}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo Relatório"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipoRelatorio" value="#{tipoProcessoOutorgaMB.model.tipoRelatorio}" 
+						title="Tipo Relatório" hideNoSelectionOption="true" required="true" 
+						requiredMessage="Tipo Relatório - Preenchimento obrigatório." 
+						converter="tipoRelatorioOutorgaConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{tipoRelatorioOutorgaMB.list}" var="tipoRelatorioOutorga" itemLabel="#{tipoRelatorioOutorga.valor}" itemValue="#{tipoRelatorioOutorga}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Custas Processuais"/></p:column>
+				<p:column>
+					<p:panelGrid columns="4" style="width:auto;" columnClasses="no-padding">
+						<p:selectOneRadio id="attr_tipoCobranca" value="#{tipoProcessoOutorgaMB.model.tipoCobranca}" title="Cobrança" hideNoSelectionOption="true" 
+							required="true" requiredMessage="Custas Processuais - Preenchimento obrigatório." 
+							converter="tipoCobrancaProcessoConverter" >
+							<f:selectItems value="#{tipoCobrancaProcessoMB.list}" var="tipoCobrancaProcesso" itemLabel="#{tipoCobrancaProcesso.valor}" itemValue="#{tipoCobrancaProcesso}"/>
+							<p:ajax event="change" listener="#{tipoProcessoOutorgaMB.resetConfiguracaoCustasProcessuais}" update=":principal:tabView:panelCusto"/>
+						</p:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Prazo para cumprimento do Ofício de Pendência (dias)" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoProcessoOutorgaMB.model.prazo}" styleClass="mask_number"
+						size="10" maxlength="100" title="Prazo para cumprimento do Ofício de Pendência."
+						required="true" requiredMessage="Prazo para cumprimento do Ofício de Pendência (dias) - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Prazo para confirmação do recebimento de e-mail (dias)" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoProcessoOutorgaMB.model.prazoConfirmacaoEmail}" styleClass="mask_number"
+						size="10" maxlength="100" title="Prazo para a Confirmação de Email do Oficio de Pendência." required="true"
+						requiredMessage="Prazo para confirmação do recebimento de e-mail (dias) - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Prazo de Validade da Outorga (anos)" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoProcessoOutorgaMB.model.prazoValidadeOutorga}" styleClass="mask_number"
+						size="10" maxlength="100" title="Prazo de Validade da Outorga (anos)." />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="panelCumprirPrazo">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel value="Possui Prazo de cumprimento de Outorga?" />
+							</p:column>
+							<p:column>
+								<p:panelGrid columns="2" columnClasses="no-padding">
+									<h:selectOneRadio id="attr_pocoPerfurado"
+										value="#{tipoProcessoOutorgaMB.possuiPrazoCumprimento}"
+										styleClass="form_radio"
+										title="Identifica se esse tipo de Processo Outorga tem prazo para cumprir."
+										required="true"
+										requiredMessage="Possui Prazo de cumprimento de Outorga?  - Preenchimento obrigatório.">
+										<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+										<f:selectItem itemLabel="Não" itemValue="#{false}" />
+										<p:ajax event="change" process="@this"
+											update="panelCumprirPrazo" />
+									</h:selectOneRadio>
+									<sgi:requiredField />
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+						<p:row
+							rendered="#{tipoProcessoOutorgaMB.possuiPrazoCumprimento ==true }">
+							<p:column styleClass="subpanel" colspan="2">
+								<p:panelGrid id="panelCumprimentoPrazo">
+									<p:row>
+										<p:column styleClass="form_label">
+											<h:outputLabel value="Prazo de cumprimento de Outorga (dias)" />
+										</p:column>
+										<p:column>
+											<p:inputText
+												value="#{tipoProcessoOutorgaMB.model.prazoCumprimento}"
+												styleClass="mask_number" size="10" maxlength="100"
+												title="Prazo de cumprimento de Outorga." />
+												<sgi:requiredField />
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Limite para criação de Ofícios de Pendência" /></p:column>
+				<p:column>
+					<p:inputText id="attr_limiteOficio" value="#{tipoProcessoOutorgaMB.model.limiteOficio}" styleClass="mask_number"
+						size="10" maxlength="32" title="Limite para criação de Ofícios de Pendência" /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_descricao" rows="5" cols="50" 
+						value="#{tipoProcessoOutorgaMB.model.descricao}" title="Descrição do tipo de processo."/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Ativo" /></p:column>
+				<p:column>
+					<p:panelGrid columns="2" columnClasses="no-padding">
+						<h:selectOneRadio id="attr_ativo" style="width: 121px;"
+										  value="#{tipoProcessoOutorgaMB.model.ativo}"
+										  styleClass="form_radio"
+										  title="Definir se o processo de Outorga será criado como ativo ou não.">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:outputPanel id="panelCusto">
+		
+		<p:spacer height="10"/>
+		
+		<p:fieldset legend="Configurações de Custas Processuais" 
+			rendered="#{tipoProcessoOutorgaMB.model.tipoCobranca eq 'EMISSAO_DE_BOLETO'}">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Valor do Relatório Técnico (UFERMS)" /></p:column>
+					<p:column>
+						<p:inputText value="#{tipoProcessoOutorgaMB.model.valorRelatorioTecnico}" styleClass="mask_number"
+							size="18" maxlength="100" title="Valor do Relatório Técnico (UFERMS)." 
+							required="#{tipoProcessoOutorgaMB.model.tipoCobranca eq 'EMISSAO_DE_BOLETO'}"
+							requiredMessage="Valor do Relatório Técnico (UFERMS) - Preenchimento obrigatório.">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Percentual do Custo Administrativo" /></p:column>
+					<p:column>
+						<p:inputText value="#{tipoProcessoOutorgaMB.model.percentualCustoAdministrativo}" styleClass="mask_number"
+							size="18" maxlength="100" title="Percentual do Custo Administrativo." 
+							required="#{tipoProcessoOutorgaMB.model.tipoCobranca eq 'EMISSAO_DE_BOLETO'}"
+							requiredMessage="Percentual do Custo Administrativo - Preenchimento obrigatório." >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número de Técnicos envolvidos na Análise" /></p:column>
+					<p:column>
+						<p:inputText value="#{tipoProcessoOutorgaMB.model.numeroTecnicosAnalise}" styleClass="mask_number"
+							size="18" maxlength="100" title="Número de Técnicos envolvidos na Análise." 
+							required="#{tipoProcessoOutorgaMB.model.tipoCobranca eq 'EMISSAO_DE_BOLETO'}"
+							requiredMessage="Número de Técnicos envolvidos na Análise - Preenchimento obrigatório." converterMessage="Número de Técnicos envolvidos na Análise - Favor informar somente números inteiros.">
+							</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número de horas de Análise" /></p:column>
+					<p:column>
+						<p:inputText value="#{tipoProcessoOutorgaMB.model.numeroHorasAnalise}" styleClass="mask_number"
+							size="18" maxlength="100" title="Número de horas de Análise." 
+							required="#{tipoProcessoOutorgaMB.model.tipoCobranca eq 'EMISSAO_DE_BOLETO'}"
+							requiredMessage="Número de horas de Análise - Preenchimento obrigatório." >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Custo da hora de técnicos (UFERMS)" /></p:column>
+					<p:column>
+						<p:inputText value="#{tipoProcessoOutorgaMB.model.custoHoraTecnicos}" styleClass="mask_number"
+							size="18" maxlength="100" title="Custo da hora de técnicos (UFERMS)." 
+							required="#{tipoProcessoOutorgaMB.model.tipoCobranca eq 'EMISSAO_DE_BOLETO'}"
+							requiredMessage="Custo da hora de técnicos (UFERMS) - Preenchimento obrigatório." >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Levar em consideração para o cálculo do Custo de Serviço Técnicos o número de DURHs?" />
+					</p:column>
+					<p:column>
+						<p:selectOneRadio id="attr_usaDURH" 
+							value="#{tipoProcessoOutorgaMB.model.usarNumeroDURHs}" 
+							styleClass="form_radio"
+							title="Identifica se o Usuário já faz uso de água." >
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</p:selectOneRadio><sgi:requiredField/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	
+	</p:outputPanel>
+</ui:composition>

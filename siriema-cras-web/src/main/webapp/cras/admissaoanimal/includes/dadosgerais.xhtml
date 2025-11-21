@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Procedência"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipoProcedencia" value="#{admissaoAnimalMB.model.tipoProcedencia}" 
+						title="Tipo de Procedência" required="true" requiredMessage="Procedência - Preenchimento obrigatório." 
+						converter="tipoProcedenciaAnimalConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{tipoProcedenciaAnimalMB.listOrderedBy('nome')}" var="tipoProcedenciaAnimal" 
+							itemLabel="#{tipoProcedenciaAnimal.nome}" itemValue="#{tipoProcedenciaAnimal}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Órgão de Procedência"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_orgaoProcedencia" value="#{admissaoAnimalMB.model.orgaoProcedencia}" title="Órgão de Procedência" required="true" requiredMessage="Órgão de Procedência - Preenchimento obrigatório." 
+						converter="orgaoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Entrada" /></p:column>
+				<p:column>
+					<p:calendar id="attr_dataEntrada" value="#{admissaoAnimalMB.model.dataEntrada}" styleClass="mask_calendar"
+						pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+						converterMessage="Data de Entrada - A data informada não é válida."
+						required="true" requiredMessage="Data de Entrada - Preenchimento obrigatório." >
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</p:calendar><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Histórico" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_historico" value="#{admissaoAnimalMB.model.historico}"
+						cols="50" title="Histórico dos Animais admitidos." 
+						required="true" requiredMessage="Histórico - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Técnico de Recebimento"/></p:column>
+				<p:column>
+					<h:panelGroup id="attr_tecnicoRecebimento" layout="block" style="float:left;">
+						<p:autoComplete value="#{admissaoAnimalMB.model.tecnicoRecebimento}" immediate="false" 
+									completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+									forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+									itemLabel="#{tecnico.nome}" itemValue="#{tecnico}"
+									required="true" requiredMessage="Técnico de Recebimento - Preenchimento obrigatório.">
+						</p:autoComplete>
+					</h:panelGroup><sgi:requiredField/>
+				</p:column>
+				<p:column><p:message for="attr_tecnicoRecebimento"/></p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Responsável pela Posse dos Animais" /></p:column>
+				<p:column styleClass="no-padding">
+					<p:panelGrid>
+						<p:row>
+							<p:column>
+								<h:outputText value="Nome" styleClass="small" /><br/>
+								<p:inputText id="attr_nomeResponsavelPosse" value="#{admissaoAnimalMB.model.nomeResponsavelPosse}"
+									size="80" maxlength="80" title="Nome da Pessoa que estava em posse dos Animais." 
+									required="false" requiredMessage="Nome do Responsável pela Posse dos Animais - Preenchimento obrigatório."/>
+							</p:column>							
+						</p:row>
+						<p:row>
+							<p:column>
+								<h:outputText value="Endereço" styleClass="small" /><br/>
+								<p:inputText id="attr_enderecoResponsavelPosse" value="#{admissaoAnimalMB.model.enderecoResponsavelPosse}"
+									size="80" maxlength="800" title="Endereço da Pessoa que estava em Posse dos Animais."
+									required="false" requiredMessage="Endereço do Responsável pela Posse dos Animais - Preenchimento obrigatório." />
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column>
+								<h:panelGroup layout="block" style="float:left">
+									<h:outputText value="Estado" styleClass="small" /><br/>
+									<h:selectOneMenu id="attr_estadoResponsavelPosse" value="#{admissaoAnimalMB.estadoPosse}" converter="estadoConverter" 
+										style="width:150px;">
+										<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{estadoMB.listByPaisDefault('BRASIL')}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}" />
+										<p:ajax event="change" process="@this" update="attr_municipioResponsavelPosse" oncomplete="resetMunicipioPosse()" />
+									</h:selectOneMenu>
+								</h:panelGroup>
+								<h:panelGroup layout="block" style="float:left;margin-left:10px">
+									<h:outputText value="Município" styleClass="small" /><br/>
+									<h:selectOneMenu id="attr_municipioResponsavelPosse" value="#{admissaoAnimalMB.model.municipioResponsavelPosse}" converter="municipioConverter" hideNoSelectionOption="true" 
+										required="false" requiredMessage="Município do Responsável pela Posse dos Animais - Preenchimento Obrigatório." style="width:150px;">
+										<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{municipioMB.listByEstado(admissaoAnimalMB.estadoPosse)}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+									</h:selectOneMenu>
+								</h:panelGroup>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Responsável pela Entrega dos Animais" /></p:column>
+				<p:column styleClass="no-padding">
+					<p:panelGrid>
+						<p:row>
+							<p:column>
+								<h:outputText value="Nome" styleClass="small" /><br/>
+								<p:inputText id="attr_nomeResponsavelEntrega" value="#{admissaoAnimalMB.model.nomeResponsavelEntrega}"
+									size="80" maxlength="80" title="Nome da Pessoa Responsável pela Entrega dos Animais."
+									required="false" requiredMessage="Nome do Responsável pela Entrega dos Animais - Preenchimento obrigatório." />
+							</p:column>							
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Local de Apreensão" /></p:column>
+				<p:column styleClass="no-padding">
+					<p:panelGrid>
+						<p:row>
+							<p:column>
+								<h:outputText value="Endereço" styleClass="small" /><br/>
+								<p:inputText id="attr_enderecoApreensao" value="#{admissaoAnimalMB.model.enderecoApreensao}"
+									size="80" maxlength="800" title="Endereço de Apreensão dos Animais." 
+									required="true" requiredMessage="Endereço do Local de Apreensão - Preenchimento obrigatório."/><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column>
+								<h:panelGroup layout="block" style="float:left">
+									<h:outputText value="Estado" styleClass="small" /><br/>
+									<h:selectOneMenu id="attr_estadoResponsavelApreensao" value="#{admissaoAnimalMB.estadoApreensao}" converter="estadoConverter" 
+										style="width:150px;">
+										<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{estadoMB.listByPaisDefault('BRASIL')}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}" />
+										<p:ajax event="change" process="@this" update="attr_municipioResponsavelApreensao" oncomplete="resetMunicipioApreensao()" />
+									</h:selectOneMenu>
+								</h:panelGroup>
+								<h:panelGroup layout="block" style="float:left;margin-left:10px">
+									<h:outputText value="Município" styleClass="small" /><br/>
+									<h:selectOneMenu id="attr_municipioResponsavelApreensao" value="#{admissaoAnimalMB.model.municipioApreensao}" converter="municipioConverter" hideNoSelectionOption="true" 
+										required="true" requiredMessage="Município do Local de Apreensão - Preenchimento Obrigatório." style="width:150px;">
+										<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{municipioMB.listByEstado(admissaoAnimalMB.estadoApreensao)}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+									</h:selectOneMenu><sgi:requiredField/>
+								</h:panelGroup>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:remoteCommand name="resetMunicipioPosse" immediate="true">
+			<c:if test="#{not empty admissaoAnimalMB.model.municipioResponsavelPosse}"><f:setPropertyActionListener target="#{admissaoAnimalMB.model.municipioResponsavelPosse}" value="#{null}" /></c:if>
+		</p:remoteCommand>
+		<p:remoteCommand name="resetMunicipioApreensao" immediate="true">
+			<c:if test="#{not empty admissaoAnimalMB.model.municipioApreensao}"><f:setPropertyActionListener target="#{admissaoAnimalMB.model.municipioApreensao}" value="#{null}" /></c:if>
+		</p:remoteCommand>
+	</p:fieldset>
+</ui:composition>

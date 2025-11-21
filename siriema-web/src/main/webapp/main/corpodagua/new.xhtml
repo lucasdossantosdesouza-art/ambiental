@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:a4j="http://richfaces.org/a4j"
+    xmlns:rich="http://richfaces.org/rich">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('GERAL_CORPODAGUA',false,'UPDATE')}"/>
+	</ui:define>
+
+	<ui:define name="menu" >
+		<p:toolbar id="toolbar" >
+			<p:toolbarGroup align="left" >
+				<sgi:saveBar bean="#{corpoDaguaMB}" ajax="false"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo" >Inserir Corpo D'água</ui:define>
+
+	<ui:define name="corpo" >
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskMoney.js"/>
+		<script type="text/javascript">
+			$(function (){
+				$(".real").on("focus", function(){
+					$(this).unmaskMoney();
+					$(this).maskMoney({showSymbol:false, decimal:",", thousands:"."});
+				});
+			});
+			
+		</script>
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset legend="Dados do Corpo D'água">
+				<p:panelGrid id="panelGridCorpoDagua">
+
+					<p:row rendered="#{not empty corpoDaguaMB.corpoDaguaRoot}">
+						<p:column styleClass="form_label"><h:outputLabel value="Corpo D'água Pai" /></p:column>
+						<p:column>
+						 	<p:commandButton id="modalDialogButton" onclick="widgetCorpoDaguaPai.show();" type="button" icon="pos-11-8"/>
+						 	<p:dialog id="dialogCorpoDaguaPai" header="Corpo D'água Pai" widgetVar="widgetCorpoDaguaPai"
+						 		modal="true" height="300" width="300">
+						 		
+								<rich:tree var="item" nodeType="#{item.type}" iconCollapsed="/resources/img/icon_mundo.png" iconExpanded="/resources/img/icon_mundo.png" iconLeaf="/resources/img/icon_mundo.png" render="corpoDaguaPaiNome"  selectionType="ajax"  onselectionchange="widgetCorpoDaguaPai.hide()" selectionChangeListener="#{corpoDaguaMB.selectionChangeListenerEdit}">
+								   <rich:treeModelRecursiveAdaptor roots="#{corpoDaguaMB.corpoDaguaRoot}" nodes="#{item.children}" leaf="#{item.leaf}">
+								      <rich:treeNode expanded="#{true}" type="root" >
+								         #{item.corpoDagua.nome} [#{item.corpoDagua.tipoCorpoDagua.nome}]
+								      </rich:treeNode>
+								      <rich:treeNode type="corpo" >
+								         #{item.corpoDagua.nomeComTipo}
+								      </rich:treeNode>	      
+								   </rich:treeModelRecursiveAdaptor>
+								</rich:tree>
+								
+							</p:dialog>
+							<h:outputText id="corpoDaguaPaiNome" value="#{corpoDaguaMB.model.corpoDaguaPai.nomeComTipo}" styleClass="form_output"/>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo do Corpo D'água" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoCorpoDagua" value="#{corpoDaguaMB.model.tipoCorpoDagua}" converter="tipoCorpoDaguaConverter"  
+								title="Tipo do Corpo D'água." required="true" requiredMessage="Tipo do Corpo D'água - Preenchimento obrigatório" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{tipoCorpoDaguaMB.list}" var="tipoCorpoDagua" itemLabel="#{tipoCorpoDagua.nome}" itemValue="#{tipoCorpoDagua}"/>
+								<p:ajax event="change" update="RTEPanel principal:panelGridMunicipioExplotavel principal:panelGridMunicipio principal:panelDataTableMunicipios principal:fieldsetMunicipios" process="attr_tipoCorpoDagua" />
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+						<p:column>
+							<p:inputText id="attr_sigla" value="#{corpoDaguaMB.model.siglaUnid}"
+										 size="50" maxlength="50" title="Sigla."
+										 required="true" requiredMessage="Sigla - Preenchimento obrigatório" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome da Unidade Estratigráfica Aflorante" /></p:column>
+						<p:column>
+							<p:inputText id="attr_nomueafl" value="#{corpoDaguaMB.model.nomUeAfl}"
+										 size="50" maxlength="200" title="Nome da Unidade Estratigráfica Aflorante."
+										 required="true" requiredMessage="Nome da Unidade Estratigráfica Aflorante - Preenchimento obrigatório" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Litotipo da Unidade Estratigráfica Aflorante" /></p:column>
+						<p:column>
+							<p:inputText id="attr_litotipo" value="#{corpoDaguaMB.model.litotipo}"
+										 size="50" maxlength="200" title="Litotipo da Unidade Estratigráfica Aflorante."
+										 required="true" requiredMessage="Litotipo da Unidade Estratigráfica Aflorante - Preenchimento obrigatório" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome da Unidade Hidrográfica" /></p:column>
+						<p:column>
+							<p:inputText id="attr_nome" value="#{corpoDaguaMB.model.nomeUnida}"
+								size="50" maxlength="80" title="Nome da Unidade Hidrográfica."
+								required="true" requiredMessage="Nome da Unidade Hidrográfica - Preenchimento obrigatório" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Unidade Hidroestratigráfica Afluente" /></p:column>
+						<p:column>
+							<p:inputText id="attr_uheafl" value="#{corpoDaguaMB.model.UHeAfl}"
+										 size="50" maxlength="50" title="Unidade Hidroestratigráfica Afluente."
+										 required="true" requiredMessage="Unidade Hidroestratigráfica Afluente - Preenchimento obrigatório" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Categoria Visual da Unidade" /></p:column>
+						<p:column>
+							<p:inputText id="attr_clsstyle" value="#{corpoDaguaMB.model.clsStyle}"
+										 size="50" maxlength="50" title="Categoria Visual da Unidade."
+										 required="true" requiredMessage="Categoria Visual da Unidade - Preenchimento obrigatório" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Rótulo" /></p:column>
+						<p:column>
+							<p:inputText id="attr_rotulo" value="#{corpoDaguaMB.model.rotulo}"
+										 size="50" maxlength="50" title="Rótulo."
+										 required="true" requiredMessage="Rótulo - Preenchimento obrigatório" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Extensão (m)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_extensao" value="#{corpoDaguaMB.model.extensao}" styleClass="real"
+								size="20" maxlength="20" title="Extensão do Corpo D'água." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Altimetria (m)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_altimetria" value="#{corpoDaguaMB.model.altimetria}" styleClass="real"
+								size="20" maxlength="20" title="Altimetria do Corpo D'água." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column colspan="2" styleClass="subpanel">
+							<p:panelGrid id="RTEPanel">
+								<p:row rendered="#{corpoDaguaMB.model.tipoCorpoDagua.slug == 'aquifero'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Reserva total explotável (m³)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_explotavel" value="#{corpoDaguaMB.model.reservaTotalExplotavel}" styleClass="real"
+											size="20" maxlength="20" title="Reserva total explotável." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+										</p:inputText>
+									</p:column>
+								</p:row>
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Vazão" /></p:column>
+									<p:column>
+										<p:inputText id="attr_vazao" value="#{corpoDaguaMB.model.vazao}" styleClass="real"
+											size="20" maxlength="20" title="Vazão do Corpo D'água." >
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+										</p:inputText>
+										&nbsp;
+										<h:selectOneMenu id="attr_unidadeVazao" value="#{corpoDaguaMB.model.unidadeVazao}" title="Unidade de Medida referente a vazão do Corpo D'água."
+													converter = "unidadeConverter">
+											<f:selectItem itemLabel="Selecione a unidade..." itemValue="" />
+											<f:selectItems value="#{unidadeMB.list}" var="unidade" itemLabel="#{unidade.nomeSimbolo}" itemValue="#{unidade}"/>
+										</h:selectOneMenu>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Domínio" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_dominioCorpoDagua" value="#{corpoDaguaMB.model.dominioCorpoDagua}" converter="dominioCorpoDaguaConverter" 
+								title="Domínio." required="true" requiredMessage="Domínio - Preenchimento obrigatório" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{dominioCorpoDaguaMB.list}" var="dominioCorpoDagua" itemLabel="#{dominioCorpoDagua.valor}" itemValue="#{dominioCorpoDagua}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Código Otto"/></p:column>
+						<p:column>
+							<p:inputText id="attr_codigoOtto" value="#{corpoDaguaMB.model.codigoOtto}"
+								size="30" maxlength="30" title="Código Otto do Corpo D'água." />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Padrão de Qualidade"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_padraoQualidade" value="#{corpoDaguaMB.model.padraoQualidade}" title="Padrao de Qualidade" 
+								converter="padraoQualidadeConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{padraoQualidadeMB.listOrderedBy('nome')}" var="padraoQualidade" itemLabel="#{padraoQualidade.nome}" itemValue="#{padraoQualidade}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+
+			<p:fieldset legend="Municípios" id="fieldsetMunicipios">
+				<h:panelGrid id="panelGridMunicipio" columns="2" rendered="#{corpoDaguaMB.model.tipoCorpoDagua.slug != 'aquifero'}">
+					<p:pickList id="pickListCidades" value="#{corpoDaguaMB.municipios}" style="margin:0;"  
+	    	            var="municipio"
+	    	            required="true"
+	    	            requiredMessage="O Corpo D'água deve estar associado a pelo menos um Município."
+	        	        itemLabel="#{municipio.nome}"
+	            	    itemValue="#{municipio}" converter="municipioPickConverter" />  	    
+		    	</h:panelGrid>
+			    <p:panelGrid id="panelGridMunicipioExplotavel" rendered="#{corpoDaguaMB.model.tipoCorpoDagua.slug == 'aquifero'}">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_municipio" value="#{corpoDaguaMB.corpoDaguaMunicipio.municipio}" title="Município" 
+								converter="municipioConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{municipioMB.listByEstadoDefault('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Reserva explotável" />
+						</p:column>
+						<p:column>
+							<p:inputText id="attr_reservaExplotavelMunicipio" value="#{corpoDaguaMB.corpoDaguaMunicipio.reservaExplotavel}"
+								size="20" maxlength="20" title="Reserva explotável." styleClass="real" required="false"
+								requiredMessage="Reserva explotável - Preenchimento obrigatório." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText>
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Área" />
+						</p:column>
+						<p:column>
+							<p:inputText id="attr_area" value="#{corpoDaguaMB.corpoDaguaMunicipio.area}"
+								size="20" maxlength="20" title="Área do aquífero no município." styleClass="real" required="false"
+								requiredMessage="Reserva explotável - Preenchimento obrigatório." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText>
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column>
+							<p:commandButton id="inserirMunicipios" value="Inserir Município"
+								action="#{corpoDaguaMB.addCorpoDaguaMunicipio}"
+								process="panelGridMunicipioExplotavel attr_nome attr_tipoCorpoDagua attr_extensao attr_altimetria RTEPanel"
+								update="datatableMunicipios panelGridCorpoDagua panelGridMunicipioExplotavel" />
+						</p:column>
+						<p:column>
+						</p:column>
+					</p:row>
+		    	</p:panelGrid>
+		    	<p:row>
+			    	<p:outputPanel id="panelDataTableMunicipios"  rendered="#{corpoDaguaMB.model.tipoCorpoDagua.slug == 'aquifero'}">
+						<p:dataTable id="datatableMunicipios" widgetVar="datatableWidget" value="#{corpoDaguaMB.corpoDaguaMunicipios}" var="corpoDaguaMunicipio" 
+							styleClass="scroll left" rowKey="#{corpoDaguaMunicipio.id}" emptyMessage="Nenhum registro encontrado." >
+						
+							<p:column headerText="Município" styleClass="center">
+								<h:outputText value="#{corpoDaguaMunicipio.municipio.nome}"/>
+							</p:column>
+							
+							<p:column headerText="Reserva explotável" styleClass="center">
+								<h:outputText value="#{corpoDaguaMunicipio.reservaExplotavel}">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+							
+							<p:column headerText="Área" styleClass="center">
+								<h:outputText value="#{corpoDaguaMunicipio.area}">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+							
+							<p:column styleClass="remover">
+								<p:commandLink value="X" styleClass="ui-icon pos-3-13" update=":principal:panelDataTableMunicipios"
+									immediate="true" actionListener="#{corpoDaguaMB.delCorpoDaguaMunicipio(corpoDaguaMunicipio)}" />
+							</p:column>
+						</p:dataTable>
+					</p:outputPanel>
+		    	</p:row>
+		    	
+			</p:fieldset>
+			
+			<p:fieldset legend="Georreferenciamento">
+				<p:panelGrid>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_projecaoArquivosShape" value="#{corpoDaguaMB.model.projecaoArquivosShape}" 
+							converter="projecaoConverter" title="Projeção nos quais os arquivos shape (shp, dbf e shx) se encontram.">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{projecaoMB.list}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Arquivo Shape .shp" /></p:column>
+						<p:column>
+							<sgi:fileUpload id="attr_shapeFileSHP" value="#{corpoDaguaMB.model.shapeFileSHP}"
+								required="#{required}" bean="#{corpoDaguaMB}" entity="#{corpoDaguaMB.model}" uploadTo="#{corpoDaguaMB.shapeFileSHP}" attrName="shapeFileSHP" />
+						</p:column>
+					</p:row>
+		
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Arquivo Shape .dbf" /></p:column>
+						<p:column>
+							<sgi:fileUpload id="attr_shapeFileDBF" value="#{corpoDaguaMB.model.shapeFileDBF}"
+								required="#{required}" bean="#{corpoDaguaMB}" entity="#{corpoDaguaMB.model}" uploadTo="#{corpoDaguaMB.shapeFileDBF}" attrName="shapeFileDBF" />
+						</p:column>
+					</p:row>
+		
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Arquivo Shape .shx" /></p:column>
+						<p:column>
+							<sgi:fileUpload id="attr_shapeFileSHX" value="#{corpoDaguaMB.model.shapeFileSHX}"
+								required="#{required}" bean="#{corpoDaguaMB}" entity="#{corpoDaguaMB.model}" uploadTo="#{corpoDaguaMB.shapeFileSHX}" attrName="shapeFileSHX" />
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+			
+		</p:panel>
+	</ui:define>
+
+</ui:composition>

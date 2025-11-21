@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_BEMAPREENDIDO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{bemApreendidoMB}" value="#{bemApreendidoMB.model.quantidade}" 
+					showNew="false" showEdit="false" showDelete="false"/>
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+									action="#{bemApreendidoMB.viewFilter}"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Bens Apreendidos</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{bemApreendidoMB.list}" var="bemApreendido" styleClass="scroll left" 
+			selectionMode="single" selection="#{bemApreendidoMB.model}" rowKey="#{bemApreendido.id}" 
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+ 			
+ 			<p:column headerText="Número" sortBy="#{bemApreendido.id}" styleClass="center">
+				<h:outputText value="#{bemApreendido.id}"/>
+			</p:column>
+			
+			<p:column headerText="Tipo do Bem Apreendido" sortBy="#{bemApreendido.tipoBemApreendido.valor}" styleClass="center">
+				<h:outputText value="#{bemApreendido.tipoBemApreendido.valor}" />
+			</p:column>
+			
+			<p:column headerText="Quantidade" sortBy="#{bemApreendido.quantidade}" styleClass="center">
+				<h:outputText value="#{bemApreendido.quantidade}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="Termo de Apreensão/Paralisação" sortBy="#{bemApreendido.termoApreensaoParalisacao.numero}" styleClass="center">
+				<h:outputText value="#{bemApreendido.termoApreensaoParalisacao.numero}" />
+			</p:column>
+			
+			<p:column headerText="Fiel Depositário" sortBy="#{bemApreendido.termoApreensaoParalisacao.fielDepositario.nomeCompleto}" styleClass="center">
+				<h:outputText value="#{bemApreendido.termoApreensaoParalisacao.responsavel.nomeCompleto}" />
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{bemApreendidoMB.list.size()} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

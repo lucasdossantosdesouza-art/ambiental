@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_TERMOAPREENSAOPARALISACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{termoApreensaoParalisacaoMB.search}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{termoApreensaoParalisacaoMB.clearFilters}" 
+					update="localizarTermoPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{termoApreensaoParalisacaoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Termos de Fiscalização</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" id="localizarTermoPanel">
+		<p:fieldset>
+			<p:panelGrid>
+			
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número"/></p:column>
+					<p:column>
+						<p:inputText id="attr_numero" value="#{termoApreensaoParalisacaoMB.filters['numero']}"
+							size="30" maxlength="20" title="Número do Termo de Apreensão / Paralisação." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número de Série" /></p:column>
+					<p:column>
+						<p:inputText id="attr_numeroSerie" value="#{termoApreensaoParalisacaoMB.filters['numeroSerie']}"
+							size="15" maxlength="15" title="Número de Série do Termo."/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Termo"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoTermo" value="#{termoApreensaoParalisacaoMB.filters['tipoTermo']}" title="Tipo de Termo" 
+							converter="tipoTermoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{tipoTermoMB.list}" var="tipoTermo" itemLabel="#{tipoTermo.valor}" itemValue="#{tipoTermo}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Emissão" /></p:column>
+					<p:column>
+						<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{termoApreensaoParalisacaoMB.filters['dataEmissaoInicio']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Emissão Inicial - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar id="attr_dataFim" styleClass="mask_calendar" value="#{termoApreensaoParalisacaoMB.filters['dataEmissaoFim']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Emissão Final - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Pessoa Autuada" /></p:column>
+					<p:column>
+						<ui:include src="includes/searchPessoa.xhtml" />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Responsável" /></p:column>
+					<p:column>
+						<sgi:searchPessoa setTo="#{termoApreensaoParalisacaoMB.responsavel}" nomeSelectedPessoa="#{termoApreensaoParalisacaoMB.responsavel.nomePessoa}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Auto de Infração"/></p:column>
+					<p:column>
+						<p:autoComplete value="#{termoApreensaoParalisacaoMB.filters['autoInfracao']}" immediate="false"
+							completeMethod="#{termoApreensaoParalisacaoMB.autoCompleteByAutoInfracao}" converter="autoInfracaoConverter"
+							forceSelection="true" size="80" minQueryLength="3" var="autoInfracao"
+							itemLabel="#{autoInfracao.numero}" itemValue="#{autoInfracao}">
+						</p:autoComplete>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+		
+		</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

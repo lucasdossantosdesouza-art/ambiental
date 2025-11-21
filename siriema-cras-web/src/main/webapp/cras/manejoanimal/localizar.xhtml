@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_MANEJOANIMAL',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{manejoAnimalMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{manejoAnimalMB.clearFilters}" update="manejoPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{manejoAnimalMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Manejo</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel id="manejoPanel">
+			<p:fieldset>
+				<p:panelGrid>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Manejo"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoManejo" value="#{manejoAnimalMB.filters['tipoManejo']}" title="Tipo de Manejo"  
+								converter="tipoManejoAnimalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoManejoAnimalMB.list}" var="tipoManejoAnimal" itemLabel="#{tipoManejoAnimal.valor}" itemValue="#{tipoManejoAnimal}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Período do Manejo" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{manejoAnimalMB.filters['dataInicio']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Entrada - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+							à
+							<p:calendar id="attr_dataInicio2" styleClass="mask_calendar" value="#{manejoAnimalMB.filters['dataFim']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Entrada - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Recinto de Origem"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_recintoOrigem" value="#{manejoAnimalMB.filters['recintoOrigem']}" title="Recinto Origem" 
+								converter="recintoAnimalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{recintoAnimalMB.listOrderedBy('nome')}" var="recintoAnimal" itemLabel="#{recintoAnimal.nome}" itemValue="#{recintoAnimal}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column  styleClass="form_label"><h:outputLabel value="Espécie"/></p:column>
+						<p:column>			
+							<p:autoComplete value="#{manejoAnimalMB.filters['animal.especieAnimal']}" immediate="false" 
+								completeMethod="#{especieAnimalMB.autoCompleteByNomeVulgar}" converter="especieNomeVulgarConverter"
+								forceSelection="true" size="80" minQueryLength="3" var="especieNomeVulgar"
+								itemLabel="#{especieNomeVulgar.nomeCompleto}" itemValue="#{especieNomeVulgar}">
+							</p:autoComplete>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Marcação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoMarcacao" value="#{manejoAnimalMB.filters['tipoMarcacao']}" title="Tipo de Marcação"  
+								converter="tipoMarcacaoAnimalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoMarcacaoAnimalMB.listOrderedBy('nome')}" var="tipoMarcacaoAnimal" itemLabel="#{tipoMarcacaoAnimal.nome}" itemValue="#{tipoMarcacaoAnimal}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column  styleClass="form_label"><h:outputLabel value="Marcação" /></p:column>
+						<p:column>
+							<p:inputText id="attr_numeroMarcacao" value="#{manejoAnimalMB.filters['numeroMarcacao']}"
+								size="30" maxlength="30" title="Número da Marcação de identificação do Animal." />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column  styleClass="form_label"><h:outputLabel value="RG" /></p:column>
+						<p:column>
+							<p:inputText styleClass="mask_number" id="attr_numeroRegistro" value="#{manejoAnimalMB.filters['animal.id']}"
+								size="30" maxlength="30" title="Número da Marcação de identificação do Animal." />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Técnico responsável"/></p:column>
+						<p:column>
+							<h:panelGroup id="tecnicoWrap2" layout="block" style="float:left;">
+								<p:autoComplete value="#{manejoAnimalMB.filters['tecnicoResponsavel']}" immediate="false" 
+											completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+											forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+											itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+								</p:autoComplete>
+							</h:panelGroup>
+						</p:column>
+					</p:row>					
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

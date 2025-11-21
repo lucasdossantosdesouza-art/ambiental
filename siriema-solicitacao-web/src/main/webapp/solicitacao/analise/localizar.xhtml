@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_SERVICO',false,'VIEW')}" />
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Localizar" action="#{solicitacaoServicoInternoMB.lazySearch}" icon="icon-localizar"/>
+                <p:commandButton value="Limpar Filtro" icon="icon-excluir" actionListener="#{solicitacaoServicoInternoMB.clearFilters}"
+                                 rendered="#{!solicitacaoServicoInternoMB.filters.isEmpty()}" update="toolbar, localizarPanel" process="@this"/>
+                <p:separator />
+                <p:commandButton value="Cancelar" icon="icon-cancelar" immediate="true"
+                                 action="#{solicitacaoServicoInternoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Localizar Solicitação de Serviço</ui:define>
+
+    <ui:define name="corpo">
+        <p:fieldset>
+            <p:panelGrid id="localizarPanel">
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Número do Protocolo" />
+                    </p:column>
+                    <p:column>
+                        <p:inputText id="attr_numero" title="Número do Protocolo"  value="#{solicitacaoServicoInternoMB.filters['numero']}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Área de Interesse" /></p:column>
+                    <p:column>
+                        <p:pickList id="idAreaInteresse" value="#{solicitacaoServicoInternoMB.areasInteresseDualList}" converter="areaInteresseConverter"
+                                    var="areaInteresse" style="margin:0;" itemLabel="#{areaInteresse.valor}" itemValue="#{areaInteresse}">
+                            <f:facet name="sourceCaption">Disponíveis</f:facet>
+                            <f:facet name="targetCaption">Selecionadas</f:facet>
+                        </p:pickList>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Tipo da Solicitação" /></p:column>
+                    <p:column>
+                        <p:pickList id="idTipoSolicitacao" value="#{solicitacaoServicoInternoMB.tipoSolicitacaoDualList}" converter="tipoSolicitacaoConverter"
+                                    var="tipoSolicitacao" style="margin:0;" itemLabel="#{tipoSolicitacao.valor}" itemValue="#{tipoSolicitacao}">
+                            <f:facet name="sourceCaption">Disponíveis</f:facet>
+                            <f:facet name="targetCaption">Selecionadas</f:facet>
+                        </p:pickList>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Situação" />
+                    </p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_situacaoSolicitacao" title="Situação" converter="situacaoSolicitacaoConverter" value="#{solicitacaoServicoInternoMB.filters['situacaoSolicitacao']}">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                            <f:selectItems value="#{solicitacaoServicoInternoMB.getListSituacaoSolicitacao()}" var="situacao" itemLabel="#{situacao.valor}" itemValue="#{situacao}"/>
+                        </h:selectOneMenu>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Número do CAR" />
+                    </p:column>
+                    <p:column>
+                        <p:inputText id="attr_carOrigem" title="Número do CAR" value="#{solicitacaoServicoInternoMB.filters['carOrigem']}" />
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Período" />
+                    </p:column>
+                    <p:column>
+                        <p:calendar id="attr_dataCriacaoInicio" styleClass="mask_calendar" value="#{solicitacaoServicoInternoMB.filters['dataCriacao1']}"
+                                    pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+                                    converterMessage="Data de Início - A data informada não é válida.">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </p:calendar>
+                        a
+                        <p:calendar id="attr_dataCriacaoFim" styleClass="mask_calendar" value="#{solicitacaoServicoInternoMB.filters['dataCriacao2']}"
+                                    pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+                                    converterMessage="Data Final - A data informada não é válida.">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </p:calendar>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Requerente" /></p:column>
+                    <p:column>
+                        <h:panelGroup layout="block" styleClass="form_column">
+                            <h:outputText value="CPF/CNPJ" styleClass="small" /><br/>
+                            <p:inputText title="CPF/CNPJ do Proprietário/Posseiro/Concessionário"
+                                         value="#{solicitacaoServicoInternoMB.filters['usuarioSolicitante.numeroIdentificacao']}" styleClass="numeroIdentificacao"/>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" styleClass="form_column">
+                            <h:outputText value="Nome/Razão Social" styleClass="small" /><br/>
+                            <p:inputText title="Nome/Razão Social do Proprietário/Posseiro/Concessionário"
+                                         value="#{solicitacaoServicoInternoMB.filters['usuarioSolicitante.nomePessoa']}" size="60"/>
+                        </h:panelGroup>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Setor Atual" /></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_setor" value="#{solicitacaoServicoInternoMB.filters['tramitacaoAtual.centroInformacao.id']}"
+                                          title="Setor Atual" hideNoSelectionOption="true" >
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                            <f:selectItems value="#{solicitacaoServicoInternoMB.centroInformacaoList}" var="centro" itemLabel="#{centro.value}" itemValue="#{centro.id}" />
+                            <p:ajax event="change" process="@this" update="responsavelAtual" listener="#{solicitacaoServicoInternoMB.populaTecnicosCI}" />
+                        </h:selectOneMenu>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Responsável Atual" /></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="responsavelAtual" value="#{solicitacaoServicoInternoMB.filters['tramitacaoAtual.tecnico.id']}">
+                            <f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+                            <f:selectItems value="#{solicitacaoServicoInternoMB.listTecnicosCI}" var="tecnico" itemLabel="#{tecnico.value}" itemValue="#{tecnico.id}" />
+                        </h:selectOneMenu>
+                    </p:column>
+                </p:row>
+
+
+
+            </p:panelGrid>
+
+        </p:fieldset>
+    </ui:define>
+
+</ui:composition>
+
+
+

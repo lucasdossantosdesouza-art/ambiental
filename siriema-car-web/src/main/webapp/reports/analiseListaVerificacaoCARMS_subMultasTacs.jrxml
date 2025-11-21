@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="analiseListaVerificacaoCARMS_subMultasTacs" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="68126a05-c319-471e-a773-d869becff543">
+	<property name="ireport.zoom" value="1.7715610000000013"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+	(CASE l.possuiMultasAberto
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_possuiMultasAberto,
+
+	 (CASE l.existeTAC
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_existeTAC
+
+FROM
+	dbo.f_ListaVerificacoes AS l
+WHERE car_id = $P{id}]]>
+	</queryString>
+	<field name="lv_possuiMultasAberto" class="java.lang.String"/>
+	<field name="lv_existeTAC" class="java.lang.String"/>
+	<detail>
+		<band height="77" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="5681123e-b0c4-4908-ab2f-bea1ce7b96fe" positionType="Float" x="1" y="18" width="338" height="26"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[O imóvel possui multas em aberto relativas a supressão irregular de APP, reserva legal ou área de uso restrito?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bca2de47-e1e5-4628-af90-d73078647289" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="0" width="554" height="18" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#999999"/>
+					<leftPen lineWidth="0.5" lineColor="#999999"/>
+					<bottomPen lineWidth="0.5" lineColor="#999999"/>
+					<rightPen lineWidth="0.5" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[MULTAS E TACs]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="1f34bf44-b61b-4d98-bd9f-80c3a864758d" positionType="Float" x="339" y="44" width="216" height="33"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_existeTAC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="1a379975-e84f-4194-a163-8d81379d02e8" positionType="Float" x="339" y="18" width="216" height="26"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_possuiMultasAberto}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="56e97863-4ad5-486f-9ca7-265436c64799" positionType="Float" x="1" y="44" width="338" height="33"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Existe algum Termo de Ajuste de Conduta (TAC) aprovado referente a passivo de imóvel?]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

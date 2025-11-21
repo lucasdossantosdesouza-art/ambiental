@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{licencaExternoMB.preRenderViewImprimir}" />
+	</ui:define>
+	<ui:define name="pageHead">
+		<script type="text/javascript">
+            function ajustaNavegador() {
+                var ua = window.navigator.userAgent;
+                var msie = ua.indexOf("MSIE ");
+                //Verificia se é o browser usado é o IE
+                //A segunda verificação é por causa do IE 11
+                if (msie > 0 || !!navigator.userAgent.match(/Trident.*rv\:11\./))
+                    document.getElementById("arquivoLicenca").style.marginTop = "380px";
+            }
+		</script>
+	</ui:define>
+
+	<ui:define name="viewParam">
+		<f:metadata>
+			<f:viewParam name="OId" value="#{licencaExternoMB.pessoaProcessoID}"/>
+		</f:metadata>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Emitir Licença"
+								 icon="icon-imprimir"
+								 type="button"
+								 immediate="true"
+								 onclick="confirmEmissao.show(),ajustaNavegador();"
+								 rendered="#{licencaExternoMB.estaLicencaPodeSerImpressa()}"
+								 update="@form"/>
+
+				<p:commandButton value="Fechar"
+								 icon="icon-cancelar"
+								 type="button"
+								 immediate="true"
+								 onclick="window.close();"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Imprimir Licença </ui:define>
+
+	<ui:define name="corpo">
+
+		<p:outputLabel id="comunicado" value="#{licencaExternoMB.comunicado}" style="color: rgba(255,0,0,0.9);font-weight: bold;"></p:outputLabel>
+
+		<p:fieldset id="arquivoLicenca" rendered="#{not licencaExternoMB.erroImpressao}">
+			<p:media id="mediaLicenca" value="#{licencaExternoMB.caminhoRelatorio}" style="min-width: 800px; min-height: 600px"/>
+		</p:fieldset>
+
+		<p:fieldset id="erroLicenca" rendered="#{licencaExternoMB.erroImpressao}">
+			<p:outputLabel value="Ocorreu um erro na impressão de sua licença! O arquivo shapefile do cadastro de Empreendimento não foi localizado! Favor anexar o arquivo shapefile no cadastro de Empreendimento."/>
+		</p:fieldset>
+
+		<p:confirmDialog widgetVar="confirmEmissao" header="Confirmar Emissão" severity="alert" id="idConfirmEmissao" appendToBody="true">
+			<f:facet name="message">
+				Antes da emissão, o sistema atualizará a Licença <br/>
+				com as informações mais atuais do processo,<br/>
+				não sendo possível nova atualização após a emissão.	<br/>
+				<p style="font-weight:bold;margin:0;">Deseja prosseguir com a emissão?</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+							 action="#{licencaExternoMB.emitirLicenca}"
+							 update="arquivoLicenca, toolbar, comunicado"
+							 process="@this"
+							 oncomplete="confirmEmissao.hide();"/>
+			<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="confirmEmissao.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+
+</ui:composition>

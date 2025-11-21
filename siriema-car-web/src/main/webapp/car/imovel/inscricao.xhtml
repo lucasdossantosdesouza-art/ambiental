@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security"/>
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/car.js"/>
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+					<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" 
+						immediate="true" action="#{imovelCarMB.cancel}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+
+		<p:breadCrumb styleClass="breadcrumb">
+	   		<p:menuitem value="Welcome" action="#{imovelCarMB.viewHome}"/>
+	   		<p:menuitem value="Proprietário/Procurador" action="#{imovelCarMB.viewCadastrante}" />
+	   		<p:menuitem value="Imóvel cadastrado/Novo Imóvel" action="#{imovelCarMB.viewImovel}" />
+	   		<p:menuitem value="Detalhamento do Imóvel" disabled="true"/>
+	   	</p:breadCrumb>
+	</ui:define>
+
+	<ui:define name="titulo">#{imovelCarMB.isNew ? 'Nova' : 'Editar'} Inscrição de Imóvel
+		<h:outputText rendered="#{imovelCarMB.model.numero != null }" value="#{imovelCarMB.model.numero}"/>
+		<h:outputText value="#{imovelCarMB.posse eq imovelCarMB.PROP ? '(Proprietário/Posseiro/Concessionário) ' : '(Procurador/Designado/Representante Legal)' }"
+			style="color: #008000; font-size:12px" />
+	</ui:define>
+
+	<ui:define name="corpo">
+		<p:tabView id="tabView" widgetVar="varTabView" styleClass="box-panel" activeIndex="#{imovelCarMB.model.passoAtual}" onTabShow="scrollToTop();">
+
+			<p:tab id="tabDadosGerais" title="Dados Gerais" disabled="true">
+				<h:panelGroup id="etapaDadosGerais">
+					<ui:insert name="etapaDadosGerais" />				
+				</h:panelGroup>
+			</p:tab>
+
+			<p:tab id="tabDocumentacao" title="Documentação" disabled="true">
+				<h:panelGroup id="etapaDocumentacao">
+					<ui:insert name="etapaDocumentacao"/>
+				</h:panelGroup>
+			</p:tab>
+
+			<p:tab id="tabAreasDoImovel" title="Áreas do imóvel" disabled="true">
+				<h:panelGroup id="areasDoImovel">
+					<ui:insert name="areasDoImovel"/>
+				</h:panelGroup>
+			</p:tab>
+
+			<p:tab id="tabGeorreferenciamento" title="Georreferenciamento" disabled="true">
+				<h:panelGroup id="etapaGeorreferenciamento">
+					<ui:insert name="etapaGeorreferenciamento"/>				
+				</h:panelGroup>
+			</p:tab>
+
+			<p:tab id="tabRegularizacaoPassivo" title="Regularização de Passivo" disabled="true">
+				<h:panelGroup id="etapaRegularizacaoPassivo">
+					<ui:insert name="etapaRegularizacaoPassivo"/>
+				</h:panelGroup>
+			</p:tab>
+
+			<p:tab id="tabResumo" title="Resumo" disabled="true">
+				<h:panelGroup id="etapaResumo">
+					<ui:insert name="etapaResumo"/>					
+				</h:panelGroup>
+			</p:tab>
+
+		</p:tabView>
+		
+		
+		<ui:include src="includes/dialog_viewdocumento.xhtml" />
+		
+		<ui:fragment rendered="#{(imovelCarMB.model.situacaoCar eq 'INSCRITO' or imovelCarMB.model.situacaoCar eq 'PENDENTE') and  (imovelCarMB.model.situacaoPagamento eq 'PAGO')}">
+			<p:confirmDialog id="confirmPago" widgetVar="confirmWdg" header="Confirmar Edição" severity="alert" closable="false">
+				<f:facet name="message">
+					Deseja realmente modificar o processo <b>#{imovelCarMB.model.numero}</b> ?<br/>
+					<h:panelGroup styleClass="warnbox" layout="block" style="margin:16px 16px 0 0;">
+					Este CAR terá sua <u>situação alterada para incompleto</u> e <u>uma análise será feita <br/>em relação as alterações realizadas</u>
+					 no CAR para identificar se é necessária<br/> uma complementação do valor já pago.
+					</h:panelGroup>
+				</f:facet>
+				<h:panelGroup layout="block" style="float:right;margin-right:8px;">
+					<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true" action="#{imovelCarMB.cancel}" oncomplete="PF('confirmWdg').hide()"  />
+					<p:commandButton value="Sim" icon="pos-5-10" oncomplete="PF('confirmWdg').hide()" actionListener="#{imovelCarMB.aceitaEditar}" />
+				</h:panelGroup>
+			</p:confirmDialog>
+			<script language="javascript">
+				$(function(){
+					PF('confirmWdg').show();
+				});
+			</script>
+		</ui:fragment>
+		
+	</ui:define>
+	
+</ui:composition>	

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_ITEM_EMP',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{empreendimentoMB.search}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir" actionListener="#{empreendimentoMB.clearFilters}" action="#{empreendimentoMB.viewDefaultRedirect}" process="@this"/>
+				<p:separator /> 
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{empreendimentoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Empreendimento</ui:define>
+
+	<ui:define name="corpo">
+		<p:dialog header="Selecione um Tipo de Empreendimento/Atividade" widgetVar="widgetTipoEmpreendimento"
+		 		modal="true" height="370" width="500">
+	
+	 		<p:outputPanel id="searchTipoEmpreendimentoDataTable">
+				<p:dataTable value="#{tipoEmpreendimentoMB.listOrderedBy('nome')}" var="tipoEmpreendimento" emptyMessage="Nenhum registro encontrado" selectionMode="single" selection="#{empreendimentoMB.filters['tipoEmpreendimento']}" rowKey="#{tipoEmpreendimento.id}" 
+				paginator="false" paginatorPosition="bottom" 
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+	
+					<p:column headerText="Tipo de Empreendimento/Atividade">
+						<h:outputText value="#{tipoEmpreendimento.nome}" />
+					</p:column>
+					
+					<p:ajax event="rowSelect" update=":principal:attr_tipoEmpreendimentoNome" oncomplete="widgetTipoEmpreendimento.hide()"  />
+	
+				</p:dataTable>
+			</p:outputPanel>
+	 		
+	 	</p:dialog>
+	 	
+		<p:panel id="localizarPanel" styleClass="box-panel">
+			<p:fieldset>
+			<p:panelGrid>
+			
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número" /></p:column>
+					<p:column>
+						<p:inputText value="#{empreendimentoMB.filters['id']}" size="15" maxlength="30" >
+							<f:converter converterId="javax.faces.Integer" />
+						</p:inputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Responsável" /></p:column>
+					<p:column>
+						<sgi:searchPessoa tipoIdentificacaoPessoa="CPF,CNPJ" update=":principal:localizarPanel"/>
+					</p:column>
+				</p:row>
+				
+				<p:row id="row_papelResponsavel" rendered="#{empreendimentoMB.responsal}">
+					<p:column styleClass="form_label"><h:outputLabel value="Papel do Responsável"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_papelResponsavel" value="#{empreendimentoMB.filters['papel']}"
+							 title="Papel do Responsável" converter="papelConverter">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" />
+							<f:selectItems value="#{papelMB.listOrderedBy('nome')}" var="papel" itemLabel="#{papel.nome}" itemValue="#{papel}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+			
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome do Empreendimento" /></p:column>
+					<p:column>
+						<p:inputText value="#{empreendimentoMB.filters['nome']}" size="80" maxlength="255"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Empreendimento/Atividade"/></p:column>
+					<p:column>
+						<p:commandButton onclick="widgetTipoEmpreendimento.show();" type="button" icon="pos-11-8"/>
+				
+						<h:outputText id="attr_tipoEmpreendimentoNome" value="#{empreendimentoMB.filters['tipoEmpreendimento'].nome}" styleClass="form_output" />
+
+						<p:commandButton value="Limpar" actionListener="#{empreendimentoMB.filters.remove('tipoEmpreendimento')}" update="attr_tipoEmpreendimentoNome,searchTipoEmpreendimentoDataTable" />
+					</p:column>
+				</p:row>
+						
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_situacaoEmpreendimento" value="#{empreendimentoMB.filters['situacaoEmpreendimento']}" title="Situação" converter="situacaoEmpreendimentoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" />
+							<f:selectItems value="#{situacaoEmpreendimentoMB.listOrderedBy('nome')}" var="situacaoEmpreendimento" itemLabel="#{situacaoEmpreendimento.nome}" itemValue="#{situacaoEmpreendimento}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Empreendimento Vinculado a"/>
+					</p:column>
+					<p:column>
+						<p:selectOneRadio id="attr_radio" styleClass="form_radio" value="#{empreendimentoMB.pesquisaCar}">
+							<f:selectItem itemLabel="CAR" itemValue="#{true}" />
+							<f:selectItem itemLabel="Imóvel" itemValue="#{false}" />
+							<p:ajax event="change" process="@this" update="attr_labelNomeImovelOrNumeroCar, attr_inputNomeImovelOrNumeroCar"/>
+						</p:selectOneRadio>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="#{empreendimentoMB.pesquisaCar == true ? 'Número do Car' : 'Nome do imóvel'}" id="attr_labelNomeImovelOrNumeroCar"/>
+					</p:column>
+					<p:column>
+						<p:inputText id="attr_inputNomeImovelOrNumeroCar"
+									 value="#{empreendimentoMB.pesquisaCar eq true ? empreendimentoMB.filters['car'] : empreendimentoMB.filters['imovel']}"
+									 maxlength="#{empreendimentoMB.pesquisaCar eq true ? 12 :  50}"
+									 title="#{empreendimentoMB.pesquisaCar eq true ? 'Número do CAR' : 'Nome do Imóvel'}"
+									 size="50" />
+
+					</p:column>
+				</p:row>
+
+
+			</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

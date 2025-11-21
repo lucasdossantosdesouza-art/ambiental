@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ArrecadacaoConsolidado" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="883c491d-ff2c-4540-8893-ca513db921b7">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="81"/>
+	<style name="Crosstab Data Text" hAlign="Center"/>
+	<parameter name="dtInicio" class="java.lang.String">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<parameter name="dtFim" class="java.lang.String"/>
+	<parameter name="naturezaJuridica" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="cpf_cnpj" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+COUNT(dbo.f_movimentoboleto.valorMovimento) AS guias,
+SUM(dbo.f_movimentoboleto.valorMovimento) AS Valor,
+                      dbo.f_tipoarrecadacaoboleto.codigo,
+                      MAX(dbo.f_tipoarrecadacaoboleto.nome) AS nome,
+		MAX(dbo.f_pessoa.nomePessoa) AS nomePessoa,
+		dbo.f_pessoa.numeroIdentificacao
+
+FROM dbo.f_boleto
+
+INNER JOIN dbo.f_tipoarrecadacaoboleto ON
+  dbo.f_boleto.fkTipoArrecadacaoBoleto = dbo.f_tipoarrecadacaoboleto.pktipoarrecadacaoboleto AND
+  dbo.f_boleto.fkTipoArrecadacaoBoleto = dbo.f_tipoarrecadacaoboleto.pktipoarrecadacaoboleto
+INNER JOIN dbo.f_movimentoboleto ON dbo.f_boleto.pkBoleto = dbo.f_movimentoboleto.fkboleto
+INNER JOIN dbo.f_pessoa ON dbo.f_boleto.fkpessoa = dbo.f_pessoa.pkpessoa
+
+
+WHERE (dbo.f_movimentoboleto.dataCredito >= CONVERT(DATETIME, $P{dtInicio},103))
+AND (dbo.f_movimentoboleto.dataCredito <= CONVERT(DATETIME, $P{dtFim},103))
+AND (dbo.f_movimentoboleto.statusMovimento = 1)
+AND (dbo.f_movimentoboleto.situacaoMovimento <> 2)
+AND (dbo.f_pessoa.fknaturezajuridica <> $P{naturezaJuridica})
+AND (dbo.f_pessoa.numeroIdentificacao <> $P{cpf_cnpj})
+
+GROUP BY
+dbo.f_tipoarrecadacaoboleto.codigo,
+dbo.f_pessoa.numeroIdentificacao
+
+ORDER BY nomePessoa]]>
+	</queryString>
+	<field name="guias" class="java.lang.Integer"/>
+	<field name="Valor" class="java.lang.Double"/>
+	<field name="codigo" class="java.lang.String"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="nomePessoa" class="java.lang.String"/>
+	<field name="numeroIdentificacao" class="java.lang.String"/>
+	<variable name="total" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{Valor}]]></variableExpression>
+	</variable>
+	<variable name="totalEmpresa" class="java.lang.Double" resetType="Group" resetGroup="Empresa" calculation="Sum">
+		<variableExpression><![CDATA[$F{Valor}]]></variableExpression>
+	</variable>
+	<variable name="DataAtual" class="java.util.Date">
+		<initialValueExpression><![CDATA[new java.util.Date()]]></initialValueExpression>
+	</variable>
+	<variable name="SQL" class="java.lang.String">
+		<variableExpression><![CDATA[new Boolean($P{cpf_cnpj} == null) ? "" : " AND dbo.f_pessoa.numeroIdentificacao =" + $P{cpf_cnpj} + ")"]]></variableExpression>
+	</variable>
+	<group name="Footer">
+		<groupFooter>
+			<band height="26">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="225a75ad-47f0-4f2b-af98-1d368e76d2a7" x="475" y="10" width="80" height="16"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+						<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+						<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+						<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+						<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph leftIndent="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{total}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="c8f268ea-1c4c-46b2-9984-2f03e706e787" mode="Opaque" x="0" y="10" width="475" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#999999"/>
+						<topPen lineWidth="0.25" lineColor="#999999"/>
+						<leftPen lineWidth="0.25" lineColor="#999999"/>
+						<bottomPen lineWidth="0.25" lineColor="#999999"/>
+						<rightPen lineWidth="0.25" lineColor="#999999"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph rightIndent="10"/>
+					</textElement>
+					<text><![CDATA[Total Arrecadado]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="Empresa" keepTogether="true">
+		<groupExpression><![CDATA[$F{nomePessoa}]]></groupExpression>
+		<groupHeader>
+			<band height="42">
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="b4509bea-aeea-4cc1-9b81-57bca7a9a026" mode="Opaque" x="0" y="6" width="555" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE">
+						<printWhenExpression><![CDATA[$P{naturezaJuridica} != null]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="9"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{nomePessoa} + "   -   " + $F{numeroIdentificacao}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="416aa8b7-33d9-4ca5-877d-7f83c30dc01c" mode="Opaque" x="419" y="26" width="56" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#999999"/>
+						<topPen lineWidth="0.25" lineColor="#999999"/>
+						<leftPen lineWidth="0.25" lineColor="#999999"/>
+						<bottomPen lineWidth="0.25" lineColor="#999999"/>
+						<rightPen lineWidth="0.25" lineColor="#999999"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Guias]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="3deef33b-e5bd-4e14-8fbc-12dbaaaebdf8" mode="Opaque" x="0" y="26" width="56" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#999999"/>
+						<topPen lineWidth="0.25" lineColor="#999999"/>
+						<leftPen lineWidth="0.25" lineColor="#999999"/>
+						<bottomPen lineWidth="0.25" lineColor="#999999"/>
+						<rightPen lineWidth="0.25" lineColor="#999999"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Código]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="073a2033-b9cc-425a-b183-e44c1385816c" mode="Opaque" x="56" y="26" width="363" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#999999"/>
+						<topPen lineWidth="0.25" lineColor="#999999"/>
+						<leftPen lineWidth="0.25" lineColor="#999999"/>
+						<bottomPen lineWidth="0.25" lineColor="#999999"/>
+						<rightPen lineWidth="0.25" lineColor="#999999"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Descrição da Arrecadação]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="993736dc-c1c3-46e3-8e5e-ff85993f6610" mode="Opaque" x="475" y="26" width="79" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#999999"/>
+						<topPen lineWidth="0.25" lineColor="#999999"/>
+						<leftPen lineWidth="0.25" lineColor="#999999"/>
+						<bottomPen lineWidth="0.25" lineColor="#999999"/>
+						<rightPen lineWidth="0.25" lineColor="#999999"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[Valor]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="33">
+				<staticText>
+					<reportElement uuid="e38a5120-316d-4bea-9309-fb2e292078ee" mode="Opaque" x="0" y="10" width="475" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#999999"/>
+						<topPen lineWidth="0.25" lineColor="#999999"/>
+						<leftPen lineWidth="0.25" lineColor="#999999"/>
+						<bottomPen lineWidth="0.25" lineColor="#999999"/>
+						<rightPen lineWidth="0.25" lineColor="#999999"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph rightIndent="10"/>
+					</textElement>
+					<text><![CDATA[Total]]></text>
+				</staticText>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="3de23ab0-f5c0-421d-855b-7223251d9d68" x="475" y="10" width="80" height="16"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+						<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+						<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+						<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+						<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph leftIndent="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalEmpresa}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<title>
+		<band height="110">
+			<image>
+				<reportElement uuid="9b9bc21f-08a4-45b2-93a8-37447d239eeb" x="0" y="16" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="b1bebfbd-c53c-4be7-9ca0-da9d3b0a3632" x="100" y="18" width="349" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="10"/>
+				</textElement>
+				<text><![CDATA[
+SECRETARIA DE ESTADO DE MEIO AMBIENTE E DESENVOLVIMENTO ECONÔMICO – SEMADE
+ÓRGÃO AMBIENTAL]]></text>
+			</staticText>
+			<image>
+				<reportElement uuid="28eb7db0-89f3-43f3-8575-ca91145708b0" x="454" y="16" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="64">
+			<staticText>
+				<reportElement uuid="0331f529-64e2-44b0-8e2a-2abc6572ae11" x="0" y="0" width="556" height="20"/>
+				<box>
+					<pen lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.75" lineColor="#CCCCCC"/>
+					<leftPen lineColor="#CCCCCC"/>
+					<bottomPen lineColor="#CCCCCC"/>
+					<rightPen lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true" isItalic="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[ARRECADAÇÃO - CONSOLIDADO]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="43e0b505-3f8b-435a-b8e3-ee2038e7ca7e" x="0" y="20" width="556" height="22" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="12" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Perído de : " + $P{dtInicio} + " à " + $P{dtFim}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="66cd72d8-c575-4895-a2dd-8c2c71130ca5" x="0" y="42" width="556" height="22" isRemoveLineWhenBlank="true"/>
+				<box>
+					<bottomPen lineWidth="0.75" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="12" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Data : " + new java.text.SimpleDateFormat("dd/MM/yyyy").format(new java.util.Date())  + " PAG. : " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="24" splitType="Immediate">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="eecb011a-e052-411a-b3dd-da52deed71f4" x="0" y="3" width="57" height="21"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="6ec84d72-c2d4-4967-b4ab-fca6ff0689aa" x="56" y="3" width="363" height="21"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="de9260dd-18db-49db-bf81-895e36841760" x="419" y="3" width="56" height="21"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{guias}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="28295021-30ac-4cc9-bbd1-cce794753edf" x="475" y="3" width="80" height="21"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Valor}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

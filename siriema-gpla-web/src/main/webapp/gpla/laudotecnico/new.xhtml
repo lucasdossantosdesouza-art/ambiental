@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<ui:composition template="default.xhtml"
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('EXT_ITEM_EMP',false,'INSERT')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <sgi:saveBar bean="#{laudoTecnicoGRFMB}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Inserir Laudo Técnico</ui:define>
+    <ui:define name="corpo">
+        <p:tabView>
+            <p:tab id="tabdadosgerais" title="Informações Gerais">
+                <ui:include src="/gpla/laudotecnico/includes/dados_gerais.xhtml"/>
+            </p:tab>
+            <p:tab id="tabbacia" title="Reserva Legal e Área de Preservação Permanente(APP)">
+                <ui:include src="/gpla/laudotecnico/includes/reservalegal_app.xhtml"/>
+            </p:tab>
+            <p:tab id="tabEmpre" title="Informações Gerais do Imóvel / Empreendimento">
+                <ui:include src="/gpla/laudotecnico/includes/imovel_empreendimento.xhtml"/>
+            </p:tab>
+            <p:tab id="tabMacro" title="Imagens de Satélite e Macrozoneamento">
+                <ui:include src="/gpla/laudotecnico/includes/img_satelite_macrozoneamento.xhtml"/>
+            </p:tab>
+            <p:tab id="tabFoto" title="Relatório Fotográfico">
+                <ui:include src="/gpla/laudotecnico/includes/relatorio_fotografico.xhtml"/>
+            </p:tab>
+            <p:tab id="tabObs" title="Observações">
+                <ui:include src="/gpla/laudotecnico/includes/observacoes.xhtml"/>
+            </p:tab>
+            <p:tab id="tabFiscal" title="Dados do Responsável Técnico">
+                <ui:include src="/gpla/laudotecnico/includes/dados_analista_fiscal.xhtml"/>
+            </p:tab>
+
+        </p:tabView>
+
+        <h:panelGroup id="viewDialogViewdocumento">
+            <ui:include src="includes/dialogviewdocumento.xhtml">
+                <ui:param name="bean" value="#{laudoTecnicoGRFMB}"/>
+            </ui:include>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

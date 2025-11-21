@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('SYS_SOLICITACAO_SERVICO_EXT',false,'VIEW')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Salvar" icon="icon-gravar" type="push"
+                                 action="#{solicitacaoServicoExternoMB.save}" update="imprimeRelatorioSolicitacao"
+                                 oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp;!args.error)
+							{ redirectToRootPage(); }"/>
+
+                <sgi:saveBar bean="#{solicitacaoServicoExternoMB}" showSave="false" />
+
+                <p:remoteCommand name="redirectToRootPage"
+                                 onstart="$('#imprimeRelatorioSolicitacao')[0].click();"
+                                 action="#{solicitacaoServicoExternoMB.redirectAfterSave()}" />
+                <h:outputLink id="imprimeRelatorioSolicitacao" style="visibility: hidden"
+                              value="#{solicitacaoServicoExternoMB.getUrlSolicitacaoPesca()}"
+                              target="_blank">imprimeRelatorioSolicitacao</h:outputLink>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Solicitação de Serviço</ui:define>
+
+    <ui:define name="corpo">
+
+        <p:fieldset>
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Área de Interesse"/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="idAreaInteresse" title="Tipo"
+                                         requiredMessage="Preenchimento da área de interesse é obrigatório."
+                                         value="#{solicitacaoServicoExternoMB.model.areaInteresse}"
+                                         converter="areaInteresseConverter">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{solicitacaoServicoExternoMB.areasInteresse}"
+                                           var="area" itemLabel="#{area.valor}" itemValue="#{area}"/>
+                            <p:ajax event="change" process="@this"
+                                    listener="#{solicitacaoServicoExternoMB.changeAreaInteresse}"
+                                    update="idCategoriaServico idTipoSolicitacao newTipoSolicitacao"/>
+                        </h:selectOneMenu>
+                        <sgi:requiredField/>
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+
+            <p:panelGrid rendered="#{not empty solicitacaoServicoExternoMB.areasInteresse}">
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Categoria de Serviço"/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="idCategoriaServico" title="Tipo"
+                                         requiredMessage="Preenchimento da categoria é obrigatório."
+                                         value="#{solicitacaoServicoExternoMB.model.categoriaServicoWrapper}"
+                                         converter="categoriaConverter">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{solicitacaoServicoExternoMB.categoriaServicoWrappers}"
+                                           var="categoria" itemLabel="#{categoria.valor}" itemValue="#{categoria}"/>
+                            <p:ajax event="change" process="@this"
+                                    listener="#{solicitacaoServicoExternoMB.changeCategoria}"
+                                    update="idTipoSolicitacao newTipoSolicitacao"/>
+                        </h:selectOneMenu>
+                        <sgi:requiredField/>
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Tipo de Solicitação"/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="idTipoSolicitacao" required="true" title="Tipo"
+                                         requiredMessage="Preenchimento do tipo solicitação é obrigatório."
+                                         value="#{solicitacaoServicoExternoMB.tipoProcessoSolicitacaoServicoWrapper}"
+                                         converter="tipoSolicitacaoWrapperConverter">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{solicitacaoServicoExternoMB.tipoProcessoSolicitacaoServicoWrappers}"
+                                           var="tipo" itemLabel="#{tipo.nome}" itemValue="#{tipo}"/>
+                            <p:ajax event="change" process="@this"
+                                    listener="#{solicitacaoServicoExternoMB.changeSourcePage}"
+                                    update="newTipoSolicitacao"/>
+                        </h:selectOneMenu>
+                        <sgi:requiredField/>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            <p:outputPanel id="newTipoSolicitacao">
+                <ui:include src="#{solicitacaoServicoExternoMB.sourcePageTipoSolicitacao}"/>
+            </p:outputPanel>
+        </p:fieldset>
+
+    </ui:define>
+
+</ui:composition>

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoInscricaoCEURH_RegimeCaptacao" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="b87383a9-ee78-4f25-803b-70a4fcc5d896">
+	<property name="ireport.zoom" value="1.948717100000033"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select cvc.id,
+       CASE WHEN uv.id = 1 THEN 'L/s' ELSE 'm³/h' END as unidade,
+       anoInicio,
+       anoFim,
+       capacidade,
+       horasDia,
+       diaMes,
+       minutosDia,
+       tipoPonto.valor as "tipoPonto"
+from f_ConfiguracaoVazaoCaptacao cvc
+inner join f_UnidadeVazao uv on uv.id = cvc.unidadeVazaoCaptacao_id
+inner join f_DeclaracaoUso decUso on decUso.id = cvc.declaracaoUso_id
+inner join f_TipoPontoInterferencia tipoPonto on tipoPonto.id = decUso.tipoPontoInterferencia_id
+where cvc.declaracaoUso_id = $P{id}]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="unidade" class="java.lang.String"/>
+	<field name="anoInicio" class="java.lang.Integer"/>
+	<field name="anoFim" class="java.lang.Integer"/>
+	<field name="capacidade" class="java.lang.Double"/>
+	<field name="horasDia" class="java.lang.Integer"/>
+	<field name="diaMes" class="java.lang.Integer"/>
+	<field name="minutosDia" class="java.lang.Integer"/>
+	<field name="tipoPonto" class="java.lang.String"/>
+	<detail>
+		<band height="159" splitType="Stretch">
+			<textField>
+				<reportElement uuid="028ac469-f690-4a77-b7b7-327f235a03f9" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="1" width="553" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoPonto}.equals("Lançamento, Transporte e Disposição Final de Efluentes") ? "REGIME DE LANÇAMENTO" : "REGIME DE CAPTAÇÃO"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="022cd989-00e1-4c2e-b816-3eb8d1d8b3ee" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="234" y="17" width="107" height="25" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoPonto}.equals("Lançamento, Transporte e Disposição Final de Efluentes") ? "Vazão Máxima de Lançamento" : "Vazão de Captação Máxima Instantânea"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0e216c76-ca3a-4ee3-98a6-990c9bf2c4a0" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="107" y="17" width="127" height="25" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Mêses do Ano]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="752582b6-7230-4bce-a530-b90a603f5bfd" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="448" y="17" width="106" height="25" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Dias por Mês]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4fa95402-2503-44dc-a6d0-bb530498dd3d" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="341" y="17" width="107" height="25" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Horas / Dia]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9ed73260-33f6-424d-81c8-68dce0d18a44" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="17" width="106" height="25" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Período]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="b6efab44-d054-49e6-9904-7b8ead721fb9" positionType="Float" stretchType="RelativeToTallestObject" x="1" y="42" width="106" height="113"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{anoInicio} == null && $F{anoFim} == null ? "Todos os Anos" : ($F{anoInicio}.equals($F{anoFim}) ? $F{anoInicio} : "De "+$F{anoInicio}+" Até "+$F{anoFim})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f6c6f8b4-757e-4604-aca8-bc1dbbfbde19" positionType="Float" stretchType="RelativeToTallestObject" x="234" y="42" width="107" height="113"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new DecimalFormat ("#,##0.00", new DecimalFormatSymbols (new Locale ("pt", "BR")))).format($F{capacidade}) + " " + $F{unidade}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a15ba1c2-578a-4a50-ba00-591312642273" positionType="Float" stretchType="RelativeToTallestObject" x="341" y="42" width="107" height="113"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{horasDia} + "h" + $F{minutosDia} + "m"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="fc0c9e0a-eb8a-4628-94bb-67c67872675d" positionType="Float" stretchType="RelativeToTallestObject" x="448" y="42" width="106" height="113"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{diaMes}]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement uuid="9562f0e3-d140-49e1-a161-867dae966699" x="107" y="42" width="127" height="113"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$F{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCEURH_RegimeCaptacao_Meses.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

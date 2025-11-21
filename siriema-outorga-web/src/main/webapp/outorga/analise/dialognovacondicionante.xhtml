@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:of="http://omnifaces.org/functions"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:dialog widgetVar="widgetNovaCondicionante" id="novaCondicionante" header="Nova Condicionante" resizable="false" closeOnEscape="true" modal="true">
+	  		
+	  		<p:messages for="novaCondicionante" globalOnly="false" autoUpdate="true" closable="true" />
+	  		
+	  		<p:fieldset>
+	  			<p:panelGrid id="panelNovaCondicionante">
+	  				<p:row>
+	  					<p:column headerText="Descrição">
+	  						<p:inputTextarea rows="10" cols="92" value="#{analiseOutorgaMB.condicionanteEspecifica.descricao}" styleClass="normalCase"/>
+	  					</p:column>
+	  				</p:row>
+	  				
+	  				<p:row>
+	  					<p:column style="text-align: right;">
+	  						<p:commandButton value="Salvar" styleClass="ui-priority-primary" actionListener="#{analiseOutorgaMB.registrarNovaCondicionante}" 
+	  							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetNovaCondicionante').hide();}" 
+	  							update="panelNovaCondicionante, panelDadosProcesso, breadcrumb, toolbar, :principal:verCondicionantes"
+	  							rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_CONDICIONANTE_PROCESSO')}"/>
+	  						
+	  						<p:spacer width="10px" />
+	  						
+	  						<p:commandButton value="Cancelar" process="@this" 
+	  							styleClass="ui-priority-primary" type="push" 
+	  							actionListener="#{analiseOutorgaMB.resetCondicionante}" 
+	  							oncomplete="PF('widgetNovaCondicionante').hide();"/>
+	  					</p:column>
+	  				</p:row>
+	  			</p:panelGrid>
+	  		</p:fieldset>
+	  	</p:dialog>
+</ui:composition>

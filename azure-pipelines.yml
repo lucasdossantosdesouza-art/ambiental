@@ -1,0 +1,23 @@
+trigger:
+- main  # Ou qualquer outra branch
+
+pool:
+  name: 'Azure Pipelines'
+  vmImage: 'windows-latest'
+  
+steps:
+- checkout: self  # Desabilitar o checkout automático do repositório atual
+
+- task: JavaToolInstaller@0
+  inputs:
+    versionSpec: '1.7'  # Ou a versão do Java que você está usando
+
+- task: Maven@3
+  inputs:
+    mavenPomFile: 'siriema/pom.xml'  # Caminho relativo para o pom.xml no repositório
+    goals: 'mvn clean install -P homologacao-profile -Dunpack=false -Dmaven.test.skip=true -Dspring.profiles.active=homologacao-profile'
+    options: '-Dunpack=false -Dmaven.test.skip=true'  # Para pular os testes, se necessário
+
+# Publicando o artefato para o próximo estágio ou para ser usado no release
+- publish: $(Build.ArtifactStagingDirectory)
+  artifact: drop

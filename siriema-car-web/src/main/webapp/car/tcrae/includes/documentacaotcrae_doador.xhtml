@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:of="http://omnifaces.org/functions">
+
+
+	<p:fieldset legend="Requerente Principal" id="requerentePrincipal">
+		<h:panelGroup styleClass="infobox" layout="block">
+			Informe aqui o nome do requerente do CAR no qual deve ser emitida a documentação do Título de Cotas
+		</h:panelGroup>
+		<p:panelGrid>
+
+
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Requerente Principal"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_requerente_principal"  value="#{tcraeCarMB.requerentePrincipal}"
+									 converter="pessoaGenericaConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{tcraeCarMB.buscarListaRequerentes()}"
+									   var="pessoa"
+									   itemLabel="#{pessoa.nomePessoa}"
+									   itemValue="#{pessoa}" />
+					</h:selectOneMenu>
+
+
+					<p:commandButton icon="icon-aceitar" type="push" ajax="true"
+									 actionListener="#{tcraeCarMB.salvarRequerentePrincipal()}"
+									 process="@this, requerentePrincipal"
+									 update="attr_requerente_principal"
+									 style="margin-left: 30px">
+					</p:commandButton>
+
+					<p:commandButton icon="icon-recusar" type="push" ajax="true"
+									 actionListener="#{tcraeCarMB.excluirRequerentePrincipal()}"
+									 process="@this, requerentePrincipal"
+									 update="attr_requerente_principal"
+									 style="margin-left: 30px">
+					</p:commandButton>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Termo de Compromisso de Instituição de Cota de Reserva Ambiental Estadual">
+
+		<h:panelGroup styleClass="infobox" layout="block">
+			Atenção! Só é possível baixar e inserir o Termo de Compromisso de Instituição de Cota de Reserva Ambiental Estadual
+			antes da formalização do seu CAR.
+		</h:panelGroup>
+
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"  colspan="2">
+					<h:outputLabel value="Termo de Compromisso
+						 de Instituição de Cota de Reserva Ambiental Estadual"/>
+					<h:outputLabel id="testeTooltip" >
+						<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+					</h:outputLabel>
+					<p:tooltip for="testeTooltip" value="Faça o download do Termo de Compromisso de Instituição de
+					Cota de Reserva Ambiental Estadual, recolha as assinaturas necessárias (com reconhecimento em cartório)
+					 e anexe o documento digitalizado no campo Termo de Compromisso de Instituição
+					 de Cota de Reserva Ambiental Estadual Assinado."
+							   showEffect="fade" hideEffect="fade"
+							   style="width:300px; background-color : #FFFFCC" />
+
+				</p:column>
+				<p:column styleClass="form_label">
+					<p:commandButton
+							id="baixarBtn"
+							type="push"
+							value="Baixar"
+                            disabled="#{!tcraeCarMB.podeBaixarRelatorioTCRAE}"
+							oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp;!args.error)
+							{ $('#principal').prop('target','_blank');$('#imprimeRelatorioSolicitacao')[0].onclick(); }"/>
+
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label" colspan="2">
+					<h:outputLabel value="Termo de Compromisso de Instituição de
+					Cota de Reserva Ambiental Estadual Assinado"/>
+
+					<h:outputLabel id="testeTooltip2" >
+						<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+					</h:outputLabel>
+					<p:tooltip for="testeTooltip2" value="Anexe aqui Termo de Compromisso de Instituição de Cota de
+					Reserva Ambiental Estadual assinado. O documento digitalizado deve estar em formato PDF ou Imagem."
+							   showEffect="fade" hideEffect="fade"
+							   style="width:300px; background-color : #FFFFCC" />
+
+				</p:column>
+				<p:column styleClass="form_label" rendered="#{!tcraeCarMB.validaSePodeAlterarTermoTCRAE()}">
+					<sgi:autoFileUpload
+							prependId="teste"
+							listener="#{tcraeCarMB.uploadSolicitacaoDoadorTCRAE}"
+							value="#{tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioSolicitacaoTituloCotas}"
+							allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+							invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+							style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+						<h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+						<h:outputText styleClass="ui-button-text" value="Baixar" />
+					</sgi:autoFileUpload>
+				</p:column>
+
+				<p:column rendered="#{tcraeCarMB.validaSePodeAlterarTermoTCRAE()}">
+					<p:commandLink onclick="solicitacaoViewer.show()"
+					style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+					<h:outputText styleClass="ui-icon ui-button-icon-left pos-11-8" />
+					<h:outputText styleClass="ui-button-text" value="Visualizar" />
+					</p:commandLink>
+
+					<p:dialog id="solicitacaoDialog" header="Visualizar Documento" widgetVar="solicitacaoViewer"
+							  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+						<c:choose>
+							<c:when test="#{of:matches(tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioSolicitacaoTituloCotas, '(?i).*\\.pdf$')}">
+								<p:media value="#{tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioSolicitacaoTituloCotas}" height="570" width="760" style="border:0">
+									O seu navegador não consegue exibir arquivos em formato PDF,
+									<h:outputLink value="#{tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioSolicitacaoTituloCotas}">clique aqui</h:outputLink>
+									para fazer o download sem visualizá-lo.
+								</p:media>
+							</c:when>
+							<c:otherwise>
+								<p:graphicImage value="#{tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioSolicitacaoTituloCotas}" />
+							</c:otherwise>
+						</c:choose>
+					</p:dialog>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset rendered="#{not empty tcraeCarMB.caminhoCertidaoITR}"
+				legend="Certidão Negativa de Débitos do Imposto sobre a Propriedade Territorial Rural - ITR">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label" colspan="2">
+					<h:outputLabel value="Documento ITR"/>
+				</p:column>
+				<p:column>
+					<p:commandLink onclick="DocumentoITRViewer.show()"
+								   style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+						<h:outputText styleClass="ui-icon ui-button-icon-left pos-11-8" />
+						<h:outputText styleClass="ui-button-text" value="Visualizar" />
+					</p:commandLink>
+
+					<p:dialog id="DocumentoITRDialog" header="Visualizar Documento" widgetVar="DocumentoITRViewer"
+							  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+						<c:choose>
+							<c:when test="#{of:matches(tcraeCarMB.caminhoCertidaoITR, '(?i).*\\.pdf$')}">
+								<p:media value="#{tcraeCarMB.caminhoCertidaoITR}" height="570" width="760" style="border:0">
+									O seu navegador não consegue exibir arquivos em formato PDF,
+									<h:outputLink value="#{tcraeCarMB.model.caminhoCertidaoITR}">clique aqui</h:outputLink>
+									para fazer o download sem visualizá-lo.
+								</p:media>
+							</c:when>
+							<c:otherwise>
+								<p:graphicImage value="#{tcraeCarMB.caminhoCertidaoITR}" />
+							</c:otherwise>
+						</c:choose>
+					</p:dialog>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+
+	<ui:include src="documentacao_propriedadeimovel_tcrae.xhtml"/>
+
+
+	<p:fieldset id="fieldsetTitulo" legend="Título de Cotas de Reserva Ambiental Estadual">
+
+		<h:panelGroup styleClass="infobox" layout="block">
+			Atenção! Após inserir o Título de Cotas de Reserva Ambiental Estadual regularizado e atualizar as matrículas do
+			imóvel não será mais possível fazer alterações. Tenha certeza que todos os documentos exigidos foram atualizados
+			antes de salvar.
+		</h:panelGroup>
+
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label" colspan="2" >
+					<h:outputLabel value="Título de Cotas de Reserva Ambiental Estadual"/>
+					<h:outputLabel id="testeTooltip3" >
+						<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+					</h:outputLabel>
+					<p:tooltip for="testeTooltip3" value="Faça o download do Título de Cotas de Reserva Ambiental Estadual,
+					 recolha as assinaturas necessárias (com reconhecimento em cartório) averbe-o na matrícula do imóvel
+					 e anexe o documento digitalizado no campo ''Título de Cotas de Reserva Ambiental Estadual Assinado''.
+					 Você tem um prazo de 90 dias, caso não seja cumprido, o TCRAE será cancelado."
+							   showEffect="fade" hideEffect="fade"
+							   style="width:300px; background-color : #FFFFCC" />
+				</p:column>
+
+				<p:column styleClass="form_label">
+					<p:commandButton
+							id="baixarBtnTitulo"
+							type="push"
+							value="Baixar"
+							disabled="#{!tcraeCarMB.validaSePodeAlterarTermoTCRAE()}"
+							oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp;!args.error)
+							{ $('#principal').prop('target','_blank');$('#imprimeRelatorioTitulo')[0].onclick(); }"/>
+
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label" colspan="2">
+					<h:outputLabel value="Título de Cotas de Reserva Ambiental Estadual Assinado"/>
+					<h:outputLabel id="testeTooltip4" >
+						<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+					</h:outputLabel>
+					<p:tooltip for="testeTooltip4" value="Anexe aqui o Título de Cotas de Reserva Ambiental Estadual
+					assinado. O documento digitalizado deve estar em formato PDF ou Imagem."
+							   showEffect="fade" hideEffect="fade"
+							   style="width:300px; background-color : #FFFFCC" />
+				</p:column>
+				<p:column styleClass="form_label" rendered="#{tcraeCarMB.renderRelatorioDeTCRAEBySituacoesCarAndTCRAE()}">
+					<sgi:autoFileUpload
+							prependId="teste"
+							listener="#{tcraeCarMB.uploadTituloDoadorTCRAE}"
+							value="#{tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioTituloCotas}"
+							allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+							invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+							style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+						<h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+						<h:outputText styleClass="ui-button-text" value="Baixar" />
+					</sgi:autoFileUpload>
+
+				</p:column>
+
+				<p:column rendered="#{tcraeCarMB.renderAtualizacaoDeMatriculaTCRAEBySituacaoCarAndTCRAE()}">
+					<p:commandLink onclick="tituloCotasViewer.show()"
+								   style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+						<h:outputText styleClass="ui-icon ui-button-icon-left pos-11-8" />
+						<h:outputText styleClass="ui-button-text" value="Visualizar" />
+					</p:commandLink>
+
+					<p:dialog id="tituloCotasDialog" header="Visualizar Documento" widgetVar="tituloCotasViewer"
+							  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+						<c:choose>
+							<c:when test="#{of:matches(tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioTituloCotas, '(?i).*\\.pdf$')}">
+								<p:media value="#{tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioTituloCotas}" height="570" width="760" style="border:0">
+									O seu navegador não consegue exibir arquivos em formato PDF,
+									<h:outputLink value="#{tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioTituloCotas}">clique aqui</h:outputLink>
+									para fazer o download sem visualizá-lo.
+								</p:media>
+							</c:when>
+							<c:otherwise>
+								<p:graphicImage value="#{tcraeCarMB.tcraeCarCompensacao.caminhoRelatorioTituloCotas}" />
+							</c:otherwise>
+						</c:choose>
+					</p:dialog>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>

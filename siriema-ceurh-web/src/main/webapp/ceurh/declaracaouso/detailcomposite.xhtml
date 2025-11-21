@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:accordionPanel id="accordiondeclaracaouso">
+		<p:tab id="tabdeclaracaouso" title="Declaração de Uso">
+
+			<p:fieldset style="margin:0;">
+				<p:panelGrid>
+		
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Número" /></p:column>
+						<p:column><h:outputText value="#{declaracaoUsoMB.model.numero}"/></p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Responsável Técnico" /></p:column>
+						<p:column><h:outputText value="#{declaracaoUsoMB.model.responsavelTecnico.nomeCompleto}" /></p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Situação" /></p:column>
+						<p:column><h:outputText value="#{declaracaoUsoMB.model.situacao.valor}"/></p:column>
+					</p:row>
+					
+					<p:row rendered="#{declaracaoUsoMB.model.situacao eq 'CANCELADA'}" >
+						<p:column styleClass="detail_label" ><h:outputLabel value="Justificativa do Cancelamento" /></p:column>
+						<p:column><h:outputText value="#{declaracaoUsoMB.model.justificativa}"/></p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+		</p:tab>
+	
+		<p:tab id="tabpontointerferencia" title="Ponto de Interferência: #{declaracaoUsoMB.model.tipoPontoInterferencia.valor}">
+			<p:fieldset style="margin:0;">
+				<p:panelGrid>		
+					<ui:include src="#{declaracaoUsoMB.sourcePagePontoResumo}"/>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:spacer height="8" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'BARRAMENTO' 
+															and declaracaoUsoMB.model.tipoPontoInterferencia != 'OUTROSUSOS'}"/>
+
+			<ui:include src="/ceurh/declaracaouso/configuracaovazaocaptacao.xhtml"/>
+		</p:tab>
+	
+		<p:tab rendered="#{!declaracaoUsoMB.getIsArmazenamentoAgua()}" id="tabfinalidadeuso" title="Finalidade de Uso: #{declaracaoUsoMB.model.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUsoMB.model.tipoPontoInterferencia)}">
+			<p:fieldset style="margin:0;">
+				<ui:include src="#{declaracaoUsoMB.sourcePageFinalidadeResumo}"/>
+			</p:fieldset>
+		</p:tab>
+		
+		<p:tab id="tabempreendimento" title="Empreendimento">
+			<p:fieldset style="margin:0;">
+				<p:dataTable id="tableempreendimento" value="#{declaracaoUsoMB.listEmpreendimentoSalvar}" var="empreendimento" emptyMessage="Não existem Empreendimentos associados."
+					styleClass="centertable">
+					<p:column headerText="Nome" sortBy="#{empreendimento.nome}" style="width:15%">
+						<h:outputText value="#{empreendimento.nome}"/>
+					</p:column>
+					<p:column headerText="Tipo" sortBy="#{empreendimento.tipoEmpreendimento.nome}">
+						<h:outputText value="#{empreendimento.tipoEmpreendimento.nome}"/>
+					</p:column>
+					<p:column headerText="Situação" sortBy="#{empreendimento.situacaoEmpreendimento.nome}">
+						<h:outputText value="#{empreendimento.situacaoEmpreendimento.nome}"/>
+					</p:column>
+					<p:column headerText="Área total (ha)" sortBy="#{empreendimento.areaInformada}">
+						<h:outputText value="#{empreendimento.areaInformada}"/>
+					</p:column>
+					<p:column headerText="Área Calculada (ha)" sortBy="#{empreendimento.areaCalculada}">
+						<h:outputText value="#{empreendimento.areaCalculada}"/>
+					</p:column>
+				</p:dataTable>
+			</p:fieldset>
+		</p:tab>
+	</p:accordionPanel>
+
+	<h:panelGroup>
+		<p:commandButton id="buttonenviar" value="Enviar" type="button" immediate="true" onclick="dlg_confirma.show()"
+						 style="float: right; position: absolute; right: 600px" icon="pos-5-10"/>
+	</h:panelGroup>
+
+
+	<p:confirmDialog id="dlg" widgetVar="dlg_confirma" header="Confirmação de Envio" modal="true" >
+		<f:facet name="message">
+			Deseja realizar o envio da sua Declaração de Uso
+			<p:separator style="visibility:hidden" />#{declaracaoUsoMB.model.numero} ?
+		</f:facet>
+		<p:commandButton id="buttonSim" value="Sim" immediate="true"
+			action="#{declaracaoUsoMB.sendDeclaracaoUso}"
+			oncomplete="dlg_confirma.hide()" />
+		<p:commandButton id="buttonNao" value="Não" immediate="true"
+			action="#{declaracaoUsoMB.dontSendDeclaracaoUso}"
+			oncomplete="dlg_confirma.hide()" />
+	</p:confirmDialog>
+	
+	<ui:include src="/ceurh/captacao/dialogviewdocumento.xhtml">
+	   	<ui:param name="bean" value="#{captacaoSubterraneaMB}" />
+	</ui:include>
+
+</ui:composition>

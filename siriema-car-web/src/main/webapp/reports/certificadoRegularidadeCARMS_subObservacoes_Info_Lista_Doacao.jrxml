@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoRegularidadeCARMS_subObservacoes_Info_Lista_Doacao" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="daa6d2f5-2eb8-4b29-abb5-0d84ad08d9aa">
+	<property name="ireport.zoom" value="1.3310000000000084"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT uc.nome AS nomeUC, FORMAT(al.tamanhoArea, 'N4', 'pt-BR') as tamanhoArea
+	FROM f_AlternativaCompensacaoCar al
+		INNER JOIN f_unidadeconservacao uc
+			ON uc.pkUnidadeConservacao = al.unidadeConservacao_id
+		WHERE cAR_id = $P{id}
+			AND tipoAlternativaCompensacaoCar_id = 1;]]>
+	</queryString>
+	<field name="nomeUC" class="java.lang.String"/>
+	<field name="tamanhoArea" class="java.lang.String"/>
+	<detail>
+		<band height="13" splitType="Stretch">
+			<textField>
+				<reportElement uuid="5b110de4-259a-42e7-9ccf-8a473d32e181" x="0" y="0" width="553" height="13"/>
+				<box>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph leftIndent="40"/>
+				</textElement>
+				<textFieldExpression><![CDATA["- "+$F{nomeUC}+", total de "+$F{tamanhoArea}+" ha para doação."]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

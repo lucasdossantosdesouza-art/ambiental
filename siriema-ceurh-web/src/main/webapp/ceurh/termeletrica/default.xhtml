@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{termeletricaMB}" value="#{termeletricaMB.model.concessaoANEEL}" />
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Termeletrica</ui:define>
+	
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" emptyMessage="Nenhum registro encontrado"
+			value="#{termeletricaMB.list}" var="termeletrica"
+			selectionMode="single" selection="#{termeletricaMB.model}" rowKey="#{termeletrica.id}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+
+			<p:column headerText="Número de Autorização/Concessão da ANEEL" sortBy="#{termeletrica.concessaoANEEL}" >
+				<h:outputText value="#{termeletrica.concessaoANEEL}"/>
+			</p:column>
+
+			<p:column headerText="Data de Autorização/Concessão da ANEEL" sortBy="#{termeletrica.dataConcessao}" >
+				<h:outputText value="#{termeletrica.dataConcessao}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+
+			<p:column headerText="Potência Instalada (MW)" sortBy="#{termeletrica.potenciaInstalada}" >
+				<h:outputText value="#{termeletrica.potenciaInstalada}"/>
+			</p:column>
+
+			<p:column headerText="Mês/Ano de Início das Operações" sortBy="#{termeletrica.mesAnoInicio}" >
+				<h:outputText value="#{termeletrica.mesAnoInicio}"/>
+			</p:column>
+
+			<p:column headerText="Combustivel" sortBy="#{termeletrica.combustivel.nome}" >
+				<h:outputText value="#{termeletrica.combustivel.nome}" />
+			</p:column>
+		
+			<p:column headerText="TipoPlanta" sortBy="#{termeletrica.tipoPlanta.valor}" >
+				<h:outputText value="#{termeletrica.tipoPlanta.valor}" />
+			</p:column>
+		
+			<p:column headerText="TrocadorCalorPrincipal" sortBy="#{termeletrica.trocadorCalorPrincipal.valor}" >
+				<h:outputText value="#{termeletrica.trocadorCalorPrincipal.valor}" />
+			</p:column>
+		
+		</p:dataTable>
+	</ui:define>
+
+</ui:composition>

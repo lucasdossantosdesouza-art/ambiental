@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<h:panelGroup layout="block" styleClass="infobox">
+			Selecione abaixo os Tipos de Ponto de Interferência e Finalidades de Uso para o Processo de Outorga
+		</h:panelGroup>
+		
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="panelAdicionarPonto">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Ponto de Interferência "/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoPontoInterferencia" value="#{tipoProcessoOutorgaMB.configuracaoOutorgaPonto.tipoPontoInterferencia}"
+							converter="tipoPontoInterferenciaConverter" title="Tipo de Ponto de Interferência" style="width:380px;" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{tipoProcessoOutorgaMB.listTipoPontoInterferencias}"
+								var="tipoPontoInterferencia"
+								itemLabel="#{tipoPontoInterferencia.valor}"
+								itemValue="#{tipoPontoInterferencia}" />
+							<p:ajax event="change" update="tipoFinalidadeUsoPickList" listener="#{tipoProcessoOutorgaMB.populateTipoFinalidadeUsoDualList}" />
+						</h:selectOneMenu><sgi:requiredField/>&nbsp;
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Finalidade de Uso " /></p:column>
+					<p:column>
+						<h:panelGrid columns="2" id="tipoFinalidadeUsoPickList">
+							<p:pickList value="#{tipoProcessoOutorgaMB.tipoFinalidadeUsoDualList}" var="tipoFinalidadeUso" style="margin:0;"
+								converter="tipoFinalidadeUsoPickConverter" itemLabel="#{tipoFinalidadeUso.valorAlternativo}" itemValue="#{tipoFinalidadeUso}" filterMatchMode="contains">
+								<f:facet name="sourceCaption">Disponíveis</f:facet>
+								<f:facet name="targetCaption">Selecionados</f:facet>
+							</p:pickList><sgi:requiredField/>
+						</h:panelGrid> 
+						<p:outputPanel  style="margin-left:75%">
+							<p:commandButton value="Cancelar"
+								rendered="#{tipoProcessoOutorgaMB.atualizarConfiguracaoFinalidadeUso}"
+								title="Cancelar"
+								styleClass="button_detail"
+								update="datatableListConfiguracaoOutorgaPonto, panelAdicionarPonto, tipoFinalidadeUsoPickList,:principal:tabView:datatableGrupoPontoOutorga"
+								process="panelAdicionarPonto" actionListener="#{tipoProcessoOutorgaMB.cancelarConfiguracaoOutorgaPonto}"/>
+							
+							<p:commandButton value="#{tipoProcessoOutorgaMB.atualizarConfiguracaoFinalidadeUso ? 'Alterar': 'Adicionar'}"
+								title="#{tipoProcessoOutorgaMB.atualizarConfiguracaoFinalidadeUso == true ? 'Alterar': 'Adicionar'}"
+								update="datatableListConfiguracaoOutorgaPonto, panelAdicionarPonto, :principal:tabView:fieldsetDocumentoPonto, :principal:tabView:fieldsetDocumentoPontoFinalidade,
+									tipoFinalidadeUsoPickList, panelAdicionarGrupoPonto, :principal:tabView:datatableGrupoPontoOutorga"
+								process="panelAdicionarPonto" styleClass="button_detail"
+								actionListener="#{tipoProcessoOutorgaMB.addConfiguracaoOutorgaPonto}" />
+						</p:outputPanel>
+					</p:column>
+				</p:row>	
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:spacer height="5px"/>
+		
+		<p:dataTable id="datatableListConfiguracaoOutorgaPonto" value="#{tipoProcessoOutorgaMB.listConfiguracaoOutorgaPontos}" var="configuracaoOutorgaPonto" styleClass="scroll left"
+			emptyMessage="Nenhum registro encontrado.">
+			
+			<p:column styleClass="toggler">  
+            	<p:rowToggler />  
+        	</p:column> 
+			
+			<p:column headerText="Pontos de Interferência e Finalidades de Uso">
+				<h:outputText value="#{configuracaoOutorgaPonto.tipoPontoInterferencia.valor}" />
+			</p:column>
+			
+			<p:rowExpansion>
+				<p:panelGrid>
+					<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Finalidades de Uso: " /></p:column>
+							<p:column>
+								<h:outputText value="#{tipoProcessoOutorgaMB.finalidadesPorConfiguracaoOutorgaPonto(configuracaoOutorgaPonto)}" />
+							</p:column>
+						</p:row>
+				</p:panelGrid>
+			</p:rowExpansion>
+					
+			<p:column headerText="Ações" styleClass="center" style="width:90px">
+				<p:commandButton type="push" icon="pos-5-8" title="Editar" disabled="#{tipoProcessoOutorgaMB.editingConfiguracaoOutorgaPonto}"
+					update="datatableListConfiguracaoOutorgaPonto, :principal:tabView:panelAdicionarPonto,
+					 :principal:tabView:tipoFinalidadeUsoPickList, :principal:tabView:datatableGrupoPontoOutorga"
+					actionListener="#{tipoProcessoOutorgaMB.editarConfiguracaoOutorgaPonto(configuracaoOutorgaPonto)}"
+					process="@this" />
+				
+				<p:commandButton icon="pos-6-9" title="Remover" disabled="#{tipoProcessoOutorgaMB.editingConfiguracaoOutorgaPonto}" process="@this"
+					update=":principal:tabView:confirmExclusaoConfiguracaoOutorgaPonto"
+					oncomplete="widgetExclusaoConfiguracaoOutorgaPonto.show();" >
+					<f:setPropertyActionListener target="#{tipoProcessoOutorgaMB.configuracaoOutorgaPontoSelected}" value="#{configuracaoOutorgaPonto}"/>
+				</p:commandButton>
+			</p:column>	
+		</p:dataTable>
+	</p:fieldset>
+	
+	<p:fieldset style="margin-top:15px;">
+		<h:panelGroup layout="block" styleClass="infobox">
+			Se desejar, selecione as combinações de Tipo de Ponto de Interferência para o Tipo de Processo de Outorga
+		</h:panelGroup>
+		
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="panelAdicionarGrupoPonto">
+				<p:row>
+					<p:column styleClass="form_label" />
+					<p:column>
+						<h:panelGrid columns="2" id="panelTipoPontoInterferenciaPickList">
+							<p:pickList value="#{tipoProcessoOutorgaMB.tipoPontoInterferenciaDualListModel}" 
+								var="tipoPontoInterferencia" style="margin:0;"
+								converter="tipoPontoInterferenciaPickConverter" itemLabel="#{tipoPontoInterferencia.valor}" 
+								itemValue="#{tipoPontoInterferencia}" filterMatchMode="contains">
+								<f:facet name="sourceCaption">Disponíveis</f:facet>
+								<f:facet name="targetCaption">Selecionados</f:facet>
+							</p:pickList>
+						</h:panelGrid>
+						
+						<p:outputPanel style="margin-left:75%">
+							<p:commandButton value="Cancelar"
+								rendered="#{tipoProcessoOutorgaMB.atualizarGrupoPonto}"
+								title="Cancelar"
+								styleClass="button_detail"
+								update="panelAdicionarGrupoPonto, panelTipoPontoInterferenciaPickList, :principal:tabView:panelAdicionarGrupoPonto,datatableGrupoPontoOutorga"
+								actionListener="#{tipoProcessoOutorgaMB.cancelarGrupoOutorgaPonto}"
+								process="panelAdicionarGrupoPonto"/>
+							
+							<p:commandButton value="#{tipoProcessoOutorgaMB.atualizarGrupoPonto == true ? 'Alterar': 'Adicionar'}"
+								update="panelAdicionarGrupoPonto,datatableGrupoPontoOutorga, panelTipoPontoInterferenciaPickList"
+								title="#{tipoProcessoOutorgaMB.atualizarGrupoPonto == true ? 'Alterar': 'Adicionar'}"
+								process=":principal:tabView:panelAdicionarGrupoPonto" styleClass="button_detail"
+								actionListener="#{tipoProcessoOutorgaMB.addPontosInGrupoPontos}"/>
+						</p:outputPanel>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		 
+		<hr style="margin: 5px;"/>
+		 
+		<p:dataTable id="datatableGrupoPontoOutorga" value="#{tipoProcessoOutorgaMB.listGrupoPontoOutorga}" var="grupoPontoOutorga" emptyMessage="Nenhum registro encontrado.">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputText value="#{tipoProcessoOutorgaMB.pontosDoGrupo(grupoPontoOutorga.itemPontoOutorgas)}"/>
+			</p:column>
+			
+			<p:column styleClass="center" style="width:90px; background-color:#F0F0F0; border-right:1px solid #E1E1E1;">
+				<p:commandButton icon="pos-5-8" title="Editar" type="push" process="@this"
+			 		update="datatableGrupoPontoOutorga, :principal:tabView:panelTipoPontoInterferenciaPickList, :principal:tabView:panelAdicionarGrupoPonto"
+					actionListener="#{tipoProcessoOutorgaMB.editarGrupoPontoOutorga(grupoPontoOutorga)}" />
+			
+				<p:commandButton title="Remover" process="@this" icon="pos-6-9"
+					actionListener="#{tipoProcessoOutorgaMB.removerGrupoPontoOutorga(grupoPontoOutorga)}"
+					update="datatableGrupoPontoOutorga" />
+			</p:column>
+		</p:dataTable>
+		
+		<p:confirmDialog id="confirmExclusaoConfiguracaoOutorgaPonto" widgetVar="widgetExclusaoConfiguracaoOutorgaPonto" 
+			header="Confirmar Exclusão"
+			severity="alert" >
+			<f:facet name="message">
+				Ao excluir essa configuração todos os documentos configurados na aba Documentos serão excluídos. Deseja continuar?
+			</f:facet>
+			
+			<p:commandButton value="Sim" icon="pos-5-10"
+				update=":principal:tabView:datatableListConfiguracaoOutorgaPonto, :principal:tabView:panelAdicionarGrupoPonto, :principal:tabView:datatableGrupoPontoOutorga,
+					 :principal:tabView:fieldsetDocumentoPonto, :principal:tabView:fieldsetDocumentoPontoFinalidade"
+				action="#{tipoProcessoOutorgaMB.removeConfiguracaoOutorgaPonto(tipoProcessoOutorgaMB.configuracaoOutorgaPontoSelected, true)}"
+				oncomplete="widgetExclusaoConfiguracaoOutorgaPonto.hide()" process="@this"/>
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true" process="@this"
+					onclick="widgetExclusaoConfiguracaoOutorgaPonto.hide()" />
+		</p:confirmDialog>
+	</p:fieldset>
+</ui:composition>

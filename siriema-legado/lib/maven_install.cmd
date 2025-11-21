@@ -1,0 +1,3 @@
+call mvn install:install-file -Dfile=./ajaxtags-1.5.6.jar -DgroupId=net.sourceforge.ajaxtags -DartifactId=ajaxtags -Dversion=1.5.6 -Dpackaging=jar
+call mvn install:install-file -Dfile=./ajaxtags-resources-1.5.6.jar -DgroupId=net.sourceforge.ajaxtags -DartifactId=ajaxtags-resources -Dversion=1.5.6 -Dpackaging=jar
+call mvn install:install-file -Dfile=./jrimum-bopepo.jar -DgroupId=org.jrimum -DartifactId=bopepo -Dversion=0.2 -Dpackaging=jar

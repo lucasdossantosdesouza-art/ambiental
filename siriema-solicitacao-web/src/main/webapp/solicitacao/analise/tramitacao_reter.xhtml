@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_SERVICO', false, 'RETER_PROCESSO')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbarMenuSolicitacaoServico">
+            <p:toolbarGroup align="left" >
+                <p:commandButton id="reterProcesso" value="Reter" icon="icon-gravar"
+                                 action="#{solicitacaoServicoInternoMB.reterSolicitacaoServico}"/>
+                <p:commandButton id="cancelarResultadoProcesso" value="Cancelar" icon="icon-cancelar"
+                                 action="#{solicitacaoServicoInternoMB.cancelarReterProcesso}" process="@this"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Reter Solicitação #{solicitacaoServicoInternoMB.solicitacaoWrapper.numero}</ui:define>
+
+    <ui:define name="corpo">
+        <p:fieldset>
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Número do Protocolo" /></p:column>
+                    <p:column>
+                        <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.numero}" styleClass="form_output"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Etapa" /></p:column>
+                    <p:column>
+                        <h:outputText value="#{empty solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.nomeEtapa ? '---' : solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.nomeEtapa }" styleClass="form_output"/>
+                    </p:column>
+
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Setor Atual" /></p:column>
+                    <p:column>
+                        <h:outputText value="#{empty solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.siglaSetor ? '---' : solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.siglaSetor }" styleClass="form_output"/>
+                    </p:column>
+
+                </p:row>
+
+
+                <p:row rendered="#{solicitacaoServicoInternoMB.model.tramitacaoSolicitacaoWrapper.responsavel != null}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Responsável atual"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.nomeTecnico}"
+                                      styleClass="form_output"/>
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+        </p:fieldset>
+
+        <p:fieldset legend="Parecer da Retenção">
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <p:row>
+                            <p:column>
+                                <h:outputLabel value="Texto" />
+                            </p:column>
+                        </p:row>
+                        <br/>
+                        <p:row>
+                            <p:column>
+                                <p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+                                    <p:inputTextarea id="attr_parecer" value="#{solicitacaoServicoInternoMB.tramitacao.comentario}"
+                                                     rows="6" cols="100" maxlength="4000"
+                                                     required="true" requiredMessage="Texto - Preenchimento obrigatório"/>
+                                    <sgi:requiredField/>
+                                </p:panelGrid>
+                            </p:column>
+                        </p:row>
+
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            <p:panelGrid>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Deseja exibir o seu Parecer para os Partícipes da Solicitação ?" />
+                    </p:column>
+
+                    <p:column>
+                        <p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+                            <p:selectOneRadio id="attr_exibirParecer" value="#{solicitacaoServicoInternoMB.tramitacao.publico}" styleClass="form_radio"
+                                              title="Identifica se o seu parecer poderá ser visto pelos Partícipes da Solicitação"
+                                              required="true"
+                                              requiredMessage="Opções de exibir parecer para outros partícipes da Solicitação - Preenchimento obrigatório">
+                                <f:selectItem itemLabel="Sim" itemValue="#{true}" />
+                                <f:selectItem itemLabel="Não" itemValue="#{false}" />
+                            </p:selectOneRadio>
+                            <sgi:requiredField/>
+                        </p:panelGrid>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+
+    </ui:define>
+
+</ui:composition>

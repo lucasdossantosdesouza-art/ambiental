@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+		<p:fieldset legend="Demonstrativo de processos de CAR cadastrados por PJ de Direito Público">
+		    <p:dataTable value="#{indicadoresCARMB.listCar}" var="icar" 
+				styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+					
+				<p:column headerText="CNPJ - Razão Social"  styleClass="left">
+					<p:commandLink title="Detalhes" type="button" oncomplete="updateDemonstrativoPanel();" process="@this"
+						actionListener="#{indicadoresCARMB.buildListCarToDialog(icar.numeroIdentificacao)}">
+						<h:outputText
+							value="#{icar.numeroIdentificacao} - #{icar.nomePessoa}" />
+					</p:commandLink>
+				</p:column>
+				
+				<p:column headerText="Até 4 módulos fiscais"  style="width:200px;" styleClass="center" >
+					 <h:outputText value="#{icar.qtdCarMenor}"/>
+				</p:column>
+				
+				<p:column headerText="Com mais de 4 módulos fiscais"  style="width:200px;" styleClass="center" >
+					 <h:outputText value="#{icar.qtdCarMaior}"/>
+				</p:column>
+				
+			 </p:dataTable>  
+		</p:fieldset>
+</ui:composition>

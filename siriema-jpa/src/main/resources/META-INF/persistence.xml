@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="http://java.sun.com/xml/ns/persistence"
+			 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+			 xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd"
+			 version="2.0">
+
+	<persistence-unit name="siriema" transaction-type="JTA">
+		<jta-data-source>java:app/jdbc/siriema</jta-data-source>
+		<jar-file>xfweb-core-${xfweb.version}.jar</jar-file>
+		<jar-file>../siriema-ejb.jar</jar-file>
+		<jar-file>../siriema-ceurh.jar</jar-file>
+		<jar-file>../siriema-qualihidro.jar</jar-file>
+		<jar-file>../siriema-secpesca.jar</jar-file>
+		<jar-file>../siriema-sisea.jar</jar-file>
+		<jar-file>../siriema-zee.jar</jar-file>
+		<jar-file>../siriema-cras.jar</jar-file>
+		<jar-file>../siriema-fide.jar</jar-file>
+		<jar-file>../siriema-fiscalizacao.jar</jar-file>
+		<jar-file>../siriema-outorga.jar</jar-file>
+		<jar-file>../siriema-tfrm.jar</jar-file>
+		<jar-file>../siriema-car.jar</jar-file>
+		<jar-file>../siriema-assinatura-digital.jar</jar-file>
+		<validation-mode>NONE</validation-mode>
+		<properties>
+			<!--<property name="eclipselink.ddl-generation" value="create-tables"/>
+				<property name="eclipselink.ddl-generation.output-mode" value="database"/>
+				<property name="eclipselink.logging.level.sql" value="FINE"/>
+				<property name="eclipselink.logging.parameters"	value="true"/>
+			http://eclipse.org/eclipselink/documentation/2.4/jpa/extensions/p_persistence_context_flushmode.htm -->
+			<property name="eclipselink.persistence-context.flush-mode" value="commit" />
+			<property name="eclipselink.query-results-cache" value="false"/>
+		</properties>
+	</persistence-unit>
+
+	<persistence-unit name="siriemaGis" transaction-type="RESOURCE_LOCAL">
+		<provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+		<class>br.gov.ms.imasul.siriema.gis.rio.entity.Nodo</class>
+		<class>br.gov.ms.imasul.siriema.gis.rio.entity.NodoAresta</class>
+		<class>br.gov.ms.imasul.siriema.gis.rio.entity.Aresta</class>
+		<class>br.gov.ms.imasul.siriema.gis.rio.entity.TrechoRio</class>
+		<validation-mode>NONE</validation-mode>
+		<properties>
+			<!--<property name="eclipselink.ddl-generation" value="create-tables"/>
+				<property name="eclipselink.ddl-generation.output-mode" value="database"/>
+				<property name="eclipselink.logging.level.sql" value="FINE"/>
+				<property name="eclipselink.logging.parameters"	value="true"/> -->
+			<!-- http://eclipse.org/eclipselink/documentation/2.4/jpa/extensions/p_persistence_context_flushmode.htm -->
+			<property name="eclipselink.persistence-context.flush-mode" value="commit" />
+			<property name="javax.persistence.jdbc.url" value="jdbc:postgresql://${jdbc_ServerName_Gis}:${jdbc_PortNumber_Gis}/${jdbc_DatabaseName_Gis}"/>
+			<property name="javax.persistence.jdbc.user" value="${jdbc_User_Gis}"/>
+			<property name="javax.persistence.jdbc.password" value="${jdbc_Password_Gis}"/>
+			<property name="javax.persistence.jdbc.driver" value="org.postgresql.Driver"/>
+			<property name="eclipselink.query-results-cache" value="false"/>
+		</properties>
+	</persistence-unit>
+</persistence>

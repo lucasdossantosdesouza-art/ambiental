@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<h:outputStylesheet library="css" name="processoadministrativo.css"/>
+	
+	<p:toolbar id="toolbarPendencia" style="padding: 5px 10px;margin: 5px 0;">
+		<p:toolbarGroup align="left">
+
+			<p:commandButton value="Nova" icon="icon-inserir" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA') and bean.podeEditarProcesso()}" 
+				widgetVar="novaPendencia" 
+				onclick="disableButton(novaPendencia)"
+				oncomplete="enableButton(novaPendencia);widgetPendencia.toggle();" />
+
+			<p:commandButton value="Editar" icon="pos-5-8" 
+				type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE_PENDENCIA') and bean.podeEditarProcesso()}" 
+				widgetVar="editarPendencia" 
+				onclick="disableButton(editarPendencia);"
+				oncomplete="enableButton(editarPendencia);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetPendencia.toggle();}"
+				update="datatable,:principal:panelGridPendencia, toolbarPendencia"
+				actionListener="#{bean.editarPendencia()}"/>
+				
+			<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+				rendered="true" widgetVar="detalhes" onclick="disableButton(detalhes)"
+				actionListener="#{bean.verDetalhesDaPendencia()}"
+				update="detalhesPendencia"
+				oncomplete="enableButton(detalhes);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetDetalhesPendencia.toggle();}" />
+				
+			<p:separator rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE_PENDENCIA')}" />
+
+			<p:commandButton value="Cancelar" icon="icon-anular" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR_PENDENCIA') and bean.podeEditarProcesso()}" 
+				widgetVar="cancelar"
+				update="mudaSituacaoPendencia"
+				onclick="disableButton(cancelar)"
+				actionListener="#{bean.validaPendenciaAntesDeCancelar()}"
+				oncomplete="enableButton(cancelar);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetMudaSituacaoPendencia.show();}" />
+
+			<p:commandButton value="Resolver" icon="icon-aceitar" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'RESOLVER_PENDENCIA') and bean.podeEditarProcesso()}" 
+				widgetVar="resolver"
+				update="mudaSituacaoPendencia"
+				onclick="disableButton(resolver);"
+				actionListener="#{bean.validaPendenciaAntesDeResolver()}"
+				oncomplete="enableButton(resolver);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetMudaSituacaoPendencia.show();}" />
+				
+			<p:separator/>
+
+			<p:commandButton value="Reenviar E-mail" title="Reenviar E-mail de aviso" icon="icon-encaminhar" type="push"
+				rendered="#{bean.editar == false}" widgetVar="anular" onclick="disableButton(anular)"
+				actionListener="#{bean.enviaEmailAvisoPendencia()}"
+				oncomplete="enableButton(anular)" />
+				
+			<p:commandButton value="Registrar AR"  title="Registrar aviso de recebimento(AR)" icon="icon-alterar" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'REGISTRAR_AR') and bean.podeEditarProcesso()}" 
+				widgetVar="registroAr" onclick="disableButton(registroAr)"
+				actionListener="#{bean.registrarRecebimentoAR()}"
+				oncomplete="enableButton(registroAr);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetDialogRecebimento.show();}" />
+
+		</p:toolbarGroup>
+	</p:toolbar>
+	
+	<p:panel widgetVar="widgetPendencia" toggleable="true" collapsed="true" toggleOrientation="vertical" styleClass="localizar_panel"> 
+		<p:fieldset legend="#{bean.editar ? 'Editar Pendência' : 'Nova Pendência'}" id="fieldsetPendencia">
+			<p:panelGrid id="panelGridPendencia">
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Título: " />
+					</p:column>
+					<p:column>
+						<p:inputText value="#{bean.pendencia.titulo}" size="60"
+							maxlength="255" />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Descrição:  " />
+					</p:column>
+					<p:column>
+						<p:inputTextarea rows="5" cols="60"
+							value="#{bean.pendencia.descricao}"/>
+					</p:column>
+				</p:row>
+			
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Ofício: " />
+					</p:column>
+					<p:column>
+						<sgi:autoFileUpload 
+							prependId="uploadOficio"
+						 	value="#{bean.pendencia.arquivo}"
+						 	allowTypes="/(\.|\/)(pdf|gif|jpe?g|png)$/"
+						 	invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+						 	required="true"
+							listener="#{processoAdministrativoMB.uploadOficio}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Enviar por e-mail? "/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_sendEmail" value="#{bean.enviarPendenciaPorEmail}"
+							title="Enviar por email">
+							<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true"/>
+							<f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+							<f:selectItem itemLabel="Não" itemValue="#{false}"/>
+							<p:ajax event="change" />
+						</h:selectOneMenu>&nbsp;
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column/>
+					<p:column>
+						<p:commandButton 
+							value="#{bean.editar ? 'Alterar' : 'Salvar'}" 
+							update="datatable, :principal:panelGridPendencia, :principal:fieldsetPendencia, toolbarPendencia"
+							actionListener="#{bean.salvarPendencia()}"
+							oncomplete="if(args&amp;&amp;!args.error){widgetPendencia.toggle();}"
+						/>
+						<p:commandButton
+							rendered="#{bean.editar}" 
+							value="Cancelar" 
+							update=":principal:panelGridPendencia,toolbarPendencia"
+							actionListener="#{bean.cancelarEdicaoPendencia()}"
+							process="@this"
+							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetPendencia.toggle();}"
+						/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+	
+	<p:panel id="detalhesPendencia"  toggleable="true" collapsed="true" toggleOrientation="vertical" styleClass="localizar_panel" widgetVar="widgetDetalhesPendencia">
+			<p:fieldset legend="Detalhes">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Título: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.pendenciaSelected.titulo}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Ofício: " />
+						</p:column>
+						<p:column>
+							<p:commandButton icon="pos-11-8"
+								 type="push"
+								 update=":principal:dialogOficio"
+								 oncomplete="widgetOficio.show();">
+								<f:setPropertyActionListener target="#{bean.arquivo}" value="#{bean.pendenciaSelected.arquivo}"/>
+							</p:commandButton>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Situação: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.pendenciaSelected.situacao}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Data de Criação: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.pendenciaSelected.dataCriacao}">
+								<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{bean.pendenciaSelected.dataRecebimentoAR != null}">
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Dada de Recebimento AR: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.pendenciaSelected.dataRecebimentoAR}">
+								<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{bean.pendencia.numeroObjeto != null}">
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Número do Objeto: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.pendencia.numeroObjeto}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Autor: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.pendenciaSelected.responsavelCriacao.nome}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label" style="width:400px;">
+							<h:outputLabel value="Descrição: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.pendenciaSelected.descricao}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column/>
+						<p:column>
+							<p:commandButton value="Fechar" type="push" ajax="false"
+								onclick="widgetDetalhesPendencia.toggle();" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	
+	<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{bean.model.processoAdministrativoPendencias}" var="pendencia" 
+		styleClass="scroll left" 
+		selectionMode="single" selection="#{processoAdministrativoMB.pendenciaSelected}" rowKey="#{pendencia.id}" 
+		paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+		paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		emptyMessage="Nenhum registro encontrado." >
+
+		 <f:facet name="header">
+			Pendências do Processo
+		 </f:facet>
+		 
+		 <p:column styleClass="toggler">
+				<p:rowToggler />  
+       	</p:column>
+		 
+		 <p:column headerText="Autor">
+			<h:outputText value="#{pendencia.responsavelCriacao.nome}" />
+		</p:column>
+		
+		<p:column headerText="Título">
+			<h:outputText value="#{pendencia.titulo}" />
+		</p:column>
+		
+		<p:column headerText="Data de Criação" >
+			<h:outputText value="#{pendencia.dataCriacao}" >
+				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+			</h:outputText>
+		</p:column>
+		
+		<p:column headerText="Situação" >
+			<h:outputText value="#{pendencia.situacao}" />
+		</p:column>
+		
+		<p:column headerText="Ofício" >
+			<p:commandButton icon="pos-11-8"
+				 type="push"
+				 update=":principal:dialogOficio"
+				 oncomplete="widgetOficio.show();">
+				<f:setPropertyActionListener target="#{bean.arquivo}" value="#{pendencia.arquivo}"/>
+			</p:commandButton>
+		</p:column>
+		
+		<p:rowExpansion>  
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Descrição"/></p:column>
+						<p:column><h:outputText value="#{pendencia.descricao}"/></p:column>
+					</p:row>
+				</p:panelGrid>
+        </p:rowExpansion>
+		
+		<f:facet name="footer">
+			Total de #{bean.model.processoAdministrativoPendencias.size()} registros.
+		</f:facet>
+	</p:dataTable>
+	
+	<p:dialog id="mudaSituacaoPendencia" widgetVar="widgetMudaSituacaoPendencia" resizable="false"
+				header="Mudar Situação">
+					<p:fieldset legend="#{bean.cancelarPendencia ? 'Cancelar' : 'Resolver'} essa Pendência ?" name="corpo">
+						<p:panelGrid style="width:400px;">
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Título: " />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{bean.pendenciaSelected.titulo}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Ofício: " />
+								</p:column>
+								<p:column>
+									<p:commandButton icon="pos-11-8"
+										 type="push"
+										 update=":principal:dialogOficio"
+										 oncomplete="widgetOficio.show();">
+										<f:setPropertyActionListener target="#{bean.arquivo}" value="#{bean.pendenciaSelected.arquivo}"/>
+									</p:commandButton>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Situação: " />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{bean.pendenciaSelected.situacao}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Data de Criação: " />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{bean.pendenciaSelected.dataCriacao}">
+										<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+									</h:outputText>
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{bean.pendenciaSelected.dataRecebimentoAR != null}">
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Dada de Recebimento AR: " />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{bean.pendenciaSelected.dataRecebimentoAR}">
+										<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+									</h:outputText>
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{bean.pendencia.numeroObjeto != null}">
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Número do Objeto: " />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{bean.pendencia.numeroObjeto}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Autor: " />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{bean.pendenciaSelected.responsavelCriacao.nome}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Descrição: " />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{bean.pendenciaSelected.descricao}"/>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				<p:commandButton value="Sim" icon="pos-5-10"
+					update=":principal:datatable"
+					action="#{bean.cancelarPendencia()}"
+					rendered="#{bean.cancelarPendencia}"
+					oncomplete="widgetMudaSituacaoPendencia.hide()" process="@this"/>
+					
+					<p:commandButton value="Sim" icon="pos-5-10"
+					update=":principal:datatable"
+					action="#{bean.resolverPendencia()}"
+					rendered="#{bean.resolverPendencia}"
+					oncomplete="widgetMudaSituacaoPendencia.hide()" process="@this"/>
+					
+				<p:commandButton value="Não" icon="pos-7-9" type="push" ajax="false"
+						onclick="widgetMudaSituacaoPendencia.hide()" />
+		</p:dialog>
+		
+		<p:dialog id="dialogRecebimentoAR" modal="true" resizable="false" closeOnEscape="true" widgetVar="widgetDialogRecebimento">
+			<p:fieldset legend="Registro de Recebimento(AR)">
+				<p:messages id="messageDialog" autoUpdate="true" />
+				<p:panelGrid id="gridRecebimentoAR">
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Número do Objeto: " />
+						</p:column>
+						<p:column>
+							<p:inputText value="#{bean.pendencia.numeroObjeto}" size="60"
+								maxlength="255" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Data de Recebimento: " />
+						</p:column>
+						<p:column>
+							<p:calendar id="attr_dataFim" styleClass="mask_calendar" value="#{bean.pendencia.dataRecebimentoAR}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data Final - A data informada não é válida."/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			<p:commandButton value="Salvar" icon="pos-5-10"
+				update=":principal:datatable"
+				action="#{bean.salvarNumeroObjeto()}"
+				oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetDialogRecebimento.hide();}"/>
+					
+			<p:commandButton value="Cancelar" icon="pos-7-9" immediate="true" process="@this"
+				oncomplete="widgetDialogRecebimento.hide()" actionListener="#{bean.resetaPendencia()}" />
+		</p:dialog>
+		
+		<p:dialog id="dialogOficio" header="Visualizar Ofício" widgetVar="widgetOficio" 
+			modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+		<c:choose>
+			<c:when test="#{bean.arquivo.endsWith('.pdf')}">
+				<p:media value="#{bean.arquivo}" height="570" width="760" style="border:0">  
+					O seu navegador não consegue exibir arquivos em formato PDF, 
+					<h:outputLink value="#{bean.arquivo}">clique aqui</h:outputLink>
+					para fazer o download sem visualizá-lo.  
+				</p:media>
+			</c:when>
+			<c:otherwise>
+				<p:graphicImage value="#{bean.arquivo}" />
+			</c:otherwise>
+		</c:choose>
+	</p:dialog>		
+</ui:composition>

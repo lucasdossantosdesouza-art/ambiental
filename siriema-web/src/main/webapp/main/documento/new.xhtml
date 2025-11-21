@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_DOCUMENTO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{documentoMB}" ajax="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Modelo de Documento</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid id="panelDoc">
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+						<p:column>
+							<p:inputText id="attr_nome" value="#{documentoMB.model.nome}"
+								size="70" maxlength="80" title="Nome do documento" 
+								required="true" requiredMessage="Nome - Preenchimento obrigatório." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_descricao" value="#{documentoMB.model.descricao}"
+								cols="50" title="Descrição do documento" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Requerido para Pessoa Física?" /></p:column>
+						<p:column>
+							<h:selectOneRadio id="attr_requeridoPF" value="#{documentoMB.model.requeridoPF}" styleClass="form_radio"
+								title="Identifica se o documento é requerido para pessoas físicas." >
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</h:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Requerido para Pessoa Jurídica?" /></p:column>
+						<p:column>
+							<h:selectOneRadio id="attr_requeridoPJ" value="#{documentoMB.model.requeridoPJ}" styleClass="form_radio"
+								title="Identifica se o documento é requerido para pessoas jurídicas." >
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</h:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Referente a"/></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{documentoMB.documentoReferenteDualList}" var="documentoReferente" converter="documentoReferentePickConverter" style="margin:0;"
+									itemLabel="#{documentoReferente.valor}" itemValue="#{documentoReferente}" filterMatchMode="contains"
+									requiredMessage="DocumentoReferentes - Preenchimento obrigatório.">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+									<p:ajax event="transfer" listener="#{documentoMB.onElementDualListTransfer}"/>
+								</p:pickList><sgi:requiredField/>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row id="selectNatureza" rendered="#{documentoMB.docRefNaturezaJuridica != null}" >
+						<p:column styleClass="form_label"><h:outputLabel value="Natureza Jurídica"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_naturezaJuridica" value="#{documentoMB.model.naturezaJuridica}" title="Natureza Jurídica" hideNoSelectionOption="true" converter="naturezaJuridicaConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{naturezaJuridicaMB.list}" var="naturezaJuridica" itemLabel="#{naturezaJuridica.nome}" itemValue="#{naturezaJuridica}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Arquivo de Modelo" /></p:column>
+						<p:column>
+							<sgi:autoFileUpload
+								prependId="uploadArquivoDocumento"
+								listener="#{documentoMB.uploadArquivoDocumento}"
+								value="#{documentoMB.model.arquivoModelo}" 
+								/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Formatos"/></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{documentoMB.tipoArquivoDualList}" var="tipoArquivo" converter="tipoArquivoPickConverter" style="margin:0;"
+									itemLabel="#{tipoArquivo.extensao} - #{tipoArquivo.nome}" itemValue="#{tipoArquivo}" filterMatchMode="contains">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+								</p:pickList>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core">
+
+    <p:panelGrid>
+        <p:row>
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null and
+                                      transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia == 'PENDENTE' or
+                                      transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia == 'AGUARDANDODOCUMENTACAO'}">
+                <h:graphicImage value="/resources/img/pendente.png" width="48"
+                                height="48" />
+            </p:column>
+
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null and
+                                  transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia == 'ENVIADA' or
+                                  transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia == 'DOCUMENTACAORESPONDIDA'}">
+                <h:graphicImage value="/resources/img/encaminhado.png" width="48"
+                                height="48" />
+            </p:column>
+
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null and
+                                  transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia == 'ACEITA' or
+                                  transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia == 'APROVADA'}">
+                <h:graphicImage value="/resources/img/formalizar.png" width="48"
+                                height="48" />
+            </p:column>
+
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null and
+                                  transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia == 'CANCELADA'}">
+                <h:graphicImage value="/resources/img/cancelar.png" width="48"
+                                height="48" />
+            </p:column>
+
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null and
+                                  transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia == 'RECUSADA'}">
+                <h:graphicImage value="/resources/img/vencido.png" width="48"
+                                height="48" />
+            </p:column>
+
+
+            <p:column rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null}" style="width:90%">
+                <h:outputText value="A Transferência de " />
+                <p:outputLabel value="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.saldo}">
+                    <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                     maxFractionDigits="4" />
+                </p:outputLabel>
+                <h:outputText value=" cotas de TCRAE para " />
+                <p:outputLabel value="#{(transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                        transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.cpf :
+                        transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.cnpj)
+                        .concat(' - ').concat(transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                        transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.nomePessoa :
+                        transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.razaoSocial)}"/>
+                <h:outputText value=" encontra-se na situação #{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.situacaoTransferencia.valor}." />
+            </p:column>
+
+            <p:column rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null}">
+                <h:outputLink id="panel1#{repeat.index}"
+                              styleClass="ui-button ui-corner-all ui-button-icon-only linkTCRAE"
+                              value="javascript:void();"
+                              onclick="PF('panelVar#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.id}').toggle();">
+                    <h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick" />
+                </h:outputLink>
+            </p:column>
+        </p:row>
+    </p:panelGrid>
+</ui:composition>

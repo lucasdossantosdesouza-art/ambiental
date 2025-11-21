@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+>
+
+    <p:panel styleClass="box-panel">
+        <p:fieldset styleClass="gray-panel">
+            <p:panelGrid id="condicionantePanelDadosGerais">
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Processo"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.numero}" />
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Requerente"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.requerente}" />
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                        empreendimentoImoveis}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Imóvel"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                        empreendimentoImoveis.get(0).getImovel().nome}" />
+                    </p:column>
+                </p:row>
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                        car}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Imóvel"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                        car.imovel.nome}" />
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Município"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoMunicipiosFormatados}" />
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.car}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Área total do imóvel(ha)"/> </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.car.imovel.areaTotalCalculada}" >
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                        empreendimentoImoveis and
+                (laudoTecnicoGRFMB.model.processo.empreendimento.
+                        empreendimentoImoveis.get(0).getImovel().getVersao() == null
+                        or
+                  laudoTecnicoGRFMB.model.processo.empreendimento.
+                        empreendimentoImoveis.get(0).getImovel().getVersao() == 0)}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Área total do imóvel(ha)"/> </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                        empreendimentoImoveis.get(0).getImovel().areaTotal}" >
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>1.5.	Área total do imóvel (ha):
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                        empreendimentoImoveis and
+                laudoTecnicoGRFMB.model.processo.empreendimento.
+                        empreendimentoImoveis.get(0).getImovel().getVersao() == 1}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Área total do imóvel(ha)"/> </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.areaTotalImovel}" >
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Área do projeto(ha)"/> </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                        areaInformada}" >
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+
+</ui:composition>

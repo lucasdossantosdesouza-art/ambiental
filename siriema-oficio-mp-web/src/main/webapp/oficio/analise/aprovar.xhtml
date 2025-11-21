@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP',false,'VIEW')}"/>
+        <f:event type="preRenderView" listener="#{oficioMinisterioPublicoInternoMB.getProximasEtapas(oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.etapa)}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton id="cancelarTramitar" value="Cancelar" icon="icon-cancelar"
+                                 action="#{oficioMinisterioPublicoInternoMB.cancelConclusao()}" process="@this" immediate="true"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+     <ui:define name="titulo">Análise de Ofício - #{oficioMinisterioPublicoInternoMB.model.numero}</ui:define>
+
+    <ui:define name="corpo">
+
+        <p:fieldset>
+            <p:outputPanel style="margin-top: 15">
+                <h:outputLabel value="Ao Concluir a Análise do Ofício tramitá-lo para "/>
+                <hr style="margin-bottom: 7;" />
+            </p:outputPanel>
+
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="subpanel" colspan="2">
+                        <p:panelGrid id="panelEtapa">
+                            <p:row>
+                                <p:column styleClass="form_label"><h:outputLabel value="Próxima etapa"/></p:column>
+                                <p:column>
+                                    <p:selectOneMenu id="attr_proximaEtapa" required="true"
+                                                     requiredMessage="O campo Próxima Etapa é obrigatório." label="Próxima Etapa" style="width: 150px;"
+                                                     value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idEtapa}" hideNoSelectionOption="true">
+                                        <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                                        <f:selectItems value="#{oficioMinisterioPublicoInternoMB.listWrapperProximasEtapas}" var="etapa"
+                                                       itemLabel="#{etapa.value}" itemValue="#{etapa.id}" />
+                                        <p:ajax event="change" process="@this" update="panelDados" />
+                                    </p:selectOneMenu><sgi:requiredField/>
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="subpanel" colspan="2">
+                        <p:panelGrid id="panelDados">
+                            <p:row>
+                                <p:column styleClass="form_label"><h:outputLabel value="Próximo Setor"/></p:column>
+                                <p:column>
+                                    <p:selectOneMenu id="attr_proximoSetor" required="true" requiredMessage="O campo Próximo Setor é obrigatório." label="Próximo Setor"
+                                                     value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idCentroInformacao}" hideNoSelectionOption="true">
+                                        <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                                        <f:selectItems value="#{oficioMinisterioPublicoInternoMB.getCentrosInformacaoByEtapa(oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idEtapa)}"
+                                                       var="ci" itemLabel="#{ci.value}" itemValue="#{ci.id}" />
+                                        <p:ajax event="change" process="@this" update="attr_proximoResponsavel" />
+                                    </p:selectOneMenu><sgi:requiredField/>
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column styleClass="form_label"><h:outputLabel value="Próximo Responsável"/></p:column>
+                                <p:column>
+                                    <p:selectOneMenu id="attr_proximoResponsavel"
+                                                     requiredMessage="O campo Próximo Responsável é obrigatório." label="Próximo Responsável"
+                                                     value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idTecnicoTramitacao}"
+                                                     title="Próximo técnico responsável pelo processo" hideNoSelectionOption="true">
+                                        <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                                        <f:selectItems value="#{oficioMinisterioPublicoInternoMB.getPessoasByCentroInformacao(oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idCentroInformacao)}"
+                                                       var="tecnico" itemLabel="#{tecnico.value}" itemValue="#{tecnico.id}"/>
+                                    </p:selectOneMenu><sgi:requiredField display="#{oficioMinisterioPublicoInternoMB.keyValueTipoEncaminhamento.value == 'ENCAMINHAMENTO_OBRIGATORIO'}"/>
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column styleClass="form_label">
+                                    <h:outputLabel value="Data"/>
+                                </p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.dataAtual}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                        </p:panelGrid>
+                    </p:column>
+                </p:row>
+
+
+                <p:row>
+                    <p:column styleClass="subpanel" colspan="2">
+                        <p:panelGrid id="panelTexto">
+                            <p:row>
+                                <p:column styleClass="form_label">
+                                    <p:row>
+                                        <h:outputLabel value="Observações da Tramitação" />
+                                    </p:row>
+                                    <br />
+                                    <p:row>
+                                        <p:column>
+                                            <p:panelGrid columns="2" style="width:auto;"
+                                                         columnClasses="no-padding">
+                                                <p:inputTextarea id="attr_parecer"
+                                                                 value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.observacao}" rows="6"
+                                                                 cols="100" maxlength="4000" />
+                                                <sgi:requiredField />
+                                            </p:panelGrid>
+                                        </p:column>
+                                    </p:row>
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label">
+                        <p:commandButton style="width:211px; height: 59px;border-radius:10px;font-size:0.9em;float:right;" value="Concluir Análise Técnica"
+                                         title="Concluir Ofício" id="btnConcluirAnalise" styleClass="botao" icon="icon-sure" action="#{oficioMinisterioPublicoInternoMB.concluirAnaliseOficio()}"
+                                         widgetVar="btDadosGerais" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}" />
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+        </p:fieldset>
+
+
+    </ui:define>
+
+</ui:composition>

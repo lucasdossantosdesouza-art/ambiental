@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subAssinaturaFiscal" language="groovy" columnCount="2" printOrder="Horizontal" pageWidth="595" pageHeight="842" columnWidth="277" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="0" uuid="24e1b750-a10d-4488-b794-8dc5e8c2a4f4">
+	<property name="ireport.zoom" value="1.4641000000000028"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT
+  nome as f_tecnico_nome,
+  matricula as f_tecnico_matricula
+FROM
+  f_NotificacaoTecnico nt
+JOIN
+  f_pessoa p ON nt.tecnico_id = p.pkpessoa
+WHERE
+  nt.notificacaoFiscal_id =  $P{id}]]>
+	</queryString>
+	<field name="f_tecnico_nome" class="java.lang.String"/>
+	<field name="f_tecnico_matricula" class="java.lang.String"/>
+	<detail>
+		<band height="56" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="f90b8afc-a2e6-4452-8ffb-4f6446779e94" x="0" y="0" width="174" height="15"/>
+				<box leftPadding="0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{f_tecnico_nome}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="94597644-56fb-4857-9fbc-e1528eb34544" x="0" y="0" width="176" height="0"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="78b5af51-8ffb-42f4-98c4-f760c0f1e3a0" positionType="Float" x="0" y="12" width="176" height="17"/>
+				<box leftPadding="0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{f_tecnico_matricula}==null?"":$F{f_tecnico_matricula}+""]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

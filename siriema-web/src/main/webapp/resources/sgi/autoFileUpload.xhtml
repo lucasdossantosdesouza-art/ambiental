@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:of="http://omnifaces.org/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+<composite:interface>
+	<composite:attribute name="id" required="false" />
+	<composite:attribute name="prependId" required="true" />
+	<composite:attribute name="listener" required="true" method-signature="void action(org.primefaces.event.FileUploadEvent)" />
+	<composite:attribute name="value" required="true" />
+	<composite:attribute name="label" default="Anexar" />
+	<composite:attribute name="allowTypes" required="false" default="/\.*/"/>
+	<composite:attribute name="invalidTypeMessage" default="O formato do arquivo não é válido." />
+	<composite:attribute name="required" default="false" />
+	<composite:attribute name="renderUpload" default="true"/>
+	<composite:attribute name="onStart" required="false"/>
+	<composite:attribute name="onComplete" required="false"/>
+	<composite:attribute name="uploadAttribute" required="false" />
+	<composite:attribute name="disabled" required="false" />
+	<composite:attribute name="visible" default="true" />
+	<composite:attribute name="renderHelp" default="false" />
+	<composite:attribute name="messageHelp" />
+
+</composite:interface>
+<composite:implementation>
+
+	<h:panelGrid id="#{cc.attrs.prependId}Panel" columns="#{cc.attrs.renderHelp? 4 : 3}" columnClasses="no-padding">
+		<c:set var="viewPattern" value="#{of:matches(cc.attrs.value, '(?i).*\\.(pdf|gif|jpe?g|png)$')}"/>
+		<h:panelGroup rendered="#{not empty cc.attrs.value}">
+			<p:commandButton value="Visualizar" icon="pos-11-8" rendered="#{viewPattern and cc.attrs.visible}" style="font-size:0.9em"
+				type="button" onclick="#{cc.attrs.prependId}Viewer.show()" />
+			<h:outputLink rendered="#{not viewPattern}" value="#{cc.attrs.value}" target="_blank"
+				style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+				<h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+				<h:outputText styleClass="ui-button-text" value="Baixar" />
+			</h:outputLink>
+		</h:panelGroup>
+		<p:fileUpload styleClass="auto-upload" id="#{cc.attrs.id}"
+			label="#{cc.attrs.label}" auto="true" multiple="false" disabled="#{cc.attrs.disabled}" showButtons="false"  
+			allowTypes="#{cc.attrs.allowTypes}" invalidFileMessage="#{cc.attrs.invalidTypeMessage}"
+			fileUploadListener="#{cc.attrs.listener}" rendered="#{cc.attrs.renderUpload and cc.attrs.visible}"
+			update="#{cc.attrs.prependId}Panel, #{cc.attrs.prependId}Dialog" onstart="#{cc.attrs.onStart}" oncomplete="#{cc.attrs.onComplete}">
+			<f:attribute name="uploadAttribute" value="#{cc.attrs.uploadAttribute}" />
+		</p:fileUpload>
+		<sgi:requiredField rendered="#{cc.attrs.required and cc.attrs.visible}" />
+		<p:graphicImage id="helpId" value="/resources/img/icon_question.svg" rendered="#{cc.attrs.renderHelp}"/>
+		<p:tooltip for="helpId" value="#{cc.attrs.messageHelp}" showEffect="fade" hideEffect="fade"
+				   style="width:500px; background-color : #FFFFCC; white-space: pre-line;" />
+	</h:panelGrid>
+	
+	<p:dialog id="#{cc.attrs.prependId}Dialog" header="Visualizar Documento" widgetVar="#{cc.attrs.prependId}Viewer" 
+			modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+		<c:choose>
+			<c:when test="#{of:matches(cc.attrs.value, '(?i).*\\.pdf$')}">
+				<p:media value="#{cc.attrs.value}" height="570" width="760" style="border:0">  
+					O seu navegador não consegue exibir arquivos em formato PDF, 
+					<h:outputLink value="#{cc.attrs.value}">clique aqui</h:outputLink>
+					para fazer o download sem visualizá-lo.  
+				</p:media>
+			</c:when>
+			<c:otherwise>
+				<p:graphicImage value="#{cc.attrs.value}" />
+			</c:otherwise>
+		</c:choose>
+	</p:dialog>	
+ 
+</composite:implementation>
+</html>

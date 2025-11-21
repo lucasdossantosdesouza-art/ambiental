@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+	<ui:define name="security">
+		<f:event type="preRenderView"
+			listener="#{securityMB.check('MOD_AUTOINFRACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{autoInfracaoMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes do Auto de Infração</ui:define>
+
+	<ui:define name="corpo">
+
+		<p:tabView id="tabView" styleClass="box-panel">
+			<p:tab title="Dados Gerais">
+
+				<p:fieldset>
+					<p:panelGrid>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Número" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{autoInfracaoMB.model.numero}"
+									styleClass="form_output" />
+
+								<h:outputLabel value="Tipo" style="margin:0 35px 0 40px" />
+
+								<h:outputText value="#{autoInfracaoMB.model.tipo.valor}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="SPI" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{autoInfracaoMB.model.spi}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Data de Emissão" />
+							</p:column>
+							<p:column>
+								<h:outputText id="attr_dataEmissao"
+									value="#{autoInfracaoMB.model.dataHoraEmissao}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value=" Pessoa fiscalizada" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{autoInfracaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomePessoa}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value=" Representante Legal" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{autoInfracaoMB.model.representanteLegal.nome}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="subpanel" colspan="2">
+								<p:panelGrid id="panelgridsituacao">
+									<p:row>
+										<p:column styleClass="detail_label">
+											<h:outputLabel value="Situação" />
+										</p:column>
+										<p:column>
+											<h:outputText value="#{autoInfracaoMB.model.situacao.nome}" />
+										</p:column>
+									</p:row>
+
+									<p:row rendered="#{not empty autoInfracaoMB.model.dataCiencia}">
+										<p:column styleClass="detail_label">
+											<h:outputLabel value="Data da Ultima Ciência" />
+										</p:column>
+										<p:column>
+											<h:outputText value="#{autoInfracaoMB.model.dataCiencia}">
+												<f:convertDateTime pattern="dd/MM/yyyy" />
+											</h:outputText>
+										</p:column>
+									</p:row>
+
+
+									<p:row
+										rendered="#{not empty autoInfracaoMB.model.formaCiencia}">
+										<p:column styleClass="detail_label">
+											<h:outputLabel value="Forma da Ultima Ciência" />
+										</p:column>
+										<p:column>
+											<h:outputText
+												value="#{autoInfracaoMB.model.formaCiencia.valor}" />
+										</p:column>
+									</p:row>
+
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Situação de Pagamento" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{autoInfracaoMB.model.situacaoPagamento.valor}"
+									style="#{autoInfracaoMB.getStyleColorValorDefault(autoInfracaoMB.model.situacaoPagamento)}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Órgão Emissor" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{autoInfracaoMB.model.orgaoEmissor.nome}" />
+
+								<h:outputLabel value="Centro de Informação"
+									rendered="#{autoInfracaoMB.model.orgaoEmissor.nome eq 'IMASUL'}"
+									style="margin:0 35px 0 40px" />
+
+								<h:outputText
+									value="#{autoInfracaoMB.model.centroInformacaoEmissor.nome}"
+									rendered="#{autoInfracaoMB.model.orgaoEmissor.nome eq 'IMASUL'}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Unidade Monetária" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{autoInfracaoMB.model.unidadeValorMulta.valor}" />
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{autoInfracaoMB.model.tipo eq 'MULTA'}">
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Valor Total de Multa (R$)"
+									rendered="#{autoInfracaoMB.model.unidadeValorMulta.valor eq 'REAL' or autoInfracaoMB.model.unidadeValorMulta.valor eq 'Real'}" />
+								<h:outputLabel value="Valor Total de Multa (UFERMS)"
+									rendered="#{autoInfracaoMB.model.unidadeValorMulta.valor ne 'REAL' and autoInfracaoMB.model.unidadeValorMulta.valor ne 'Real'}" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{autoInfracaoMB.getValorTotalMulta()}"
+									styleClass="form_output">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Primeira Testemunha" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{autoInfracaoMB.model.primeiraTestemunha}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="RG da Primeira Testemunha" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{autoInfracaoMB.model.rgPrimeiraTestemunha}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Segunda Testemunha" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{autoInfracaoMB.model.segundaTestemunha}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="RG da Segunda Testemunha" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{autoInfracaoMB.model.rgSegundaTestemunha}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Município de Lavratura" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{autoInfracaoMB.model.municipioLavratura != null ? autoInfracaoMB.model.municipioLavratura.nome : '-'}" />
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{autoInfracaoMB.model.dataDeDisponibilizacaoPorEmail != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Data de Envio por Email"/></p:column>
+							<p:column>
+								<h:outputText value="#{autoInfracaoMB.model.dataDeDisponibilizacaoPorEmail}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+								<h:panelGroup rendered="#{autoInfracaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada != null}">
+									<h:outputText
+											rendered="#{autoInfracaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.email != null}"
+											value=" - #{autoInfracaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.email} "/>
+									<h:outputText
+											rendered="#{autoInfracaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo != null and
+                                            autoInfracaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo.email != null}"
+											value=" - #{autoInfracaoMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo.email}"/>
+								</h:panelGroup>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Origem"/></p:column>
+							<p:column>
+								<h:outputText value="#{autoInfracaoMB.model.codigo != null ? 'Aplicativo de Fiscalização Móvel' : 'Siriema' }"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Técnicos Responsáveis" />
+							</p:column>
+							<p:column>
+								<p:dataList id="dataList"
+									value="#{autoInfracaoMB.model.autoTecnicos}" var="autoTecnico"
+									styleClass="scroll left"
+									emptyMessage="Nenhum registro encontrado.">
+
+									<p:column headerText="Técnicos">
+										<h:outputText value="#{autoTecnico.tecnico.nome}" />
+									</p:column>
+								</p:dataList>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Laudo de Constatação" />
+							</p:column>
+							<p:column>
+								<h:commandLink
+									onclick="doPopup('/fiscalizacao/laudoconstatacao/simpledetail.xhtml?id=#{autoInfracaoMB.model.laudoConstatacao.id}',800,600,1)"
+									title="Detalhes do Laudo de Constatação">
+									<h:outputText
+										value="#{autoInfracaoMB.model.laudoConstatacao.numero}"
+										style="margin-right:8px;" />
+								</h:commandLink>
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			<p:tab title="Artigos de Lei infringidos">
+				<p:fieldset legend="Referência Legal">
+					<p:panelGrid columns="1">
+						<p:dataList
+							value="#{autoInfracaoMB.model.autoInfracaoReferencias}"
+							var="autoInfracaoReferencia" itemType="disc">  
+						#{autoInfracaoReferencia.referenciaLegal.nome}
+					</p:dataList>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+
+			<p:tab title="Autos Digitalizados">
+				<ui:include src="includes_detail/autodigitalizado.xhtml" />
+			</p:tab>
+			<p:tab title="Boletos">
+				<ui:include src="includes_detail/boletos.xhtml" />
+			</p:tab>
+		</p:tabView>
+	</ui:define>
+
+</ui:composition>

@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
+	version="3.0">
+
+	<display-name>siriema-web</display-name>
+
+	<!-- ============ Faces Context Init Parameter Definitions ============ -->
+	<context-param>
+		<description>If this param is set, and calling toLowerCase().equals("true") on a String representation of its value returns true,
+		any implementation of UIInput.validate() must take the following additional action.</description>
+		<param-name>javax.faces.INTERPRET_EMPTY_STRING_SUBMITTED_VALUES_AS_NULL</param-name>
+		<param-value>true</param-value>
+	</context-param>
+	<context-param>
+		<description>If this param is set, and calling toLowerCase().equals(&quot;true&quot;) on a 
+		String representation of its value returns true.</description>
+		<param-name>javax.faces.DATETIMECONVERTER_DEFAULT_TIMEZONE_IS_SYSTEM_TIMEZONE</param-name>
+		<param-value>true</param-value>
+	</context-param>
+	<context-param>
+		<description>When a page is requested, what interval in seconds should the compiler check for changes.
+		If you don't want the compiler to check for changes once the page is compiled, then use a value of -1.</description>
+		<param-name>javax.faces.FACELETS_REFRESH_PERIOD</param-name>
+		<param-value>0</param-value>
+	</context-param>
+	<context-param>
+		<description>A human readable string describing where this particular JSF  application is in the software development lifecycle.
+	Valid values are :
+		Development
+		UnitTest
+		SystemTest
+		Production</description>
+		<param-name>javax.faces.PROJECT_STAGE</param-name>
+		<!-- Desde a adoção da versão 4 do primefaces esta configuração apresenta 
+			problemas quando definida para Production -->
+		<!-- <param-value>${faces.project.stage}</param-value> -->
+		<param-value>Development</param-value>
+	</context-param>
+	<context-param>
+		<description>The location where state information is saved.
+	Valid values are :
+		server	(typically saved in HttpSession) 
+		client	(typically saved as a hidden field in the subsequent form submit).</description>
+		<param-name>javax.faces.STATE_SAVING_METHOD</param-name>
+		<param-value>server</param-value>
+	</context-param>
+	<context-param>
+		<description>If enabled, the runtime will check for the existence of a resource library before checking for the resource itself. 
+  If not found, an appropriate error message will be included in the log and in the view if ProjectStage is Development.</description>
+		<param-name>com.sun.faces.enableMissingResourceLibraryDetection</param-name>
+		<param-value>true</param-value>
+	</context-param>
+
+	<!-- ============ Application Context Init Parameter Definitions ============ -->
+	<context-param>
+		<param-name>SIRIEMA_VERSION</param-name>
+		<param-value>${project.version}</param-value>
+	</context-param>
+	<context-param>
+		<param-name>SIRIEMA_REVISION</param-name>
+		<param-value>${svn.revision}</param-value>
+	</context-param>
+	<context-param>
+		<param-name>SIRIEMA_ROOT_PAGE</param-name>
+		<param-value>/jsp/core/login/Login.jsp</param-value>
+	</context-param>
+	<context-param>
+		<param-name>SIRIEMA_SESSION_PAGE</param-name>
+		<param-value>/public/errors/session.xhtml</param-value>
+	</context-param>
+	<context-param>
+		<param-name>SIRIEMA_CHANGEPASSWORD_PAGE</param-name>
+		<param-value>/public/preferencia/senha.xhtml</param-value>
+	</context-param>
+	<context-param>
+		<param-name>SIRIEMA_REPRESENTANTE_LEGAL_PAGE</param-name>
+		<param-value>/public/pessoa/adicionarRepresentanteLegal.xhtml</param-value>
+	</context-param>
+	<context-param>
+		<param-name>SIRIEMA_MAIN_PROFILE</param-name>
+		<param-value>/default.xhtml</param-value>
+	</context-param>
+	<context-param>
+		<param-name>SIRIEMA_OUTSIDE_PROFILE</param-name>
+		<param-value>/externo.xhtml</param-value>
+	</context-param>
+	<context-param>
+		<param-name>SIRIEMA_PROJECT_STAGE</param-name>
+		<param-value>${faces.project.stage}</param-value>
+	</context-param>
+	<context-param>
+		<description>Local para armazenamento final dos arquivos transferidos para o servidor.</description>
+		<param-name>sgi.upload.FILES_RESOURCE</param-name>
+		<param-value>/data/uploads</param-value>
+	</context-param>
+	<context-param>
+		<param-name>xfweb.properties.CONFIG_FILE</param-name>
+		<param-value>META-INF/xfweb.xml</param-value>
+	</context-param>
+	<context-param>
+		<param-name>xfweb.properties.QUARTZ_FILE</param-name>
+		<param-value>META-INF/xfweb-quartz.xml</param-value>
+	</context-param>
+	<context-param>
+		<param-name>xfweb.properties.XFACES_FOLDER</param-name>
+		<param-value>META-INF/xFaces</param-value>
+	</context-param>
+	<context-param>
+		<param-name>sisla.properties.URL</param-name>
+		<param-value>${sisla.url}</param-value>
+	</context-param>
+	<context-param>
+		<param-name>siriemaClientUrl</param-name>
+		<param-value>${siriema.springclient.hosturl}</param-value>
+	</context-param>
+	<context-param>
+		<param-name>siriemaClientUrlDev</param-name>
+		<param-value>${siriema.springclient.hosturl.dev}</param-value>
+	</context-param>
+	<context-param>
+		<param-name>org.richfaces.CONTROL_SKINNING</param-name>
+		<param-value>disable</param-value>
+	</context-param>
+	<context-param>
+		<param-name>org.richfaces.CONTROL_SKINNING_LEVEL</param-name>
+		<param-value>basic</param-value>
+	</context-param>
+	<context-param>
+		<param-name>org.richfaces.enableControlSkinning</param-name>
+		<param-value>false</param-value>
+	</context-param>
+	<context-param>
+		<param-name>org.richfaces.push.jms.disable</param-name>
+		<param-value>true</param-value>
+	</context-param>
+	<context-param>
+		<param-name>primefaces.PUBLIC_CAPTCHA_KEY</param-name>
+		<param-value>6LfQ_fQSAAAAAKWBJx2izN0WpdE7UYO8L-b5aZSs</param-value>
+	</context-param>
+	<context-param>
+		<param-name>primefaces.PRIVATE_CAPTCHA_KEY</param-name>
+		<param-value>6LfQ_fQSAAAAADxle2Se5rAUgUSbLewNGxBVMrtN</param-value>
+	</context-param>
+
+	<!-- =========================== Configurando Themas do BootsFaces====================================================== -->
+	<context-param>
+      <param-name>BootsFaces_USETHEME</param-name>
+      <param-value>default</param-value>
+    </context-param>
+	<context-param>
+		<param-name>BootsFaces_THEME</param-name>
+		<param-value>flatly</param-value>
+	</context-param>
+	<!-- ==================== Filter Mappings ====================== -->
+	<filter>
+		<filter-name>PrimeFaces FileUpload Filter</filter-name>
+		<filter-class>org.primefaces.webapp.filter.FileUploadFilter</filter-class>
+		<init-param>
+			<param-name>uploadDirectory</param-name>
+			<param-value>${uploads.basedir}/temp</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>PrimeFaces FileUpload Filter</filter-name>
+		<servlet-name>Faces Servlet</servlet-name>
+	</filter-mapping>
+	<filter>
+		<filter-name>facesExceptionFilter</filter-name>
+		<filter-class>org.omnifaces.filter.FacesExceptionFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>facesExceptionFilter</filter-name>
+		<servlet-name>facesServlet</servlet-name>
+	</filter-mapping>
+
+	<!-- ================== Servlet Definitions ==================== -->
+	<servlet>
+		<servlet-name>Faces Servlet</servlet-name>
+		<servlet-class>javax.faces.webapp.FacesServlet</servlet-class>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>Faces Servlet</servlet-name>
+		<url-pattern>/faces/*</url-pattern>
+	</servlet-mapping>
+	<servlet-mapping>
+		<servlet-name>Faces Servlet</servlet-name>
+		<url-pattern>*.xhtml</url-pattern>
+	</servlet-mapping>
+	<servlet-mapping>
+		<servlet-name>Faces Servlet</servlet-name>
+		<url-pattern>*.resource</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>Jersey Web Application</servlet-name>
+		<servlet-class>com.sun.jersey.spi.container.servlet.ServletContainer</servlet-class>
+		<init-param>
+			<param-name>com.sun.jersey.config.property.packages</param-name>
+			<param-value>br.gov.ms.imasul.siriema.webservice;br.gov.ms.imasul.siriema.resource</param-value>
+		</init-param>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>Jersey Web Application</servlet-name>
+		<url-pattern>/rest/*</url-pattern>
+	</servlet-mapping>
+
+	<!-- ==================== Session Configuration ========================= -->
+	<!-- You can set the default session timeout (in minutes) for all newly -->
+	<!-- created sessions by modifying the value below. -->
+	<session-config>
+		<session-timeout>40</session-timeout>
+	</session-config>
+
+	<!-- ==================== Default Welcome File List ===================== -->
+	<!-- When a request URI refers to a directory, the default servlet looks -->
+	<!-- for a "welcome file" within that directory and, if present, -->
+	<!-- to the corresponding resource URI for display. If no welcome file -->
+	<!-- is present, the default servlet either serves a directory listing, -->
+	<!-- or returns a 404 status, depending on how it is configured. -->
+	<welcome-file-list>
+		<welcome-file>default.xhtml</welcome-file>
+		<welcome-file>Default.jsp</welcome-file>
+	</welcome-file-list>
+
+	<!-- ===================== Default MIME Type Mappings =================== -->
+	<!-- When serving static resources, the application server will -->
+	<!-- automatically generate a "Content-Type" response header from the -->
+	<!-- filename extension of the resource, based on these mappings. -->
+	<mime-mapping>
+		<extension>shp</extension>
+		<mime-type>application/octet-stream</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>shx</extension>
+		<mime-type>application/octet-stream</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>dbf</extension>
+		<mime-type>application/octet-stream</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>prj</extension>
+		<mime-type>application/octet-stream</mime-type>
+	</mime-mapping>
+
+	<!-- ===================Error Pages======================================= -->
+	<error-page>
+		<exception-type>javax.faces.application.ViewExpiredException</exception-type>
+		<location>/public/errors/session.xhtml</location>
+	</error-page>
+	<error-page>
+		<exception-type>org.jboss.weld.context.NonexistentConversationException</exception-type>
+		<location>/home.xhtml?nocid=true</location>
+	</error-page>
+	<error-page>
+		<location>/public/errors/error.xhtml?nocid=true</location>
+	</error-page>
+
+	<!-- ================== AjaxTags Servlets Definitions ==================== -->
+	<servlet>
+		<servlet-name>pessoaAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.PessoaAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>pessoaAjax</servlet-name>
+		<url-pattern>/pessoaAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>requerenteAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.RequerenteAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>requerenteAjax</servlet-name>
+		<url-pattern>/requerenteAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>municipioAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.MunicipioAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>municipioAjax</servlet-name>
+		<url-pattern>/municipioAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>tipoProcessoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.TipoProcessoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>tipoProcessoAjax</servlet-name>
+		<url-pattern>/tipoProcessoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>empreendimentoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.EmpreendimentoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>empreendimentoAjax</servlet-name>
+		<url-pattern>/empreendimentoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>etapaCentroInformacaoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.EtapaCentroInformacaoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>etapaCentroInformacaoAjax</servlet-name>
+		<url-pattern>/etapaCentroInformacaoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>tecnicoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.TecnicoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>tecnicoAjax</servlet-name>
+		<url-pattern>/tecnicoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>etapaValidarEncaminhamentoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.EtapaValidarEncaminhamentoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>etapaValidarEncaminhamentoAjax</servlet-name>
+		<url-pattern>/etapaValidarEncaminhamentoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>responsavelAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.ResponsavelAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>responsavelAjax</servlet-name>
+		<url-pattern>/responsavelAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>imovelAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.ImovelAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>imovelAjax</servlet-name>
+		<url-pattern>/imovelAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>etapaAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.EtapaAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>etapaAjax</servlet-name>
+		<url-pattern>/etapaAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>boletoValorAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.BoletoValorAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>boletoValorAjax</servlet-name>
+		<url-pattern>/boletoValorAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>InserirCartorioImovelAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.InserirCartorioImovelAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>InserirCartorioImovelAjax</servlet-name>
+		<url-pattern>/InserirCartorioImovelAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>ExcluirCartorioImovelAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.ExcluirCartorioImovelAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>ExcluirCartorioImovelAjax</servlet-name>
+		<url-pattern>/ExcluirCartorioImovelAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>inserirDocumentoTipoEmpreendimentoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.InserirDocumentoTipoEmpreendimentoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>inserirDocumentoTipoEmpreendimentoAjax</servlet-name>
+		<url-pattern>/inserirDocumentoTipoEmpreendimentoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>excluirDocumentoTipoEmpreendimentoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.ExcluirDocumentoTipoEmpreendimentoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>excluirDocumentoTipoEmpreendimentoAjax</servlet-name>
+		<url-pattern>/excluirDocumentoTipoEmpreendimentoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>inserirPessoaEmpreendimentoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.InserirPessoaEmpreendimentoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>inserirPessoaEmpreendimentoAjax</servlet-name>
+		<url-pattern>/inserirPessoaEmpreendimentoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>excluirPessoaEmpreendimentoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.ExcluirPessoaEmpreendimentoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>excluirPessoaEmpreendimentoAjax</servlet-name>
+		<url-pattern>/excluirPessoaEmpreendimentoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>inserirDocumentoTipoProcessoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.InserirDocumentoTipoProcessoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>inserirDocumentoTipoProcessoAjax</servlet-name>
+		<url-pattern>/inserirDocumentoTipoProcessoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>excluirDocumentoTipoProcessoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.ExcluirDocumentoTipoProcessoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>excluirDocumentoTipoProcessoAjax</servlet-name>
+		<url-pattern>/excluirDocumentoTipoProcessoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>inserirCaminhoSessaoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.InserirCaminhoSessaoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>inserirCaminhoSessaoAjax</servlet-name>
+		<url-pattern>/inserirCaminhoSessaoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>excluirCaminhoSessaoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.ExcluirCaminhoSessaoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>excluirCaminhoSessaoAjax</servlet-name>
+		<url-pattern>/excluirCaminhoSessaoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>pesquisarProcessoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.PesquisarProcessoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>pesquisarProcessoAjax</servlet-name>
+		<url-pattern>/pesquisarProcessoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>pesquisarEtapaByProcessoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.PesquisarEtapaByProcessoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>pesquisarEtapaByProcessoAjax</servlet-name>
+		<url-pattern>/pesquisarEtapaByProcessoAjax</url-pattern>
+	</servlet-mapping>
+	<servlet>
+		<servlet-name>processoAjax</servlet-name>
+		<servlet-class>br.com.nexen.florestal.servlet.ajax.ProcessoAjax</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>processoAjax</servlet-name>
+		<url-pattern>/processoAjax</url-pattern>
+	</servlet-mapping>
+
+	<!-- ================== System-property for JAXP implementations ==================== -->
+	<env-entry>
+		<env-entry-name>javax.xml.parsers.DocumentBuilderFactory</env-entry-name>
+		<env-entry-value>com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl</env-entry-value>
+	</env-entry>
+	<env-entry>
+		<env-entry-name>javax.xml.parsers.SAXParserFactory</env-entry-name>
+		<env-entry-value>com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl</env-entry-value>
+	</env-entry>
+	<env-entry>
+		<env-entry-name>javax.xml.transform.TransformerFactory</env-entry-name>
+		<env-entry-value>com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl</env-entry-value>
+	</env-entry>
+
+</web-app>

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:outputPanel id="municipioPanel">
+		<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_municipio" value="#{zonaEcologicaEconomicaMB.zonaMunicipio.municipio}" title="Município" converter="municipioConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Representatividade Populacional"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_representatividadePopulacional" value="#{zonaEcologicaEconomicaMB.zonaMunicipio.representatividadePopulacional}" title="Representatividade Populacional" converter="populacaoZonaMunicipioConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{populacaoZonaMunicipioMB.list}" var="populacaoZonaMunicipio" itemLabel="#{populacaoZonaMunicipio.valor}" itemValue="#{populacaoZonaMunicipio}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Porção na Composição "/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_porcaoComposicao" value="#{zonaEcologicaEconomicaMB.zonaMunicipio.porcaoComposicao}" title="Porção na Composição " converter="porcaoComposicaoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{porcaoComposicaoMB.list}" var="porcaoComposicao" itemLabel="#{porcaoComposicao.valor}" itemValue="#{porcaoComposicao}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="População" /></p:column>
+					<p:column>
+						<p:inputText id="attr_populacao" value="#{zonaEcologicaEconomicaMB.zonaMunicipio.populacao}" styleClass="mask_number"
+							size="20" maxlength="20" title="População do Município utilizada como referência na definição da Zona Ecológica Econômica. " >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</p:inputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição da Base Populacional Utilizada" /></p:column>
+					<p:column>
+						<p:inputText id="attr_descricaoBasePopulacional" value="#{zonaEcologicaEconomicaMB.zonaMunicipio.descricaoBasePopulacional}"
+							size="80" maxlength="150" title="Descrição da base estatística populacional utilizada." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="PIB Per Capita" /></p:column>
+					<p:column>
+						<p:inputText id="attr_PIBPerCapita" value="#{zonaEcologicaEconomicaMB.zonaMunicipio.PIBPerCapita}" styleClass="mask_number"
+							size="20" maxlength="20" title="PIB Per Capita do Município utilizado como referência na definição da Zona Ecológica Econômica. " >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</p:inputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição da Base de PIB Per Capita Utilizada" /></p:column>
+					<p:column>
+						<p:inputText id="attr_descricaoBasePIB" value="#{zonaEcologicaEconomicaMB.zonaMunicipio.descricaoBasePIB}"
+							size="80" maxlength="150" title="Descrição da base de PIB Per Capita utilizada." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column colspan="2">
+						<p:commandButton value="Adicionar" action="#{zonaEcologicaEconomicaMB.addMunicipio}" process="tabviewzee:municipioPanel" update="tabviewzee:municipiosDataTable tabviewzee:municipioPanel"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:outputPanel id="municipiosDataTable">
+				<p:dataTable value="#{zonaEcologicaEconomicaMB.zonaMunicipios}" var="municipio" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+					<p:column styleClass="toggler">
+		           		<p:rowToggler />  
+		       		</p:column>
+		       		
+					<p:column headerText="Município">
+						<h:outputText value="#{municipio.municipio.nome}" />
+					</p:column>
+					<p:column headerText="Representatividade Populacional">
+						<h:outputText value="#{municipio.representatividadePopulacional.valor}" />
+					</p:column>
+					<p:column headerText="Porção na Composição ">
+						<h:outputText value="#{municipio.porcaoComposicao.valor}" />
+					</p:column>
+					<p:column styleClass="remover">
+						<p:commandLink update=":principal:tabviewzee:municipiosDataTable" styleClass="ui-icon pos-3-13"
+							process=":principal:tabviewzee:municipiosDataTable" actionListener="#{zonaEcologicaEconomicaMB.deleteMunicipio(municipio)}" >
+						</p:commandLink>
+					</p:column>
+					<p:rowExpansion>  
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="População"/></p:column>
+								<p:column>
+									<h:outputText value="#{municipio.populacao}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Descrição da Base Populacional Utilizada"/></p:column>
+								<p:column>
+									<h:outputText value="#{municipio.descricaoBasePopulacional}"/>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="PIB Per Capita"/></p:column>
+								<p:column>
+									<h:outputText value="#{municipio.PIBPerCapita}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Descrição da Base de PIB Per Capita Utilizada"/></p:column>
+								<p:column><h:outputText value="#{municipio.descricaoBasePIB}"/></p:column>
+							</p:row>					
+						</p:panelGrid>
+		        	</p:rowExpansion>			
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+	</p:outputPanel>
+
+</ui:composition>

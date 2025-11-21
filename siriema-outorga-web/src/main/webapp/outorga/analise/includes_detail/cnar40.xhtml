@@ -1,0 +1,509 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:of="http://omnifaces.org/functions"
+    xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+    xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:dialog  id = "dialogDadosCnar40"
+               widgetVar="dadosCnar40"
+               modal="true"
+               closeOnEscape="true"
+               resizable="false"
+               style="max-width: 1000px; max-height: 600px; overflow: auto; vertical-align: top">
+
+        <f:facet name="header">
+            Dados para cumprimento Metas do CNARH40
+        </f:facet>
+        <p:outputPanel id="panelCNAR40">
+            <p:tabView>
+                <p:tab title="Dados Construtivos">
+                    <p:fieldset>
+                        <p:panelGrid>
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Número Siagas" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{analiseOutorgaMB.formularioCNAR40.numeroSiagas}" styleClass="mask_number"
+                                                  size="25" maxlength="16" title="Número Siagas">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Natureza do ponto" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{analiseOutorgaMB.formularioCNAR40.naturezaDoPonto}" rows="4" cols="50"
+                                                  title="Natureza do ponto"/>
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Data da Instalação" /></p:column>
+                                <p:column>
+                                    <h:outputText styleClass="mask_calendar" id="attr_dtInstalacao" value="#{analiseOutorgaMB.formularioCNAR40.dataDaInstalacao}" disabled="true">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Profundidade (m)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_profundidade" value="#{analiseOutorgaMB.formularioCNAR40.profundidade}" styleClass="mask_number"
+                                                  title="Profundidade (m)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Altura da boca do tubo (m)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_alturaBocaTubo" value="#{analiseOutorgaMB.formularioCNAR40.alturaBocaTubo}" styleClass="mask_number"
+                                                  title="Altura da boca do tubo (m)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Cota do Terreno (m)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_cotaTerreno" value="#{analiseOutorgaMB.formularioCNAR40.cotaTerreno}" styleClass="mask_number"
+                                                  title="Cota do Terreno (m)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Diâmetro de Perfuração (pol)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_diametroPerfuracao" value="#{analiseOutorgaMB.formularioCNAR40.diametroPerfuracao}" styleClass="mask_number"
+                                                  title="Diâmetro de Perfuração (pol)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Diâmetro de Filtro (pol)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_diametroFiltro" value="#{analiseOutorgaMB.formularioCNAR40.diametroFiltro}" styleClass="mask_number"
+                                                  title="Diâmetro de Filtro (pol)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                        </p:panelGrid>
+                    </p:fieldset>	
+                </p:tab>
+
+                <p:tab title="Dados Hidrogeológico">
+                    <p:fieldset>
+                        <p:panelGrid>
+                            <p:row>
+                                <p:column styleClass="detail_label">
+                                    <h:outputLabel value="Aquífero explotado" />
+                                </p:column>
+                                <p:column style="padding-left:8px;">
+                                    <h:outputText id="attr_aquiferoExplotado" value="#{analiseOutorgaMB.formularioCNAR40.aquiferoExplotado.nome}"
+                                                  title="Aquífero" />
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Topo (m)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_topo" value="#{analiseOutorgaMB.formularioCNAR40.topo}" styleClass="mask_number"
+                                                  title="Topo (m)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Base (m)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_base" value="#{analiseOutorgaMB.formularioCNAR40.base}" styleClass="mask_number"
+                                                  title="Base (m)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Condição"/></p:column>
+                                <p:column  style="padding-left:8px;">
+                                    <h:outputText id="attr_condicao" value="#{analiseOutorgaMB.formularioCNAR40.tipoOcorrencia.valor}" 
+                                                  title="Condição" />
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Penetração"/></p:column>
+                                <p:column style="padding-left:8px;">
+                                    <h:outputText id="attr_penetracao" value="#{analiseOutorgaMB.formularioCNAR40.penetracao.valor}" title="Penetração" />
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>
+                    </p:fieldset>	
+                </p:tab>
+
+                <p:tab title="Dados do teste de Bombeamento">
+                    <p:fieldset>
+                        <p:panelGrid>
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Tempo de Duração" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_tempoDuracao" value="#{analiseOutorgaMB.formularioCNAR40.tempoDuracao}" styleClass="mask_number"
+                                                  title="Tempo de Duração">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="2"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Data do Teste" /></p:column>
+                                <p:column>
+                                    <h:outputText styleClass="mask_calendar" id="attr_dataTeste" value="#{analiseOutorgaMB.formularioCNAR40.dataTeste}" >
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Tipo do Teste"/></p:column>
+                                <p:column style="padding-left:8px;">
+                                    <h:outputText id="attr_tipoTeste" value="#{analiseOutorgaMB.formularioCNAR40.tipoTeste.valor}" 
+                                                  title="Tipo do Teste" />
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Nível Dinâmico (m)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_nivelDinamico" value="#{analiseOutorgaMB.formularioCNAR40.nivelDinamico}" styleClass="mask_number"
+                                                  title="Nível Dinâmico (m)" >
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Nível Estático (m)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_nivelEstatico" value="#{analiseOutorgaMB.formularioCNAR40.nivelEstatico}" styleClass="mask_number"
+                                                  title="Nível Estático (m)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Rebaixamento (m) " /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_nivelRebaixamento" value="#{analiseOutorgaMB.formularioCNAR40.rebaixamento}" styleClass="mask_number"
+                                                  title="Rebaixamento (m)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Vazão de estabilização (m³/h) " /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_nivelEstabilizacao" value="#{analiseOutorgaMB.formularioCNAR40.vazaoEstabilizacao}" styleClass="mask_number"
+                                                  title="Vazão de estabilização (m³/h)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Vazão específica (m³/h/m)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_vazaoEspecifica" value="#{analiseOutorgaMB.formularioCNAR40.vazaoEspecifica}" styleClass="mask_number"
+                                                  title="Vazão específica (m³/h/m)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Método de Interpretação"/></p:column>
+                                <p:column style="padding-left:8px;">
+                                    <h:outputText id="attr_metodoInterpretacao" value="#{analiseOutorgaMB.formularioCNAR40.metodoInterpretacao.valor}" 
+                                                  title="Método de Interpretação" />
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Coeficiente de armazenamento S" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_oeficienteArmazenamentoS" value="#{analiseOutorgaMB.formularioCNAR40.coeficienteArmazenamentoS}" styleClass="mask_number"
+                                                  title="Coeficiente de armazenamento S">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Permeabilidade (m/s)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_permeabilidade" value="#{analiseOutorgaMB.formularioCNAR40.permeabilidade}" styleClass="mask_number"
+                                                  title="Permeabilidade (m/s)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Transmissividade  (m2/s)-T" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_transmissividade" value="#{analiseOutorgaMB.formularioCNAR40.transmissividade}" styleClass="mask_number"
+                                                  title="Transmissividade  (m2/s)-T">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Condutividade Hidráulica (m/s)-K" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_condutividadeHidraulica" value="#{analiseOutorgaMB.formularioCNAR40.condutividadeHidraulica}" styleClass="mask_number"
+                                                  title="Condutividade Hidráulica (m/s)-K">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>
+                    </p:fieldset>	
+                </p:tab>
+
+                <p:tab title="Dados de Qualidade de Água">
+                    <p:fieldset>
+                        <p:panelGrid>
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Data da Coleta" /></p:column>
+                                <p:column>
+                                    <h:outputText styleClass="mask_calendar" id="attr_dataDaColeta" value="#{analiseOutorgaMB.formularioCNAR40.dataColeta}" >
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Data da Análise" /></p:column>
+                                <p:column>
+                                    <h:outputText styleClass="mask_calendar" id="attr_dataDaAnalise" value="#{analiseOutorgaMB.formularioCNAR40.dataAnalise}" >
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Temperatura (ºC)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_temperatura" value="#{analiseOutorgaMB.formularioCNAR40.temperatura}" styleClass="mask_number"
+                                                  title="Temperatura (ºC)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Condutividade Elétrica" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_condutividadeEletrica" value="#{analiseOutorgaMB.formularioCNAR40.codutividadeEletrica}" styleClass="mask_number"
+                                                  title="Condutividade Elétrica">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="STD (mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_std" value="#{analiseOutorgaMB.formularioCNAR40.std}" styleClass="mask_number"
+                                                  title="STD (mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="PH" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_ph" value="#{analiseOutorgaMB.formularioCNAR40.ph}" styleClass="mask_number"
+                                                  title="PH">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Coliformes Totais (nº/100 mL)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_coliformesTotais" value="#{analiseOutorgaMB.formularioCNAR40.coliformesTotais}" styleClass="mask_number"
+                                                  title="Coliformes Totais (nº/100 mL)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Coliformes Fecais (nº/100 mL)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_coliformesFecais" value="#{analiseOutorgaMB.formularioCNAR40.coliformesFecais}" styleClass="mask_number"
+                                                  title="Coliformes Fecais (nº/100 mL)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Bicarbonato (HCO3 mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_bicarbonato" value="#{analiseOutorgaMB.formularioCNAR40.bicarbonato}" styleClass="mask_number"
+                                                  title="Bicarbonato (HCO3 mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Cálcio (Ca mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_calcio" value="#{analiseOutorgaMB.formularioCNAR40.calcio}" styleClass="mask_number"
+                                                  title="Cálcio (Ca mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Carbonato (CO3 -mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_carbonato" value="#{analiseOutorgaMB.formularioCNAR40.carbonato}" styleClass="mask_number"
+                                                  title="Carbonato (CO3-mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Cloreto (CI mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_cloreto" value="#{analiseOutorgaMB.formularioCNAR40.cloreto}" styleClass="mask_number"
+                                                  title="Cloreto (CI mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Dureza Total" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_durezaTotal" value="#{analiseOutorgaMB.formularioCNAR40.durezaTotal}" styleClass="mask_number"
+                                                  title="Dureza Total">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Ferro Total" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_ferroFerro" value="#{analiseOutorgaMB.formularioCNAR40.ferroTotal}" styleClass="mask_number"
+                                                  title="Ferro Total">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Fluoretos  (F mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_fluoretos" value="#{analiseOutorgaMB.formularioCNAR40.fluoretos}" styleClass="mask_number"
+                                                  title="Fluoretos  (F mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Nitratos (NO3 - mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_nitratosNO3" value="#{analiseOutorgaMB.formularioCNAR40.nitratosNO3}" styleClass="mask_number"
+                                                  title="Nitratos (NO3 - mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Nitratos (NO2 - mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_nitratosNO2" value="#{analiseOutorgaMB.formularioCNAR40.nitratosNO2}" styleClass="mask_number"
+                                                  title="Nitratos (NO2 - mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Potássio (K- mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_potassio" value="#{analiseOutorgaMB.formularioCNAR40.potassio}" styleClass="mask_number"
+                                                  title="Potássio (K- mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Sódio (Na - mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_sodio" value="#{analiseOutorgaMB.formularioCNAR40.sodio}" styleClass="mask_number"
+                                                  title="Sódio (Na - mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Sulfato (SO4 - mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_sulfato" value="#{analiseOutorgaMB.formularioCNAR40.sulfato}" styleClass="mask_number"
+                                                  title="Sulfato (SO4 - mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Magnésio (Mg - mg/L)" /></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_magnesio" value="#{analiseOutorgaMB.formularioCNAR40.magnesio}" styleClass="mask_number"
+                                                  title="Magnésio (Mg - mg/L)">
+                                        <f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>
+                    </p:fieldset>	
+                </p:tab>
+            </p:tabView>		
+        </p:outputPanel>
+
+    </p:dialog>
+</ui:composition>

@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="analiseListaVerificacaoCARMS_subAreaImovel" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="d5a87ad4-29ec-47e1-842e-3839b50ce57c">
+	<property name="ireport.zoom" value="2.143588810000002"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="95"/>
+	<parameter name="id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+   lista.imovelAreaTotal AS lv_imovelAreaTotal,
+   lista.imovelAreaRemanescente AS lv_imovelAreaRemanescente,
+   lista.areaRemanescenteVegetacaoNativa AS lv_areaRemanescenteVN,
+   lista.quantidadeRecursoHidricoOcultado AS lv_quantidadeRecursosOculto,
+   lista.terrasIndigenas AS lv_terrasIndigenas,
+   (SELECT dbo.getBiomasByCarId($P{id})) AS lv_biomas,
+
+   (CASE lista.areaRemanescenteConfereAnalisada
+         WHEN 1 THEN 'Sim'
+         WHEN 0 THEN 'Não'
+    END) AS lv_areaRemanescenteConfere,
+   (CASE lista.recursoHidrico
+		 WHEN 1 THEN 'Sim'
+         WHEN 0 THEN 'Não'
+    END) AS lv_recursoHidrico,
+   (CASE lista.morros
+         WHEN 1 THEN 'Sim'
+         WHEN 0 THEN 'Não'
+    END) AS lv_morros,
+   (CASE lista.possuiAreaInclinacao
+         WHEN 1 THEN 'Sim'
+         WHEN 0 THEN 'Não'
+    END) AS lv_possuiAreaInclinacao,
+   (CASE lista.inseridoUC
+         WHEN 1 THEN 'Sim'
+         WHEN 0 THEN 'Não'
+    END) AS lv_inseridoUC,
+   (CASE lista.inseridoZA
+         WHEN 1 THEN 'Sim'
+         WHEN 0 THEN 'Não'
+    END) AS lv_inseridoZA,
+   (CASE lista.inseridoTerrasIndigenas
+         WHEN 1 THEN 'Sim'
+         WHEN 0 THEN 'Não'
+    END) AS lv_inseridoTerrasIndigenas,
+   (CASE lista.possuiAreaUsoConsolidada
+         WHEN 1 THEN 'Sim'
+         WHEN 0 THEN 'Não'
+    END) AS lv_possuiAreaUsoConsolidada,
+
+	COALESCE((
+		SELECT
+			unidade.nome + '; ' AS [text()]
+		FROM
+			dbo.f_ListaVerificacoes AS lista
+			INNER JOIN dbo.f_ListaVerificacoesUnidadeConservacao AS lu ON lu.listaVerificacoes_id = lista.id
+			INNER JOIN dbo.f_unidadeconservacao AS unidade ON unidade.pkUnidadeConservacao = lu.unidadeConservacao_id
+	    WHERE
+			lista.car_id = $P{id} FOR XML PATH(''), TYPE).value('.[1]', 'NVARCHAR(MAX)'), ''
+	) AS lv_unidadesConservacao,
+
+    COALESCE((
+         SELECT
+            unidade.nome + '; '
+         FROM
+            dbo.f_ListaVerificacoes AS l
+            INNER JOIN dbo.f_ListaVerficacoesZonaAmortecimento AS lz ON lz.listaVerificacoes_id = l.id
+			INNER JOIN dbo.f_unidadeconservacao AS unidade ON unidade.pkUnidadeConservacao = lz.unidadeConservacao_id
+         WHERE
+            l.car_id = $P{id} FOR XML PATH(''), TYPE).value('.[1]', 'NVARCHAR(MAX)'), ''
+	) AS lv_zonasAmortecimento
+
+FROM
+	dbo.f_ListaVerificacoes AS lista
+WHERE
+	car_id = $P{id}]]>
+	</queryString>
+	<field name="lv_imovelAreaTotal" class="java.lang.Double"/>
+	<field name="lv_imovelAreaRemanescente" class="java.lang.Double"/>
+	<field name="lv_areaRemanescenteVN" class="java.lang.Double"/>
+	<field name="lv_quantidadeRecursosOculto" class="java.lang.Integer"/>
+	<field name="lv_terrasIndigenas" class="java.lang.String"/>
+	<field name="lv_biomas" class="java.lang.String"/>
+	<field name="lv_areaRemanescenteConfere" class="java.lang.String"/>
+	<field name="lv_recursoHidrico" class="java.lang.String"/>
+	<field name="lv_morros" class="java.lang.String"/>
+	<field name="lv_possuiAreaInclinacao" class="java.lang.String"/>
+	<field name="lv_inseridoUC" class="java.lang.String"/>
+	<field name="lv_inseridoZA" class="java.lang.String"/>
+	<field name="lv_inseridoTerrasIndigenas" class="java.lang.String"/>
+	<field name="lv_possuiAreaUsoConsolidada" class="java.lang.String"/>
+	<field name="lv_unidadesConservacao" class="java.lang.String"/>
+	<field name="lv_zonasAmortecimento" class="java.lang.String"/>
+	<detail>
+		<band height="54" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="91f50370-59bd-465c-b603-6c8cea2ea010" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="0" width="554" height="18" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#999999"/>
+					<topPen lineWidth="0.5" lineColor="#999999"/>
+					<leftPen lineWidth="0.5" lineColor="#999999"/>
+					<bottomPen lineWidth="0.5" lineColor="#999999"/>
+					<rightPen lineWidth="0.5" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[ÁREAS DO IMÓVEL]]></text>
+			</staticText>
+			<textField pattern="#,##0.0000" isBlankWhenNull="false">
+				<reportElement uuid="7bead6bb-246d-477e-acd9-ac567613ce87" x="339" y="18" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_imovelAreaTotal}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="fd8ed552-c972-4758-aef5-a64452a6148f" x="1" y="18" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Área total]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ab7932f8-66fb-47e4-b244-63e0ceb80ba1" x="1" y="36" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Área remanescente de vegetação nativa]]></text>
+			</staticText>
+			<textField pattern="#,##0.0000">
+				<reportElement uuid="cc098482-e56c-46dd-9379-f03f7ddb0188" x="339" y="36" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_imovelAreaRemanescente}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="18" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="cea1f8d5-7ed9-4ec2-acf5-f8dc64c2466c" stretchType="RelativeToTallestObject" x="1" y="0" width="338" height="18" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isStrikeThrough="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Biomas]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+				<reportElement uuid="23532bab-62f0-49d4-b8a2-bf7385d71eae" x="339" y="0" width="216" height="18" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="2" leftPadding="3" bottomPadding="2" rightPadding="10">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_biomas}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="155" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="a57c0f23-04f3-4f06-8f96-38f36544a80d" x="1" y="45" width="338" height="27"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Todos os Recursos Hídricos informados pelo declarante conferem com os existentes na área analisada?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5fc57777-c2de-43a5-a9a4-929aa9c2eb10" x="1" y="90" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Morros/Encostas/Escarpas foram identificados?]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="ecabb7b9-db31-4ce7-a5eb-c72112fc8c04" x="339" y="45" width="216" height="27"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_recursoHidrico}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d7c5ccda-ec7b-4078-b79e-a2922295e656" x="339" y="90" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_morros}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="6a557f4a-ac77-460b-b2a5-fb44e9f2ba65" stretchType="RelativeToTallestObject" x="1" y="27" width="338" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaRemanescenteConfere} == "Não"
+    ? "Informe a área (ha)"
+    : null)]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="f8022a78-75ac-4177-b8c6-8593eba777db" x="339" y="27" width="216" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="2" leftPadding="3" bottomPadding="2" rightPadding="10">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaRemanescenteConfere} == "Não"
+    ? $F{lv_areaRemanescenteVN}
+    : null)]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="779c59ae-cac5-4545-b77d-57b3e693be0c" x="339" y="72" width="216" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_recursoHidrico} == "Não"
+    ? $F{lv_quantidadeRecursosOculto}
+    : ""
+ )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="23082f27-f9f2-4782-b616-2d409c9a9153" stretchType="RelativeToTallestObject" x="1" y="72" width="338" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_recursoHidrico} == "Não"
+    ? "Quantidade de Recursos Hídricos ocultados pelo declarante"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="364e620c-1a78-4cd8-b910-0d309de338ed" x="1" y="108" width="338" height="29"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Foi informado pelo declarante da existência de classes: áreas de inclinação 25º a 45º, Topo de Morro ou Tabuleiro?]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="b1371d0b-2d3a-42bf-9ee0-10538b1e5d1b" x="339" y="108" width="216" height="29"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_possuiAreaInclinacao}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c3b8a5c0-59cb-4249-88ba-00f42e0a73e3" x="339" y="137" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_inseridoUC}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4679baba-c245-4d72-b64b-0f07143d78d0" x="1" y="137" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[O imóvel está inserido em UC's?]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="99e09a39-6a20-4751-b70b-a90b4e801ae7" positionType="Float" x="339" y="0" width="216" height="27"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_areaRemanescenteConfere}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="06651f06-a939-498c-ac83-5322a46272d0" positionType="Float" x="1" y="0" width="338" height="27"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[A área remanescente de vegetação nativa informada pelo declarante, confere com área existente analisada?]]></text>
+			</staticText>
+		</band>
+		<band height="18" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="47c41c95-9329-4983-ab40-7bc775fd0b5c" stretchType="RelativeToBandHeight" x="1" y="0" width="338" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3" rightIndent="3" spacingBefore="2" spacingAfter="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{lv_inseridoUC} == "Sim"
+    ? "Em quais UC's?"
+    : "")]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement uuid="bc40c794-b78d-4fcc-b7c9-6116b3b3a2c8" mode="Transparent" x="339" y="0" width="216" height="18" isRemoveLineWhenBlank="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box topPadding="2" leftPadding="3" bottomPadding="2" rightPadding="10">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" isPdfEmbedded="true"/>
+					<paragraph lineSpacing="Single" leftIndent="3" spacingAfter="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{lv_inseridoUC} == "Sim"
+    ? $F{lv_unidadesConservacao}
+    : "")]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="18" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="1e863090-f150-49d4-9567-1da532f1fe7c" x="1" y="0" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[O imóvel está inserido em Z.A.?]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="bdd02c2e-ec2a-4ae4-a229-34659945f50e" x="339" y="0" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_inseridoZA}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="18">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="419b8001-9e52-4988-afa1-ed7a9580f536" stretchType="RelativeToTallestObject" x="1" y="0" width="338" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{lv_inseridoZA} == "Sim"
+    ? "Em quais Zonas de Amortecimento?"
+    : "")]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement uuid="2fa95e88-0907-4d2e-8bb5-7c0a2c3b3d6b" mode="Transparent" x="339" y="0" width="216" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box topPadding="2" leftPadding="3" bottomPadding="2" rightPadding="10">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" isPdfEmbedded="true"/>
+					<paragraph lineSpacing="Single" leftIndent="3" spacingAfter="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{lv_inseridoZA} == "Sim"
+    ? $F{lv_zonasAmortecimento}
+    : "")]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="18">
+			<staticText>
+				<reportElement uuid="4bfffff2-26f0-4021-86ed-95efb983aa73" x="1" y="0" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[O imóvel está inserido em terras indígenas?]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="d8e7945e-5eaa-44b8-9ffe-4175e3d0160f" x="339" y="0" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_inseridoTerrasIndigenas}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="18">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="7132a0af-b12d-4280-b92a-d435c555b010" x="1" y="0" width="338" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{lv_inseridoTerrasIndigenas} == "Sim"
+    ? "Em quais Terras Indígenas?"
+    : "")]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement uuid="a3f189eb-edd2-4f68-807e-095210932115" mode="Transparent" x="339" y="0" width="216" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box topPadding="2" leftPadding="3" bottomPadding="2" rightPadding="10">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" isPdfEmbedded="true"/>
+					<paragraph lineSpacing="Single" leftIndent="3" spacingAfter="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{lv_inseridoTerrasIndigenas} == "Sim"
+    ? $F{lv_terrasIndigenas}
+    : "")]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="18">
+			<textField>
+				<reportElement uuid="49407b23-7d16-42fd-b963-ffd00c24c2d8" x="339" y="0" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_possuiAreaUsoConsolidada}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d5622575-53eb-4197-a1e5-18f8c134d536" x="1" y="0" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[O imóvel possui área de uso consolidado (classe 104)?]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:of="http://omnifaces.org/functions"
+        xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:dialog id="dialogViewTransacoesTCRAEDocumentacaoBeneficiario" header="Visualizar Documento" widgetVar="widgetViewTransacoesTCRAEDocumentacaoBeneficiario" closable="false"
+              dynamic="true" modal="true"  width="50%" appendTo="@(body)" resizable="false" global="true" showEffect="fade" hideEffect="fade">
+        <p:toolbar id="toolbarDialog">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Fechar" icon="icon-cancelar" immediate="true" widgetVar="fechar" onclick="widgetViewTransacoesTCRAEDocumentacaoBeneficiario.hide();"
+                                 process="@this" update="@all"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        <h:form prependId="false" enctype="multipart/form-data">
+
+            <!--Regra para Fazer Download e Upload da solicitacao de compensacao de reserva legal-->
+            <c:set var="podeSolicitarCompensacaoReservaLegal" value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.situacaoTransacaoMovimentacaoCompensacao == 'ACEITA'}" />
+
+
+            <p:fieldset legend="Documento de Solicitação de Compensação de Reserva Legal">
+            <h:panelGroup styleClass="infobox" layout="block" rendered="#{!podeSolicitarCompensacaoReservaLegal and empty bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}">
+                Atenção! A Solicitação de Compensação de Reserva Legal só será disponibilizado após o CAR detentor do TCRAE aceitar sua proposta de compensação.
+            </h:panelGroup>
+
+            <p:panelGrid>
+
+                <p:row>
+                    <p:column styleClass="form_label"  colspan="2">
+                        <span>
+                            <h:outputLabel value="Baixar a Solicitação de Compensação de Reserva Legal"/>
+                            <h:outputLabel id="solicitacaoDownload" >
+                                <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                            </h:outputLabel>
+                        </span>
+                        <p:tooltip for="solicitacaoDownload" value="Faça o download da Solicitação de Compensação de Reserva Legal,
+                        recolha as assinaturas necessárias (com reconhecimento em cartório) e anexe o documento digitalizado no
+                        campo &quot;Solicitação de Compensação de Reserva Legal Assinada&quot;."
+                                   showEffect="fade" hideEffect="fade"
+                                   style="width:300px; background-color : #FFFFCC" />
+
+                    </p:column>
+                    <p:column styleClass="form_label">
+                        <p:commandButton value="Baixar" type="push" disabled="#{!podeSolicitarCompensacaoReservaLegal}"
+                                    oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirSolicitacaoCompromissoInstituicaoCota')[0].onclick(); }"/>
+
+                    </p:column>
+                </p:row>
+
+
+                <p:row rendered="#{podeSolicitarCompensacaoReservaLegal || (not empty bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao)}">
+                    <p:column styleClass="form_label" colspan="2">
+                        <span>
+                            <h:outputLabel value="Solicitação de Compensação de Reserva Legal Assinada"/>
+                            <h:outputLabel id="solicitacaoUpload" >
+                                <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                            </h:outputLabel>
+                        </span>
+                        <p:tooltip for="solicitacaoUpload" value="Anexe aqui a Solicitação de Compensação de Reserva Legal assinada. O documento digitalizado deve estar em formato PDF ou Imagem."
+                                   showEffect="fade" hideEffect="fade"
+                                   style="width:300px; background-color : #FFFFCC" />
+
+                    </p:column>
+                    <p:column styleClass="form_label">
+                        <h:panelGrid id="solicitacaoPanel" columns="3" columnClasses="no-padding">
+                            <c:set var="visibleSolicitacao" value="#{true}"/>
+                            <c:set var="viewPatternSolicitacao" value="#{of:matches(bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao, '(?i).*\\.(pdf|gif|jpe?g|png)$')}"/>
+
+                            <h:panelGroup rendered="#{not empty bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}">
+                                <p:commandButton id="idSolicitacaoViewer" value="Visualizar" icon="pos-11-8" rendered="#{viewPatternSolicitacao and visibleSolicitacao}" style="font-size:0.9em"
+                                                 type="button" onclick="solicitacaoViewer.show()" />
+                                <h:outputLink rendered="#{not viewPatternSolicitacao}" value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}" target="_blank"
+                                              style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+                                    <h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+                                    <h:outputText styleClass="ui-button-text" value="Baixar" />
+                                </h:outputLink>
+                            </h:panelGroup>
+                            <p:fileUpload styleClass="auto-upload"
+                                          id="id-#{bean.movimentacaoCompensacaoTcrae.id}"
+                                          label="Anexar" auto="true" multiple="false" showButtons="false"
+                                          allowTypes="/\.(pdf|gif|jpe?g|png)$/i" invalidFileMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+                                          fileUploadListener="#{bean.uploadSolicitacaoCompensacao}" rendered="#{podeSolicitarCompensacaoReservaLegal and visibleSolicitacao}"
+                                          update="solicitacaoPanel, solicitacaoDialog">
+                            </p:fileUpload>
+                        </h:panelGrid>
+
+                        <p:dialog id="solicitacaoDialog" header="Visualizar Documento" widgetVar="solicitacaoViewer"
+                                  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                            <c:choose>
+                                <c:when test="#{of:matches(bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao, '(?i).*\\.pdf$')}">
+                                    <p:media value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}" height="570" width="760" style="border:0">
+                                        O seu navegador não consegue exibir arquivos em formato PDF,
+                                        <h:outputLink value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}">clique aqui</h:outputLink>
+                                        para fazer o download sem visualizá-lo.
+                                    </p:media>
+                                </c:when>
+                                <c:otherwise>
+                                    <p:graphicImage value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}" />
+                                </c:otherwise>
+                            </c:choose>
+                        </p:dialog>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            </p:fieldset>
+
+            <!--Regra para Fazer Download e Upload do TERMO de compensacao de reserva legal-->
+            <c:set var="podeConfirmarTermoCompensacaoReservaLegal" value="#{bean.possuiPendenciaAbertaTransacaoMovimentacaoCompensacao() and
+                            bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.situacaoTransacaoMovimentacaoCompensacao == 'AGUARDANDODOCUMENTACAO'}" />
+
+            <p:fieldset legend="Termo de Compensação de Reserva Legal">
+                <h:panelGroup styleClass="infobox" layout="block" rendered="#{!podeConfirmarTermoCompensacaoReservaLegal and empty bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}">
+                    Atenção! O Termo de Compensação de Reserva Legal só será disponibilizado após a validação deste CAR por parte do Órgão Ambiental.
+                </h:panelGroup>
+
+                <p:panelGrid>
+
+                    <p:row>
+                        <p:column styleClass="form_label"  colspan="2">
+                        <span>
+                            <h:outputLabel value="Baixar o de Termo de Compensação de Reserva Legal"/>
+                            <h:outputLabel id="termoDownload" >
+                                <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                            </h:outputLabel>
+                        </span>
+
+                            <p:tooltip for="termoDownload" value="Faça o download do Termo de Compensação de Reserva Legal,
+                            recolha as assinaturas necessárias (com reconhecimento em cartório) e anexe o documento digitalizado no
+                            campo &quot;Termo de Compensação de Reserva Legal Assinado&quot;. Você tem um prazo de 90 dias, caso não seja cumprido,
+                            a compensação será cancelada."
+                                       showEffect="fade" hideEffect="fade"
+                                       style="width:300px; background-color : #FFFFCC" />
+
+                        </p:column>
+                        <p:column styleClass="form_label">
+                            <p:commandButton value="Baixar" type="push" disabled="#{!podeConfirmarTermoCompensacaoReservaLegal}"
+                                             oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirTermoCompromissoInstituicaoCota')[0].onclick(); }"/>
+
+                        </p:column>
+                    </p:row>
+
+
+                    <p:row rendered="#{podeConfirmarTermoCompensacaoReservaLegal || (not empty bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao)}">
+                        <p:column styleClass="form_label" colspan="2">
+                        <span>
+                            <h:outputLabel value="Termo de Compensação de Reserva Legal Assinado"/>
+                            <h:outputLabel id="termoUpload" >
+                                <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                            </h:outputLabel>
+                        </span>
+                            <p:tooltip for="termoUpload" value="Anexe aqui o Termo de Compensação de Reserva Legal assinado. O documento digitalizado deve estar em formato PDF ou Imagem."
+                                       showEffect="fade" hideEffect="fade"
+                                       style="width:300px; background-color : #FFFFCC" />
+
+                        </p:column>
+                        <p:column styleClass="form_label">
+                            <h:panelGrid id="termoPanel" columns="3" columnClasses="no-padding">
+                                <c:set var="visibleTermo" value="#{true}"/>
+                                <c:set var="viewPatternTermo" value="#{of:matches(bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao, '(?i).*\\.(pdf|gif|jpe?g|png)$')}"/>
+
+                                <h:panelGroup rendered="#{not empty bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}">
+                                    <p:commandButton value="Visualizar" icon="pos-11-8" rendered="#{viewPatternTermo and visibleTermo}" style="font-size:0.9em"
+                                                     type="button" onclick="termoViewer.show()" />
+                                    <h:outputLink rendered="#{not viewPatternTermo}" value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}" target="_blank"
+                                                  style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+                                        <h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+                                        <h:outputText styleClass="ui-button-text" value="Baixar" />
+                                    </h:outputLink>
+                                </h:panelGroup>
+                                <p:fileUpload styleClass="auto-upload"
+                                              id="id-termo-#{bean.movimentacaoCompensacaoTcrae.id}"
+                                              label="Anexar" auto="true" multiple="false" showButtons="false"
+                                              allowTypes="/\.(pdf|gif|jpe?g|png)$/i" invalidFileMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+                                              fileUploadListener="#{bean.uploadTermoCompensacao}" rendered="#{podeConfirmarTermoCompensacaoReservaLegal and visibleTermo}"
+                                              update="termoPanel, termoDialog">
+                                </p:fileUpload>
+                            </h:panelGrid>
+
+                            <p:dialog id="termoDialog" header="Visualizar Documento" widgetVar="termoViewer"
+                                      modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                                <c:choose>
+                                    <c:when test="#{of:matches(bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao, '(?i).*\\.pdf$')}">
+                                        <p:media value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}" height="570" width="760" style="border:0">
+                                            O seu navegador não consegue exibir arquivos em formato PDF,
+                                            <h:outputLink value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}">clique aqui</h:outputLink>
+                                            para fazer o download sem visualizá-lo.
+                                        </p:media>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <p:graphicImage value="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}" />
+                                    </c:otherwise>
+                                </c:choose>
+                            </p:dialog>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+        </h:form>
+    </p:dialog>
+</ui:composition>

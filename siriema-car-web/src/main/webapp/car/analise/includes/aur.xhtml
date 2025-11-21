@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:p="http://primefaces.org/ui"
+>
+	
+	<p:fieldset>
+		<h:panelGroup styleClass="greenbox" layout="block" rendered="#{!analiseCarMB.hasAreas('AREAS_DE_USO_RESTRITO') and !analiseCarMB.hasAreas('AREAS_DE_USO_RESTRITO_COM_INCLINACAO')}">
+					O Imóvel não possui Áreas de Uso Restrito
+		</h:panelGroup>
+		
+		<p:panelGrid id="geoAreasUsoRestrito" styleClass="panel-with-header" rendered="#{analiseCarMB.hasAreas('AREAS_DE_USO_RESTRITO')}">
+			<f:facet name="header">  
+				<p:row><p:column colspan="2">Áreas de Uso Restrito</p:column></p:row>  
+			 </f:facet>
+			 
+	       	<p:row rendered="#{analiseCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_PANTANAL_OU_PLANICIE_PANTANEIRA'])>0.0}">
+				<p:column styleClass="detail_label child" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_PANTANAL_OU_PLANICIE_PANTANEIRA'].valor} (ha)"/>
+				</p:column>
+		        <p:column styleClass="detail_label right area child" style="width:20%;">
+		        	<h:outputLabel value="#{analiseCarMB.descontarAreaDoBiomaMataAtlanticaNoBiomaPantanal()}">
+		        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+		        	</h:outputLabel>
+		        </p:column>
+	        </p:row> 	
+	        
+	        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_COBERTA_PERIODICAMENTE_POR_AGUA_FORA_DO_PANTANAL'])>0.0}">
+				<p:column styleClass="detail_label child" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_COBERTA_PERIODICAMENTE_POR_AGUA_FORA_DO_PANTANAL'].valor} (ha)"/>
+				</p:column>
+		        <p:column styleClass="detail_label right area child" style="width:20%;">
+		        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_COBERTA_PERIODICAMENTE_POR_AGUA_FORA_DO_PANTANAL'])}">
+		        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+		        	</h:outputLabel>
+		        </p:column>
+	        </p:row>
+	        
+	        <p:row rendered="#{analiseCarMB.hasAreas('AREAS_DE_USO_RESTRITO')}">
+				<p:column styleClass="detail_label child" style="width:80%">
+					<h:outputLabel value="Área de Uso Consolidada sobreposta a Área de Uso Restrito (ha)"/>
+				</p:column>
+		        <p:column styleClass="detail_label right area child" style="width:20%;">
+		        	<h:outputLabel value="#{analiseCarMB.model.sobreposicaoAreaImovel.areaUsoConsolidadaSobreAUR}">
+		        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+		        	</h:outputLabel>
+		        </p:column>
+	        </p:row>
+	        
+	        <p:row rendered="#{analiseCarMB.hasAreas('AREAS_DE_USO_RESTRITO')}">
+				<p:column styleClass="detail_label child" style="width:80%">
+					<h:outputLabel value="Área de Uso Restrito degradada (ha)"/>
+				</p:column>
+		        <p:column styleClass="detail_label right area child" style="width:20%;">
+		        	<h:outputLabel value="#{analiseCarMB.model.sobreposicaoAreaImovel.AURDegradada}">
+		        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+		        	</h:outputLabel>
+		        </p:column>
+	        </p:row>
+
+			<p:row rendered="#{analiseCarMB.getAreaImovel(classeAreaImovelMB.map['CINQUENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_DE_CERRADO_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['CINQUENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_DE_CERRADO_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{analiseCarMB.getAreaImovel(classeAreaImovelMB.map['CINQUENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_DE_CERRADO_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'])}">
+						<f:convertNumber locale="pt_BR"  minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.getAreaImovel(classeAreaImovelMB.map['QUARENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_CAMPESTRES_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['QUARENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_CAMPESTRES_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{analiseCarMB.getAreaImovel(classeAreaImovelMB.map['QUARENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_CAMPESTRES_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'])}">
+						<f:convertNumber locale="pt_BR"  minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+	    </p:panelGrid>
+
+		<p:panelGrid id="geoAreasUsoRestritoComInclinacao" styleClass="panel-with-header" rendered="#{analiseCarMB.hasAreas('AREAS_DE_USO_RESTRITO_COM_INCLINACAO')}">
+			<f:facet name="header">
+				<p:row><p:column colspan="2">Áreas de Uso Restrito com Inclinação</p:column></p:row>
+			</f:facet>
+			<p:row rendered="#{analiseCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_DECLIVIDADE_DE_25_A_45_GRAUS'])>0.0}">
+				<p:column styleClass="detail_label child" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_DECLIVIDADE_DE_25_A_45_GRAUS'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area child" style="width:20%;">
+					<h:outputLabel value="#{analiseCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_DECLIVIDADE_DE_25_A_45_GRAUS'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+</ui:composition>
+	

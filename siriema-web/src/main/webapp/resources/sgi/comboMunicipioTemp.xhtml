@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui" 
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+<composite:interface>
+	<composite:attribute name="defaultPais" default="" />
+	<composite:attribute name="defaultEstado" default=""/>
+	<composite:attribute name="activeMunicipio" default="false" />
+	<composite:attribute name="titleMunicipio" default=""/>
+	<!-- VALUES -->
+	<composite:attribute name="valueMunicipio" type="br.gov.ms.imasul.siriema.entity.Municipio" default="municipioMB.municipioSelecionado" />
+	<composite:attribute name="valueCidade" default="" />
+	<!-- LABELS -->
+	<composite:attribute name="labelMunicipio" default="Município"/>
+	<composite:attribute name="labelCidade" default="Município/Cidade"/>
+	<!-- REQUIRED -->
+	<composite:attribute name="requiredMessage" default=" - Preenchimento Obrigatório"/>
+	<composite:attribute name="requiredMunicipio" default="false"/>
+	<composite:attribute name="requiredCidade" default="false"/>
+</composite:interface>
+<composite:implementation>
+
+	<p:panelGrid id="panelMunicipio">
+		<p:row>
+		<p:column styleClass="form_label" rendered="#{cc.attrs.activeMunicipio}">
+			<p:outputPanel id="labelmunicipio">
+				<h:outputLabel value="#{cc.attrs.labelMunicipio}" rendered="#{cc.attrs.activeMunicipio and not paisMB.isEmptyEstados()}"/>
+				<h:outputLabel value="#{cc.attrs.labelCidade}" rendered="#{cc.attrs.activeMunicipio and paisMB.isEmptyEstados()}"/>
+			</p:outputPanel>
+		</p:column>
+		<p:column styleClass="subpanel" rendered="#{cc.attrs.activeMunicipio}">
+			<p:outputPanel id="combomunicipio" >
+			<c:if test="#{cc.attrs.valueCidade == ''}">
+				<h:selectOneMenu rendered="#{cc.attrs.activeMunicipio and not paisMB.isEmptyEstados()}" converter="municipioConverter" value="#{cc.attrs.valueMunicipio}" 
+					requiredMessage="#{not paisMB.isEmptyEstados() ? cc.attrs.labelMunicipio : cc.attrs.labelCidade}#{cc.attrs.requiredMessage}"
+					required="#{not paisMB.isEmptyEstados() ? cc.attrs.requiredMunicipio : cc.attrs.requiredCidade}"
+					immediate="false" title="#{cc.attrs.titleMunicipio}">
+					<c:if test="#{empty cc.attrs.defaultEstado}">
+						<f:selectItem itemLabel="Selecione um Município..." itemValue="" />
+						<f:selectItems value="#{paisMB.listaMunicipio}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+					</c:if>
+					<c:if test="#{not empty cc.attrs.defaultEstado}">
+						<f:selectItem itemLabel="Selecione um Município..." itemValue="" />
+						<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado(cc.attrs.defaultEstado)}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+					</c:if>
+				</h:selectOneMenu>
+				<p:inputText value="#{cc.attrs.valueCidade}" rendered="#{cc.attrs.activeMunicipio and paisMB.isEmptyEstados()}"
+					requiredMessage="#{cc.attrs.labelCidade}#{cc.attrs.requiredMessage}"
+					required="#{cc.attrs.requiredCidade}" />
+			</c:if>
+			
+			<p:inputText value="#{cc.attrs.valueCidade}" rendered="#{not paisMB.isEmptyEstados() and cc.attrs.valueCidade != ''}"
+				requiredMessage="#{cc.attrs.labelCidade}#{cc.attrs.requiredMessage}"
+				required="#{cc.attrs.requiredCidade}" />
+			
+			<ui:fragment rendered="#{cc.attrs.requiredMunicipio and cc.attrs.activeMunicipio and not paisMB.isEmptyEstados()}"><sgi:requiredField/></ui:fragment>
+			<ui:fragment rendered="#{cc.attrs.requiredCidade and cc.attrs.activeMunicipio and paisMB.isEmptyEstados()}"><sgi:requiredField/></ui:fragment>
+			</p:outputPanel>
+		
+		</p:column>
+		</p:row>
+	</p:panelGrid>
+	
+</composite:implementation>
+</html>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_LIMITEVAZAOACUMULACAO',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{limiteVazaoAcumulacaoMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes de Limite Vazão/Acumulação</ui:define>
+
+	<ui:define name="corpo" >
+		<p:panel styleClass="box-panel" id="detalhesDeLimiteVazaoAcumulacao">
+			<p:fieldset>
+				<p:panelGrid>
+					
+					<p:row rendered="#{not empty limiteVazaoAcumulacaoMB.model.corpoDagua.nome}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)" /></p:column>
+						<p:column>
+							<h:outputText value="#{limiteVazaoAcumulacaoMB.model.corpoDagua.nome}" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not empty limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia.valor}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Tipo de Ponto de Interferência" /></p:column>
+						<p:column>
+							<h:outputText value="#{limiteVazaoAcumulacaoMB.model.tipoPontoInterferencia.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not empty limiteVazaoAcumulacaoMB.model.fonteCaptacao.valor}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Fonte de Captacão" /></p:column>
+						<p:column>
+							<h:outputText value="#{limiteVazaoAcumulacaoMB.model.fonteCaptacao.valor}" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty limiteVazaoAcumulacaoMB.model.limiteVazao}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Limite de Vazão" /></p:column>
+						<p:column>
+							<h:outputText value="#{limiteVazaoAcumulacaoMB.model.limiteVazao}" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="1" maxFractionDigits="1" />
+							</h:outputText>
+							<h:outputText value=" #{limiteVazaoAcumulacaoMB.model.unidadeMedidaLimiteVazao.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not empty limiteVazaoAcumulacaoMB.model.regimeBombeamento}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Regime de Bombeamento (h/dia)" /></p:column>
+						<p:column>
+							<h:outputText value="#{limiteVazaoAcumulacaoMB.model.regimeBombeamento}" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="1" maxFractionDigits="1" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+			
+					<p:row rendered="#{not empty limiteVazaoAcumulacaoMB.model.limiteAcumulacao}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Limite de Acumulação (m³)" /></p:column>
+						<p:column>
+							<h:outputText value="#{limiteVazaoAcumulacaoMB.model.limiteAcumulacao}" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+			
+					<p:row rendered="#{not empty limiteVazaoAcumulacaoMB.model.profundidade}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Profundidade (m)" /></p:column>
+						<p:column>
+							<h:outputText value="#{limiteVazaoAcumulacaoMB.model.profundidade}" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+			
+					<p:row rendered="#{not empty limiteVazaoAcumulacaoMB.model.diametroPoco}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Diâmetro do Poço (polegadas)" /></p:column>
+						<p:column>
+							<h:outputText value="#{limiteVazaoAcumulacaoMB.model.diametroPoco}" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:fieldset legend="Formas de Captação" rendered="#{not empty limiteVazaoAcumulacaoMB.model.limiteVazaoAcumulacaoFormaCaptacoes}">
+				<p:panelGrid>
+					<p:row>
+						<p:column>
+							<p:dataList value="#{limiteVazaoAcumulacaoMB.model.limiteVazaoAcumulacaoFormaCaptacoes}" var="formaCaptacao">
+								<h:outputText value="#{formaCaptacao.formaCaptacao.valor}" />
+							</p:dataList>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

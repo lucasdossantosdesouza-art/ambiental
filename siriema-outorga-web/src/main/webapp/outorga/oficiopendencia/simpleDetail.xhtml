@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security"/>
+	
+	<ui:define name="viewParam">
+		<f:metadata>
+	        <f:viewParam name="id" value="#{oficioPendenciaOutorgaMB.id}" />
+	    </f:metadata>
+	</ui:define>
+
+	<ui:define name="menu"/>
+	
+	<ui:define name="titulo">Detalhes do Ofício</ui:define>
+	
+	<ui:define name="corpo" >
+		
+		<p:panel styleClass="box-panel">
+	
+			<p:fieldset>
+				<p:panelGrid>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Número do Oficio" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.numero}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Criação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.dataCriacao}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Prazo para Cumprimento" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.prazo}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Vencimento" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.dataVencimento}" rendered="#{oficioPendenciaOutorgaMB.model.dataVencimento != null}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+							<h:outputText value="---" rendered="#{oficioPendenciaOutorgaMB.model.dataVencimento == null}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Resposta" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.dataResposta}" rendered="#{oficioPendenciaOutorgaMB.model.dataResposta != null}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+							<h:outputText value="---" rendered="#{oficioPendenciaOutorgaMB.model.dataResposta == null}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{oficioPendenciaOutorgaMB.model.dataEncerramento != null}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Encerramento" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.dataEncerramento}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty oficioPendenciaOutorgaMB.model.observacaoEncerramento}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Justificativa de Encerramento" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.observacaoEncerramento}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty oficioPendenciaOutorgaMB.model.numeroCorreio}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Número do objeto do AR" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.numeroCorreio}"/>
+						</p:column>
+						<p:column rendered="#{not empty oficioPendenciaOutorgaMB.model.arquivoARDigitalizado}">
+							<p:commandButton title="AR digitalizado" icon="ui-icon pos-11-8" ajax="false" onclick="window.open('#{oficioPendenciaOutorgaMB.model.arquivoARDigitalizado}')"/>
+						</p:column >
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Observação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.observacao}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Técnico Responsável pela Criação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.responsavelCriacao.nome}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Situação" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.situacao.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{oficioPendenciaOutorgaMB.model.dataEnvio != null}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Envio" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.dataEnvio}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{oficioPendenciaOutorgaMB.model.responsavelEnvio.nome != null}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Técnico Responsável pelo Envio" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.responsavelEnvio.nome}" />
+						</p:column>
+					</p:row>
+			
+					<p:row rendered="#{oficioPendenciaOutorgaMB.model.dataRecebimento != null}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Recebimento" /></p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.model.dataRecebimento}">
+								<f:convertDateTime pattern="dd/MM/yyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+				
+				<p:dataTable id="datatable" var="pendencia"
+	  					value="#{oficioPendenciaOutorgaMB.pendencias}" 
+	  					emptyMessage="Não existem pendências registradas para esse Ofício.">
+			       
+			        <p:column headerText="Pendências" style="text-align:center;">
+			            <h:outputText value="#{pendencia.descricao}"  styleClass="normalCase"/>
+			        </p:column>
+			    </p:dataTable>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

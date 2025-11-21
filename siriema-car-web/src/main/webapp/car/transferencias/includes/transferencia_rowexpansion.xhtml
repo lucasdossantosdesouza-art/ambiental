@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+>
+    <p:rowExpansion>
+        <p:panelGrid>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Bioma"/>
+                </p:column>
+                <p:column rendered="#{transferenciaCotasTCRAE != null}">
+                    <h:outputText value="#{transferenciaCotasTCRAE.contaCorrentePessoaDestino.bioma.nome}"/>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Quantidade de cotas"/>
+                </p:column>
+                <p:column rendered="#{transferenciaCotasTCRAE != null}">
+                    <h:outputText value="#{transferenciaCotasTCRAE.saldo}">
+                        <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                         maxFractionDigits="4" />
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Pessoa Física/Jurídica (CPF/CNPJ - Nome/Razão Social)"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{(transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                     transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.cpf :
+                     transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.cnpj)
+                     .concat(' - ').concat(transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                     transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.nomePessoa :
+                     transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.razaoSocial)}"/>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Duração"/>
+                </p:column>
+                <p:column rendered="#{transferenciaCotasTCRAE != null}">
+                    <h:outputText value="#{transferenciaCotasTCRAE.contaCorrentePessoaDestino.tcraeCar.prazoVigenciaTCRAE != null ?
+                        (transferenciaCotasTCRAE.contaCorrentePessoaDestino.tcraeCar.prazoVigenciaTCRAE.toString()).concat(' anos') :
+                        transferenciaCotasTCRAE.contaCorrentePessoaDestino.tcraeCar.temporariedadeTCRAE.valor}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{not empty transferenciaCotasTCRAE.contaCorrentePessoaDestino.tcraeCar.dataVencimento}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data de Vencimento" />
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.contaCorrentePessoaDestino.tcraeCar.dataVencimento}">
+                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Situação"/>
+                </p:column>
+                <p:column rendered="#{transferenciaCotasTCRAE != null}">
+                    <h:outputText value="#{transferenciaCotasTCRAE.situacaoTransferencia.valor}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE.dataAceiteRecusa != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data do Aceite ou Recusa"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.dataAceiteRecusa}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE.dataCriacao != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data de Criação"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.dataCriacao}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE.dataHoraAprovacao != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data de Aprovação"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.dataHoraAprovacao}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE.motivoRecusa != null
+                               and transferencia.situacaoTransferencia == 'RECUSADA'}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Motivo da Recusa"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.motivoRecusa}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{transferenciaCotasTCRAE.responsavelAprovacao.nomePessoa != null}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Técnico responsável pela Aprovação;"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{transferenciaCotasTCRAE.responsavelAprovacao.nomePessoa}"/>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+    </p:rowExpansion>
+</ui:composition>

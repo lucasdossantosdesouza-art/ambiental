@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANIMAL',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{animalMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{animalMB.clearFilters}" update="localizarAnimalPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{animalMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Animais</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" id="localizarAnimalPanel">
+		<p:fieldset>
+			<p:panelGrid>
+			
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número de Admissão"/></p:column>
+					<p:column>
+						<p:inputText id="attr_numeroAdmissao" value="#{animalMB.filters['admissaoAnimal.id']}" styleClass="mask_int"
+							size="10" maxlength="20" title="Número da Admissão do Animal." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Entrada" /></p:column>
+					<p:column>
+						<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{animalMB.filters['dataEntradaInicio']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Entrada - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar id="attr_dataInicio2" styleClass="mask_calendar" value="#{animalMB.filters['dataEntradaFim']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Entrada - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Soltura" /></p:column>
+					<p:column>
+						<p:calendar id="attr_dataInicioSoltura" styleClass="mask_calendar" value="#{animalMB.filters['dataSolturaInicio']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Soltura - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar id="attr_dataFimSoltura" styleClass="mask_calendar" value="#{animalMB.filters['dataSolturaFim']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Soltura - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="RG"/></p:column>
+					<p:column>
+						<p:inputText id="attr_rg" value="#{animalMB.filters['id']}" styleClass="mask_int"
+							size="10" maxlength="20" title="Número de registro do Animal." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Espécie"/></p:column>
+					<p:column colspan="3">			
+						<p:autoComplete value="#{animalMB.filters['especieAnimal']}" immediate="false"
+							completeMethod="#{especieAnimalMB.autoCompleteByNomeVulgar}" converter="especieNomeVulgarConverter"
+							forceSelection="true" size="80" minQueryLength="3" var="especieNomeVulgar"
+							itemLabel="#{especieNomeVulgar.nomeCompleto}" itemValue="#{especieNomeVulgar}">
+						</p:autoComplete>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Classe" /></p:column>
+					<p:column>
+						<h:selectOneMenu value="#{animalMB.filters['especieAnimal.especieAnimal.classe']}" title="Classe da Espécie." converter="classeEspecieAnimalConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{classeEspecieAnimalMB.list}" var="classeEspecieAnimal" itemLabel="#{classeEspecieAnimal.valor}" itemValue="#{classeEspecieAnimal}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Procedência"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoProcedencia" value="#{animalMB.filters['admissaoAnimal.tipoProcedencia']}" 
+							title="Tipo de Procedência" converter="tipoProcedenciaAnimalConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{tipoProcedenciaAnimalMB.listOrderedBy('nome')}" var="tipoProcedenciaAnimal" 
+								itemLabel="#{tipoProcedenciaAnimal.nome}" itemValue="#{tipoProcedenciaAnimal}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Órgão de Procedência"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_orgaoProcedencia" value="#{animalMB.filters['admissaoAnimal.orgaoProcedencia']}" title="Órgão de Procedência" 
+							converter="orgaoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Marcação"/></p:column>
+					<p:column>
+						<p:inputText id="attr_marcacao" value="#{animalMB.filters['propriedadesAnimal.numeroMarcacao']}"
+							size="30" title="Marcação do Animal." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Técnico de Recebimento"/></p:column>
+					<p:column>
+						<h:panelGroup id="attr_tecnicoRecebimento" layout="block" style="float:left;">
+							<p:autoComplete value="#{animalMB.filters['admissaoAnimal.tecnicoRecebimento']}" immediate="false" 
+								completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+								forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+								itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+							</p:autoComplete>
+						</h:panelGroup>
+					</p:column>
+					<p:column><p:message for="attr_tecnicoRecebimento"/></p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Destinação"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoDestinacao" value="#{animalMB.filters['tipoDestinacao']}" title="Tipo de Destinação" 
+							hideNoSelectionOption="true" converter="tipoDestinacaoAnimalConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue=""/>
+							<f:selectItems value="#{tipoDestinacaoAnimalMB.list}" var="tipoDestinacaoAnimal" itemLabel="#{tipoDestinacaoAnimal.valor}" itemValue="#{tipoDestinacaoAnimal}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Animal está no CRAS?" /></p:column>
+					<p:column>
+						<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+					
+						<h:selectOneRadio id="attr_presenteCRAS" value="#{animalMB.filters['propriedadesAnimal.presenteCRAS']}" styleClass="form_radio"
+							title="Identifica se o Animal se encontra no CRAS." >
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						</p:panelGrid>
+						
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Óbito" /></p:column>
+						<p:column>
+						<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+								<h:selectOneRadio id="attr_obito" value="#{animalMB.filters['propriedadesAnimal.obito']}" 
+									styleClass="form_radio" >
+									<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+									<f:selectItem itemLabel="Não" itemValue="#{false}" />
+								</h:selectOneRadio>
+						</p:panelGrid>
+					</p:column>
+				</p:row>	
+		
+			</p:panelGrid>
+		
+		</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

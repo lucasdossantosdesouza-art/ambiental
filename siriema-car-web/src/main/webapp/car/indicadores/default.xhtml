@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'VIEW_INDICADORES_PROCESSO')}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+		<script language="javascript" src="#{request.contextPath}/resources/js/car.js"/>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Cancelar" id="fecharButton" type="push" icon="icon-cancelar" 
+					immediate="true" action="#{indicadoresCARMB.viewDefaultAnalise}"/>
+			</p:toolbarGroup>			
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Indicadores do CAR</ui:define>
+
+	<ui:define name="corpo">
+	  	<p:tabView id="tabView" widgetVar="carIndicadores">
+			<p:tab title="Indicadores">
+				<ui:include src="includes/indicadores.xhtml" />
+			</p:tab>
+			
+			<p:tab title="Demonstrativos">
+				<p:remoteCommand name="updateDemonstrativoPanel" update="demonstrativoPanel, breadcrumb" process="@this"/>
+			
+				<p:breadCrumb id="breadcrumb" styleClass="breadcrumb" style="font-size:11px" >  
+			  		<p:menuitem value="Demonstrativo - CAR" actionListener="#{indicadoresCARMB.findAllDemonstrativosCAR}" oncomplete="updateDemonstrativoPanel();"/>
+			  		<c:forEach var="menu" items="#{indicadoresCARMB.breadCrumbDemonstrativo}" varStatus="i">
+			  			<p:menuitem value="#{menu}"
+			  				disabled="#{indicadoresCARMB.indice == i.index}"
+			  				style="#{indicadoresCARMB.indice == i.index ? 'opacity:0.6' : 'opacity:10' }"
+			  				actionListener="#{indicadoresCARMB.setPaginaDemonstratioAtual(i.index)}"
+			  				oncomplete="updateDemonstrativoPanel();">
+			  			</p:menuitem>
+			  		</c:forEach>
+			  	</p:breadCrumb>
+			  	<p:spacer height="5"></p:spacer>
+			  	<p:outputPanel id="demonstrativoPanel">
+					<ui:include src="includes/#{indicadoresCARMB.paginaDemonstratioAtual}.xhtml" />
+				</p:outputPanel>
+			</p:tab>
+		</p:tabView>
+	</ui:define>
+</ui:composition>

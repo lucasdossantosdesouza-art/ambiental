@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ArrecadacaoConsolidado" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c5087f43-a5ae-4940-9780-55e69ecc4475">
+	<property name="ireport.zoom" value="1.0245201830476058"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="Crosstab Data Text" hAlign="Center"/>
+	<parameter name="REPORT_PATH" class="java.lang.String">
+		<defaultValueExpression><![CDATA["C:\\Sistemas\\siriema\\trunk\\www\\florestal\\Reports"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dtInicio" class="java.lang.String">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<parameter name="dtFim" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT     COUNT(dbo.f_movimentoboleto.valorMovimento) AS guias, SUM(dbo.f_movimentoboleto.valorMovimento) AS Valor,
+                      dbo.f_tipoarrecadacaoboleto.nome, dbo.f_tipoarrecadacaoboleto.codigo
+FROM         dbo.f_boleto INNER JOIN
+                      dbo.f_tipoarrecadacaoboleto ON dbo.f_boleto.fkTipoArrecadacaoBoleto = dbo.f_tipoarrecadacaoboleto.pktipoarrecadacaoboleto AND
+                      dbo.f_boleto.fkTipoArrecadacaoBoleto = dbo.f_tipoarrecadacaoboleto.pktipoarrecadacaoboleto INNER JOIN
+                      dbo.f_movimentoboleto ON dbo.f_boleto.pkBoleto = dbo.f_movimentoboleto.fkboleto
+WHERE (dbo.f_movimentoboleto.dataCredito >= CONVERT(DATETIME, $P{dtInicio},103)) AND (dbo.f_movimentoboleto.dataCredito <= CONVERT(DATETIME, $P{dtFim},103)) AND
+                      (dbo.f_movimentoboleto.statusMovimento = 1) AND (dbo.f_movimentoboleto.situacaoMovimento <> 2)
+GROUP BY dbo.f_tipoarrecadacaoboleto.nome, dbo.f_tipoarrecadacaoboleto.codigo]]>
+	</queryString>
+	<field name="guias" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="Valor" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="nome" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="codigo" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<variable name="total" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{Valor}]]></variableExpression>
+	</variable>
+	<title>
+		<band height="116" splitType="Stretch">
+			<image>
+				<reportElement uuid="13509353-155d-43b5-bdc0-ec3f0961d91e" x="9" y="6" width="132" height="86"/>
+				<imageExpression><![CDATA[$P{REPORT_PATH} + File.separator + "imgs"+File.separator +"logo.png"]]></imageExpression>
+			</image>
+			<line>
+				<reportElement uuid="61764289-c202-45ed-9bd1-4b69d7e0cd4d" x="3" y="107" width="550" height="1"/>
+			</line>
+			<staticText>
+				<reportElement uuid="904affd3-aa65-4d73-8d20-976c541f9fc4" x="161" y="50" width="82" height="22"/>
+				<textElement>
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Período de :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="af5bd1bf-818c-4522-a21a-eddb90fa083f" x="330" y="50" width="16" height="22"/>
+				<textElement>
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[a]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="cd6f03a2-4348-47d8-a12c-a21a8e2d61af" x="243" y="50" width="87" height="22"/>
+				<textElement>
+					<font size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{dtInicio}]]></textFieldExpression>
+			</textField>
+			<textField pattern="">
+				<reportElement uuid="714a743b-89e4-4a76-89a6-3f5bf4d928ca" x="348" y="50" width="87" height="20"/>
+				<textElement>
+					<font size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{dtFim}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f7e284e9-7d04-47d6-9f88-da562888bb2c" x="493" y="39" width="29" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="b63d5044-5a03-4dde-a96f-297c7606bdb2" x="493" y="17" width="62" height="22"/>
+				<textElement>
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="b62daa69-0105-47a5-8c71-27b50ca4b890" x="456" y="17" width="37" height="22"/>
+				<textElement>
+					<font fontName="Arial" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Data:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e7731e18-2f0e-4d93-a723-30c13ca24f25" x="456" y="39" width="37" height="22"/>
+				<textElement>
+					<font fontName="Arial" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Pag.:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="19b9831b-a56a-46ae-b762-ef9d73f37b39" x="151" y="15" width="293" height="35"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" size="22" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Arrecadação - Consolidado]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="31" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="39cadb2e-63a6-4cd0-9b38-1c610f0e6e1c" positionType="Float" mode="Opaque" x="0" y="0" width="555" height="30" backcolor="#CCCCCC"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="ff6d9f1d-5136-4115-afa6-d62eba4dbd8d" x="473" y="0" width="82" height="31"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Vlr. Total]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3eacef81-3ecb-41e3-bc27-90b4170a5924" x="4" y="0" width="50" height="31" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Código]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bab06bfb-29ff-435c-96be-b61d199c97aa" x="417" y="0" width="56" height="31"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Guias]]></text>
+			</staticText>
+			<elementGroup>
+				<elementGroup>
+					<line>
+						<reportElement uuid="7a0b88e0-3e4e-464b-bcaa-5ad628cef7e6" x="54" y="0" width="1" height="29"/>
+					</line>
+					<line>
+						<reportElement uuid="a58a4ca5-b2f1-4469-879f-27bd49b3deb7" x="473" y="0" width="1" height="29"/>
+					</line>
+					<line>
+						<reportElement uuid="ee9704aa-7cf8-42bc-9683-6f7ef02f7c58" x="418" y="0" width="1" height="29"/>
+					</line>
+				</elementGroup>
+			</elementGroup>
+			<staticText>
+				<reportElement uuid="6e138e11-33e9-4045-8275-1be65f6d87a6" x="54" y="0" width="363" height="30"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Descrição da Arrecadação]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="22" splitType="Immediate">
+			<textField>
+				<reportElement uuid="052babf8-7cd6-4f18-963a-7982f42699b1" x="4" y="0" width="50" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement uuid="f05f87e1-d07e-4843-a567-07fb504931d5" x="473" y="0" width="82" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Valor}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="98bb8648-6148-4623-b35b-884e0fa1682b" x="417" y="0" width="56" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{guias}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1dbff216-fd3a-4eac-8972-d9f3677ec084" x="54" y="0" width="363" height="22"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<lastPageFooter>
+		<band height="36">
+			<rectangle>
+				<reportElement uuid="802f5f7f-df13-46c6-a9f0-42b3d3163701" positionType="Float" mode="Opaque" x="1" y="3" width="554" height="30" backcolor="#CCCCCC"/>
+			</rectangle>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement uuid="5b39677d-cc8c-4162-ba55-f5929abf0daf" x="435" y="2" width="113" height="30"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{total}!=null?new java.text.DecimalFormat("###,##0.00").format($V{total}):"0.00"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="62d1a788-5b48-4919-aa4f-cf43440920c2" x="309" y="2" width="126" height="30"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total Arrecadado:]]></text>
+			</staticText>
+		</band>
+	</lastPageFooter>
+</jasperReport>

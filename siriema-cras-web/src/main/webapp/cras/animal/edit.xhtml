@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANIMAL',false,'UPDATE')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{animalMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Editar Animal</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+							
+					<p:row>
+						<p:column styleClass="form_label" ><h:outputLabel value="RG" /></p:column>
+						<p:column>
+							<h:outputText value="#{animalMB.model.id}" />
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Espécie"/></p:column>
+						<p:column colspan="3">			
+							<p:autoComplete value="#{animalMB.model.especieAnimal}" immediate="false" 
+								required="true" requiredMessage="Espécie - Preenchimento obrigatório."
+								completeMethod="#{especieAnimalMB.autoCompleteByNomeVulgar}" converter="especieNomeVulgarConverter"
+								forceSelection="true" size="80" minQueryLength="3" var="especieNomeVulgar"
+								itemLabel="#{especieNomeVulgar.nome} - #{especieNomeVulgar.especieAnimal.nomeCientifico}" itemValue="#{especieNomeVulgar}">
+							</p:autoComplete><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>		
+						<p:column styleClass="form_label"><h:outputLabel value="Sexo"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_sexo" value="#{animalMB.model.sexo}" title="Sexo" 
+								required="true" requiredMessage="Sexo - Preenchimento obrigatório." 
+								converter="sexoAnimalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{sexoAnimalMB.list}" var="sexoAnimal" itemLabel="#{sexoAnimal.valor}" itemValue="#{sexoAnimal}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Idade"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_idadeAdmissao" value="#{animalMB.model.idadeAdmissao}" title="Idade na Admissão" 
+								required="true" requiredMessage="Idade - Preenchimento obrigatório." 
+								converter="idadeAnimalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{idadeAnimalMB.list}" var="idadeAnimal" itemLabel="#{idadeAnimal.valor}" itemValue="#{idadeAnimal}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>	
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Estado de Saúde"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_estadoSaudeAdmissao" value="#{animalMB.model.estadoSaudeAdmissao}" title="Estado de Saúde na Admissão" 
+								required="true" requiredMessage="Estado de Saúde - Preenchimento obrigatório." 
+								converter="estadoSaudeAnimalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{estadoSaudeAnimalMB.list}" var="estadoSaudeAnimal" itemLabel="#{estadoSaudeAnimal.valor}" itemValue="#{estadoSaudeAnimal}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+						
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

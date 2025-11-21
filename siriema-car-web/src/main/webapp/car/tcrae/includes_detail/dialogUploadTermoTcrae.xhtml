@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:dialog id="dialogUploadTermoCrae" widgetVar="widgetDialogUpload" header="Termo de Compensação de Reserva Legal"
+              modal="true" width="800" closeOnEscape="true" >
+        <p:outputPanel id="panelDialogUpload">
+            <p:toolbar id="toolbarDialogUpload">
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Salvar" icon="icon-gravar" action="#{tcraeCarMB.saveAnexoTermoTCRAE}" oncomplete="widgetDialogUpload.hide();"/>
+                </p:toolbarGroup>
+            </p:toolbar>
+
+            <p:messages for="dialogUploadTermoCraeMessage" autoUpdate="true" closable="true" />
+
+            <p:fieldset>
+                <p:panelGrid id="panelGridUpload">
+                    <p:row>
+                        <p:column>
+                            <sgi:autoFileUpload
+                                    id="id-#{tcraeCarMB.movimentacaoCompensacaoTcrae.id}"
+                                    prependId="uploadArquivoTermo"
+                                    listener="#{tcraeCarMB.uploadDocumentoCRAE}"
+                                    value="#{tcraeCarMB.movimentacaoCompensacaoTcrae.arquivo}"
+                                    allowTypes="/\.pdf$/i"
+                                    invalidTypeMessage="O formato do arquivo deve ser PDF."
+                                    required="true" />
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+        </p:outputPanel>
+    </p:dialog>
+</ui:composition>

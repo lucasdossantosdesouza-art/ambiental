@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset id="fieldsetGeorreferenciamento">
+		<h:panelGroup styleClass="warnbox" layout="block">
+			Apresentar arquivo comprimido em formato ZIP, contendo os arquivos shape do projeto do imóvel.
+		</h:panelGroup>
+		<p:fieldset styleClass="gray-panel">
+
+			<p:panelGrid id="panelAreasImovel">
+				<p:row>
+					<p:column style="width:60%">
+						<p:panelGrid id="detalheShapeFilePanel">
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Arquivo do Projeto (.zip)" />
+								</p:column>
+								<p:column>
+									<sgi:autoFileUpload
+											prependId="uploadArquivoGeorreferenciamento"
+											listener="#{imovelMB.uploadArquivoGeorreferenciamento}"
+											value="#{imovelMB.model.arquivoGeorreferenciamento}"
+											allowTypes="/\.zip$/i"
+											invalidTypeMessage="O formato do arquivo deve ser ZIP."
+											onStart="disableButton(btnProcessarGeorreferenciamento)"
+											onComplete="enableButton(btnProcessarGeorreferenciamento)"
+											required="true" renderHelp="true"
+											messageHelp="As seguintes classes são admitidas no arquivo shape de imóveis de obras lineares e imóveis em área urbana:	&#013;
+											Classe 101: Área Total do Imóvel (Obrigatória)&#013;
+											Classe 103: Área de Remanescente de Vegetação Nativa&#013;
+											Classe 116: Benfeitorias do Imóvel&#013;
+											Classe 28: APP de Área do Curso D'água Natural Perene ou Intermitente&#013;
+											Classe 29: APP de Área do Lago e Lagoa Natural&#013;
+											Classe 30: APP de Área da Nascente e Olho D'água Perene&#013;
+											Classe 31: APP de Área da Encosta com declividade superior a 45 graus&#013;
+											Classe 32: APP de Área da Borda de Tabuleiros e Chapadas&#013;
+											Classe 33: APP de Área do Topo de Morro&#013;
+											Classe 34: APP de Área superior a 1.800 metros&#013;
+											Classe 35: APP de Área da Vereda"/>
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Projeção" />
+								</p:column>
+								<p:column >
+									<h:selectOneMenu id="attr_projecao" value="#{imovelMB.model.projecaoGeorreferenciamento}"
+													 title="Projeção" converter="projecaoConverter">
+										<f:selectItem itemLabel="Selecione ..." itemValue=""  />
+										<f:selectItems value="#{imovelMB.projecoes}" var="projecao"
+													   itemLabel="#{projecao.nome}" itemValue="#{projecao}" />
+									</h:selectOneMenu><sgi:requiredField />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column colspan="2">
+									<p:commandButton value="Processar" type="push"
+													 styleClass="button_detail"
+													 widgetVar="btnProcessarGeorreferenciamento"
+													 actionListener="#{imovelMB.processaGeorreferenciamento}"
+													 process="fieldsetGeorreferenciamento"
+													 update="fieldsetGeorreferenciamento">
+									</p:commandButton>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<p:spacer height="8" />
+
+			<p:fieldset id="fielsetAreasImovel" rendered="#{not empty imovelMB.getFeicoesListaAreaImovel()}">
+				<p:dataTable id="datatableListAreaImovel" value="#{imovelMB.getFeicoesListaAreaImovel()}" var="feicao"
+							 emptyMessage="Nenhum registro encontrado." >
+					<p:column headerText="Áreas do Imóvel" styleClass="detail_label" style="width:80%; text-align: left;">
+						<h:outputLabel value="#{feicao.classe.valor}  (ha)" />
+					</p:column>
+					<p:column headerText=" " styleClass="detail_label right area" style="width:20%;">
+						<h:outputLabel value="#{feicao.area}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+						</h:outputLabel>
+					</p:column>
+				</p:dataTable>
+			</p:fieldset>
+
+			<p:fieldset id="fielsetExcetoAreasImovel" rendered="#{not empty imovelMB.getFeicoesListaExcetoAreaImovel()}">
+				<p:dataTable id="datatableListExcetoAreaImovel" value="#{imovelMB.getFeicoesListaExcetoAreaImovel()}" var="feicao"
+							 emptyMessage="Nenhum registro encontrado." >
+					<p:column headerText="Áreas de Preservação Permanente" styleClass="detail_label" style="width:80%; text-align: left;">
+						<h:outputLabel value="#{feicao.classe.valor}  (ha)" />
+					</p:column>
+					<p:column headerText=" " styleClass="detail_label right area" style="width:20%;">
+						<h:outputLabel value="#{feicao.area}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+						</h:outputLabel>
+					</p:column>
+				</p:dataTable>
+			</p:fieldset>
+		</p:fieldset>
+
+	</p:fieldset>
+</ui:composition>

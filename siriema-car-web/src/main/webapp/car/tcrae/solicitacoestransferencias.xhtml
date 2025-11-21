@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html">
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar"
+                                 immediate="true" action="#{tcraeCarMB.cancel}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">
+        Pedidos Transferência TCRAE Nº #{tcraeCarMB.getNumeroRelatorio(tcraeCarMB.model.numeroRelatorio)}
+    </ui:define>
+
+    <ui:define name="corpo">
+        <p:panel styleClass="box-panel">
+            <p:fieldset legend="Transferência de Cotas" id="fieldsetTransferenciaCotas">
+
+                <ui:include src="includes/dadosconta.xhtml"/>
+
+                <p:spacer width="8px"/>
+
+                <p:dataTable id="datatable" var="transferencia" value="#{tcraeCarMB.listTransferenciasByTCRAEAndNotInSituacoes}"
+                             emptyMessage="Nenhum registro encontrado.">
+                    <p:column styleClass="toggler">
+                        <p:rowToggler />
+                    </p:column>
+                    <p:column headerText="Número da Transferência" style="width:17%;">
+                        <h:outputText value="#{tcraeCarMB.getNumeroRelatorio(transferencia.numero)}"/>
+                    </p:column>
+                    <p:column headerText="Pessoa Adquirente" style="width:45%;">
+                        <h:outputText value="#{(transferencia.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                                    transferencia.contaCorrentePessoaDestino.pessoa.cpf :
+                                    transferencia.contaCorrentePessoaDestino.pessoa.cnpj)
+                                    .concat(' - ').concat(transferencia.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                                    transferencia.contaCorrentePessoaDestino.pessoa.nomePessoa :
+                                    transferencia.contaCorrentePessoaDestino.pessoa.razaoSocial)}"/>
+                    </p:column>
+                    <p:column headerText="Situação" style="width:15%;" styleClass="center">
+                        <h:outputText value="#{transferencia.situacaoTransferencia.valor}"/>
+                    </p:column>
+                    <p:column style="width:auto;" headerText="Aceitar/Recusar" styleClass="center">
+                        <p:commandButton icon="ui-icon-check" title="Aceitar" action="#{tcraeCarMB.aceitarTransferenciaCotas(transferencia)}"
+                                         update=":principal:fieldsetTransferenciaCotas" disabled="#{tcraeCarMB.transferenciaAtualNaoEhPendente(transferencia)}">
+                            <p:confirm header="Aceite de Transferência de Cotas" message="Deseja realmente aceitar esta solicitação
+                                de transferência de cotas de reserva legal?" icon="ui-icon-alert"/>
+                        </p:commandButton>
+                        <p:commandButton icon="ui-icon-close" title="Recusar" oncomplete="if(args&amp;&amp;!args.warning){PF('confirmaRecusaTransferencia').show();}"
+                                         process="@this" update=":principal:confirmaRecusaTransferenciaDialog"
+                                         disabled="#{tcraeCarMB.transferenciaAtualNaoEhPendente(transferencia)}">
+                            <f:setPropertyActionListener value="#{transferencia}" target="#{tcraeCarMB.transferenciaCotasTCRAE}"/>
+                            <p:confirm header="Recusa de Transferência de Cotas" message="Deseja realmente recusar esta solicitação
+                                de transferência de cotas de reserva legal?" icon="ui-icon-alert" />
+                        </p:commandButton>
+
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+                            <p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"  />
+                        </p:confirmDialog>
+                    </p:column>
+
+                    <ui:include src="includes/transferencia_rowexpansion.xhtml"/>
+
+                </p:dataTable>
+
+                <ui:include src="includes/dialogrecusatransferencia.xhtml"/>
+
+            </p:fieldset>
+        </p:panel>
+    </ui:define>
+</ui:composition>

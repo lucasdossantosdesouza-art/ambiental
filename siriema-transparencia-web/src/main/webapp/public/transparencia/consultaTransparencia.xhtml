@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/public.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:b="http://bootsfaces.net/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="pageHead">
+		<style type="text/css">
+ul.pagination {
+	background-color: #007838;
+	color: white;
+}
+.ui-inputfield{
+    text-transform: none;
+}
+</style>
+	</ui:define>
+	<ui:define name="corpo">
+		<b:panel
+			title="Transparência das Informações do Meio Ambiente no Estado de MS."
+			collapsible="false">
+
+			<b:row>
+				<div class="col-md-2" />
+				<h:outputLabel value="Tipo de documento:" for="tipoDoc"
+					styleClass="col-md-3"
+					style="text-align: left; top: 5px; left: 100px;" />
+				<div class="col-md-2">
+					<div class="form-group">
+						<h:selectOneMenu value="#{transparenciaMB.tipoDoc}"
+							styleClass="form-control bf-no-message has-success"
+							required="true" immediate="true"
+							requiredMessage="O campo 'Tipo de documento' é obrigatório.">
+							<f:converter converterId="tipoDocumentoConverter" />
+							<f:selectItems value="#{transparenciaMB.tiposDocumento}"
+								var="tipo" itemLabel="#{tipo.valor}" itemValue="#{tipo}" />
+							<f:ajax render="campoNumeroDoc"
+								listener="#{transparenciaMB.clearNumeroDoc()}" />
+						</h:selectOneMenu>
+					</div>
+				</div>
+			</b:row>
+
+			<b:row style="align: center;" id="campoNumeroDoc">
+				<div class="col-md-2" />
+				<h:outputLabel value="#{transparenciaMB.tipoDoc.name()}"
+					id="cpfCnpjLabel" for="cpfCnpj"
+					styleClass="labelNumeroDoc col-md-3"
+					style="text-align: left; top: 5px; left: 100px;" />
+				<div class="col-md-3">
+					<div class="form-group">
+						<p:inputMask id="inputCpfCnpj"
+							mask="#{transparenciaMB.tipoDoc.mask}"
+							value="#{transparenciaMB.numeroDocumento}"
+							styleClass="form-control bf-no-message has-success"
+							placeholder="Informe o #{transparenciaMB.tipoDoc.valor}." />
+					</div>
+				</div>
+
+				<div class="col-md-3" style="width: 5px" />
+			</b:row>
+
+			<b:row>
+				<div class="col-md-2" />
+				<dt class="col-md-3" style="text-align: left; left: 100px;">Nome
+					/ Razão Social:</dt>
+				<b:inputText value="#{transparenciaMB.nomeIdentificador}" span="3"
+					placeholder="Informe Nome ou Razão Social." />
+				<div class="col-md-3" />
+			</b:row>
+
+			<b:row>
+				<div class="col-md-4" />
+
+				<div class="col-md-4" align="center">
+					<b:commandButton value="Consultar" iconAwesome="search"
+						action="#{transparenciaMB.findAllDadosAmbientaisByPessoa()}"
+						style="margin-right:16%;" />
+				</div>
+
+				<div class="col-md-4" />
+
+			</b:row>
+
+			<b:row rendered="#{transparenciaMB.renderRequerente()}">
+				<div style="height: 5px" />
+
+				<p:outputLabel
+					value="Requerente: #{transparenciaMB.processoLicencaWrapper.licencas.get(0).nomeIdenticadorPessoa}"
+					style="font-size:medium !important; margin-left:26px;" />
+
+				<div style="height: 5px" />
+			</b:row>
+
+			<b:tabView
+				contentStyle="border-right: 1px solid #ddd;border-left: 1px solid #ddd;border-bottom: 1px solid #ddd;padding:10px">
+
+				<b:tab title="Autorização Ambiental">
+					<b:dataTable var="autorizacao" striped="true"
+						value="#{transparenciaMB.processoLicencaWrapper.licencas}"
+						customLangUrl="resources/pt-br.json" searchable="true"
+						searching="true" select="true" selectionMode="single">
+
+						<b:dataTableColumn header-style="font-weight:bold"
+							value="#{autorizacao.numeroDocumentoPessoa}" label="CPF/CNPJ" />
+
+						<b:dataTableColumn header-style="font-weight:bold"
+							value="#{autorizacao.tipoDeEmpreendimentoAtividade}"
+							label="Tipo de Empreendimento/Atividade" />
+
+						<b:dataTableColumn value="#{autorizacao.numeroLicenca}"
+							header-style="font-weight:bold" label="Número da Licença"
+							style="width: 14%;" />
+
+						<b:dataTableColumn label="Autorizações"
+							header-style="font-weight:bold">
+							<div align="center">
+								<b:commandButton actionListener="#{transparenciaMB.imprimirLicenca(autorizacao)}"
+									target="_blank" ajax="false" immediate="true" icon="print">
+								</b:commandButton>
+							</div>
+
+						</b:dataTableColumn>
+
+						<b:dataTableColumn label="Download" header-style="font-weight:bold">
+							<div align="center">
+								<b:commandButton icon="download" ajax="false" immediate="true"
+												 title="Clique aqui para fazer o Download do Mapa do Empreendimento.">
+									<p:fileDownload value="#{transparenciaMB.downloadShapeImovel(autorizacao)}" />
+								</b:commandButton>
+							</div>
+						</b:dataTableColumn>
+
+					</b:dataTable>
+				</b:tab>
+
+				<b:tab title="Cadastro Ambiental Rural(CAR)">
+					<b:dataTable var="autorizacao" striped="true"
+						value="#{transparenciaMB.carPessoaWrapper.carWrappers}"
+						customLangUrl="resources/pt-br.json" searchable="true"
+						searching="true" select="true" selectionMode="single">
+
+						<b:dataTableColumn header-style="font-weight:bold"
+							value="#{autorizacao.numeroDocumentoPessoa}" label="CPF/CNPJ" />
+
+						<b:dataTableColumn label="Número do CAR"
+							header-style="font-weight:bold" value="#{autorizacao.numero}" />
+
+						<b:dataTableColumn label="Situação"
+							header-style="font-weight:bold"
+							value="#{autorizacao.situacaoCar}" />
+
+						<b:dataTableColumn label="Certificado"
+							header-style="font-weight:bold">
+							<div align="center">
+								<b:commandButton actionListener="#{transparenciaMB.imprimirCertificadoRegularidadeCar(autorizacao)}"
+									onclick="$('#principal').prop('target','_blank');" ajax="false"
+									immediate="true" icon="print">
+								</b:commandButton>
+							</div>
+						</b:dataTableColumn>
+
+						<b:dataTableColumn label="Download" header-style="font-weight:bold">
+							<div align="center">
+								<b:commandButton icon="download" ajax="false" immediate="true"
+												 title="Clique aqui para fazer o Download do Mapa do seu imóvel com as áreas geradas pelo Processamento do seu arquivo Shape.">
+										<p:fileDownload value="#{transparenciaMB.getMapaCompletoDoImovel(autorizacao)}" />
+								</b:commandButton>
+							</div>
+						</b:dataTableColumn>
+
+					</b:dataTable>
+				</b:tab>
+
+			</b:tabView>
+		</b:panel>
+
+	</ui:define>
+</ui:composition>

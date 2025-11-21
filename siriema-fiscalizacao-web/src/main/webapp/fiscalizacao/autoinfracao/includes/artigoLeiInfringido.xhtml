@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<script type="text/javascript"
+		src="#{request.contextPath}/resources/js/jquery.maskMoney.js" />
+	<script type="text/javascript">
+		function inserirMascaraMonetaria() {
+			$(".real").maskMoney({
+				showSymbol : false,
+				decimal : ",",
+				thousands : "."
+			});
+		}
+
+		$(document).ready(function() {
+			inserirMascaraMonetaria();
+
+		});
+
+		function clearValue() {
+			$('input[id$=":attr_gerente_input"]:first').val("");
+		}
+	</script>
+	<p:outputPanel id="referenciaLegalPanel">
+		<p:fieldset>
+			<p:panelGrid id="panelReferenciaLegal">
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Código Referência Legal:" />
+					</p:column>
+					<p:column styleClass="form_label">
+						<p:autoComplete id="attr_cod_referenciaLegal"
+							value="#{autoInfracaoMB.autoInfracaoReferencia.referenciaLegal}" immediate="false"
+							completeMethod="#{autoInfracaoMB.autoCompleteReferenciaLegalByCodigo}"
+							converter="referenciaLegalCodigoConverter" forceSelection="true"
+							size="20" var="referenciaLegalCodigo"
+							itemLabel="#{referenciaLegalCodigo.codigo}" itemValue="#{referenciaLegalCodigo}">
+							<p:ajax event="query" global="false"/>
+							<p:ajax event="itemSelect"
+								listener="#{autoInfracaoMB.handleSelectReferenciaLegalCodigo}"
+								oncomplete="clearValue();inserirMascaraMonetaria();"
+								update="@this :principal:tabView:referenciaLegalPanel"
+								immediate="true" process="@this" />
+						</p:autoComplete>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Referência Legal:" />
+					</p:column>
+					<p:column styleClass="form_label">
+						<p:autoComplete id="attr_referenciaLegal"
+							value="#{autoInfracaoMB.autoInfracaoReferencia.referenciaLegal}" immediate="false"
+							completeMethod="#{autoInfracaoMB.autoCompleteReferenciaLegalByNome}"
+							converter="referenciaLegalConverter" forceSelection="true"
+							size="70" minQueryLength="5" var="referenciaLegal"
+							itemLabel="#{referenciaLegal.nome}" itemValue="#{referenciaLegal}">
+							<p:ajax event="query" global="false"/>
+							<p:ajax event="itemSelect"
+								listener="#{autoInfracaoMB.handleSelectReferenciaLegal}"
+								oncomplete="clearValue();inserirMascaraMonetaria();"
+								update="@this :principal:tabView:referenciaLegalPanel"
+								immediate="true" process="@this" />
+						</p:autoComplete>
+					</p:column>
+				</p:row>
+				<p:row rendered="#{autoInfracaoMB.model.tipo eq 'MULTA'}">
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Unidade Monetária" />
+					</p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_unidadeValorMulta"
+							rendered="#{autoInfracaoMB.listAutoInfracaoReferencia.size() eq 0}"
+							value="#{autoInfracaoMB.unidadeMonetaria}"
+							title="Unidade Monetária" hideNoSelectionOption="true"
+							converter="unidadeMonetariaConverter">
+							<f:selectItem itemLabel="Selecione ..." itemValue=""
+								noSelectionOption="true" />
+							<f:selectItems value="#{unidadeMonetariaMB.list}"
+								var="unidadeMonetaria" itemLabel="#{unidadeMonetaria.valor}"
+								itemValue="#{unidadeMonetaria}" />
+						</h:selectOneMenu>
+						<h:outputText value="#{autoInfracaoMB.unidadeMonetaria}"
+							converter="unidadeMonetariaConverter"
+							rendered="#{autoInfracaoMB.listAutoInfracaoReferencia.size() > 0}" />
+						<sgi:requiredField rendered="#{autoInfracaoMB.listAutoInfracaoReferencia.size() == 0}" />
+					</p:column>
+				</p:row>
+				<p:row rendered="#{autoInfracaoMB.model.tipo eq 'MULTA'}">
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Valor Multa" />
+					</p:column>
+					<p:column styleClass="form_label">
+						<p:inputText styleClass="real" id="attr_valorMulta"
+							value="#{autoInfracaoMB.autoInfracaoReferencia.valorMulta}"
+							size="20" maxlength="20" title="Valor Multa.">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2"
+								maxFractionDigits="2" />
+						</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarReferenciaLegal"
+							actionListener="#{autoInfracaoMB.addReferenciaLegal}"
+							icon="ui-icon ui-icon-circle-plus" process="panelReferenciaLegal"
+							type="push"
+							update=":principal:tabView:referenciaLegalDataTable, :principal:tabView:referenciaLegalPanel"
+							oncomplete="$('.real').unmaskMoney().maskMoney({showSymbol : false, decimal : ',', thousands : '.'})" />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		<p:dataTable id="referenciaLegalDataTable" emptyMessage="Nenhum registro encontrado"
+			value="#{autoInfracaoMB.model.autoInfracaoReferencias}"
+			var="autoInfracao">
+			<p:column headerText="Código" style="text-align:center" width="70">
+				<h:outputLabel value="#{autoInfracao.referenciaLegal.codigo}" />
+			</p:column>
+
+			<p:column headerText="Referência Legal" style="text-align:center" width="550">
+				<h:outputLabel value="#{autoInfracao.referenciaLegal.nome}" />
+			</p:column>
+			<p:column headerText="Valor da Multa" style="text-align:center;">
+				<h:outputText value="#{autoInfracao.valorMulta}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="2"
+						maxFractionDigits="2" />
+				</h:outputText>
+			</p:column>
+			<p:column headerText="Opções" style="text-align:center;">
+				<p:commandButton icon="pos-5-8" title="Editar" immediate="true"
+					actionListener="#{autoInfracaoMB.editReferenciaLegal(autoInfracao)}"
+					update=":principal:tabView:dialogEdit"
+					oncomplete="dialogRLEdit.show();$('.real').unmaskMoney().maskMoney({showSymbol : false, decimal : ',', thousands : '.'});" />
+				<p:commandButton
+					update=":principal:tabView:referenciaLegalDataTable :principal:tabView:referenciaLegalPanel"
+					icon="ui-icon pos-3-13" title="Excluir"
+					process=":principal:tabView:referenciaLegalDataTable"
+					actionListener="#{autoInfracaoMB.deleteReferenciaLegal(autoInfracao)}"
+					oncomplete="$('.real').unmaskMoney().maskMoney({showSymbol : false, decimal : ',', thousands : '.'})">
+				</p:commandButton>
+			</p:column>
+			<p:columnGroup type="footer"
+				rendered="#{autoInfracaoMB.model.autoInfracaoReferencias.size() > 0}">
+				<p:row>
+				    <p:column/>
+					<p:column footerText="Total" />
+					<p:column footerText="#{autoInfracaoMB.getValorFormatado()}" />
+					<p:column/>
+				</p:row>
+			</p:columnGroup>
+		</p:dataTable>
+	</p:outputPanel>
+	<p:dialog id="dialogEdit" header="Editar Referencia Legal"
+				  closable="true"
+				  widgetVar="dialogRLEdit" dynamic="true" modal="true" height="250"
+				  width="800" 
+				  onShow="$('.real').unmaskMoney().maskMoney({showSymbol : false, decimal : ',', thousands : '.'});">
+
+		<p:toolbar id="toolbarEdit">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Alterar" icon="icon-gravar" type="push"
+					ajax="true" action="#{autoInfracaoMB.saveReferenciaLegal}"
+					process="@this, panelGridDialogRLEdit"
+					update=":principal:tabView:referenciaLegalDataTable"
+					oncomplete="$('.real').unmaskMoney().maskMoney({showSymbol : false, decimal : ',', thousands : '.'});
+						      if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) dialogRLEdit.hide();">
+				</p:commandButton>
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="push"
+					process="@this, panelGridDialogRLEdit"
+					update=":principal:tabView:referenciaLegalDataTable, :principal:tabView:referenciaLegalPanel"
+					action="#{autoInfracaoMB.cancelarModal}" 
+					oncomplete="dialogRLEdit.hide();$('.real').unmaskMoney().maskMoney({showSymbol : false, decimal : ',', thousands : '.'});" 
+					/>
+			</p:toolbarGroup>
+		</p:toolbar>
+
+		<p:fieldset>
+			<p:panelGrid id="panelGridDialogRLEdit">
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Referência Legal" />
+					</p:column>
+					<p:column styleClass="form_label">
+						<p:autoComplete id="attr_referenciaLegalEdit"
+							value="#{autoInfracaoMB.autoInfracaoReferencia.referenciaLegal}" immediate="false"
+							completeMethod="#{autoInfracaoMB.autoCompleteReferenciaLegalByNome}"
+							converter="referenciaLegalConverter" forceSelection="true"
+							size="70" minQueryLength="3" var="referenciaLegal"
+							itemLabel="#{referenciaLegal.nome}" itemValue="#{referenciaLegal}">
+							<p:ajax event="itemSelect"
+								listener="#{autoInfracaoMB.handleSelectReferenciaLegal}"
+								oncomplete="clearValue()"
+								update="@this :principal:tabView:panelGridDialogRLEdit"
+								immediate="true" process="@this" />
+						</p:autoComplete><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Valor Multa" />
+					</p:column>
+					<p:column styleClass="form_label">
+						<p:inputText styleClass="real" 
+							value="#{autoInfracaoMB.autoInfracaoReferencia.valorMulta}"
+							size="20" maxlength="20" title="Valor Multa.">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2"
+								maxFractionDigits="2" />
+						</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:dialog>
+</ui:composition>

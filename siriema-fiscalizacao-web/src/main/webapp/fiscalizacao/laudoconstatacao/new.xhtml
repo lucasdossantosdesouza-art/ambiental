@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_LAUDOCONSTATACAO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{laudoConstatacaoMB}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Laudo de Constatação</ui:define>
+			
+	<ui:define name="corpo">
+		<script type="text/javascript">
+			function clearValue() {
+				$('input[id$=":attr_gerente_input"]:first').val("");
+			}
+		</script>
+	
+	
+		<p:dialog widgetVar="inserirCoordenadasWidget" header="Inserir Coordenadas" width="390" >
+			<p:fieldset>
+				<p:panelGrid id="idCoordenada">
+					<p:row>
+						<p:column><h:outputLabel value="Latitude" /></p:column>
+						<p:column>
+							- <p:inputText value="#{laudoConstatacaoMB.model.fiscalizacao.latGrau}" styleClass="mask_int"
+								size="3" maxlength="2" title="Graus da Latitude do Laudo de Constatação."/>&deg;
+							<p:inputText value="#{laudoConstatacaoMB.model.fiscalizacao.latMin}" styleClass="mask_int"
+								size="3" maxlength="2" title="Minutos da Latitude do Laudo de Constatação." 
+								validatorMessage="O campo de minutos da Latitude de Entrada não está entre os valores esperados de 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59"/>
+								</p:inputText>&apos;
+							<p:inputText value="#{laudoConstatacaoMB.model.fiscalizacao.latSeg}" styleClass="mask_double_complete"
+								size="10" maxlength="5" title="Segundos da Latitude do Laudo de Constatação." 
+								validatorMessage="O campo de segundos da Latitude de Entrada não está entre os valores esperados de 0 e 59.99." >
+								<f:validateDoubleRange minimum="0" maximum="59.99"/>
+								</p:inputText>&quot;
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column><h:outputLabel value="Longitude" /></p:column>
+						<p:column>
+							- <p:inputText value="#{laudoConstatacaoMB.model.fiscalizacao.longGrau}" styleClass="mask_int"
+								size="3" maxlength="2" title="Graus da Longitude do Laudo de Constatação." />&deg;
+							<p:inputText value="#{laudoConstatacaoMB.model.fiscalizacao.longMin}" styleClass="mask_int"
+								size="3" maxlength="2" title="Minutos da Longitude do Laudo de Constatação." 
+								validatorMessage="O campo de minutos da Longitude de Entrada não está entre os valores esperados de 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59"/>
+								</p:inputText>&apos;
+							<p:inputText value="#{laudoConstatacaoMB.model.fiscalizacao.longSeg}" styleClass="mask_double_complete"
+								size="10" maxlength="5" title="Segundos da Longitude do Laudo de Constatação." 
+								validatorMessage="O campo de segundos da Longitude de Entrada não está entre os valores esperados de 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99"/>
+								</p:inputText>&quot;
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column><h:outputLabel value="Projeção"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_projecaoLocalizacaoPonto" value="#{laudoConstatacaoMB.model.fiscalizacao.projecao}" title="Projeção" converter="projecaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{projecaoMB.listLatLong}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2">
+							<p:commandButton value="Ok" icon="pos-5-10" 
+								onclick="inserirCoordenadasWidget.hide()"
+								 update=":principal:tabView:panelDadosGerais" 
+								 action="#{laudoConstatacaoMB.mostrarCoordenadas}"
+								 process=":principal:idCoordenada"
+								 />
+							<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+								onclick="inserirCoordenadasWidget.hide()"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:dialog>
+		
+		<p:confirmDialog width="300" id="confirmExclusaoTecnico" widgetVar="widgetExclusaoTecnico" header="Confirmar Exclusão"
+			appendToBody="true" severity="alert">
+			<f:facet name="message">
+				Deseja realmente excluir o técnico #{laudoConstatacaoMB.tecnicoSelecionado.tecnico.nome}?
+				<p>O técnico será excluído permanentemente da associação do Laudo de Constatação.</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10" update=":principal:tabView:outputtecnicos" process="@this"
+				action="#{laudoConstatacaoMB.removerTecnicos}"
+				oncomplete="widgetExclusaoTecnico.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetExclusaoTecnico.hide()" />
+		</p:confirmDialog>
+		
+		<p:tabView id="tabView" styleClass="box-panel">
+			<p:tab title="Dados Gerais">
+					<p:fieldset>
+						<p:panelGrid id="panelDadosGerais">
+							
+							<p:row rendered="#{laudoConstatacaoMB.model.numero != null}">
+								<p:column styleClass="form_label"><h:outputLabel value="Número"/></p:column>
+								<p:column>
+									<h:outputText value="#{laudoConstatacaoMB.model.numero}" styleClass="form_output"/>
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{laudoConstatacaoMB.model.numero != null}">
+								<p:column styleClass="subpanel" colspan="2">
+								<p:panelGrid id="panelgridsituacao">
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_situacao" value="#{laudoConstatacaoMB.model.situacao}" title="Situação" hideNoSelectionOption="true" required="true" requiredMessage="Situação - Preenchimento obrigatório." 
+												converter="situacaoLaudoConstatacaoConverter" >
+												<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+												<f:selectItems value="#{situacaoLaudoConstatacaoMB.list}" var="situacaoLaudoConstatacao" itemLabel="#{situacaoLaudoConstatacao.valor}" itemValue="#{situacaoLaudoConstatacao}"/>
+												<p:ajax event="change" update=":principal:tabView:panelgridsituacao" immediate="true" process="@this"/>
+											</h:selectOneMenu><sgi:requiredField/>	
+											
+											<h:outputLabel styleClass="form_label"
+												rendered="#{laudoConstatacaoMB.model.situacao eq 'DADO_CIENCIA'}" 
+												value="Data da Ciência:" style="margin:0 35px 0 40px"/>
+											
+											<p:calendar id="attr_dataciencia" value="#{laudoConstatacaoMB.model.dataCiencia}" styleClass="mask_calendar"
+												rendered="#{laudoConstatacaoMB.model.situacao eq 'DADO_CIENCIA'}"
+												pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt" converterMessage="Data da Ciência - A data informada não é válida.">
+												<f:convertDateTime pattern="dd/MM/yyyy" />
+											</p:calendar><sgi:requiredField display="#{laudoConstatacaoMB.model.situacao eq 'DADO_CIENCIA'}"/>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Pessoa Fiscalizada"/></p:column>
+								<p:column>
+									<sgi:searchPessoa nomeSelectedPessoa="#{laudoConstatacaoMB.pessoaAutuada.nomeCompleto}" setTo="#{laudoConstatacaoMB.pessoaAutuada}"
+									 update=":principal:tabView:attr_imovelFiscalizado :principal:tabView:attr_empreendimentoFiscalizado :principal:tabView:attr_licencaFiscalizada" tipoIdentificacaoPessoa="CPF,CNPJ"/><sgi:requiredField/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Imóvel"/></p:column>
+								<p:column>
+									<h:selectOneMenu id="attr_imovelFiscalizado" value="#{laudoConstatacaoMB.model.fiscalizacao.imovelFiscalizado}" title="Imóvel" 
+										converter="imovelConverter" >
+										<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{imovelMB.listByProprietarioCAR(searchPessoaMB.autoCompleteSelected)}" var="imovel" itemLabel="#{imovel.nome}" itemValue="#{imovel}"/>
+									</h:selectOneMenu>
+								</p:column>
+							</p:row>
+		
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Empreendimento"/></p:column>
+								<p:column>
+									<h:selectOneMenu id="attr_empreendimentoFiscalizado" value="#{laudoConstatacaoMB.model.fiscalizacao.empreendimentoFiscalizado}" title="Empreendimento" 
+										converter="empreendimentoConverter" >
+										<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{empreendimentoMB.listByRequerente(searchPessoaMB.autoCompleteSelected)}" var="empreendimento" itemLabel="#{empreendimento.nome}" itemValue="#{empreendimento}"/>
+									</h:selectOneMenu>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+							<p:column styleClass="subpanel" colspan="2">
+								<p:panelGrid id="panelgridnumerolicenca">
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Licença Ambiental"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_licencaFiscalizada" value="#{laudoConstatacaoMB.model.fiscalizacao.licencaFiscalizada}" title="Licença Ambiental" 
+												converter="licencaConverter" disabled="#{laudoConstatacaoMB.licencaNaoEmitidaSIRIEMA}">
+												<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+												<f:selectItems value="#{licencaMB.listByRequerente(searchPessoaMB.autoCompleteSelected)}" var="licenca" itemLabel="#{licenca.identificador}" itemValue="#{licenca}"/>
+											</h:selectOneMenu>
+											
+											<p:selectBooleanCheckbox  id="attr_checknaoemitidasiriema" itemLabel="Não Emitida Pelo AMBIENTAL"
+											value="#{laudoConstatacaoMB.licencaNaoEmitidaSIRIEMA}" style="margin:0 35px 0 40px; font-weight: bold;font-size: 0.9em;color: #616161;">
+												<p:ajax event="change" update=":principal:tabView:panelgridnumerolicenca"/>
+											</p:selectBooleanCheckbox>
+										</p:column>
+									</p:row>
+		
+									<p:row rendered="#{laudoConstatacaoMB.licencaNaoEmitidaSIRIEMA}">
+										<p:column styleClass="form_label"><h:outputLabel value="Número da Licença Ambiental"/></p:column>
+										<p:column>
+											<p:inputText id="attr_numerolicencaexterno" 
+												value="#{laudoConstatacaoMB.model.fiscalizacao.numeroLicenca}"
+												size="30" maxlength="30" title="Número da Licença Ambiental não Emitida pelo AMBIENTAL." />
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:column>
+							</p:row>
+		
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Descritivo do Local da Fiscalização" /></p:column>
+								<p:column>
+									<p:inputTextarea id="attr_descritivoLocal" value="#{laudoConstatacaoMB.model.fiscalizacao.descritivoLocal}"
+										maxlength="250" cols="72" title="Descrito do local onde foi realizada a Fiscalização." 
+										required="true" requiredMessage="Descritivo do Local da Fiscalização - Preenchimento obrigatório." /><sgi:requiredField/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Data da Fiscalização" /></p:column>
+								<p:column>
+									<p:calendar id="attr_dataFiscalizacao" value="#{laudoConstatacaoMB.dataFiscalizacao}" styleClass="mask_calendar"
+										pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt" converterMessage="Data de Emissão - A data informada não é válida."
+										requiredMessage="Data da Fiscalização - Preenchimento obrigatório." >
+										<f:convertDateTime pattern="dd/MM/yyyy" />
+									</p:calendar>
+									
+									<h:outputLabel styleClass="form_label" value="Hora da Fiscalização" style="margin:0 35px 0 40px"/>
+								
+									<p:inputMask id="attr_horaFiscalizacao" value="#{laudoConstatacaoMB.horaFiscalizacao}"
+										size="8" maxlength="20" mask="99:99"  requiredMessage="Hora da Fiscalização - Preenchimento obrigatório"
+										converterMessage="Hora da Fiscalização - A hora informada não é válida.">
+										<f:convertDateTime pattern="HH:mm"  />  
+										</p:inputMask>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+								<p:column>
+									<h:selectOneMenu id="attr_municipio" value="#{laudoConstatacaoMB.model.fiscalizacao.municipio}" title="Município" hideNoSelectionOption="true" required="true" requiredMessage="Município - Preenchimento obrigatório." 
+										converter="municipioConverter" >
+										<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+									</h:selectOneMenu><sgi:requiredField/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Coordenadas Geográficas da Sede" /></p:column>
+									<p:column>
+										<p:commandButton icon="pos-10-10" type="push" style="margin-right:10px;" onclick="inserirCoordenadasWidget.show();" immediate="true"  />
+										
+										<h:outputText value="#{laudoConstatacaoMB.latitude}" style="font-weight: bold;"/>
+										<h:outputText value="#{laudoConstatacaoMB.longitude}" style="font-weight: bold;"/>
+										<h:outputText value="#{laudoConstatacaoMB.mostrarProjecao}" style="font-weight: bold;"/>
+									</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Contato na Ocasião" /></p:column>
+								<p:column>
+									<p:inputTextarea id="attr_contatoOcasiao" value="#{laudoConstatacaoMB.model.fiscalizacao.contatoOcasiao}"
+										maxlength="250" cols="72" title="Contato na ocasião da Vistoria." />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Cargo do Contato" /></p:column>
+								<p:column>
+									<p:inputText id="attr_cargoOcasiao" value="#{laudoConstatacaoMB.model.fiscalizacao.cargoOcasiao}"
+										size="80" maxlength="80" title="Cargo da Pessoa de contato na ocasião da vistoria." />
+								</p:column>
+							</p:row>
+					
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Telefone do Contato" /></p:column>
+								<p:column>
+									<p:inputText id="attr_telefoneOcasiao" value="#{laudoConstatacaoMB.model.fiscalizacao.telefoneOcasiao}"
+										styleClass="telefone"
+										size="20" maxlength="20" title="Telefone da Pessoa de contato na ocasião da vistoria." />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Data de Emissão" /></p:column>
+								<p:column>
+									<p:calendar id="attr_dataHoraEmissao" value="#{laudoConstatacaoMB.model.dataHoraEmissao}" styleClass="mask_calendar"
+										pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt" converterMessage="Data de Emissão - A data informada não é válida."
+										required="true" requiredMessage="Data de Emissão - Preenchimento obrigatório." >
+										<f:convertDateTime pattern="dd/MM/yyyy" />
+									</p:calendar><sgi:requiredField/>
+								</p:column>
+							</p:row>
+							
+							<p:row>	
+								<p:column styleClass="subpanel" colspan="2">
+								<p:panelGrid id="panelgridcentroinformacao">
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Órgão Fiscalizador"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_orgaoFiscalizador" value="#{laudoConstatacaoMB.model.orgaoEmissor}" title="Órgão Fiscalizador" hideNoSelectionOption="true" required="true" requiredMessage="Órgão Fiscalizador - Preenchimento obrigatório." 
+												converter="orgaoConverter" >
+												<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+												<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+												<p:ajax event="change" update="panelgridcentroinformacao" immediate="true" process="@this" />
+											</h:selectOneMenu><sgi:requiredField/>
+										</p:column>
+									</p:row>
+									
+									<p:row id="rowcentro" rendered="#{laudoConstatacaoMB.model.orgaoEmissor.nome == 'IMASUL'}">
+										<p:column styleClass="form_label"><h:outputLabel value="Centro de Informação"/></p:column>
+										<p:column>
+											<sgi:treeCentroInformacao
+												centroInformacao="#{laudoConstatacaoMB.model.centroInformacaoEmissor}" /><sgi:requiredField/>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Município de Lavratura"/>
+								</p:column>
+								<p:column>
+									<p:autoComplete value="#{laudoConstatacaoMB.model.municipioLavratura}"
+										completeMethod="#{municipioMB.autoCompleteMunicipios}"
+										var="municipio" 
+										itemLabel="#{municipio.nome}"
+										itemValue="#{municipio}" 
+										converter="municipioConverter" 
+										minQueryLength="2" 
+										size="40" 
+										required="true"
+										requiredMessage="Município de Lavratura - Preenchimento obrigatório."
+									/><sgi:requiredField/>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+				
+						<p:fieldset legend="Técnicos Responsáveis">
+							<p:panelGrid>
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Técnico Responsável"/></p:column>
+									<p:column>
+										<p:autoComplete id="attr_gerente" value="#{laudoConstatacaoMB.tecnico}" immediate="false" 
+											completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter" 
+											forceSelection="true" size="70" minQueryLength="3" var="tecnico"
+											itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+											<p:ajax event="itemSelect" listener="#{laudoConstatacaoMB.handleSelectTecnico}"
+												oncomplete="clearValue()" update="@this :principal:tabView:outputtecnicos" 
+												immediate="true" process="@this"/>
+										</p:autoComplete><sgi:requiredField/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+							
+							<p:outputPanel id="outputtecnicos">
+							<p:dataTable value="#{laudoConstatacaoMB.model.laudoTecnicos}" var="tecnico" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+								<p:column headerText="Técnicos Responsáveis"  width="300">
+									<h:outputText value="#{tecnico.tecnico.nome}" />
+								</p:column>
+								
+								<p:column headerText="Excluir" styleClass="remover" >
+									<p:commandButton update=":principal:tabView:outputtecnicos :principal:confirmExclusaoTecnico" process=":principal:tabView:outputtecnicos"
+										oncomplete="widgetExclusaoTecnico.show();"
+										icon="ui-icon pos-7-9" title="Remover Arquivo" style="display: block; margin:auto;">
+										<f:setPropertyActionListener value="#{tecnico}" target="#{laudoConstatacaoMB.tecnicoSelecionado}"/>
+									</p:commandButton>
+								</p:column>
+							</p:dataTable>
+							</p:outputPanel>						
+						</p:fieldset>
+					
+					</p:fieldset>
+				
+			</p:tab>
+			
+			<p:tab title="Itens">
+			<ui:include src="includes/itens.xhtml"/>
+			</p:tab>
+			
+			<p:tab title="Laudos Digitalizados"><ui:include src="includes/laudodigitalizado.xhtml"/></p:tab>
+		</p:tabView>
+	</ui:define>
+	
+</ui:composition>

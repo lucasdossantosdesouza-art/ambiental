@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">	
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PLANOMONITORAMENTO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{planoMonitoramentoMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{planoMonitoramentoMB.clearFilters}" update="localizarPlanoPanel pontoMonitoramentosPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{planoMonitoramentoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+					
+				<p:separator/>
+					
+				<p:commandButton value="Novo" icon="icon-inserir" type="push"
+					action="#{planoMonitoramentoMB.viewNew}" />
+				
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Plano de Monitoramento</ui:define>
+
+	<ui:define name="corpo">
+	<p:panel styleClass="box-panel" id="localizarPlanoPanel">
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText value="#{planoMonitoramentoMB.filters['nome']}" size="80" maxlength="255"/>
+				</p:column>
+			</p:row>		
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Início" /></p:column>
+				<p:column>
+					<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{planoMonitoramentoMB.filters['dataInicio1']}"
+						pattern="dd/MM/yyyy" yearRange="c-100:c+10" mode="popup" navigator="true" locale="pt"
+						converterMessage="Data de Início - A data informada não é válida.">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar>
+					a
+					<p:calendar id="attr_dataInicio2" styleClass="mask_calendar" value="#{planoMonitoramentoMB.filters['dataInicio2']}"
+						pattern="dd/MM/yyyy" yearRange="c-100:c+10" mode="popup" navigator="true" locale="pt"
+						converterMessage="Data de Início - A data informada não é válida.">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar>
+
+				</p:column>
+			</p:row>	
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_situacao" value="#{planoMonitoramentoMB.filters['situacao']}" title="Situação do Plano de Monitoramento" converter="situacaoPlanoMonitoramento">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{situacaoPlanoMonitoramentoMB.list}" var="situacaoPlanoMonitoramento" itemLabel="#{situacaoPlanoMonitoramento.valor}" itemValue="#{situacaoPlanoMonitoramento}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Pontos de Monitoramento" /></p:column>
+				<p:column>
+					<p:panelGrid id="pontoMonitoramentosPanel" columns="1" styleClass="panel-clear" columnClasses="no-padding">
+						<p:panelGrid id="pontoMonitoramentosPesquisa" columns="5" styleClass="panel-clear" columnClasses="no-padding">
+							<h:panelGroup>
+								<h:outputText value="Número" styleClass="small"/><br/>
+								<p:inputText value="#{demandaLocalizarMB.filtersPontoMonitoramento['numero']}" size="10" maxlength="30"
+									title="Digite o número do Ponto de Monitoramento para a pesquisa."/>
+							</h:panelGroup>
+							<h:panelGroup>
+								<h:outputText value="CódigÓRGÃO AMBIENTAL" styleClass="small"/><br/>
+								<p:inputText value="#{demandaLocalizarMB.filtersPontoMonitoramento['codigoIMASUL']}" size="10" maxlength="30" 
+									title="Digite o códigÓRGÃO AMBIENTAL do Ponto de Monitoramento para a pesquisa."/>
+							</h:panelGroup>
+							<h:panelGroup>
+								<h:outputText value="Município" styleClass="small"/><br/>
+								<h:selectOneMenu value="#{demandaLocalizarMB.filtersPontoMonitoramento['municipioLocalizacaoPonto']}" immediate="false" converter="municipioConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+								</h:selectOneMenu>
+							</h:panelGroup>
+						 	<p:commandButton icon="ui-icon pos-13-13" actionListener="#{demandaLocalizarMB.getPontoMonitoramentosDualList}" process="pontoMonitoramentosPanel" 
+						 		update="pontoMonitoramentosPesquisa, pickListPontoMonitoramento" style="margin-top:13px"/>
+							<p:commandButton icon="ui-icon pos-3-13" actionListener="#{demandaLocalizarMB.clearPontoMonitoramentos}" 
+								update="pontoMonitoramentosPanel" 
+								process="pontoMonitoramentosPesquisa" style="margin-top:13px"/>
+						</p:panelGrid>
+						<p:pickList id="pickListPontoMonitoramento" value="#{demandaLocalizarMB.pontoMonitoramentosDualList}" style="margin:0;"  
+		    	            var="pontoMonitoramento" itemLabel="#{pontoMonitoramento.numeroECodigoImasul}" immediate="true" converter="pontoMonitoramentoPickConverter"
+		    	            itemValue="#{pontoMonitoramento}" >
+		    	            
+		    	            <p:ajax event="transfer" process="pickListPontoMonitoramento" update="pickListPontoMonitoramento"/>
+		    	            
+		    	         </p:pickList>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Demanda"/></p:column>
+				<p:column>
+					<p:autoComplete id="attr_demanda" value="#{planoMonitoramentoMB.filters['demanda']}" title="" converter="demandaConverter"
+						forceSelection="true" completeMethod="#{demandaMB.autoCompleteDemanda}" immediate="false" scrollHeight="200" 
+						var="demanda" itemLabel="#{demanda.nome}" itemValue="#{demanda}" size="80">
+					</p:autoComplete>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Bacia/Unidade Hidrográfica de Gestão (UHG)" /></p:column>
+				<p:column>
+					<p:autoComplete id="attr_demanda2" value="#{planoMonitoramentoMB.filters['corpoDagua']}" 
+						title="" immediate="false" converter="corpoDaguaConverter"
+                    	completeMethod="#{corpoDaguaMB.autoComplete}" forceSelection="true" scrollHeight="200" size="80"
+                    	var="corpoDagua" itemLabel="#{corpoDagua.labelAutocomplete}" itemValue="#{corpoDagua}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Município" /></p:column>
+				<p:column>
+					<h:selectOneMenu value="#{planoMonitoramentoMB.filters['municipio']}" title="Município" converter="municipioConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+</ui:define>
+</ui:composition>

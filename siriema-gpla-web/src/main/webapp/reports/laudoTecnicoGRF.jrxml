@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laudoTecnicoGRF" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="829cc571-1e35-4382-8ab3-9d9e1e766dd1">
+	<property name="ireport.zoom" value="1.768460768250001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="219"/>
+	<subDataset name="dataset1" uuid="c910afdb-2f6b-41a3-b7cf-7e565db959de"/>
+	<parameter name="REPORT_PATH" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/desenvolvimento/Dev/Projetos/siriema/siriema/siriema-gpla-web/src/main/webapp/reports"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PATH}+File.separator]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<parameter name="idLaudo" class="java.lang.Integer"/>
+	<parameter name="requerenteLaudo" class="java.lang.String"/>
+	<parameter name="imovelNome" class="java.lang.String"/>
+	<parameter name="municipio" class="java.lang.String"/>
+	<parameter name="areaImovelVersao0" class="java.lang.String"/>
+	<parameter name="areaImovelVersao1" class="java.lang.String"/>
+	<parameter name="reservaLegalAprovada" class="java.lang.String"/>
+	<parameter name="biomasCAR" class="java.lang.String"/>
+	<parameter name="biomasImovel" class="java.lang.String"/>
+	<parameter name="baciasHidrograficas" class="java.lang.String"/>
+	<parameter name="unidadesConservacaoCAR" class="java.lang.String"/>
+	<parameter name="unidadesConservacaoImovel" class="java.lang.String"/>
+	<parameter name="zonasAmortecimento" class="java.lang.String"/>
+	<parameter name="entornoRioTaquari" class="java.lang.String"/>
+	<parameter name="baciaFormosoRioPrata" class="java.lang.String"/>
+	<parameter name="fitofisonomia" class="java.lang.String"/>
+	<parameter name="volumetriaMaterialLenhoso" class="java.lang.String"/>
+	<parameter name="terraIndigena" class="java.lang.String"/>
+	<parameter name="passivoApp" class="java.lang.String"/>
+	<parameter name="areaReservaLegal" class="java.lang.Double"/>
+	<parameter name="areaPassivoReservaLegal" class="java.lang.Double"/>
+	<parameter name="alternativaReservaLegal" class="java.lang.String"/>
+	<parameter name="alternativaAPP" class="java.lang.String"/>
+	<parameter name="textoParecer" class="java.lang.String"/>
+	<parameter name="profissao" class="java.lang.String"/>
+	<parameter name="relatorioCaminho" class="java.lang.String"/>
+	<parameter name="temRelatorioFotografico" class="java.lang.Boolean"/>
+	<parameter name="temImagemSatelite" class="java.lang.Boolean"/>
+	<parameter name="possuiPassivoAppParam" class="java.lang.String"/>
+	<parameter name="pAPP" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[DECLARE @data AS DATETIME;
+SET @data = GETDATE();
+SET LANGUAGE Português
+SELECT TOP 1 CONCAT('Campo Grande, ',CAST(DAY(l.dataAlteracao) AS INTEGER),' de ',
+                    DATENAME(MONTH, l.dataAlteracao), ' de ', CAST(YEAR(l.dataAlteracao) AS INTEGER), '.')
+  AS dataAlteracao, p.nomePessoa as nome from f_LaudoTecnicoGRF l
+  join f_Pessoa p on l.pessoa_id = p.pkPessoa
+where id = $P{idLaudo};]]>
+	</queryString>
+	<field name="dataAlteracao" class="java.lang.String"/>
+	<field name="nome" class="java.lang.String"/>
+	<detail>
+		<band height="125" splitType="Stretch">
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="455" y="1" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR} + "relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="1" y="1" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR} + "relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="b792d6fa-5728-4ff0-a293-c03fd8085981" x="101" y="3" width="349" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA["\n"
++$P{secretaria}+
+"\nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="1dd0a565-308d-43e2-86f2-cb1ba6f00c2c" x="0" y="90" width="555" height="35" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="fb2e1aa2-4d36-4438-9456-edd50460f4ca" x="0" y="93" width="555" height="32" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<box rightPadding="1">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[PARECER TÉCNICO DE CORTE DE ARVORES NATIVAS ISOLADAS EM ÁREAS CONVERTIDAS PARA USO ALTERNATIVO DO SOLO]]></text>
+			</staticText>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="7e76acb9-0db7-4518-95f3-d441228a86b1" x="0" y="0" width="555" height="20"/>
+				<subreportParameter name="imovelNome">
+					<subreportParameterExpression><![CDATA[$P{imovelNome}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="municipio">
+					<subreportParameterExpression><![CDATA[$P{municipio}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idLaudo">
+					<subreportParameterExpression><![CDATA[$P{idLaudo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="areaImovelVersao1">
+					<subreportParameterExpression><![CDATA[$P{areaImovelVersao1}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="areaImovelVersao0">
+					<subreportParameterExpression><![CDATA[$P{areaImovelVersao0}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="requerenteLaudo">
+					<subreportParameterExpression><![CDATA[$P{requerenteLaudo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "laudoTecnicoGRF_dadosGerais.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="22">
+			<subreport>
+				<reportElement uuid="af5e8497-11c8-4039-b3e8-3b9b4c8a3885" isPrintRepeatedValues="false" x="0" y="-1" width="555" height="21" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="baciasHidrograficas">
+					<subreportParameterExpression><![CDATA[$P{baciasHidrograficas}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="areaPassivoReservaLegal">
+					<subreportParameterExpression><![CDATA[$P{areaPassivoReservaLegal}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="reservaLegalAprovada">
+					<subreportParameterExpression><![CDATA[$P{reservaLegalAprovada}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="volumetriaMaterialLenhoso">
+					<subreportParameterExpression><![CDATA[$P{volumetriaMaterialLenhoso}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="unidadesConservacaoImovel">
+					<subreportParameterExpression><![CDATA[$P{unidadesConservacaoImovel}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="fitofisonomia">
+					<subreportParameterExpression><![CDATA[$P{fitofisonomia}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="unidadesConservacaoCAR">
+					<subreportParameterExpression><![CDATA[$P{unidadesConservacaoCAR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="zonasAmortecimento">
+					<subreportParameterExpression><![CDATA[$P{zonasAmortecimento}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="biomasCAR">
+					<subreportParameterExpression><![CDATA[$P{biomasCAR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idLaudo">
+					<subreportParameterExpression><![CDATA[$P{idLaudo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="baciaFormosoRioPrata">
+					<subreportParameterExpression><![CDATA[$P{baciaFormosoRioPrata}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="alternativaAPP">
+					<subreportParameterExpression><![CDATA[$P{alternativaAPP}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="biomasImovel">
+					<subreportParameterExpression><![CDATA[$P{biomasImovel}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="entornoRioTaquari">
+					<subreportParameterExpression><![CDATA[$P{entornoRioTaquari}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="alternativaReservaLegal">
+					<subreportParameterExpression><![CDATA[$P{alternativaReservaLegal}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="possuiPassivoAppParam">
+					<subreportParameterExpression><![CDATA[$P{possuiPassivoAppParam}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="areaReservaLegal">
+					<subreportParameterExpression><![CDATA[$P{areaReservaLegal}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "laudoTecnicoGRF_reservaLegalEAPP.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21">
+			<subreport>
+				<reportElement uuid="4296e47a-f725-44cb-9c1c-48af82fd02db" isPrintRepeatedValues="false" x="0" y="0" width="555" height="20" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="temRelatorioFotografico">
+					<subreportParameterExpression><![CDATA[$P{temRelatorioFotografico}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idLaudo">
+					<subreportParameterExpression><![CDATA[$P{idLaudo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "laudoTecnicoGRF_outrasInformacoes.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="276">
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b3282c0c-6a4b-42a8-99fb-c74dfd241c4f" x="0" y="0" width="555" height="154" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<box topPadding="4" leftPadding="3" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Top" markup="none">
+					<font size="10"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{textoParecer}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b3282c0c-6a4b-42a8-99fb-c74dfd241c4f" x="0" y="176" width="555" height="24" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
+					<font size="10"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{dataAlteracao}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b3282c0c-6a4b-42a8-99fb-c74dfd241c4f" x="0" y="199" width="555" height="13" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top" markup="none">
+					<font size="10"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}+" "+
+$P{profissao}+" \n"+
+"GRF / IMASUL / MS"]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b3282c0c-6a4b-42a8-99fb-c74dfd241c4f" x="0" y="154" width="555" height="23" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
+					<font size="10"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Segue para providências"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="28">
+			<subreport>
+				<reportElement uuid="4296e47a-f725-44cb-9c1c-48af82fd02db" positionType="Float" x="0" y="6" width="555" height="20" isPrintInFirstWholeBand="true">
+					<printWhenExpression><![CDATA[$P{temRelatorioFotografico} == true]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="relatorioCaminho">
+					<subreportParameterExpression><![CDATA[$P{relatorioCaminho}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idLaudo">
+					<subreportParameterExpression><![CDATA[$P{idLaudo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="IMAGE_DIR">
+					<subreportParameterExpression><![CDATA[$P{IMAGE_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="secretaria">
+					<subreportParameterExpression><![CDATA[$P{secretaria}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "laudoTecnicoGRF_fotograficoSub.jasper"]]></subreportExpression>
+			</subreport>
+			<break>
+				<reportElement uuid="fee685e4-53b6-44d0-ab4b-241f7a6168ae" positionType="Float" x="0" y="0" width="555" height="1" isPrintInFirstWholeBand="true">
+					<printWhenExpression><![CDATA[$P{temRelatorioFotografico} == true]]></printWhenExpression>
+				</reportElement>
+			</break>
+		</band>
+		<band height="26">
+			<subreport>
+				<reportElement uuid="1180ef75-6fce-4b3c-9366-e6bccb04ab75" positionType="Float" x="0" y="6" width="555" height="18" isPrintInFirstWholeBand="true">
+					<printWhenExpression><![CDATA[$P{temImagemSatelite} == true]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="relatorioCaminho">
+					<subreportParameterExpression><![CDATA[$P{relatorioCaminho}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idLaudo">
+					<subreportParameterExpression><![CDATA[$P{idLaudo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="secretaria">
+					<subreportParameterExpression><![CDATA[$P{secretaria}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="IMAGE_DIR">
+					<subreportParameterExpression><![CDATA[$P{IMAGE_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "laudoTecnicoGRF_sateliteSub.jasper"]]></subreportExpression>
+			</subreport>
+			<break>
+				<reportElement uuid="19b28c93-630e-42d9-be97-c9402057d93d" x="0" y="-1" width="555" height="1" isPrintInFirstWholeBand="true">
+					<printWhenExpression><![CDATA[$P{temImagemSatelite} == true]]></printWhenExpression>
+				</reportElement>
+			</break>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="20">
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="242" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="258" y="0" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

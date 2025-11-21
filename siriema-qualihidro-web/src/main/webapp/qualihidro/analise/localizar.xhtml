@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">	
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{analiseMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{analiseMB.clearFilters}" update="localizarAnalisePanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{analiseMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Análise</ui:define>
+	
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" id="localizarAnalisePanel">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Plano de Monitoramento" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseMB.filters['nomePlanoMonitoramento']}" size="30" maxlength="255"/>
+						</p:column>
+					</p:row>		
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Número da Amostra" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseMB.filters['numeroAmostra']}" size="30" maxlength="255"/>
+						</p:column>
+					</p:row>		
+		
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Parâmetro de Monitoramento" /></p:column>
+						<p:column>
+							<p:autoComplete value="#{analiseMB.filters['parametroMonitoramento']}" immediate="false" 
+								completeMethod="#{parametroMonitoramentoMB.autoCompleteByNome}" converter="parametroMonitoramentoConverter"
+								forceSelection="true" size="40" minQueryLength="3" var="parametro"
+								itemLabel="#{parametro.nome}" itemValue="#{parametro}">
+							</p:autoComplete>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Matriz"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_matriz" value="#{analiseMB.filters['matriz']}" title="Matriz" converter="matrizConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{matrizMB.list}" var="matriz" itemLabel="#{matriz.nome}" itemValue="#{matriz}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>		
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data Prevista" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataPrevista" styleClass="mask_calendar" value="#{analiseMB.filters['dataPrevista1']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data Prevista Inicial - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+							a
+							<p:calendar id="attr_dataPrevista2" styleClass="mask_calendar" value="#{analiseMB.filters['dataPrevista2']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data Prevista Final - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+						</p:column>
+					</p:row>	
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Início" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{analiseMB.filters['dataInicio1']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Início - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+							a
+							<p:calendar id="attr_dataInicio2" styleClass="mask_calendar" value="#{analiseMB.filters['dataInicio2']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Início - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Término" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataTermino" styleClass="mask_calendar" value="#{analiseMB.filters['dataTermino1']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Término - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+							a
+							<p:calendar id="attr_dataTermino2" styleClass="mask_calendar" value="#{analiseMB.filters['dataTermino2']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Término - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+						</p:column>
+					</p:row>	
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_situacao" value="#{analiseMB.filters['situacao']}" title="Situação do Análise" converter="situacaoAnaliseConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoAnaliseMB.list}" var="situacaoAnalise" itemLabel="#{situacaoAnalise.valor}" itemValue="#{situacaoAnalise}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação da Correção"/></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{analiseMB.filters['situacaoContestacaoColeta']}" title="Situação Correção" converter="situacaoContestacaoColetaConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoContestacaoColetaMB.list}" var="situacaoContestacaoColeta" itemLabel="#{situacaoContestacaoColeta.valor}" itemValue="#{situacaoContestacaoColeta}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Técnico Responsável"/></p:column>
+						<p:column>
+							<p:autoComplete value="#{analiseMB.filters['tecnicoResponsavel']}" immediate="false" 
+								completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+								forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+								itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+							</p:autoComplete>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+
+</ui:composition>

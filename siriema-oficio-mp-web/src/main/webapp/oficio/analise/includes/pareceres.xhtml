@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:panel id="novoParecer" widgetVar="widgetParecer" toggleable="true" collapsed="true" toggleOrientation="vertical"
+             styleClass="localizar_panel">
+        <p:fieldset legend="#{parecerOficioMinisterioPublicoMB.editar ? 'Editar Parecer' : 'Novo Parecer'}"
+                    id="fieldsetParecer">
+            <p:panelGrid id="panelGridParecer">
+
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Tipo"/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_tipoParecer"
+                                         value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.tipoParecer}"
+                                         converter="tipoParecerConverter"
+                                         title="Parecer do Processo Administrativo."
+                                         hideNoSelectionOption="true" required="true"
+                                          requiredMessage="Tipo Parecer - Preenchiemnto obrigatório">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{parecerOficioMinisterioPublicoMB.listTipoPareceres}" var="tipo"
+                                           itemLabel="#{tipo.valor}" itemValue="#{tipo}"/>
+                        </h:selectOneMenu><sgi:requiredField/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Descrição"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputTextarea id="attr_descricao"
+                                         value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.observacao}" rows="10"
+                                         style="margin:0px;
+					                     width:423px;"
+                                         cols="50"
+                                         maxlength="5000" />
+
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Arquivo"/>
+                    </p:column>
+                    <p:column>
+                        <sgi:autoFileUpload
+                                prependId="uploadArquivoParecer"
+                                value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.arquivo}"
+                                allowTypes="/(\.|\/)(pdf|gif|jpe?g|png)$/"
+                                invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+                                required="true"
+                                listener="#{parecerOficioMinisterioPublicoMB.uploadArquivoParecer}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Público"/>
+                    </p:column>
+                    <p:column>
+                        <p:panelGrid columns="2" style="width:auto;"
+                                     columnClasses="no-padding">
+                            <p:selectOneRadio id="attr_parecerPublico"
+                                              value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.parecerPublico}"
+                                              styleClass="form_radio"
+                                              title="Parecer é público?" required="true" requiredMessage="Parecer público - Preenchimento obrigatório">
+                                <f:selectItem itemLabel="Sim" itemValue="true"/>
+                                <f:selectItem itemLabel="Não" itemValue="false"/>
+                            </p:selectOneRadio>
+                            <sgi:requiredField/>
+                        </p:panelGrid>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column/>
+                    <p:column>
+                        <p:commandButton
+                                value="#{parecerOficioMinisterioPublicoMB.editar ? 'Alterar' : 'Salvar'}" type="push"
+                                process="panelGridParecer"
+                                update="tablePareceres, :principal:panelGridParecer, :principal:fieldsetParecer"
+                                actionListener="#{parecerOficioMinisterioPublicoMB.salvar}"
+                                oncomplete="if(args&amp;&amp;!args.error){widgetParecer.toggle();}"
+                        />
+
+                        <p:commandButton style="margin-left: 5px;" value="Cancelar" type="button" ajax="false"
+                                         onclick="widgetParecer.toggle();"
+                                         rendered="#{!parecerOficioMinisterioPublicoMB.editar}"/>
+
+                        <p:commandButton style="margin-left: 5px;"
+                                         rendered="#{parecerOficioMinisterioPublicoMB.editar}"
+                                         value="Cancelar"
+                                         update=":principal:panelGridParecer"
+                                         actionListener="#{parecerOficioMinisterioPublicoMB.resetCamposParecer()}"
+                                         process="@this"
+                                         oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetParecer.toggle();}"
+                        />
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+
+    <p:panel id="detalhesParecer" toggleable="true" collapsed="true" toggleOrientation="vertical"
+             styleClass="localizar_panel" widgetVar="widgetDetalhesParecer">
+        <p:fieldset legend="Detalhes">
+            <p:panelGrid id="detalhes">
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Autor"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.nomeTecnico}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Tipo"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.tipoParecer.valor}"/>
+                    </p:column>
+                </p:row>
+
+
+                <p:row>
+                    <p:column styleClass="detail_label">
+                        <h:outputLabel value="Descrição" />
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.observacao}" />
+                    </p:column>
+                </p:row>
+
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Data de Criação "/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.dataCriacao}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Arquivo"/>
+                    </p:column>
+                    <p:column>
+                        <p:commandButton icon="pos-11-8"
+                                         type="push"
+                                         update=":principal:dialogArquivoParecer"
+                                         oncomplete="widgetArquivoParecer.show();">
+                            <f:setPropertyActionListener target="#{parecerOficioMinisterioPublicoMB.arquivoParecer}"
+                                                         value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.arquivo}"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:row>
+
+
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Público"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText
+                                value="#{parecerOficioMinisterioPublicoMB.parecerWrapper.parecerPublico != null
+                                 and parecerOficioMinisterioPublicoMB.parecerWrapper.parecerPublico ? 'Sim' : 'Não'}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column/>
+                    <p:column>
+                        <p:commandButton
+                                value="Fechar"
+                                type="button"
+                                ajax="false"
+                                onclick="widgetDetalhesParecer.toggle()"
+                        />
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+
+    <p:dataTable id="tablePareceres" widgetVar="datatableWidget" value="#{oficioMinisterioPublicoInternoMB.pareceres}"
+                 var="parecer"
+                 styleClass="scroll left"
+                 selectionMode="single" selection="#{parecerOficioMinisterioPublicoMB.parecerWrapper}"
+                 rowKey="#{parecer.idParecer}"
+                 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                 emptyMessage="Nenhum registro encontrado.">
+
+        <f:facet name="header">
+            Pareceres do Processo
+        </f:facet>
+
+        <p:column headerText="Autor" style="text-align: center">
+            <h:outputText value="#{parecer.nomeTecnico}"/>
+        </p:column>
+
+        <p:column headerText="Tipo" style="text-align: center">
+            <h:outputText value="#{parecer.tipoParecer}"/>
+        </p:column>
+
+        <p:column headerText="Data de Criação" style="text-align: center">
+            <h:outputText value="#{parecer.dataCriacao}">
+                <f:convertDateTime pattern="dd/MM/yyyy" locale="pt_br"/>
+            </h:outputText>
+        </p:column>
+
+        <p:column headerText="Arquivo" style="text-align:center;">
+            <p:commandButton icon="pos-11-8"
+                             type="push" process="@this"
+                             update=":principal:dialogArquivoParecer"
+                             oncomplete="widgetArquivoParecer.show();">
+                <f:setPropertyActionListener target="#{parecerOficioMinisterioPublicoMB.arquivoParecer}"
+                                             value="#{parecer.arquivo}"/>
+            </p:commandButton>
+        </p:column>
+
+        <f:facet name="footer">
+            Total de #{oficioMinisterioPublicoInternoMB.pareceres.size()} registros.
+        </f:facet>
+    </p:dataTable>
+
+    <p:dialog id="dialogArquivoParecer" header="Visualizar Arquivo do Parecer" widgetVar="widgetArquivoParecer"
+              modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+        <c:choose>
+            <c:when test="#{parecerOficioMinisterioPublicoMB.arquivoParecer.endsWith('.pdf')}">
+                <p:media value="#{parecerOficioMinisterioPublicoMB.arquivoParecer}" height="570" width="760"
+                         style="border:0">
+                    O seu navegador não consegue exibir arquivos em formato PDF,
+                    <h:outputLink value="#{parecerOficioMinisterioPublicoMB.arquivoParecer}">clique aqui</h:outputLink>
+                    para fazer o download sem visualizá-lo.
+                </p:media>
+            </c:when>
+            <c:otherwise>
+                <p:graphicImage value="#{parecerOficioMinisterioPublicoMB.arquivoParecer}"/>
+            </c:otherwise>
+        </c:choose>
+    </p:dialog>
+</ui:composition>

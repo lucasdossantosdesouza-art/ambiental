@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<script language="javascript">
+      $(function(){
+		$("a.testelink .ui-icon").click(function() {
+			$(this).toggleClass("ui-icon-plusthick ui-icon-minusthick");
+		});
+      });
+	</script>
+   
+   <p:fieldset id="dataTramitacoes">
+       <p:fieldset styleClass="gray-panel"
+                   style="padding: 0 12;" rendered="#{bean.listTramitacoes.size() == 0}">
+           <p:panelGrid>
+               <p:row>
+                   <p:column style="width:90%">
+                       <h:outputText value="Não há tramitações para esse processo. "/>
+                   </p:column>
+               </p:row>
+           </p:panelGrid>
+           <ui:include src="panel_tramitacao.xhtml">
+               <ui:param name="tramitacao" value="#{tramitacao}"/>
+               <ui:param name="index" value="#{repeat.index}"/>
+           </ui:include>
+       </p:fieldset>
+
+	   <ui:repeat value="#{bean.listTramitacoes}" var="tramitacao" varStatus="repeat">
+
+			<p:fieldset rendered="#{(tramitacao.antecessora == null) and (tramitacao.tipo == 'NORMAL')}" styleClass="gray-panel"
+				style="padding: 0 12;">
+		    	<p:panelGrid>
+		    		<p:row>
+		    			<p:column style="width:5%">
+							<h:graphicImage value="/resources/img/encaminhado.png" width="48" height="48" />
+						</p:column>
+			    		<p:column style="width:90%">
+			    			<h:outputText value="Tramitado para "/>
+			    			<p:outputLabel value="#{tramitacao.centroInformacao.sigla}" />
+			    			<h:outputText value=" em "/>
+			    			<p:outputLabel value="#{tramitacao.dataCriacao}">
+			    				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+			    			</p:outputLabel>
+			    			<h:outputText value=" para a Etapa "/>
+			    			<p:outputLabel value="#{tramitacao.etapa.nome}." />
+			    		</p:column>
+			    		
+			    		<p:column rendered="#{tramitacao.comentario != null}">
+			    			<h:outputLink id="panel1#{repeat.index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="javascript:void();"
+			    				onclick="PF('panelVar#{repeat.index}').toggle();">
+			    				<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+			    			</h:outputLink>
+			    		</p:column>
+			    	</p:row>
+				</p:panelGrid>
+				
+				<ui:include src="panel_tramitacao.xhtml">
+					<ui:param name="tramitacao" value="#{tramitacao}"/>
+					<ui:param name="index" value="#{repeat.index}"/>
+				</ui:include>	
+		    </p:fieldset>
+		    
+		    <p:fieldset rendered="#{(tramitacao.antecessora != null) and (tramitacao.tipo == 'NORMAL')}" styleClass="gray-panel"
+		    	style="padding: 0 12;">
+		    	<p:panelGrid>
+		    		<p:row>
+		    			<p:column style="width:5%">
+							<h:graphicImage value="/resources/img/encaminhado.png" width="48" height="48" />
+						</p:column>
+			    		<p:column style="width:90%">
+			    			<p:outputLabel value="#{tramitacao.antecessora.tecnico.nome} [#{tramitacao.antecessora.centroInformacao.sigla}]" />
+			    			<h:outputText value=" tramitou para "/>
+			    			<p:outputLabel value="#{tramitacao.tecnico.nome} [#{tramitacao.centroInformacao.sigla}]" />
+			    			<h:outputText value=" em "/>
+			    			<p:outputLabel value="#{tramitacao.dataCriacao}">
+			    				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+			    			</p:outputLabel>
+			    			<h:outputText value=" para a Etapa "/>
+			    			<p:outputLabel value="#{tramitacao.etapa.nome}." />
+			    		</p:column>
+			    		
+			    		<p:column rendered="#{tramitacao.comentario != null}">
+			    			<h:outputLink id="panel2#{repeat.index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="javascript:void();"
+			    				onclick="PF('panelVar#{repeat.index}').toggle();">
+			    				<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+			    			</h:outputLink>
+			    		</p:column>
+			    	</p:row>
+				</p:panelGrid>
+				
+				<ui:include src="panel_tramitacao.xhtml">
+					<ui:param name="tramitacao" value="#{tramitacao}"/>
+					<ui:param name="index" value="#{repeat.index}"/>
+				</ui:include>	
+		    </p:fieldset>
+		    
+		    <p:fieldset rendered="#{tramitacao.tipo == 'RETENCAO'}" styleClass="gray-panel"
+		    	style="padding: 0 12;">
+		    	<p:panelGrid>
+		    		<p:row>
+		    			<p:column style="width:5%">
+							<h:graphicImage value="/resources/img/reter.png" width="48" height="48" />
+						</p:column>
+			    		<p:column style="width:90%">
+			    			<h:outputText value="Retido por "/>
+			    			<p:outputLabel value="#{tramitacao.tecnico.nome} [#{tramitacao.centroInformacao.sigla}]" />
+			    			<h:outputText value=" em "/>
+			    			<p:outputLabel value="#{tramitacao.dataCriacao}">
+			    				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+			    			</p:outputLabel>
+			    			<h:outputText value="."/>
+			    		</p:column>
+			    		
+			    		<p:column rendered="#{tramitacao.comentario != null}">
+			    			<h:outputLink id="panel3#{repeat.index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="javascript:void();"
+			    				onclick="PF('panelVar#{repeat.index}').toggle();">
+			    				<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+			    			</h:outputLink>
+			    		</p:column>
+			    	</p:row>
+				</p:panelGrid>
+				
+				<ui:include src="panel_tramitacao.xhtml">
+					<ui:param name="tramitacao" value="#{tramitacao}"/>
+					<ui:param name="index" value="#{repeat.index}"/>
+				</ui:include>	
+		    </p:fieldset>
+		    
+		    <p:fieldset rendered="#{tramitacao.tipo == 'ASSUMIDO'}" styleClass="gray-panel"
+		    	style="padding: 0 12;">
+		    	<p:panelGrid>
+		    		<p:row>
+		    			<p:column style="width:5%">
+							<h:graphicImage value="/resources/img/assumir.png" width="48" height="48" />
+						</p:column>
+			    		<p:column style="width:90%">
+			    			<h:outputText value="Assumido por "/>
+			    			<p:outputLabel value="#{tramitacao.tecnico.nome} [#{tramitacao.centroInformacao.sigla}]" />
+			    			<h:outputText value=" em "/>
+			    			<p:outputLabel value="#{tramitacao.dataCriacao}">
+			    				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+			    			</p:outputLabel>
+			    			<h:outputText value="."/>
+			    		</p:column>
+			    		
+			    		<p:column rendered="#{tramitacao.comentario != null}">
+			    			<h:outputLink id="panel4#{repeat.index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="javascript:void();"
+			    				onclick="PF('panelVar#{repeat.index}').toggle();">
+			    				<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+			    			</h:outputLink>
+			    		</p:column>
+			    	</p:row>
+				</p:panelGrid>
+				
+				<ui:include src="panel_tramitacao.xhtml">
+					<ui:param name="tramitacao" value="#{tramitacao}"/>
+					<ui:param name="index" value="#{repeat.index}"/>
+				</ui:include>	
+		    </p:fieldset>
+		 </ui:repeat>
+		 
+		 <p:fieldset rendered="#{(bean.model.dataFormacao != null) and (bean.model.responsavelFormacao != null)}" styleClass="gray-panel"
+			style="padding: 0 12;">
+	    	<p:panelGrid>
+	    		<p:row>
+	    			<p:column style="width:5%">
+						<h:graphicImage value="/resources/img/formalizar.png" width="48" height="48" />
+					</p:column>
+		    		<p:column style="width:90%">
+		    			<h:outputText value="Processo formalizado por "/>
+		    			<p:outputLabel value="#{bean.model.responsavelFormacao.nome} [#{bean.model.responsavelFormacao.propriedadesTecnico.centroInformacao.sigla}]" />
+		    			<h:outputText value=" em "/>
+		    			<p:outputLabel value="#{bean.model.dataFormacao}">
+		    				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt,BR"/>
+		    			</p:outputLabel>
+		    			<h:outputText value="."/>
+		    		</p:column>
+		    	</p:row>
+			</p:panelGrid>	
+	    </p:fieldset>
+	 </p:fieldset>
+</ui:composition>

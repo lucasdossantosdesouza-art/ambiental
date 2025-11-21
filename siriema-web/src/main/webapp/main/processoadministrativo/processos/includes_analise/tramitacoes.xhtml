@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<script>
+      function toggleIcone(link){
+    	  $("[id*='"+link+"']").find(".ui-icon").toggleClass("ui-icon-plusthick ui-icon-minusthick");
+      }
+    </script>
+    <p:outputPanel id="panelTramitacao">
+		<p:panel style="background-color: #F7F7F7">
+			<p:selectManyButton value="#{bean.botoesTramitacao}">
+				<p:ajax event="change" update="panelTramitacao"/>  
+		        <f:selectItem itemLabel="Aceitos" itemValue="0" />
+		        <f:selectItem itemLabel="Pendentes" itemValue="1" />  
+		        <f:selectItem itemLabel="Recusados" itemValue="2" /> 
+		        <f:selectItem itemLabel="Retidos" itemValue="3" />  
+		    </p:selectManyButton>
+	    </p:panel> 
+	    
+	    <p:spacer height="10px" />
+	    
+	   <ui:repeat value="#{bean.listTramitacao}" var="tramitacao" varStatus="index">
+			<p:fieldset rendered="#{tramitacao.situacao == 'ACEITO' and tramitacao.tipo == 'NORMAL'}">
+			    	<p:panelGrid>
+			    		<p:row>
+				    		<p:column style="width:95%">
+				    			<p:outputLabel value="Aceito por " style="font-weight: normal;color: #616161;"/>
+				    			<p:outputLabel value=" #{tramitacao.tecnico.nome}[#{tramitacao.tecnico.centroInformacao.sigla}] "/>	
+				    			<p:outputLabel value=" em " style="font-weight: normal;color: #616161;"/>
+				    			<p:outputLabel value="#{tramitacao.dataAceite}">
+				    				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+				    			</p:outputLabel>	
+				    		</p:column>
+				    		
+				    		<p:column>
+				    			<h:outputLink id="panelLink1#{index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="#" 
+				    				onclick="toggleIcone('panelLink1#{index}');PF('panelVar#{index}').toggle();">
+				    				<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+				    				<h:outputText styleClass="ui-button-text ui-c" value="ui-button" />
+				    			</h:outputLink>
+				    		</p:column>
+				    	</p:row>
+				</p:panelGrid>
+				
+					<ui:include src="panel_tramitacao.xhtml">
+						<ui:param name="tramitacao" value="#{tramitacao}"/>
+						<ui:param name="index" value="#{index}"/>
+					</ui:include>
+					
+		    </p:fieldset>
+		    
+		    <p:fieldset rendered="#{tramitacao.situacao == 'RECUSADO'}">
+			    	<p:panelGrid>
+			    		<p:row>
+				    		<p:column style="width:95%">
+				    			<p:outputLabel value="Recusado por " style="font-weight: normal;color: #616161;"/>
+				    			<p:outputLabel value="#{tramitacao.tecnico.nome}[#{tramitacao.tecnico.centroInformacao.sigla}]"/>
+				    			<p:outputLabel value=" em " style="font-weight: normal;color: #616161;"/>
+				    			<p:outputLabel value="#{tramitacao.dataSaida}">
+				    				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+				    			</p:outputLabel>	
+				    		</p:column>
+				    		
+				    		<p:column>
+				    			<h:outputLink id="panelLink2#{index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="#" 
+				    				onclick="toggleIcone('panelLink2#{index}');PF('panelVar#{index}').toggle();">
+				    				<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+				    				<h:outputText styleClass="ui-button-text ui-c" value="ui-button" />
+				    			</h:outputLink>
+				    		</p:column>
+				    	</p:row>
+				</p:panelGrid>
+				
+					<ui:include src="panel_tramitacao.xhtml">
+						<ui:param name="tramitacao" value="#{tramitacao}"/>
+						<ui:param name="index" value="#{index}"/>
+					</ui:include> 
+					
+		    </p:fieldset>
+		    
+		    <p:fieldset rendered="#{tramitacao.situacao == 'PENDENTE'}">
+			    	<p:panelGrid>
+			    		<p:row>
+				    		<p:column style="width:95%">
+				    			<p:outputLabel value="#{tramitacao.antecessora.tecnico.nome}[#{tramitacao.antecessora.tecnico.centroInformacao.sigla}]"/>
+			    				<p:outputLabel value="Encaminhou para " style="font-weight: normal;color: #616161;"/>
+			    				<p:outputLabel value="#{tramitacao.tecnico.nome}"/>
+			    				<p:outputLabel value=" em " style="font-weight: normal;color: #616161;"/>
+			    				<p:outputLabel value="#{tramitacao.dataCriacao}">
+			    					<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+			    				</p:outputLabel>
+			    				<p:outputLabel value=" para " style="font-weight: normal;color: #616161;"/>
+			    				<p:outputLabel value="#{tramitacao.etapa.nome}" style="font-weight: normal;color: #616161;"/>	
+				    		</p:column>
+				    		
+				    		<p:column>
+				    			<h:outputLink id="panelLink3#{index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="#" 
+				    				onclick="toggleIcone('panelLink3#{index}');PF('panelVar#{index}').toggle();">
+				    				<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+				    				<h:outputText styleClass="ui-button-text ui-c" value="ui-button" />
+				    			</h:outputLink>
+				    		</p:column>
+				    	</p:row>
+				</p:panelGrid>
+				
+					<ui:include src="panel_tramitacao.xhtml">
+						<ui:param name="tramitacao" value="#{tramitacao}"/>
+						<ui:param name="index" value="#{index}"/>
+					</ui:include>
+					  
+		    </p:fieldset>
+		    
+		    <p:fieldset rendered="#{tramitacao.tipo == 'RETENCAO'}">
+			    	<p:panelGrid>
+			    		<p:row>
+				    		<p:column style="width:95%">
+				    			<p:outputLabel value="Retido por " style="font-weight: normal;color: #616161;"/>
+				    			<p:outputLabel value="#{tramitacao.tecnico.nome}[#{tramitacao.tecnico.centroInformacao.sigla}]"/>
+				    			<p:outputLabel value=" em " style="font-weight: normal;color: #616161;"/>
+				    			<p:outputLabel value="#{tramitacao.dataRetencao}">
+				    				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+				    			</p:outputLabel>	
+				    		</p:column>
+				    		
+				    		<p:column>
+				    			<h:outputLink id="panelLink4#{index}" styleClass="ui-button ui-corner-all ui-button-icon-only testelink" value="#" 
+				    				onclick="toggleIcone('panelLink4#{index}');PF('panelVar#{index}').toggle();">
+				    				<h:outputText styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick"/>
+				    				<h:outputText styleClass="ui-button-text ui-c" value="ui-button" />
+				    			</h:outputLink>
+				    		</p:column>
+				    	</p:row>
+				</p:panelGrid>
+				
+					<ui:include src="panel_tramitacao.xhtml">
+						<ui:param name="tramitacao" value="#{tramitacao}"/>
+						<ui:param name="index" value="#{index}"/>
+					</ui:include>
+					 
+		    </p:fieldset>
+		 </ui:repeat>   
+    </p:outputPanel>
+</ui:composition>

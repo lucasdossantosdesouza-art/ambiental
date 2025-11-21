@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE_OUTORGA',false,'VIEW')}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<style>
+			.selecaoVisao button span.ui-button-text {
+				color:#38667f;
+			}
+		</style>
+		
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/processoadministrativo.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/car.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/processooutorga.js"/>
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/processoadministrativo.css" />
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/outorga.css" />
+		
+		<script>
+			function fechaPanelAssumir(){
+				PF('widgetAssumir').close();
+			}
+			
+			function fechaPanelCancelar(){
+				PF('widgetCancelar').close();
+			}
+			
+			function fechaAll(){
+				fechaPanelAssumir();
+				fechaPanelCancelar();
+			}
+			
+			function organizaGaleria() {			
+				
+				$(".ui-galleria-frame-image").each(function( index ) {
+					  var caminho = $( this ).attr('src');
+					  
+					  if(caminho === 'undefined') {
+						$( this ).attr('src','/resources/img/document.png');
+					  }
+				  
+				});
+			}
+
+		</script>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbarAnaliseOutorga">
+			<p:toolbarGroup align="left" >	
+				<p:menuButton value="#{analiseOutorgaMB.visaoSelecionada}" iconPos="right" styleClass="selecaoVisao">
+					<p:menuitem value="Minha Pauta" icon="pos-6-10"
+						actionListener="#{analiseOutorgaMB.atualizaVisaoAtual(analiseOutorgaMB.minhaPauta)}"
+						update="toolbarAnaliseOutorga, corpoPanel" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'MINHAPAUTA_PROCESSO')}" oncomplete="fechaPanelAssumir();"/>
+					
+					<p:menuitem value="Pauta Geral" icon="pos-8-10"
+						actionListener="#{analiseOutorgaMB.atualizaVisaoAtual(analiseOutorgaMB.pautaGeral)}" 
+						update="toolbarAnaliseOutorga, corpoPanel" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'PAUTAGERAL_PROCESSO')}"/>
+					
+					<p:menuitem value="Pré-Processos" icon="pos-11-9"
+						actionListener="#{analiseOutorgaMB.atualizaVisaoAtual(analiseOutorgaMB.preProcesso)}"
+						update="toolbarAnaliseOutorga, corpoPanel" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'PREPROCESSOS_PROCESSO')}"/>
+						
+					<p:menuitem value="Pendente de AR" icon="pos-6-7"
+						actionListener="#{analiseOutorgaMB.atualizaVisaoAtual(analiseOutorgaMB.pendenteAR)}" 
+						update="toolbarAnaliseOutorga, corpoPanel" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'PENDENTEAR_PROCESSO')}"/>
+					
+					<p:menuitem value="Pendente de Relatório" icon="pos-6-7"
+						actionListener="#{analiseOutorgaMB.atualizaVisaoAtual(analiseOutorgaMB.pendenteRelatorio)}" 
+						update="toolbarAnaliseOutorga, corpoPanel" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'PENDENTERELATORIO_PROCESSO')}"/>
+					
+					<p:menuitem value="Pesquisa" icon="pos-11-8"
+						actionListener="#{analiseOutorgaMB.atualizaVisaoAtual(analiseOutorgaMB.pesquisa)}" 
+						update="toolbarAnaliseOutorga, corpoPanel" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"/>
+					
+				</p:menuButton>
+				
+				<p:separator />
+			</p:toolbarGroup>
+			
+			<p:toolbarGroup align="left">	
+				<p:commandButton icon="icon-validar"  value="Analisar"
+					rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ANALISAR_PROCESSO')}" 
+					type="push" widgetVar="analisar" action="#{analiseOutorgaMB.getBean().analisarProcesso}"
+					onclick="disableButton(analisar)" oncomplete="enableButton(analisar)"/>
+	            
+	            <p:commandButton icon="icon-tramitar" value="Tramitar" action="#{analiseOutorgaMB.getBean().validaTramitarProcesso}"
+	            	type="push" rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'TRAMITAR_PROCESSO')}" />
+	            
+				<p:commandButton icon="icon-anular" styleCLass="redButton" value="Cancelar"
+					actionListener="#{analiseOutorgaMB.validaCancelar}"
+					rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR_PROCESSO')}"
+					type="push" oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error &amp;&amp; !args.info){ PF('widgetCancelar').toggle();}"
+					update="cancelarProcessoPanel" widgetVar="buttonCancelar"/>
+
+				<p:commandButton icon="icon-assumir" value="Assumir"
+	            	rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pautaGeral and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ASSUMIR_PROCESSO')}" 
+	            	type="push" actionListener="#{analiseOutorgaMB.validaAssumirProcesso}"
+					oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error &amp;&amp; !args.info){ widgetAssumir.toggle();} enableButton(assumir)"
+					widgetVar="assumir" onclick="disableButton(assumir)" update="assumirProcessoPanel"/>
+
+	            <p:commandButton icon="icon-tick" value="Formar" action="#{analiseOutorgaMB.getBean().validaViewFormarProcesso}"
+	            	type="push" rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.preProcesso and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'FORMAR_PROCESSO')}" />
+	            
+	            <p:commandButton icon="icon-localizar" value="Localizar" action="#{analiseOutorgaMB.lazySearch}"
+	            	rendered="#{(analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pesquisa) and (not analiseOutorgaMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+	            	update="pesquisaPanel"/>
+	            
+	            <p:commandButton icon="icon-localizar" value="Localizar" 
+	             	actionListener="#{analiseOutorgaMB.atualizaVisaoAtual(analiseOutorgaMB.pesquisa)}" 
+	            	rendered="#{(analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pesquisa) and (analiseOutorgaMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}" 
+	            	update="pesquisaPanel, toolbarAnaliseOutorga"/>
+	            
+	            <p:commandButton icon="icon-excluir" value="Limpar"
+	            	rendered="#{(analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pesquisa) and (not analiseOutorgaMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+	            	actionListener="#{analiseOutorgaMB.clearFilters}" update="localizar_panel" process="@this" />
+	            
+	            <p:commandButton icon="icon-assumir" value="Reter" action="#{analiseOutorgaMB.validaReterProcesso}" 
+	            	 type="push" rendered="#{(analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pesquisa) and (analiseOutorgaMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'RETER_PROCESSO')}"/>
+	            	 
+	            <p:commandButton icon="icon-tick" value="Receber AR" action="#{analiseOutorgaMB.viewReceberAR}"
+	            	 type="push" rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pendenteAR and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'RECEBERAR_PROCESSO')}" />
+
+				<p:commandButton value="Detalhes" type="push" icon="icon-visualizar"
+					 rendered="#{analiseOutorgaMB.visaoAtual != analiseOutorgaMB.pesquisa and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					 action="#{analiseOutorgaMB.getBean().viewDetail}"/>
+				
+				<p:commandButton value="Detalhes" type="push" icon="icon-visualizar"
+					 rendered="#{(analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pesquisa) and (analiseOutorgaMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}" 
+					 action="#{analiseOutorgaMB.getBean().viewDetail}" />
+				
+				<p:commandButton value="Inserir Documentos" type="push" icon="icon-visualizar" 
+					 rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ANALISAR_PROCESSO')}"
+					 action="#{analiseOutorgaMB.getBean().viewInserirDocumentosComplementares}" />
+
+			</p:toolbarGroup>
+
+			<p:toolbarGroup align="left" rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.minhaPauta}">
+				<p:menuButton value="Opções" iconPos="right">
+					<p:menuitem icon="icon-imprimir" value="Emitir Portaria" actionListener="#{analiseOutorgaMB.getBean().validaEmissaoPortariaOutorga}"
+								rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'EMITIR_PORTARIA_OUTORGA')}"
+			        			oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetPortariaOutorga').show();}" update="panelPortariaOutorga" />
+
+					<p:menuitem value="Liberar para Retificação" icon="icon-assumir" actionListener="#{analiseOutorgaMB.validaLiberarRetificacao}"
+								rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'LIBERARPARARETIFICACAO')}"
+								oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){widgetRetificacao.show();}"
+								update="confirmDialogLiberarRetificacao" />
+
+					<p:menuitem value="Anexar Portaria" icon="icon-fileupass"
+								rendered="#{securityMB.hasUserPermissionInModule('MOD_ANALISE_OUTORGA',false,'ANEXAR_PORTARIA_OUTORGA')}"
+								action="#{analiseOutorgaMB.getBean().viewAnexarPortaria}"/>
+
+				</p:menuButton>
+
+				<p:confirmDialog id="confirmDialogLiberarRetificacao" widgetVar="widgetRetificacao" severity="alert" header="Confirmar liberação">
+					<f:facet name="message">
+						Deseja realmente Liberar o Processo selecionado para Retificação?
+					</f:facet>
+					<p:commandButton value ="Sim" icon="pos-5-10" process="confirmDialogLiberarRetificacao"
+									 actionListener="#{analiseOutorgaMB.liberarParaRetificacao}"
+									 update="datatable"
+									 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){widgetRetificacao.hide();}" />
+					<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+									 onclick="widgetRetificacao.hide()" />
+				</p:confirmDialog>
+
+			</p:toolbarGroup>
+
+			<p:toolbarGroup align="right">
+				<p:commandButton 
+					value="Atualizar" 
+					icon="icon-atualizar"
+					type="push" 
+					rendered="#{analiseOutorgaMB.visaoAtual != analiseOutorgaMB.pesquisa}"
+					widgetVar="atualizar" 
+					onclick="disableButton(atualizar)" 
+					oncomplete="enableButton(atualizar)"
+					update="datatableAnaliseOutorga"
+				/>
+			</p:toolbarGroup>
+		</p:toolbar>
+		
+		<p:dialog widgetVar="widgetPortariaOutorga" id="portariaOutorga" header="Emitir Portaria de Outorga" 
+			resizable="false" closeOnEscape="true" modal="true">
+
+	  		<p:messages for="portariaOutorga" globalOnly="false" autoUpdate="true" closable="true" />
+
+	  		<p:fieldset>
+
+	  			<p:panelGrid id="panelPortariaOutorga">
+
+					<p:row>
+						<p:column colspan="3" style="width: 350px;">
+
+								<h:panelGroup styleClass="infobox" layout="block"  rendered="#{analiseOutorgaMB.isProcessoTransferido()}">
+									Atenção! Esse processo possui um processo de transferência deferido e já possui
+									uma portaria emitida. Ao clicar em emitir, o sistema revogará a portaria atual e
+									emitirá uma nova com os dados do novo requerente.
+								</h:panelGroup>
+
+
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column colspan="3" style="width: 350px;">
+
+							<h:panelGroup styleClass="infobox" layout="block"  rendered="#{analiseOutorgaMB.isProcessoRenovacao()}">
+								Atenção! Esse processo possui uma Renovação deferida e já possui
+								uma portaria emitida. Ao clicar em emitir, o sistema revogará a
+								portaria atual e emitirá uma nova portaria.
+							</h:panelGroup>
+
+
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label" style="width: 110px;"><h:outputLabel value="Prazo de Validade da Outorga (anos)"/></p:column>
+						<p:column rendered="#{not analiseOutorgaMB.isProcessoTransferido() and not analiseOutorgaMB.isProcessoRenovacao()}">
+							<h:outputText value="#{analiseOutorgaMB.portariaOutorga.prazoVigencia}"/>
+						</p:column>
+						<p:column rendered="#{analiseOutorgaMB.isProcessoTransferido()}">
+							<h:outputText value="#{analiseOutorgaMB.portariaOutorga.prazoVigencia}"/>
+						</p:column>
+						<p:column rendered="#{analiseOutorgaMB.isProcessoRenovacao() and analiseOutorgaMB.model.tipoProcesso.sigla != 'OP'}">
+							<h:inputText value="#{analiseOutorgaMB.prazoVigencia}"/>
+						</p:column>
+						<p:column rendered="#{analiseOutorgaMB.isProcessoRenovacao() and analiseOutorgaMB.model.tipoProcesso.sigla == 'OP'}">
+							<h:outputText value="#{analiseOutorgaMB.portariaOutorga.prazoVigencia}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not analiseOutorgaMB.isProcessoTransferido()}">
+						<p:column styleClass="form_label" style="width: 110px;"><h:outputLabel value="Data de Emissão"/></p:column>
+						<p:column>
+							<p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data do Documento - A data informada não é válida."
+										pattern="dd/MM/yyyy" maxlength="10" id="attr_dataEmissao" size="25"
+										yearRange="c-100:c" value="#{analiseOutorgaMB.portariaOutorga.dataEmissao}" >
+										<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+						</p:column>
+						<p:column rendered="#{analiseOutorgaMB.isProcessoTransferido()}">
+							<h:outputText value="#{analiseOutorgaMB.portariaOutorga.dataEmissao}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{analiseOutorgaMB.isProcessoTransferido()}">
+						<p:column styleClass="form_label" style="width: 110px;"><h:outputLabel value="Data de Validade"/></p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.portariaOutorga.dataValidade}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+	  				
+	  				<p:row>
+	  					<p:column style="width: 110px;"/>
+	  					<p:column style="text-align: right;">
+	  						<p:commandButton id="btEmitirPortariaOutorga" value="Emitir" styleClass="ui-priority-primary" type="push" action="#{analiseOutorgaMB.getBean().validaEmitirPortariaOutorga}"
+	  								oncomplete="if (args&amp;&amp;!args.error&amp;&amp;!args.warning){ 
+	  									$('#principal').prop('target','_blank'); $('#emitirPortariaOutorga')[0].onclick(); 
+	  									PF('widgetPortariaOutorga').hide();}" />
+	  						
+	  						<p:spacer width="10px" />
+	  						
+	  						<p:commandButton value="Cancelar" styleClass="ui-priority-primary" type="button" onclick="PF('widgetPortariaOutorga').hide();"/>
+	  					</p:column>
+	  				</p:row>
+	  			</p:panelGrid>
+	  		</p:fieldset>
+	  	</p:dialog>
+
+		<p:commandLink id="emitirPortariaOutorga"
+			action="#{analiseOutorgaMB.emitirPortariaOutorga}" process="@none"
+			ajax="false" target="_blank" />
+
+	</ui:define>
+	
+	<ui:define name="titulo">Processos de Outorga de Direito de Uso de Águas </ui:define>
+
+	<ui:define name="corpo">
+		
+		<ui:include src="assumir.xhtml" />
+		
+		<ui:include src="cancelar.xhtml" />
+
+        <p:outputPanel id="corpoPanel">
+	        <p:outputPanel id="datatableAnaliseOutorga" rendered="#{analiseOutorgaMB.visaoAtual != analiseOutorgaMB.pesquisa}">
+				<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{analiseOutorgaMB.lazyListVisao}" var="outorga" 
+					selectionMode="single" selection="#{analiseOutorgaMB.model}" rowKey="#{outorga.id}"
+					paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		 			lazy="true" first="#{preferenciaMB.first}" 
+		 			sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+		 			sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}"
+		 			emptyMessage="Nenhum registro encontrado.">
+					
+					<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+					<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+					
+					<p:column styleClass="toggler setaAccordion">
+						<p:rowToggler />
+					</p:column>
+					
+					<p:column headerText="Número" styleClass="center">
+						<p:graphicImage value="${pageContext.request.contextPath}/jsp/florestal/ProcessoAmbiental/imgs/documentoAssinado.png"
+										cache="true" style="opacity: 0.8; width: 20px; height: 20px;" title="Assinado Digitalmente"
+							rendered="#{outorga.temLicencaAssinada}"/>
+						<h:outputText value="#{outorga.numero}" />
+					</p:column>
+					
+					<p:column headerText="Requerente" rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pendenteRelatorio or analiseOutorgaMB.visaoAtual == analiseOutorgaMB.minhaPauta or analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pautaGeral or analiseOutorgaMB.visaoAtual == analiseOutorgaMB.preProcesso}" styleClass="center">
+						<h:outputText value="#{analiseOutorgaMB.getRequerenteNome(outorga)}" />
+					</p:column>				  
+					
+					<p:column headerText="Tipo de Processo" >
+						<h:outputText value="#{outorga.tipoProcesso.nome}" />
+					</p:column>
+					
+					<p:column headerText="Prazo de entrega" styleClass="center" width="70" rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pendenteRelatorio}" >
+						<h:outputText value="#{outorga.dataCumprimento}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Tipo de Ponto de Interferência" styleClass="center"  rendered="#{analiseOutorgaMB.visaoAtual != analiseOutorgaMB.pendenteRelatorio}" >
+						<h:outputText value="#{analiseOutorgaMB.buscaTiposPontoInterferenciaFormatados(outorga)}" />
+					</p:column>
+					
+					<p:column headerText="Finalidade de Uso" styleClass="center"  rendered="#{analiseOutorgaMB.visaoAtual != analiseOutorgaMB.pendenteRelatorio}" >
+						<h:outputText value="#{analiseOutorgaMB.buscaTiposFinalidadeUsoFormatados(outorga)}" />
+					</p:column>
+					
+					<p:column headerText="Situação" styleClass="center tipoDesituacao" rendered="#{analiseOutorgaMB.visaoAtual != analiseOutorgaMB.pendenteRelatorio}" >
+						<h:outputText value="#{outorga.situacaoOutorga.valor}" styleClass="outorga-situacao#{outorga.situacaoOutorga.id}" />
+					</p:column>
+					
+					<p:column headerText="Situação do Relatório" styleClass="center tipoDesituacao" rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pendenteRelatorio}">
+						<h:outputText value="#{outorga.situacaoRelatorioOutorga.valor}"/>
+					</p:column>
+					
+					<p:column headerText="Etapa" styleClass="center" >
+						<h:outputText value="#{outorga.tramitacaoAtual.etapa.nome != null ? outorga.tramitacaoAtual.etapa.nome : '--'}" />
+					</p:column>
+					<p:rowExpansion>
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Ponto de Interferência:"/></p:column>
+								<p:column>
+										<h:outputText value="#{analiseOutorgaMB.buscaTiposPontoInterferenciaFormatados(outorga)}" />
+								</p:column>
+							</p:row>
+																		
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Finalidade de Uso:"/></p:column>
+								<p:column >
+									<h:outputText value="#{analiseOutorgaMB.buscaTiposFinalidadeUsoFormatados(outorga)}"/>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Data Formação:"/></p:column>
+								<p:column >
+									<h:outputText value="#{outorga.dataFormacao}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									</h:outputText>
+								</p:column>
+							</p:row>
+
+							<p:row rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pendenteRelatorio}" >
+								<p:column styleClass="detail_label"><h:outputLabel value="Situação do Processo de Outorga:"/></p:column>
+								<p:column >
+									<h:outputText value="#{outorga.situacaoOutorga.valor}"/>
+								</p:column>
+							</p:row>
+							
+						</p:panelGrid>
+		        	</p:rowExpansion>
+					
+					<f:facet name="footer">
+						Total de #{analiseOutorgaMB.lazyListVisao.rowCount} registros.
+					</f:facet>
+				</p:dataTable>
+			</p:outputPanel>
+	
+			<p:outputPanel id="pesquisaPanel" rendered="#{analiseOutorgaMB.visaoAtual == analiseOutorgaMB.pesquisa}" >
+				<ui:include src="localizar.xhtml"/>
+			</p:outputPanel>
+		</p:outputPanel>
+	</ui:define>	
+</ui:composition>
+	

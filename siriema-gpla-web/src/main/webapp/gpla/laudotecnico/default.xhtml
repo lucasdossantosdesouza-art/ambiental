@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+>
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{laudoTecnicoGRFMB.preRenderView}"/>
+	</ui:define>
+
+	<ui:define name="viewParam">
+		<f:metadata>
+			<f:viewParam name="processo" value="#{laudoTecnicoGRFMB.id}" />
+			<f:viewParam name="concluir" value="#{laudoTecnicoGRFMB.concluir}" />
+		</f:metadata>
+	</ui:define>
+
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Novo" icon="icon-inserir" type="push"
+								 action="#{laudoTecnicoGRFMB.viewNew}" rendered="#{laudoTecnicoGRFMB.responsavelTecnicoProcesso}" />
+
+				<p:commandButton value="Editar" icon="icon-alterar" type="push" action="#{laudoTecnicoGRFMB.viewEdit}" rendered="#{laudoTecnicoGRFMB.responsavelTecnicoProcesso}"
+								/>
+
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"  action="#{laudoTecnicoGRFMB.viewDetail}"/>
+
+				<p:commandButton id="cancelarButton" icon="icon-excluir" value="Excluir" rendered="#{laudoTecnicoGRFMB.responsavelTecnicoProcesso}"
+								 actionListener="#{laudoTecnicoGRFMB.validaLiberarExclusao}"
+								 update="confirmarExclusaoLaudo"
+								 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error &amp;&amp; !args.info){ wconfirmarExclusaoLaudo.show();}"/>
+				<p:commandButton id="botaoRelatorio" value="Relatório de Laudo Técnico" icon="icon-imprimir" type="push" ajax="false"
+								 action="#{laudoTecnicoGRFMB.imprimirRelatorioLaudoTecnico}" />
+				<p:separator/>
+
+				<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" onclick="window.close();"/>
+
+				<p:confirmDialog id="confirmarExclusaoLaudo" widgetVar="wconfirmarExclusaoLaudo" severity="alert" header="Confirmar exclusão">
+					<p:messages for="attr_confirmarExclusaoLaudo" globalOnly="false" autoUpdate="true" closable="true" />
+					<f:facet name="message">
+						Deseja realmente excluir o Laudo Técnico selecionado?
+					</f:facet>
+
+					<p:commandButton value ="Sim" icon="pos-5-10" process="confirmarExclusaoLaudo"
+									 actionListener="#{laudoTecnicoGRFMB.delete()}"
+									 update="datatable"
+									 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){wconfirmarExclusaoLaudo.hide();}" />
+					<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+									 onclick="confirmarExclusaoLaudo.hide()" />
+				</p:confirmDialog>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar method="#{baseMB.viewDefaultRedirect(false)}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:sticky target="toolbar"/>
+	</ui:define>
+
+	<ui:define name="titulo">Laudo Técnico </ui:define>
+
+	<ui:define name="corpo">
+		<!--laudoTecnicoGRFMB-->
+		<p:fieldset>
+		<p:outputPanel id="panelLaudo" style="width:100%;float:left;">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{laudoTecnicoGRFMB.listVisaoInterna}" var="laudo"
+			selectionMode="single" selection="#{laudoTecnicoGRFMB.model}" rowKey="#{laudo.id}" styleClass="scroll left"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+
+			<p:column headerText="Número" sortBy="#{laudo.numero}" styleClass="center">
+				<h:outputText value="#{laudo.numero}" />
+			</p:column>
+
+			<p:column headerText="Autor" sortBy="#{laudo.autor.nome}" styleClass="center">
+				<h:outputText value="#{laudo.autor.nome}" />
+			</p:column>
+
+			<p:column headerText="Data de Criação" styleClass="center" sortBy="#{oficio.dataVencimento}">
+				<h:outputText value="#{laudo.dataCriacao}">
+					<f:convertDateTime pattern="dd/MM/yyyy"/>
+				</h:outputText>
+			</p:column>
+
+			<p:column headerText="Tipo de Laudo" sortBy="#{laudo.tipoLaudo}" styleClass="center">
+				<h:outputText value="#{laudo.processo.empreendimento.tipoEmpreendimento.nome}" />
+			</p:column>
+
+			<p:column headerText="Situação" sortBy="#{laudo.situacaoLaudoTecnicoGRF}" styleClass="center">
+				<h:outputText value="#{laudo.situacaoLaudoTecnicoGRF}" />
+			</p:column>
+
+
+			<f:facet name="footer">
+				Total de #{laudoTecnicoGRFMB.listVisaoInterna.size()} registros.
+			</f:facet>
+		</p:dataTable>
+		</p:outputPanel>
+		</p:fieldset>
+
+
+
+
+	</ui:define>
+			
+</ui:composition>

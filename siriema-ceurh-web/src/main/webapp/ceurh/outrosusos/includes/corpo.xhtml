@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:dialog id="inserirCoordenadasDialog" widgetVar="inserirCoordenadasWidget" header="Inserir Coordenadas" width="750" >
+		<p:messages id="messagesCoordenadasDialog" for="inserirCoordenadasDialog" globalOnly="false" closable="true" />
+		<p:fieldset>
+			<f:validateBean disabled="true">
+				<h:panelGroup layout="block" styleClass="infobox">
+					      A coordenada informada deve ser sempre obtida por GPS.
+				</h:panelGroup>
+			
+				<p:panelGrid id="inserirCoordenadasPanel">
+					<p:row>
+						<p:column><h:outputLabel value="Projeção"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_projecaoLocalizacaoPonto" value="#{outrosUsosMB.model.coordenada.projecao}"
+							title="Projeção" converter="projecaoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{projecaoMB.listLatLong}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Latitude da Coordenada de Entrada" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{outrosUsosMB.model.coordenada.latGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Latitude da Coordenada de Entrada." converter="grausNegativosConverter"/>&deg;
+							<p:inputText value="#{outrosUsosMB.model.coordenada.latMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Latitude da Coordenada de Entrada."
+								validatorMessage="Minutos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{outrosUsosMB.model.coordenada.latSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Latitude da Coordenada de Entrada."
+								validatorMessage="Segundos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column><h:outputLabel value="Longitude da Coordenada de Entrada" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{outrosUsosMB.model.coordenada.longGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Longitude da Coordenada de Entrada." converter="grausNegativosConverter"/>&deg;
+							<p:inputText value="#{outrosUsosMB.model.coordenada.longMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Longitude da Coordenada de Entrada."
+								validatorMessage="Minutos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{outrosUsosMB.model.coordenada.longSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Longitude da Coordenada de Entrada."
+								validatorMessage="Segundos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Altimetria da Coordenada de Entrada (m)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_altimetria" value="#{outrosUsosMB.model.coordenada.altimetria}" styleClass="mask_number"
+								size="20" maxlength="20" title="Altimetria da Coordenada de Entrada do Trecho de Uso." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText><sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Latitude da Coordenada de Saída" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{outrosUsosMB.model.coordenadaSaida.latGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Latitude da Coordenada de Saída" converter="grausNegativosConverter" />&deg;
+							<p:inputText value="#{outrosUsosMB.model.coordenadaSaida.latMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Latitude da Coordenada de Saída"
+								validatorMessage="Minutos da Latitude da Coordenada de Saída - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{outrosUsosMB.model.coordenadaSaida.latSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Latitude da Coordenada de Saída"	validatorMessage="Segundos da Latitude da Coordenada de Saída - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column><h:outputLabel value="Longitude da Coordenada de Saída" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{outrosUsosMB.model.coordenadaSaida.longGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Longitude da Coordenada de Saída" converter="grausNegativosConverter" />&deg;
+							<p:inputText value="#{outrosUsosMB.model.coordenadaSaida.longMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Longitude da Coordenada de Saída"							
+								validatorMessage="Minutos da Longitude da Coordenada de Saída - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{outrosUsosMB.model.coordenadaSaida.longSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Longitude da Coordenada de Saída"							
+								validatorMessage="Segundos da Longitude da Coordenada de Saída - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Altimetria da Coordenada de Saída (m)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_altimetriaSaida" value="#{outrosUsosMB.model.coordenadaSaida.altimetria}" styleClass="mask_number"
+								size="20" maxlength="20" title="Altimetria da Coordenada de Saída do Trecho de Uso." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column colspan="2">
+							<p:commandButton value="Confirmar" icon="pos-5-10"
+								process="inserirCoordenadasPanel"
+								update="detalheCoordenadasPanel, outrosUsosPanel, messagesCoordenadasDialog"
+								action="#{outrosUsosMB.setCoordenadas}"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) { inserirCoordenadasWidget.hide();}"/>
+							<p:commandButton style="color: firebrick !important;" value="Cancelar" icon="pos-7-9" type="button"
+								immediate="true" onclick="inserirCoordenadasWidget.hide()" />
+						</p:column>
+					</p:row>
+	
+				</p:panelGrid>
+			</f:validateBean>
+		</p:fieldset>
+	</p:dialog>
+	
+	<p:fieldset>
+		<p:panelGrid id="detalheCoordenadasPanel">
+			<p:row>
+				<p:column style="width:200px; border-right:1px solid #E1E1E1;padding-left:0;">
+					<p:panelGrid columns="2">
+						<p:commandButton style="width:180px;" value="Inserir Coordenadas" icon="pos-10-10" type="button"
+							widgetVar="duplicar" onclick="inserirCoordenadasWidget.show();" immediate="true" />
+						<h:outputLabel id="dicaCoordenadas">  
+	       					<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+		   				</h:outputLabel>  
+		    			<p:tooltip for="dicaCoordenadas" showEffect="fade" hideEffect="fade" style="width:500px; background-color : #FFFFCC">
+			    			<h:outputText escape="false" value="As coordenadas a serem inseridas devem ser as coordenadas do Ponto de Interferência."  />
+		    			</p:tooltip>
+					</p:panelGrid>
+				</p:column>
+				<p:column>
+					<p:panelGrid>
+						<p:row>
+							<p:column style="width:10%;"></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Latitude" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Longitude" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Altimetria (m)" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Obtido Por" /></p:column>
+						</p:row>
+						<p:row>
+							<p:column style="width:10%;text-align:right;" styleClass="form_label"><h:outputLabel value="Entrada" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty outrosUsosMB.model.latitude ? '---' : outrosUsosMB.model.latitude }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty outrosUsosMB.model.longitude ? '---' : outrosUsosMB.model.longitude }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty outrosUsosMB.model.altimetria ? '---' : outrosUsosMB.model.altimetria }"><f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" /></h:outputText></p:column>
+							<p:column rowspan="2" style="text-align:center;"><h:outputText value="#{empty outrosUsosMB.model.projecaoLocalizacaoPonto.nome ? '---' : outrosUsosMB.model.projecaoLocalizacaoPonto.nome }" /></p:column>
+							<p:column rowspan="2" style="text-align:center;"><h:outputText value="#{empty outrosUsosMB.model.referencia ? '---' : outrosUsosMB.model.referencia }"></h:outputText></p:column>
+						</p:row>
+						<p:row>
+							<p:column style="width:10%;text-align:right;" styleClass="form_label"><h:outputLabel value="Saída" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty outrosUsosMB.model.latitudeSaida ? '---' : outrosUsosMB.model.latitudeSaida }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty outrosUsosMB.model.longitudeSaida ? '---' : outrosUsosMB.model.longitudeSaida }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty outrosUsosMB.model.altimetriaSaida ? '---' : outrosUsosMB.model.altimetriaSaida }"><f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" /></h:outputText></p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Dados do Trecho">
+		<p:panelGrid id="outrosUsosPanel">
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Usuário já faz uso da água? " /></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+				
+					<h:selectOneRadio id="attr_usaAgua" value="#{outrosUsosMB.model.usaAgua}" styleClass="form_radio"
+						title="Identifica se o usuário ja faz uso da agua." 
+						required="true" requiredMessage="Usuário já faz uso da água?  - Preenchimento obrigatório." >
+						<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+						<f:selectItem itemLabel="Não" itemValue="#{false}" />
+					</h:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+					
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_possuiLicensaAutorizacao" value="#{outrosUsosMB.model.possuiLicensaAutorizacao}" title="Possui Licença/Autorização Ambiental que contempla o uso de água?" hideNoSelectionOption="true" required="true" requiredMessage="Possui Licença/Autorização Ambiental que contempla o uso de água? - Preenchimento obrigatório." 
+						converter="possuiLicensaAutorizacaoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{possuiLicensaAutorizacaoMB.list}" var="possuiLicensaAutorizacao" itemLabel="#{possuiLicensaAutorizacao.valor}" itemValue="#{possuiLicensaAutorizacao}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+				<p:column>
+					<h:outputText value="#{empty outrosUsosMB.model.municipioPonto.nome ? '---' : outrosUsosMB.model.municipioPonto.nome }" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Corpo D'água"/></p:column>
+				<p:column>
+					<p:outputPanel id="corpoDaguaPanel">
+						<h:outputText
+							value="#{empty outrosUsosMB.model.corpoDagua.nome ? '---' : outrosUsosMB.model.corpoDagua.nome }"
+							rendered="#{not outrosUsosMB.showDescricaoCorpoDagua}" />
+						<p:inputText id="attr_descricaoCorpoDagua"
+							value="#{outrosUsosMB.model.descricaoCorpoDagua}"
+							rendered="#{outrosUsosMB.showDescricaoCorpoDagua}" size="50"
+							required="true" requiredMessage="Corpo D'água - Preenchimento obrigatório." /><sgi:requiredField rendered="#{outrosUsosMB.showDescricaoCorpoDagua}" />
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{not empty outrosUsosMB.model.corpoDagua.codigoOtto}">
+				<p:column styleClass="form_label"><h:outputLabel value="Código Otto"/></p:column>
+				<p:column>
+					<h:outputText id="attr_codigoOtto" value="#{outrosUsosMB.model.corpoDagua.codigoOtto}" styleClass="form_output"/>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Bacia"/></p:column>
+				<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.bacia.nome ? '---' : captacaoSubterraneaMB.model.bacia.nome}" /></p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)"/></p:column>
+				<p:column>
+					<h:outputText value="#{empty outrosUsosMB.model.subBacia.nome ? '---' : outrosUsosMB.model.subBacia.nome }" />
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>

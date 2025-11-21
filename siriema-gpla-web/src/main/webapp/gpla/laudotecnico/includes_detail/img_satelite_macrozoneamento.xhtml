@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+>
+
+        <p:panel styleClass="box-panel">
+
+            <p:outputPanel  id="panelTableDocumentoSatelite">
+
+                <p:dataTable id="tableDocumentoSatelite" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+                             value="#{laudoTecnicoGRFMB.model.documentosSatelite}" var="documentosSatelite"
+                             sortBy="#{empty preferenciaMB.sortBy ? 'dataCriacao' : preferenciaMB.sortBy}"
+                             sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}">
+
+                    <p:columnGroup type="header">
+                        <p:row>
+                            <p:column />
+                            <p:column style="text-align:center;width: 111px;">
+                            </p:column>
+                        </p:row>
+
+                        <p:row>
+                            <p:column headerText="Descrição" />
+                            <p:column headerText="Opções" style="width: 111px;" />
+                        </p:row>
+                    </p:columnGroup>
+
+                    <p:column headerText="Descrição">
+                        <h:outputText value="#{documentosSatelite.descricao}" />
+                    </p:column>
+                    <p:column headerText="Opções" styleClass="center">
+                        <p:commandButton icon="pos-11-8" title="visualizar"
+                                         update=":principal:dialogViewDocumento"
+                                         process="@this"
+                                         oncomplete="widgetViewDocumento.show();">
+                            <f:setPropertyActionListener target="#{laudoTecnicoGRFMB.caminhoArquivoVisualizador}" value="#{documentosSatelite.arquivo}" />
+                        </p:commandButton>
+                    </p:column>
+                    <p:columnGroup type="footer">
+                        <p:row>
+                            <p:column/>
+                            <p:column style="text-align:center">
+                                <f:facet name="footer">
+                                    <p:commandButton value="Galeria" style="width: 111px; font-size: 0.9em;"
+                                                     update=":principal:dialogGaleriaSatelite"
+                                                     oncomplete="widgetGaleriaDocumentoSatelite.show();"/>
+                                </f:facet>
+                            </p:column>
+
+                        </p:row>
+                    </p:columnGroup>
+                </p:dataTable>
+
+            </p:outputPanel>
+
+        </p:panel>
+
+</ui:composition>

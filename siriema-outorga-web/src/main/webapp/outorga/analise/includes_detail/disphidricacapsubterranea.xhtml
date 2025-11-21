@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Memória de Cálculo" rendered="#{declaracaoUso.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA'}">
+	
+		<p:panelGrid id="panelDadosAquifero#{c.index}"
+			rendered="#{declaracaoUso.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA'}">
+			
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Sistema Aquífero" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].aquifero.dhAflNome}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Ocorrência do Sistema Aquífero" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].tipoOcorrenciaAquifero.valor}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Volume Anual Requerido" />
+				</p:column>
+				<p:column>
+					<h:outputText styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+						value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].volumeAnualRequerido}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2"
+							maxFractionDigits="2" />
+					</h:outputText>
+					<h:outputText
+						styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+						value=" m³" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel
+						value="Reserva Explotável do Sistema Aquífero antes dessa Outorga" />
+				</p:column>
+				<p:column>
+					<h:outputText
+						styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+						value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoAntesOutorga}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2"
+							maxFractionDigits="2" />
+					</h:outputText>
+					<h:outputText
+						styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+						value=" m³" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel
+						value="Reserva Explotável do Sistema Aquífero depois da Outorga" />
+				</p:column>
+				<p:column>
+					<h:outputText styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+						value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoDepoisOutorga}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2"
+							maxFractionDigits="2" />
+					</h:outputText>
+					<h:outputText
+						styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+						value=" m³" />
+
+					<p:spacer width="20"/>
+					
+					<h:outputLabel id="situacaoDH#{c.index}" rendered="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoDepoisOutorga ne 0}">  
+	       				<p:graphicImage value="#{declaracaoUso.vazaoInsuficiente?'/resources/img/icon_not.png' : '/resources/img/icon_ok.png'}" cache="true" style="opacity: 0.4; width: 19px; height: 19px;" 
+	       					onmouseover="this.style.opacity=1;this.filters.alpha.opacity=100" onmouseout="this.style.opacity=0.4;this.filters.alpha.opacity=40"/>  
+	   				</h:outputLabel>
+					
+					<p:tooltip value="#{declaracaoUso.vazaoInsuficiente?'Vazão insuficiente para essa Captação Subterrânea.' : 'Vazão suficiente para essa Captação Subterrânea'}" 
+						for="situacaoDH#{c.index}" showEffect="fade" hideEffect="fade" style="background-color : #FFFFFF" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].tipoOcorrenciaAquifero=='AFLORANTE' 
+							and analiseOutorgaMB.existeMunicipioAquifero(declaracaoUso)==true}">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="panelAFL#{c.index}">
+						<p:row >
+							<p:column styleClass="detail_label">
+								<h:outputLabel
+									value="Reserva Explotável do Sistema Aquífero Aflorante no Município antes dessa a Outorga" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+									value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoAfloranteMunicipioAntesOutorga}">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+								<h:outputText
+									styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+									value=" m³" />
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel
+									value="Reserva Explotável do Sistema Aquífero Aflorante no
+								 Município depois dessa a Outorga" />
+							</p:column>
+							<p:column>
+								<h:outputText styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+									value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoAfloranteMunicipioDepoisOutorga}">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+								<h:outputText styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}" value=" m³" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:spacer height="5" />
+
+</ui:composition>

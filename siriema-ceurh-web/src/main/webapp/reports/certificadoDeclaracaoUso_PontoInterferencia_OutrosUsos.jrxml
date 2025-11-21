@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoDeclaracaoUso_PontoInterferencia_OutrosUsos" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="3889de40-da72-419e-9a35-f7c588be7602">
+	<property name="ireport.zoom" value="1.6105100000000099"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idPonto" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT
+   projecao.nome as "projecao",
+   ponto.latitude,
+   ponto.longitude,
+   ponto.altimetria,
+   ou.latitudeSaida,
+   ou.longitudeSaida,
+   ou.altimetriaSaida,
+   ponto.usaAgua,
+   subBacia.nome as "subBacia",
+   (CASE
+		WHEN (ponto.corpoDagua_id IS NOT NULL) THEN corpoDAgua.nome
+		WHEN (ponto.corpoDagua_id IS NULL) THEN ponto.descricaoCorpoDagua
+   END) AS "corpoDAgua",
+   municipio.nome as "municipio"
+FROM f_PontoInterferencia ponto
+INNER JOIN f_OutrosUsos ou ON ponto.id = ou.id
+INNER JOIN f_municipio municipio ON ponto.municipioPonto_id = municipio.pkmunicipio
+INNER JOIN f_CorpoDagua subBacia ON ponto.subBacia_id = subBacia.id
+INNER JOIN f_CorpoDagua corpoDAgua ON ponto.corpoDagua_id = corpoDAgua.id
+INNER JOIN f_Projecao projecao ON ponto.projecaoLocalizacaoPonto_id = projecao.pkprojecao
+WHERE ponto.id = $P{idPonto}]]>
+	</queryString>
+	<field name="projecao" class="java.lang.String"/>
+	<field name="latitude" class="java.lang.String"/>
+	<field name="longitude" class="java.lang.String"/>
+	<field name="altimetria" class="java.lang.Double"/>
+	<field name="latitudeSaida" class="java.lang.String"/>
+	<field name="longitudeSaida" class="java.lang.String"/>
+	<field name="altimetriaSaida" class="java.lang.Double"/>
+	<field name="usaAgua" class="java.lang.Short"/>
+	<field name="subBacia" class="java.lang.String"/>
+	<field name="corpoDAgua" class="java.lang.String"/>
+	<field name="municipio" class="java.lang.String"/>
+	<detail>
+		<band height="332" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="f0c93aca-0098-4ac4-9a20-966d229e3a5d" x="0" y="160" width="138" height="16"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Munícipio]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="fe37ddec-b8ef-4e7b-930a-bd2a848f42ab" x="1" y="1" width="138" height="16"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Tipo de Interferência]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="acf1bdb2-76c2-4c7c-bf43-daad7dd2f841" x="138" y="176" width="415" height="16" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{subBacia} != null]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{subBacia}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="235f9e2d-c86d-4b59-881b-672c0d4b4ee3" x="139" y="1" width="415" height="16"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Outros Usos"]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="a91a3aa8-ba6f-4efe-bd55-1e707e8c3919" x="138" y="160" width="415" height="16"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{municipio}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0d278712-256d-45e7-a7b8-12bae68a068b" x="0" y="176" width="138" height="16" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{subBacia} != null]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Sub-Bacia]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="3d30c090-83fd-4dfe-add3-8ff8bf1ce6f2" x="139" y="17" width="415" height="16"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{projecao}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="77e9ec24-65e0-4024-8799-a199672581c3" x="1" y="17" width="138" height="16"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Projeção]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d45e00e1-c315-4b27-af4c-7a1fef2a5f91" x="1" y="33" width="138" height="32"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Latitude da Coordenada de Entrada]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="4f210045-80be-47cd-a5b2-0ccef5d4cd51" x="424" y="33" width="130" height="32"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{longitude}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="b09272cf-f80f-4bed-b5ea-6b1a1cdb33cc" x="269" y="33" width="155" height="32"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Longitude da Coordenada de Entrada]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="c3e3b0e4-a4c4-4416-8a03-c727c07eee75" x="139" y="33" width="130" height="32"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{latitude}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="e51ae61a-5153-49ad-9e00-52419cfd98ae" x="138" y="192" width="415" height="16"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{corpoDAgua}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="9bb64705-bdb3-4878-8cab-a3a48dc2f0f1" x="0" y="192" width="138" height="16"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Corpo D'água]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1c324eec-4282-4571-92be-b91eeac902bb" x="1" y="65" width="138" height="31"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Altimetria da Coordenada de Entrada (m)]]></text>
+			</staticText>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="586c2821-06c7-476c-b04f-941796067ade" x="139" y="65" width="415" height="31"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{altimetria}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="b67318c9-b588-47fa-9184-aed088658c2e" x="139" y="128" width="415" height="31" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{altimetriaSaida} != null ? $F{altimetriaSaida}:" "]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="ec2758f6-172d-4240-846d-6ffaa2d38932" x="1" y="128" width="138" height="31" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{altimetriaSaida} != null ]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Altimetria da Coordenada de Saída (m)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c6ffbf45-9a5c-42d7-8752-418fcab6bcfe" x="1" y="96" width="138" height="32">
+					<printWhenExpression><![CDATA[$F{latitudeSaida} != null]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Latitude da Coordenada de Saída]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="7d70b3a0-d5ff-4a86-8c4f-12411afa3d47" x="139" y="96" width="130" height="32" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{latitudeSaida} != null ? $F{latitudeSaida}:" "]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="9aaab75d-1304-4d16-bcd6-19978777d7ec" x="269" y="96" width="155" height="32">
+					<printWhenExpression><![CDATA[$F{longitudeSaida} != null ]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+					<paragraph rightIndent="8"/>
+				</textElement>
+				<text><![CDATA[Longitude da Coordenada de Saída]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="e7f27c55-7b12-4e1e-9a5b-90f64c44cc19" x="425" y="96" width="130" height="32" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{longitudeSaida} != null ? $F{longitudeSaida}:" "]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

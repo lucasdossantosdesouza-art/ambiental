@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('CEURH_DECLARACAOUSO',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+
+				<p:commandButton value="Aceitar" icon="icon-aceitar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ACEITARDURH')}"
+					update="boxAceitar" oncomplete="ba.show(); enableButton(aceitar)"
+					widgetVar="aceitar" onclick="disableButton(aceitar)"
+					 />
+				<p:commandButton value="Recusar" icon="icon-recusar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'RECUSARDURH')}"
+					update="boxRecusar" oncomplete="br.show(); enableButton(recusar)"
+					widgetVar="recusar" onclick="disableButton(recusar)"
+					 />
+				<p:commandButton value="Visualizar Coordenadas" icon="icon-localizar" type="button"
+					onclick="abre_mapa_sisla_detail('#{declaracaoUsoMB.latDetailSisla}', '#{declaracaoUsoMB.longDetailSisla}', '#{facesContext.externalContext.getInitParameter('sisla.properties.URL')}','pontos_interferencia_siriema','pontoInterferencia','#{declaracaoUsoMB.model.numero}')" id="btn_link_sisla" />
+				<p:commandButton value="Fechar" icon="icon-cancelar"  immediate="true"
+					action="#{declaracaoUsoMB.cancel}"
+					widgetVar="fechar" onclick="disableButton(fechar)"
+					 />
+
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Validar Declaração de Uso</ui:define>
+
+	<ui:define name="corpo">
+		<h:outputScript library="js" name="pontointerferencia.js" />
+		<p:tabView id="tabCrud" styleClass="box-panel tabView">
+
+			<p:tab id="tab1" title="Detalhes">
+				<p:accordionPanel id="accordiondeclaracaouso">
+
+					<p:tab id="tabdeclaracaouso" title="Declaração de Uso">
+						<p:fieldset style="margin:0;">
+							<p:panelGrid>
+	
+								<p:row>
+									<p:column styleClass="detail_label" ><h:outputLabel value="Número" /></p:column>
+									<p:column><h:outputText value="#{declaracaoUsoMB.model.numero}"/></p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label" ><h:outputLabel value="Requerente" /></p:column>
+									<p:column>
+										<h:commandLink rendered="#{declaracaoUsoMB.model.requerente.tipoPessoa == 'FISICA'}" 
+											onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{declaracaoUsoMB.model.requerente.id}',800,600,1)" 
+											title="Detalhes do Requerente"> 
+											<h:outputText value="#{declaracaoUsoMB.model.requerente.nomeCompleto}" style="margin-right:8px;" /> 
+										</h:commandLink>
+										<h:commandLink rendered="#{declaracaoUsoMB.model.requerente.tipoPessoa == 'JURIDICA'}" 
+											onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{declaracaoUsoMB.model.requerente.id}',800,600,1)" 
+											title="Detalhes do Requerente"> 
+											<h:outputText value="#{declaracaoUsoMB.model.requerente.nomeCompleto}" style="margin-right:8px;" /> 
+										</h:commandLink>
+									</p:column>
+								</p:row>
+						
+								<p:row rendered="#{not empty declaracaoUsoMB.model.declaracaoUsoEmpreendimentos}">
+									<p:column styleClass="detail_label" ><h:outputLabel value="Empreendimento" /></p:column>
+									<p:column>
+										<p:dataList value="#{declaracaoUsoMB.model.declaracaoUsoEmpreendimentos}" var="declaracaoEmpreendimento"
+											styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+											<p:column headerText="Empreendimento">
+												<h:commandLink onclick="doPopup('/main/empreendimento/simpleDetail.xhtml?id=#{declaracaoEmpreendimento.empreendimento.id}',800,500,1)" 
+													title="Detalhes do Empreendimento"> 
+													<h:outputText value="#{declaracaoEmpreendimento.empreendimento.nome}" style="margin-right:8px;" />		
+												</h:commandLink>		
+											</p:column>
+										</p:dataList>
+									</p:column>
+								</p:row>
+						
+								<p:row>
+									<p:column styleClass="detail_label" ><h:outputLabel value="Responsável Técnico" /></p:column>
+									<p:column><h:outputText value="#{declaracaoUsoMB.model.responsavelTecnico.nomeCompleto}"/></p:column>
+								</p:row>
+						
+								<p:row>
+									<p:column styleClass="detail_label" ><h:outputLabel value="Situação" /></p:column>
+									<p:column><h:outputText value="#{declaracaoUsoMB.model.situacao.valor}"/></p:column>
+								</p:row>
+								
+								<p:row rendered="#{declaracaoUsoMB.model.situacao eq 'CANCELADA'}" >
+									<p:column styleClass="detail_label" ><h:outputLabel value="Justificativa do Cancelamento" /></p:column>
+									<p:column><h:outputText value="#{declaracaoUsoMB.model.justificativa}"/></p:column>
+								</p:row>
+					
+							</p:panelGrid>
+						</p:fieldset>	
+					</p:tab>
+
+					<p:tab id="tabpontointerferencia" title="Ponto de Interferência: #{declaracaoUsoMB.model.tipoPontoInterferencia.valor}">
+						<p:fieldset style="margin:0;">
+							<p:panelGrid>		
+								<ui:include src="#{declaracaoUsoMB.sourcePage}"/>
+							</p:panelGrid>
+							<ui:include src="/ceurh/captacao/dialogviewdocumento.xhtml">
+							   	<ui:param name="bean" value="#{captacaoSubterraneaMB}" />
+							</ui:include>
+						</p:fieldset>
+						
+						<p:spacer height="8" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'BARRAMENTO' 
+																and declaracaoUsoMB.model.tipoPontoInterferencia != 'OUTROSUSOS'}"/>
+	
+						<p:fieldset legend="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+																			? 'Regime de Lançamento' : 'Regime de Captação'}"
+							rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'BARRAMENTO' 
+												and declaracaoUsoMB.model.tipoPontoInterferencia != 'OUTROSUSOS'}">
+							<p:outputPanel>
+								<p:dataTable id="dataTableVazaoCaptacao"
+									value="#{declaracaoUsoMB.listConfiguracaoVazaoCaptacao}"
+									var="configuracao" styleClass="scroll left"
+									emptyMessage="Nenhum registro encontrado.">
+	
+									<p:column styleClass="toggler">
+										<p:rowToggler />
+									</p:column>
+	
+									<p:column headerText="Ano(s)">
+										<h:outputText
+											value="#{declaracaoUsoMB.intervaloAnosByConfiguracaoVazaoCaptacao(configuracao)}" />
+									</p:column>
+	
+									<p:column headerText="Meses do Ano">
+										<h:outputText
+											value="#{declaracaoUsoMB.mesesAnoByConfiguracaoVazaoCaptacao(configuracao)}" />
+									</p:column>
+	
+									<p:rowExpansion>
+										<p:panelGrid>
+											<p:row>
+												<p:column styleClass="detail_label">
+													<h:outputLabel
+														value="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+																			? 'Vazão Máxima de Lançamento' : 'Vazão de Captação Máxima Instantânea'}" />
+	
+												</p:column>
+												<p:column>
+													<h:outputText value="#{configuracao.unidadeCapacidade}" />
+												</p:column>
+											</p:row>
+											<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+												<p:column styleClass="detail_label">
+													<h:outputLabel value="Vazão Média de Lançamento" />
+												</p:column>
+												<p:column>
+													<h:outputText value="#{configuracao.unidadeVazaoMedia}" />
+												</p:column>
+											</p:row>
+	
+											<p:row>
+												<p:column styleClass="detail_label">
+													<h:outputLabel value="Horas por Dia" />
+												</p:column>
+												<p:column>
+													<h:outputText
+														value="#{configuracao.horasDia} h #{configuracao.minutosDia} m" />
+												</p:column>
+											</p:row>
+	
+											<p:row>
+												<p:column styleClass="detail_label">
+													<h:outputLabel value="Dias por Mês" />
+												</p:column>
+												<p:column>
+													<h:outputText value="#{configuracao.diaMes}" />
+												</p:column>
+											</p:row>
+										</p:panelGrid>
+									</p:rowExpansion>
+								</p:dataTable>
+							</p:outputPanel>
+						</p:fieldset>
+
+					</p:tab>
+
+					<p:tab id="tabfinalidadeuso" rendered="#{declaracaoUsoMB.mostraTabFinalidadeUso()}" title="Finalidade de Uso: #{declaracaoUsoMB.model.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUsoMB.model.tipoPontoInterferencia)}">
+						<p:fieldset style="margin:0;">
+							<ui:include src="#{declaracaoUsoMB.sourcePageFinalidadeUso}"/>
+						</p:fieldset>
+					</p:tab>
+
+				</p:accordionPanel>
+			</p:tab>
+
+			<p:tab id="tab2" title="Pendências" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEWPENDENCIADURH')}">
+				<p:outputPanel id="pendenciaPanel">
+					<ui:include src="/ceurh/pendencia/default.xhtml" />
+				</p:outputPanel>
+			</p:tab>
+
+		</p:tabView>
+		
+		<p:dialog id="boxAceitar" widgetVar="ba"
+			header="Confirmar aceite" width="500" modal="true" >
+			<h:form id="formAceitar" prependId="false" enctype="multipart/form-data" >
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column colspan="2" styleClass="form_label"><h:outputLabel value="Deseja realmente aceitar a declaração de uso?" /></p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Número"/></p:column>
+						<p:column><h:outputLabel value="#{declaracaoUsoMB.model.numero}" /></p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Observação" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_observacoes" value="#{declaracaoUsoMB.observacao}" immediate="true" 
+								cols="50" title="Observações de aceite da Declaração de Uso." />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+								
+			<p:commandButton value="Sim" icon="pos-5-10" process="@form"
+				action="#{declaracaoUsoMB.aceitarDeclaracaoUso}"
+				oncomplete="ba.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="ba.hide()" />
+			</h:form>
+		</p:dialog>
+
+		<p:dialog id="boxRecusar" widgetVar="br"
+			header="Confirmar recusa" width="420" modal="true" >
+			<h:form id="formRecusar" prependId="false" enctype="multipart/form-data" >
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column colspan="2" styleClass="form_label"><h:outputLabel value="Deseja realmente recusar a declaração de uso?" /></p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Número"/></p:column>
+						<p:column><h:outputLabel value="#{declaracaoUsoMB.model.numero}" /></p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Observação" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_observacoesRecusa" value="#{declaracaoUsoMB.observacao}" immediate="true" 
+								cols="50" title="Observações de recusa da Declaração de Uso." />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			
+			<p:commandButton value="Sim" icon="pos-5-10" process="@form"
+				action="#{declaracaoUsoMB.recusarDeclaracaoUso}"
+				oncomplete="br.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="br.hide()" />
+			</h:form>	
+		</p:dialog>
+		
+	</ui:define>
+
+</ui:composition>

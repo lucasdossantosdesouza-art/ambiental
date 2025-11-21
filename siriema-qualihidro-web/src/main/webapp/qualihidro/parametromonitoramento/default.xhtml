@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PARAMETROMONITORAMENTO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{parametroMonitoramentoMB}" value="#{parametroMonitoramentoMB.model.nome}" />
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push" action="#{parametroMonitoramentoMB.viewLocalizar}"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Parâmetros de Monitoramento</ui:define>
+
+	<ui:define name="corpo">
+		
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{parametroMonitoramentoMB.list}" var="parametroMonitoramento" styleClass="scroll left" 
+			selectionMode="single" selection="#{parametroMonitoramentoMB.model}" rowKey="#{parametroMonitoramento.id}" 
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+			
+			<p:column headerText="Nome" sortBy="#{parametroMonitoramento.nome}" >
+				<h:outputText value="#{parametroMonitoramento.nome}"/>
+			</p:column>
+			
+			<p:column headerText="Determinação" sortBy="#{parametroMonitoramento.determinacaoValor.valor}" >
+				<h:outputText value="#{parametroMonitoramento.determinacaoValor.valor}" />
+			</p:column>
+			
+			<p:column headerText="Expresso como" sortBy="#{parametroMonitoramento.expressoComo}" >
+				<h:outputText escape="false" value="#{empty parametroMonitoramento.expressoComo ? '--' : parametroMonitoramento.expressoComo }" />
+			</p:column>
+			
+			<p:column headerText="Quantidade Mínima " sortBy="#{parametroMonitoramento.quatidadeMinima}" >
+				<h:outputText value="--" rendered="#{empty parametroMonitoramento.quatidadeMinima}" />
+				<h:outputText value="#{parametroMonitoramento.quatidadeMinima}" rendered="#{not empty parametroMonitoramento.quatidadeMinima}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</h:outputText>
+				<h:outputText value=" (#{parametroMonitoramento.unidadeQuatidadeMinima.simbolo})" rendered="#{not empty parametroMonitoramento.unidadeQuatidadeMinima}" />
+			</p:column>
+
+			<f:facet name="footer">
+				Total de #{parametroMonitoramentoMB.list.size()} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>

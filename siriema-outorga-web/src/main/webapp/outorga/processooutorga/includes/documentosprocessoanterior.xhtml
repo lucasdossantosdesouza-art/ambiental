@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+        xmlns:of="http://omnifaces.org/functions">
+
+
+    <p:fieldset legend="Documentos do Processo de Renovação de Outorga - #{processoOutorgaMB.model.processoOutorgaRenovacao.numero}">
+
+
+        <h:panelGroup rendered="#{processoOutorgaMB.model.processoOutorgaRenovacao != null}" styleClass="warnbox"
+                      layout="block">
+            Os documentos constantes nesta etapa são os do processo anterior.
+        </h:panelGroup>
+
+        <hr style="margin: 5px;"/>
+
+        <p:panelGrid>
+            <c:forEach items="#{processoOutorgaMB.documentosProcessoAnterior}" var="processoOutorgaDocumento"
+                       varStatus="status">
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel>
+                            #{processoOutorgaDocumento.documento.nome}.
+                            <h:outputLink rendered="#{processoOutorgaDocumento.documento.arquivoModelo != null}"
+                                          target="_blank"
+                                          value="#{request.contextPath}#{processoOutorgaDocumento.documento.arquivoModelo}"
+                                          style="color: #3C667C">Baixe aqui o modelo.
+                            </h:outputLink>
+                        </h:outputLabel>
+                    </p:column>
+
+                    <p:column>
+
+                        <p:commandLink rendered="#{not empty processoOutorgaDocumento.arquivo}"
+                                       onclick="(documentosProcessoAnteriorViewer#{status.index}).show()"
+                                       style="font-size:0.9em"
+                                       styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+                            <h:outputText styleClass="ui-icon ui-button-icon-left pos-11-8"/>
+                            <h:outputText styleClass="ui-button-text" value="Visualizar"/>
+                        </p:commandLink>
+
+                        <p:dialog id="documetoProcessoAnteriorDialog${status.index}" header="Visualizar Documento"
+                                  widgetVar="documentosProcessoAnteriorViewer#{status.index}"
+                                  modal="true" height="600" width="800" appendTo="@(body)" resizable="false"
+                                  closeOnEscape="true">
+                            <c:choose>
+                                <c:when test="#{of:matches(processoOutorgaDocumento.arquivo, '(?i).*\\.pdf$')}">
+                                    <p:media value="#{processoOutorgaDocumento.arquivo}" height="570" width="760"
+                                             style="border:0">
+                                        O seu navegador não consegue exibir arquivos em formato PDF,
+                                        <h:outputLink
+                                                value="#{processoOutorgaDocumento.arquivo}">clique aqui</h:outputLink>
+                                        para fazer o download sem visualizá-lo.
+                                    </p:media>
+                                </c:when>
+                                <c:otherwise>
+                                    <p:graphicImage value="#{processoOutorgaDocumento.arquivo}"/>
+                                </c:otherwise>
+                            </c:choose>
+                        </p:dialog>
+                    </p:column>
+                </p:row>
+            </c:forEach>
+        </p:panelGrid>
+    </p:fieldset>
+
+</ui:composition>

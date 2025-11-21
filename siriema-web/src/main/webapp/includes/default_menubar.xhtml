@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<h:form id="menu">
+		<p:menubar>
+			<p:menuitem value="Painel" title="Painel de recursos" url="#{securityMB.home}" icon="ui-icon-home" />
+
+			<p:menuitem value="Sair" title="Sair" url="#{initParam.SIRIEMA_ROOT_PAGE}" icon="ui-icon-close" style="position: absolute; right: 0%; display: flex; align-items: center" />
+		</p:menubar>
+
+		<ui:insert name="userOptions">
+		<h:panelGroup layout="block" styleClass="login ui-widget ui-widget-header ui-corner-all">
+			<p:graphicImage value="/resources/img/icon_user.gif" cache="true" style="margin:0 4px;" rendered="#{not securityMB.pessoa.isTecnico()}"/>
+				<p:commandLink rendered="#{securityMB.pessoa.isTecnico()}"
+					title="Trocar de perfil" ajax="false" immediate="true"
+					actionListener="#{securityMB.setProfileExterno()}"
+					action="outside_profile">
+					<p:graphicImage value="/resources/img/icon_change_user.png" cache="true" style="margin:0 4px; max-width: 25px" />
+				</p:commandLink>
+				<h:outputText value="#{securityMB.pessoa.nomePessoa}" title="#{securityMB.pessoa.nomePessoa}" rendered="#{securityMB.login.user.administrator eq 0}" />
+			<p:commandLink rendered="#{securityMB.login.user.administrator eq 1}" onclick="ghostLoginWidget.show()" >
+				<h:outputText value="#{securityMB.pessoa.nomePessoa}" title="#{securityMB.pessoa.nomePessoa}" />
+			</p:commandLink>
+		</h:panelGroup>
+
+	 	<p:dialog header="Ghost Login" widgetVar="ghostLoginWidget" modal="true" height="160" width="400" rendered="#{securityMB.login.user.administrator eq 1}">
+			<p:fieldset>
+				<p:panelGrid id="ghostLoginPanel">
+
+					<p:row>
+						<p:column><h:outputLabel value="Tipo de Identificação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoIdentificacaoPessoa" value="#{ghostLoginMB.tipoIdentificacao}" title="Pessoa"
+										converter = "tipoIdentificacaoPessoaConverter">
+								<f:selectItems value="#{tipoIdentificacaoPessoaMB.list}" var="tipoIdentificacaoPessoa" itemLabel="#{tipoIdentificacaoPessoa.valor}" itemValue="#{tipoIdentificacaoPessoa}"/>
+								<p:ajax event="change" process="@this" update="ghostLoginPanel" />
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column><h:outputLabel value="Número de Identificação"/></p:column>
+						<p:column>
+							<p:inputText id="attr_numeroIdentificacao" value="#{ghostLoginMB.numeroIdentificacao}"
+								styleClass="#{ghostLoginMB.tipoIdentificacao == 'CPF' ? 'cpf' : ghostLoginMB.tipoIdentificacao == 'CNPJ' ? 'cnpj' : '' }"
+								size="20" title="Digite o número de identificação."/><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column rowspan="2">
+							<p:commandButton value="OK" action="#{ghostLoginMB.doLogin}" onstart="ghostLoginWidget.close()"/>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+
+		</p:dialog>
+		</ui:insert>
+
+	</h:form>
+
+</ui:composition>
+
+
+<!-- item do menu que foi ocultado temporariamente - colocado aqui em baixo para nao dar erro
+<p:submenu label="Ajuda" icon="ui-icon-help">
+<p:submenu label="Manuais CAR" icon="ui-icon-folder-collapsed">
+	<p:menuitem value="Inscrição" icon="ui-icon-document" ajax="false"
+				url="/uploads/manual_car/manual_CAR.pdf" target="_blank" />
+	<p:menuitem value="TCRAE/Compensações" icon="ui-icon-document" ajax="false"
+				url="/uploads/manual_tcrae_e_compensacoes/Manual_TCRAE_e_Compensacoes.pdf" target="_blank" style="width: 180px" />
+	<ui:remove>
+		<p:menuitem value="Transferência de Cotas" icon="ui-icon-document" ajax="false"
+					url="/uploads/manual_car/manual_transferencia.pdf" target="_blank" style="width: 180px" />
+	</ui:remove>
+	<p:menuitem value="Troca de Partícipes" icon="ui-icon-document" ajax="false"
+				url="/uploads/manual_troca_participes/Manual_Troca_Participes.pdf" target="_blank" />
+
+</p:submenu>
+<p:submenu label="Manuais Diversos" icon="ui-icon-folder-collapsed">
+	<p:menuitem value="Autorização de Pesca" icon="ui-icon-document" ajax="false"
+				url="/uploads/manual_pesca/Manual_Pesca.pdf" target="_blank" />
+	<p:menuitem value="CEURH" icon="ui-icon-document" ajax="false"
+				url="/uploads/manual_ceurh/manual_CEURH.pdf" target="_blank" />
+	<p:menuitem value="OUTORGA" icon="ui-icon-document" ajax="false"
+				url="/uploads/manual_out/Manual_OUT.pdf" target="_blank"/>
+	<p:menuitem value="e-Florestal" icon="ui-icon-document" ajax="false" style="width: 180px"
+				url="/uploads/manual_licenciamento_ambiental/Manual Licenciamento Ambiental.pdf" target="_blank" />
+	<p:menuitem value="SISEA" icon="ui-icon-document" ajax="false" style="width: 180px"
+				url="/uploads/manual_sisea_ms_set_2020.pdf" target="_blank" />
+</p:submenu>
+<ui:remove>
+	<p:submenu label="Vídeos" icon="ui-icon-folder-collapsed">
+		<p:menuitem value="Vídeo 1" url="#" icon="ui-icon-video" />
+		<p:menuitem value="Vídeo 2" url="#" icon="ui-icon-video" />
+		<p:menuitem value="Vídeo 3" url="#" icon="ui-icon-video" />
+	</p:submenu>
+	<p:menuitem value="Fale conosco" url="#" icon="ui-icon-mail-closed" />
+</ui:remove>
+</p:submenu>
+-->

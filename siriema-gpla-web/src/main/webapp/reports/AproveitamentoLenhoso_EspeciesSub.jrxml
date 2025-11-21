@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="AproveitamentoLenhoso_EspeciesSub" language="groovy" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="071148a4-d89f-4bd3-b077-8155f408bc6c">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pkLicenca" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT     dbo.f_aproveitamentoLenhosoDestinoMaterial.pkaproveitamentoLenhosoDestinoMaterial , dbo.f_Essencia.nome, dbo.f_Essencia.nomeCientifico, dbo.f_aproveitamentoLenhosoDestinoMaterial.serraria, dbo.f_aproveitamentoLenhosoDestinoMaterial.palanquesMouroes,
+                      dbo.f_aproveitamentoLenhosoDestinoMaterial.postesLascas, dbo.f_aproveitamentoLenhosoDestinoMaterial.esticadoresFirmes,
+                      dbo.f_aproveitamentoLenhosoDestinoMaterial.lenha
+FROM         dbo.f_aproveitamentoLenhoso INNER JOIN
+                      dbo.f_aproveitamentoLenhosoDestinoMaterial ON dbo.f_aproveitamentoLenhoso.pkAproveitamentoLenhoso = dbo.f_aproveitamentoLenhosoDestinoMaterial.fkAproveitamentoLenhoso INNER JOIN
+                      dbo.f_Essencia ON dbo.f_aproveitamentoLenhosoDestinoMaterial.fkEssencia = dbo.f_Essencia.pkEssencia
+WHERE     (dbo.f_aproveitamentoLenhoso.fkLicenca = $P{pkLicenca})]]>
+	</queryString>
+	<field name="pkaproveitamentoLenhosoDestinoMaterial" class="java.lang.Integer"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="nomeCientifico" class="java.lang.String"/>
+	<field name="serraria" class="java.math.BigDecimal"/>
+	<field name="palanquesMouroes" class="java.math.BigDecimal"/>
+	<field name="postesLascas" class="java.math.BigDecimal"/>
+	<field name="esticadoresFirmes" class="java.math.BigDecimal"/>
+	<field name="lenha" class="java.math.BigDecimal"/>
+	<variable name="total" class="java.lang.Double" resetType="Page" incrementType="Column" calculation="Sum">
+		<variableExpression><![CDATA[$F{serraria}+$F{palanquesMouroes}+$F{postesLascas}+$F{esticadoresFirmes}+$F{lenha}]]></variableExpression>
+		<initialValueExpression><![CDATA[new Double(0)]]></initialValueExpression>
+	</variable>
+	<variable name="totalSerraria" class="java.lang.Double" incrementType="Group" incrementGroup="registro" calculation="Sum">
+		<variableExpression><![CDATA[$F{serraria}]]></variableExpression>
+		<initialValueExpression><![CDATA[new Double(0)]]></initialValueExpression>
+	</variable>
+	<variable name="totalPalanquesMouroes" class="java.lang.Double" incrementType="Group" incrementGroup="registro" calculation="Sum">
+		<variableExpression><![CDATA[$F{palanquesMouroes}]]></variableExpression>
+		<initialValueExpression><![CDATA[new Double(0)]]></initialValueExpression>
+	</variable>
+	<variable name="totalPostesLascas" class="java.lang.Double" incrementType="Group" incrementGroup="registro" calculation="Sum">
+		<variableExpression><![CDATA[$F{postesLascas}]]></variableExpression>
+		<initialValueExpression><![CDATA[new Double(0)]]></initialValueExpression>
+	</variable>
+	<variable name="totalEsticadoresFirmes" class="java.lang.Double" incrementType="Group" incrementGroup="registro" calculation="Sum">
+		<variableExpression><![CDATA[$F{esticadoresFirmes}]]></variableExpression>
+		<initialValueExpression><![CDATA[new Double(0)]]></initialValueExpression>
+	</variable>
+	<variable name="totalLenha" class="java.lang.Double" incrementType="Group" incrementGroup="registro" calculation="Sum">
+		<variableExpression><![CDATA[$F{lenha}]]></variableExpression>
+		<initialValueExpression><![CDATA[new Double(0)]]></initialValueExpression>
+	</variable>
+	<variable name="totalGeral" class="java.lang.Double" incrementType="Group" incrementGroup="totalGeral" calculation="Sum">
+		<variableExpression><![CDATA[$F{serraria}+$F{palanquesMouroes}+$F{postesLascas}+$F{esticadoresFirmes}+$F{lenha}]]></variableExpression>
+		<initialValueExpression><![CDATA[new Double(0)]]></initialValueExpression>
+	</variable>
+	<group name="registro">
+		<groupExpression><![CDATA[$F{pkaproveitamentoLenhosoDestinoMaterial}]]></groupExpression>
+	</group>
+	<group name="totalGeral">
+		<groupExpression><![CDATA[$F{serraria}+$F{palanquesMouroes}+$F{postesLascas}+$F{esticadoresFirmes}+$F{lenha}]]></groupExpression>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="14" splitType="Stretch">
+			<line>
+				<reportElement uuid="00960205-7f01-46cf-8a55-c335bc96e98b" key="line-180" mode="Opaque" x="0" y="13" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="0b7a8de3-5b87-4d18-9814-6c9a56caed27" key="line-61" mode="Opaque" x="491" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="dc16f708-320c-43d3-a5bf-5a87d7893e9d" key="textField-68" x="492" y="0" width="56" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{total}!=null?$V{total}:0]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="e33eae7d-8c4a-4b1a-9185-d2c6b533551b" key="line-36" mode="Opaque" x="0" y="0" width="1" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="817667f7-48f5-48c1-a060-58bbc2d74659" key="textField-68" x="257" y="0" width="73" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{palanquesMouroes} != null ? $F{palanquesMouroes} : 0)]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="7b1051ea-6f04-4b43-90a9-16e4d6b806cf" key="textField-68" x="450" y="0" width="40" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lenha}!=null?$F{lenha}: 0)]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="0358006a-92d3-48af-a3f6-b6ea12b54162" key="line-61" mode="Opaque" x="256" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="74880fc9-c7eb-4a0b-902d-f566076269bb" key="line-18" mode="Opaque" x="0" y="0" width="1" height="12" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="866b194b-4cc6-4a39-b822-2636aae36f7b" key="textField-68" x="330" y="0" width="52" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{postesLascas} !=null ? $F{postesLascas} : 0)]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="e914ea07-acb2-400f-9972-d9b4e4ea2e06" key="line-61" mode="Opaque" x="381" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="c802a4ad-78c0-4b77-a340-075ae3bdd823" key="line-61" mode="Opaque" x="329" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="1add653e-3aec-4845-b29a-310d6e57b48e" key="line-61" mode="Opaque" x="450" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="65b2b745-c618-4d7f-9221-d0b330503e12" key="textField-68" x="381" y="0" width="70" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{esticadoresFirmes}!=null?$F{esticadoresFirmes}: 0)]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="ff8d1c6e-5af9-4006-a578-1fa3546aabd2" key="line-61" mode="Opaque" x="198" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="64197cea-7db0-4b08-9f0b-7dc59ceed7dd" key="textField-68" x="199" y="0" width="57" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{serraria} !=null ? $F{serraria}: 0)]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="53db424d-52db-4f58-93c0-5513b72fc0d4" key="line-18" mode="Opaque" x="549" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="6e3a54f4-e7fd-47d2-a26d-210fee768bb6" key="textField-68" x="4" y="0" width="95" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{nome}!= null ? $F{nome}:"")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="a8c9621d-8176-473b-b726-cdb8ca71c4fd" key="textField-68" x="102" y="0" width="95" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false" isItalic="true" pdfFontName="Helvetica-Oblique" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{nomeCientifico} != null ? $F{nomeCientifico} : "")]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="332caf03-7194-4574-9c1d-e001b25ed3ea" key="line-61" mode="Opaque" x="101" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>

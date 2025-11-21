@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui">
+
+    <p:panelGrid>
+        <p:row rendered="#{analiseCarMB.listProcessoAdministrativoDocumento.get(0).getArquivo() != null}">
+            <p:column styleClass="detail_label"><h:outputLabel value="Documento"/></p:column>
+            <p:column>
+                <p:column styleClass="form_output" colspan="3">
+                    <p:commandButton icon="pos-11-8" title="Visualizar o Documento" update=":principal:dialogViewDocumento" style="height: 27px;left: 21px;"
+                                     oncomplete="widgetViewDocumento.show();" >
+                        <f:setPropertyActionListener target="#{analiseCarMB.caminhoArquivoVisualizador}"
+                                                     value="#{analiseCarMB.listProcessoAdministrativoDocumento.get(0).getArquivo()}"/>
+                    </p:commandButton>
+                </p:column>
+            </p:column>
+        </p:row>
+        <p:row>
+            <p:column styleClass="detail_label"><h:outputLabel value="Bioma"/></p:column>
+            <p:column>
+                <p:column styleClass="form_output" colspan="3">
+                    <p:outputLabel value="#{analiseCarMB.transferenciaCotasTCRAE.contaCorrenteCarOrigem.bioma.descricao}"/>
+                </p:column>
+            </p:column>
+        </p:row>
+
+        <p:row>
+            <p:column styleClass="detail_label" ><h:outputLabel value="Quantidade de Cotas" /></p:column>
+            <p:column>
+                <h:outputText value="#{analiseCarMB.transferenciaCotasTCRAE.saldo}" >
+                    <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                </h:outputText>
+            </p:column>
+        </p:row>
+
+        <p:row>
+            <p:column styleClass="detail_label" ><h:outputLabel value="Prazo de Vigência do TCRAE" /></p:column>
+            <p:column>
+                <h:outputText value="#{analiseCarMB.transferenciaCotasTCRAE.contaCorrenteCarOrigem.tcraeCar.prazoVigenciaTCRAE != null ?
+								 						(analiseCarMB.transferenciaCotasTCRAE.contaCorrenteCarOrigem.tcraeCar.prazoVigenciaTCRAE.toString()).concat(' Anos') :
+								 						analiseCarMB.transferenciaCotasTCRAE.contaCorrenteCarOrigem.tcraeCar.temporariedadeTCRAE.valor}">
+                    <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                </h:outputText>
+            </p:column>
+        </p:row>
+
+        <p:row>
+            <p:column styleClass="detail_label" ><h:outputLabel value="Transmitente das Cotas" /></p:column>
+            <p:column>
+                <h:outputText value="#{analiseCarMB.transferenciaCotasTCRAE.contaCorrenteCarOrigem.car.numero} -
+													TCRAE #{analiseCarMB.formataNumeroRelatorioTcrae(
+													analiseCarMB.transferenciaCotasTCRAE.contaCorrenteCarOrigem.tcraeCar.numeroRelatorio)}" />
+            </p:column>
+        </p:row>
+    </p:panelGrid>
+</ui:composition>

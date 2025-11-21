@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui">
+	
+	<p:commandButton id="dynaButton1" value="Opções" type="button" icon="pos-5-2" iconPos="right" 
+		rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_MAPA_PROCESSO,VIEW_PARTICIPE_PROCESSO,VIEW_TRAMITACAO_PROCESSO,VIEW_OFICIO_PROCESSO,VIEW_PARECER_PROCESSO,VIEW_ANEXO_PROCESSO,VIEW_RESUMOADM_PROCESSO')}"/>
+    	<p:menu overlay="true" trigger="dynaButton1" my="left top" at="left bottom" style="width:200px !important;">
+
+			<p:separator rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_MAPA_PROCESSO')}"/>
+
+	        <p:menuitem value="Partícipes"  icon="ui-icon-person" action="#{imovelCarMB.viewParticipesDetail}"
+	        	rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PARTICIPE_PROCESSO')}">
+	        	<f:setPropertyActionListener value="#{analiseCarMB.model}" target="#{imovelCarMB.model}"/>
+	        </p:menuitem>
+
+	        <p:menuitem value="Tramitações"  icon="ui-icon-transferthick-e-w" action="opcoes/tramitacoes?faces-redirect=true"
+	        	rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_TRAMITACAO_PROCESSO')}">
+	        	<f:setPropertyActionListener value="#{analiseCarMB.model}" target="#{imovelCarMB.model}"/>
+	        </p:menuitem>
+
+	        <p:menuitem value="Ofícios de Pendências" icon="ui-icon-document" action="#{oficioPendenciaCARMB.viewDefault}"
+	        	rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_OFICIO_PROCESSO')}"/>
+
+	        <p:menuitem value="Pareceres" action="opcoes/pareceres?faces-redirect=true" icon="ui-icon-clipboard" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PARECER_PROCESSO')}"/>
+
+	        <p:menuitem value="Anexos" action="#{processoAdministrativoDocumentoMB.viewDefault}"
+	        	icon="ui-icon-folder-collapsed" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_ANEXO_PROCESSO')}">
+	        	<f:setPropertyActionListener value="#{analiseCarMB.model}" target="#{processoAdministrativoDocumentoMB.processoAdministrativo}" />
+	       	</p:menuitem>
+
+	        <ui:remove><p:menuitem value="Resumo Administrativo" icon="ui-icon-note" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_RESUMOADM_PROCESSO')}"/></ui:remove>
+	    </p:menu>
+
+</ui:composition>

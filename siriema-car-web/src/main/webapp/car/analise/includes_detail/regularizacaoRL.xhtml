@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:row>
+		<p:column styleClass="form_label" style="width: 30%; font-size: 11px">
+			<p:outputLabel
+				value="Alternativas pretendidas para regularização do Passivo de Reserva Legal" />
+		</p:column>
+		<p:column>
+			<ol style="margin-bottom: 0px;">
+				<h:panelGroup
+					rendered="#{imovelCarMB.model.regularizacaoPassivoRL.regeracaoVegetacaoNativa}">
+					<li style="list-style: square; margin-left: 15px">Regeneração da
+						vegetação nativa</li>
+				</h:panelGroup>
+
+				<h:panelGroup
+					rendered="#{imovelCarMB.model.regularizacaoPassivoRL.recomposicao}">
+					<p:spacer height="10px" />
+					<li style="list-style: square; margin-left: 15px">Recomposição</li>
+				</h:panelGroup>
+
+				<h:panelGroup
+					rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao}">
+					<p:spacer height="10px" />
+					<li style="list-style: square; margin-left: 15px">Compensação</li>
+				</h:panelGroup>
+			</ol>
+		</p:column>
+	</p:row>
+
+	<p:row
+		rendered="#{imovelCarMB.model.aderirPrograma and not imovelCarMB.model.regularizacaoPassivoRL.compensacao}">
+		<p:column styleClass="form_label" style="width: 30%; font-size: 11px">
+			<p:outputLabel value="Prazo para entrega" />
+		</p:column>
+		<p:column>
+			<h:outputText value="#{imovelCarMB.mensagemPrazoPradaRegeneracao}"
+				rendered="#{imovelCarMB.model.regularizacaoPassivoRL.regeracaoVegetacaoNativa 
+													and not imovelCarMB.model.regularizacaoPassivoRL.recomposicao
+													and not imovelCarMB.model.regularizacaoPassivoRL.compensacao}" />
+			<h:outputText value="#{imovelCarMB.mensagemPrazoPradaRecomposicao}"
+				rendered="#{imovelCarMB.model.regularizacaoPassivoRL.recomposicao
+													and not imovelCarMB.model.regularizacaoPassivoRL.compensacao}" />
+			<h:outputText value="#{imovelCarMB.mensagemPrazoCompensacao}"
+				rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao
+													and (imovelCarMB.model.regularizacaoPassivoRL.regeracaoVegetacaoNativa 
+															or imovelCarMB.model.regularizacaoPassivoRL.recomposicao)}" />
+			<h:outputText value="#{imovelCarMB.mensagemPrazoCompensacao}"
+				rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao 
+													and not imovelCarMB.model.regularizacaoPassivoRL.recomposicao
+													and not imovelCarMB.model.regularizacaoPassivoRL.regeracaoVegetacaoNativa}" />
+		</p:column>
+	</p:row>
+	</p:panelGrid>
+
+	<p:fieldset id="painelAlternativaCompensacao"
+		style="background: #F7F7F7; border-color: #E1E1E1;"
+		rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao}">
+		<p:dataTable id="alternativaCompensacaoDataTable"
+			value="#{imovelCarMB.alternativasCompensacaoCar}"
+			var="alternativaCompensacaoCar" styleClass="scroll left"
+			emptyMessage="Nenhum registro encontrado.">
+			<p:column styleClass="toggler">
+				<p:rowToggler />
+			</p:column>
+
+			<p:column headerText="Alternativas de Compensação"
+				sortBy="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar.valor}">
+				<h:outputText
+					value="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar.valor}" />
+			</p:column>
+
+			<p:rowExpansion>
+				<p:panelGrid>
+					<p:row
+						rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Bioma" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{alternativaCompensacaoCar.bioma.nome}" />
+						</p:column>
+					</p:row>
+					<p:row
+						rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+						<p:column styleClass="form_label">
+							<h:outputLabel
+								value="Quantidade de Cotas a ser utilizada na compensação" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{alternativaCompensacaoCar.quantidadeCotas == null ? '---' : alternativaCompensacaoCar.quantidadeCotas}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4"
+									maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					<p:row
+						rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+						<p:column styleClass="form_label">
+							<h:outputLabel
+								value="CAR do Imóvel que será realizada a compensação" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{alternativaCompensacaoCar.carCompensacao == null ? '---' : alternativaCompensacaoCar.carCompensacao.numero}" />
+						</p:column>
+					</p:row>
+					<p:row
+						rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'DOACAO_DE_AREA_LOCALIZADA_EM_UNIDADE_DE_CONSERVACAO'}">
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Unidade de Conservação" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{alternativaCompensacaoCar.unidadeConservacao == null ? '---' : alternativaCompensacaoCar.unidadeConservacao.nome}" />
+						</p:column>
+					</p:row>
+					<p:row
+						rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'DOACAO_DE_AREA_LOCALIZADA_EM_UNIDADE_DE_CONSERVACAO'}">
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Tamanho da Área(ha)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{alternativaCompensacaoCar.tamanhoArea == null ? '---' : alternativaCompensacaoCar.tamanhoArea}" />
+						</p:column>
+					</p:row>
+					<p:row
+						rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'DOACAO_DE_AREA_LOCALIZADA_EM_UNIDADE_DE_CONSERVACAO'
+																							and alternativaCompensacaoCar.certidaoHabilitacao != null}">
+						<p:column styleClass="form_label">
+							<h:outputLabel
+								value="Certidão de Habilitação de Imóvel para Compensação de Reserva Legal" />
+						</p:column>
+						<p:column>
+							<p:commandButton value="Visualizar" icon="pos-11-8"
+								update=":principal:dialogViewDocumento" style="font-size:0.9em"
+								oncomplete="widgetViewDocumento.show();">
+								<f:setPropertyActionListener
+									target="#{imovelCarMB.caminhoArquivoVisualizador}"
+									value="#{alternativaCompensacaoCar.certidaoHabilitacao}" />
+							</p:commandButton>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:rowExpansion>
+		</p:dataTable>
+	</p:fieldset>
+
+	<p:panelGrid
+		rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao}">
+		<p:row rendered="#{imovelCarMB.model.aderirPrograma}">
+			<p:column styleClass="form_label" style="width: 30%; font-size: 11px">
+				<p:outputLabel value="Prazo para entrega" />
+			</p:column>
+			<p:column>
+				<h:outputText value="#{imovelCarMB.mensagemPrazoPradaRegeneracao}"
+					rendered="#{imovelCarMB.model.regularizacaoPassivoRL.regeracaoVegetacaoNativa 
+													and not imovelCarMB.model.regularizacaoPassivoRL.recomposicao
+													and not imovelCarMB.model.regularizacaoPassivoRL.compensacao}" />
+				<h:outputText value="#{imovelCarMB.mensagemPrazoPradaRecomposicao}"
+					rendered="#{imovelCarMB.model.regularizacaoPassivoRL.recomposicao
+													and not imovelCarMB.model.regularizacaoPassivoRL.compensacao}" />
+				<h:outputText value="#{imovelCarMB.mensagemPrazoCompensacao}"
+					rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao
+													and (imovelCarMB.model.regularizacaoPassivoRL.regeracaoVegetacaoNativa 
+															or imovelCarMB.model.regularizacaoPassivoRL.recomposicao)}" />
+				<h:outputText value="#{imovelCarMB.mensagemPrazoCompensacao}"
+					rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao 
+													and not imovelCarMB.model.regularizacaoPassivoRL.recomposicao
+													and not imovelCarMB.model.regularizacaoPassivoRL.regeracaoVegetacaoNativa}" />
+			</p:column>
+		</p:row>
+	</p:panelGrid>
+</ui:composition>

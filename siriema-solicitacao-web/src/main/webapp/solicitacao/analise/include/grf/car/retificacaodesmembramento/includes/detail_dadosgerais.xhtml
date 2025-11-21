@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	
+	<p:fieldset>
+		<p:panelGrid id="painelDadosSolicitacao">
+			<p:row>
+				<p:column>
+					<p:panelGrid>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Número do Protocolo" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{bean.solicitacaoWrapper.numero}"
+									styleClass="form_output" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Número CAR" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{bean.solicitacaoWrapper.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.carOrigem}" />
+								<p:spacer width="15" />
+								<p:commandButton ajax="false" value="Detalhes" icon="ui-icon-document"
+												 onclick="doPopup('/car/imovel/simpleDetail.xhtml?id=#{solicitacaoServicoInternoMB.idCar}',800,500,1)"/>
+							</p:column>
+
+
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Tipo de Solicitação" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{bean.solicitacaoWrapper.tipoSolicitacao.valor}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Solicitante" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{bean.solicitacaoWrapper.nomeUsuarioSolicitante}"
+									style="color: #008000; font-size:0.9em" styleClass="form_output" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Descrição da Solicitação" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{bean.solicitacaoWrapper.detalhesSolicitacaoWrapper.descricaoSolicitacao}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Data da Solicitação" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{bean.solicitacaoWrapper.dataCriacao}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Situação" />
+							</p:column>
+							<p:column>
+								<h:outputText
+									value="#{bean.solicitacaoWrapper.situacaoSolicitacao.valor}" styleClass="form_output"/>
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	<p:fieldset legend="Resposta Final a Solicitação de Serviço"
+				rendered="#{solicitacaoServicoInternoMB.solicitacaoWrapper.situacaoSolicitacao == 'DEFERIDA' or solicitacaoServicoInternoMB.solicitacaoWrapper.situacaoSolicitacao == 'INDEFERIDA'}"
+				style="margin:0px;">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Técnico Responsável pela resposta" />
+				</p:column>
+				<p:column>
+					<h:outputText
+							value="#{bean.solicitacaoWrapper.nomeTecnicoResponsavel}"
+							style="color: #008000; font-size:0.9em" styleClass="form_output"/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Descrição da resposta" />
+				</p:column>
+				<p:column>
+					<h:outputText
+							value="#{bean.solicitacaoWrapper.descricaoResposta}"
+							style="color: #008000; font-size:0.9em" styleClass="form_output"/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Data da resposta" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{bean.solicitacaoWrapper.dataResposta}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{not empty bean.solicitacaoWrapper.arquivoResposta}">
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Arquivo" />
+				</p:column>
+				<p:column>
+					<p:commandLink styleClass="ui-icon icon-visualizar2"
+								   oncomplete="widgetViewDocumento.show();" update=":principal:dialogViewDocumento">
+						<f:setPropertyActionListener
+								target="#{bean.caminhoArquivoVisualizador}"
+								value="#{bean.solicitacaoWrapper.arquivoResposta}" />
+					</p:commandLink>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>

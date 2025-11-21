@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo da Ação"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipo" value="#{acaoEducacaoMB.model.tipo}" title="Tipo da Ação" required="true" requiredMessage="Tipo da Ação - Preenchimento obrigatório." 
+								converter="tipoAcaoConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{tipoAcaoMB.list}" var="tipoAcao" itemLabel="#{tipoAcao.valor}" itemValue="#{tipoAcao}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="CPF/CNPJ do Proponente"/></p:column>
+				<p:column>	
+					<h:outputText value="#{acaoEducacaoMB.proponente.numeroIdentificacao}"></h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome/Razão Social"/></p:column>
+				<p:column>
+					<h:outputText id="attr_nomeProponente" value="#{acaoEducacaoMB.proponente.nomePessoa}"></h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Título" /></p:column>
+				<p:column>
+					<p:inputText id="attr_titulo" value="#{acaoEducacaoMB.model.titulo}"
+						size="80" maxlength="80" title="Título da Ação de Educação Ambiental" 
+						required="true" requiredMessage="Título - Preenchimento obrigatório." />
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Objetivo da Ação" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_objetivo" value="#{acaoEducacaoMB.model.objetivo}"
+						cols="50" title="Objetivo da Ação" 
+						required="true" requiredMessage="Objetivo da Ação - Preenchimento obrigatório." />
+					<sgi:requiredField/>
+					
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Valor Estimado da Ação (R$)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_valorEstimado" value="#{acaoEducacaoMB.model.valorEstimado}" styleClass="real"
+						size="20" maxlength="20" title="Valor Estimado da Ação de Educação Ambiental." 
+						required="true" requiredMessage="Valor Estimado da Ação (R$) - Preenchimento obrigatório." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Temática" /></p:column>
+				<p:column>
+					<h:panelGrid columns="2" >
+						<p:pickList required="true" requiredMessage="Temática - Preenchimento obrigatório." value="#{acaoEducacaoMB.tematicaDualList}" style="margin:0;" var="tematicas" showSourceFilter="true"
+							itemLabel="#{tematicas.nome}" showTargetFilter="true" filterMatchMode="contains"
+							itemValue="#{tematicas}" converter="tematicaAcaoPickConverter">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList><sgi:requiredField/>
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="abrangenciaPanel">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Área de Abrangência"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_areaAbrangencia" value="#{acaoEducacaoMB.model.areaAbrangencia}" title="Área de Abrangência" required="true" requiredMessage="Área de Abrangência - Preenchimento obrigatório." converter="areaAbrangenciaAcaoConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{areaAbrangenciaAcaoMB.list}" var="areaAbrangenciaAcao" itemLabel="#{areaAbrangenciaAcao.valor}" itemValue="#{areaAbrangenciaAcao}"/>
+									<p:ajax event="change" update="abrangenciaPanel" process="attr_areaAbrangencia" />
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{acaoEducacaoMB.model.areaAbrangencia == 'MUNICIPAL'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_municipoAbrangencia" value="#{acaoEducacaoMB.model.municipoAbrangencia}" title="Município" required="true" requiredMessage="Município - Preenchimento obrigatório." converter="municipioConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{acaoEducacaoMB.model.areaAbrangencia == 'REGIONAL' or acaoEducacaoMB.model.areaAbrangencia == 'INTERNACIONAL'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Local"/></p:column>
+							<p:column>
+								<p:inputText id="attr_localAbrangencia" value="#{acaoEducacaoMB.model.local}"
+									size="80" maxlength="80" title="Local" 
+									required="true" requiredMessage="Local - Preenchimento obrigatório." />
+								<sgi:requiredField/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Bioma" /></p:column>
+				<p:column>
+					<h:panelGrid columns="2" >
+						<p:pickList required="true" requiredMessage="Bioma - Preenchimento obrigatório." value="#{acaoEducacaoMB.biomaDualList}" style="margin:0;" var="biomas" showSourceFilter="true"
+							itemLabel="#{biomas.nome}" showTargetFilter="true" filterMatchMode="contains"
+							itemValue="#{biomas}" converter="biomaPickConverter">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList><sgi:requiredField/>
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Público Alvo" /></p:column>
+				<p:column>
+					<h:panelGrid columns="2" >
+						<p:pickList required="true" requiredMessage="Público Alvo - Preenchimento obrigatório." value="#{acaoEducacaoMB.publicoDualList}" style="margin:0;" var="publicosAlvo" showSourceFilter="true"
+							itemLabel="#{publicosAlvo.nome}" showTargetFilter="true" filterMatchMode="contains"
+							itemValue="#{publicosAlvo}" converter="publicoAcaoPickConverter">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList><sgi:requiredField/>
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Esta Ação é direcionada para o(s) seguinte(s) segmento(s)" /></p:column>
+				<p:column>
+					<h:panelGrid columns="2" >
+						<p:pickList value="#{acaoEducacaoMB.direcionamentoAcaoDualList}" style="margin:0;" var="direcionamento" showSourceFilter="true"
+							itemLabel="#{direcionamento.valor}" showTargetFilter="true" filterMatchMode="contains"
+							itemValue="#{direcionamento}" converter="direcionamentoAcaoConverter">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Bacia Hidrográfica" /></p:column>
+				<p:column>
+					<h:panelGrid columns="2" >
+						<p:pickList required="true" requiredMessage="Bacia Hidrográfica - Preenchimento obrigatório." value="#{acaoEducacaoMB.baciaDualList}" style="margin:0;" var="bacias" showSourceFilter="true"
+							itemLabel="#{bacias.nome}" showTargetFilter="true" filterMatchMode="contains"
+							itemValue="#{bacias}" converter="baciaPickConverter">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList><sgi:requiredField/>
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>

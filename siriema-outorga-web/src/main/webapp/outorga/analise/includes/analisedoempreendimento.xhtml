@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:accordionPanel id="accordionPanel" styleClass="accordionPanel" widgetVar="accordionWidget" activeIndex="#{analiseOutorgaMB.indiceAnaliseEmpreendimento}">
+			<p:ajax event="tabChange" listener="#{declaracaoUsoMB.changeListenerFinalidade}" update="accordionPanel" />
+			<p:ajax event="tabChange" listener="#{analiseOutorgaMB.onTabChange}" update="accordionPanel" />
+			<c:forEach items="#{analiseOutorgaMB.listDeclaracaoUsos}" var="declaracaoUso" varStatus="c">
+			<p:tab id="tabDeclaracao#{c.index}" titletip="#{declaracaoUso.id}" title="#{declaracaoUso.numero} - #{declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUso.tipoPontoInterferencia)}">
+				
+				<p:fieldset style="margin:0;">
+					<ui:include src="#{declaracaoUsoMB.sourcePageFinalidadeResumo}" />
+				</p:fieldset>
+				
+				<p:fieldset legend="Barramento" rendered="#{declaracaoUso.tipoPontoInterferencia == 'BARRAMENTO'}" > 
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Área do Reservatório (m²)" /></p:column>
+							<p:column>
+								<h:outputText value="#{(declaracaoUso.getPontoInterferencia()).getAreaReservatorio()}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+						<p:row>
+						
+							<p:column styleClass="detail_label" ><h:outputLabel value="Capacidade Máxima de Acumulação (m³)" /></p:column>
+							<p:column>
+								<h:outputText value="#{(declaracaoUso.getPontoInterferencia()).getCapacidadeAcumulacao()}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Altura da lâmina d'água a montante (m)" /></p:column>
+							<p:column>
+								<h:outputText value="#{(declaracaoUso.getPontoInterferencia()).getProfundidadeEixo()}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Borda livre (m)" /></p:column>
+							<p:column>
+								<h:outputText value="#{(declaracaoUso.getPontoInterferencia()).getBordaLivre()}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Vazão Defluente" /></p:column>
+							<p:column>
+								<h:outputText value="#{(declaracaoUso.getPontoInterferencia()).getVazaoDefluente()}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+
+				<p:spacer height="10"/>
+
+				<p:fieldset legend="#{declaracaoUso.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+																? 'Regime de Lançamento' : 'Regime de Captação'}"
+					rendered="#{declaracaoUso.tipoPontoInterferencia != 'BARRAMENTO' 
+										and declaracaoUso.tipoPontoInterferencia != 'OUTROSUSOS'}">
+					<p:outputPanel>
+						<p:dataTable id="dataTableVazaoCaptacao_#{c.index}"
+							value="#{declaracaoUsoMB.listConfiguracaoVazaoCaptacao(declaracaoUso)}"
+							var="configuracao" styleClass="scroll left"
+							emptyMessage="Nenhum registro encontrado.">
+	
+							<p:column styleClass="toggler">
+								<p:rowToggler />
+							</p:column>
+	
+							<p:column headerText="Ano(s)">
+								<h:outputText
+									value="#{declaracaoUsoMB.intervaloAnosByConfiguracaoVazaoCaptacao(configuracao)}" />
+							</p:column>
+	
+							<p:column headerText="Meses do Ano">
+								<h:outputText
+									value="#{declaracaoUsoMB.mesesAnoByConfiguracaoVazaoCaptacao(configuracao)}" />
+							</p:column>
+	
+							<p:rowExpansion>
+								<p:panelGrid>
+									<p:row>
+										<p:column styleClass="detail_label">
+											<h:outputLabel
+												value="#{declaracaoUso.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+																	? 'Vazão Máxima de Lançamento' : 'Vazão de Captação Máxima Instantânea'}" />
+	
+										</p:column>
+										<p:column>
+											<h:outputText value="#{configuracao.unidadeCapacidade}" />
+										</p:column>
+									</p:row>
+									
+									<p:row rendered="#{declaracaoUso.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+										<p:column styleClass="detail_label">
+											<h:outputLabel value="Vazão Média de Lançamento" />
+										</p:column>
+										<p:column>
+											<h:outputText value="#{configuracao.unidadeVazaoMedia}" />
+										</p:column>
+									</p:row>
+	
+									<p:row>
+										<p:column styleClass="detail_label">
+											<h:outputLabel value="Horas/Dia" />
+										</p:column>
+										<p:column>
+											<h:outputText
+												value="#{configuracao.horasDia} h #{configuracao.minutosDia} m" />
+										</p:column>
+									</p:row>
+	
+									<p:row>
+										<p:column styleClass="detail_label">
+											<h:outputLabel value="Dias por Mês" />
+										</p:column>
+										<p:column>
+											<h:outputText value="#{configuracao.diaMes}" />
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:rowExpansion>
+						</p:dataTable>
+					</p:outputPanel>
+				</p:fieldset>
+
+					<p:fieldset
+						legend="Memória de Cálculo">
+						<p:panelGrid id="memoriaCalculo#{c.index}">
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Planilha" />
+								</p:column>
+								<p:column>
+									<sgi:autoFileUpload id="id-file-#{declaracaoUso.numero}"
+										prependId="upload-#{declaracaoUso.numero}"
+										listener="#{analiseOutorgaMB.uploadMemoriaCalculo}"
+										value="#{analiseOutorgaMB.memoriaCalculoEmpreendimentoMap[declaracaoUso].planilha}"
+										allowTypes="/\.(xls|xlsx)$/i"
+										disabled="#{!analiseOutorgaMB.podeAlterarMemoriaCalculo() || !analiseOutorgaMB.isEditMemoriaCalculo[declaracaoUso]}"
+										invalidTypeMessage="O formato do arquivo deve ser XLS."
+										uploadAttribute="#{declaracaoUso.numero}" required="false" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Considerações" />
+								</p:column>
+								<p:column>
+									<p:inputTextarea rows="4" cols="50" maxlength="750"
+										value="#{analiseOutorgaMB.memoriaCalculoEmpreendimentoMap[declaracaoUso].descricao}"
+										title="Considerações sobre a memória de cálculo."  rendered="#{analiseOutorgaMB.isEditMemoriaCalculo[declaracaoUso]}"/>
+									<h:outputText 
+										value="#{analiseOutorgaMB.memoriaCalculoEmpreendimentoMap[declaracaoUso].descricao}"
+										title="Considerações sobre a memória de cálculo."  rendered="#{not analiseOutorgaMB.isEditMemoriaCalculo[declaracaoUso]}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{declaracaoUso.tipoPontoInterferencia == 'BARRAMENTO'}">
+								<p:column styleClass="detail_label" >
+									<h:outputLabel value="Vazão média de longo período no ponto" />
+									<h:outputLabel value=" Automática" rendered="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada}"/>
+									<h:outputLabel value=" (qMLP)" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoMediaLongoPeriodoPonto}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+									<h:outputText value=" L/s.km²" />
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{declaracaoUso.tipoPontoInterferencia == 'BARRAMENTO'}">
+								<p:column styleClass="detail_label" >
+									<h:outputLabel value="Vazao média de longo período" />
+									<h:outputLabel value=" Automática" rendered="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada}"/>
+									<h:outputLabel value=" (QMLP)"/>
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoMediaLongoPeriodo}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+									<h:outputText value=" L/s" />
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{declaracaoUso.tipoPontoInterferencia == 'BARRAMENTO' 
+								and analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada}">
+								<p:column styleClass="detail_label" >
+									<h:outputLabel value="Vazão média de longo período no ponto Manual (qMLP)" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.vazaoMediaLongoPeriodoPonto}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+									<h:outputText value=" L/s.km²" />
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{declaracaoUso.tipoPontoInterferencia == 'BARRAMENTO' 
+								and analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada}">
+								<p:column styleClass="detail_label" >
+									<h:outputLabel value="Vazao média de longo período Manual (QMLP)" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.vazaoMediaLongoPeriodo}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+									<h:outputText value=" L/s" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column colspan="2">
+									<p:commandButton value="Salvar" styleClass="button_detail"
+										actionListener="#{analiseOutorgaMB.salvarMemoriaCalculo}"
+										rendered="#{analiseOutorgaMB.isEditMemoriaCalculo[declaracaoUso]}"
+										process="accordionPanel:memoriaCalculo#{c.index}"
+										update=":principal:attr_concluir accordionPanel">
+										<f:setPropertyActionListener
+											target="#{analiseOutorgaMB.declaracaoUsoAtual}"
+											value="#{declaracaoUso}" />
+									</p:commandButton>
+									<p:commandButton value="Editar" styleClass="button_detail"
+										rendered="#{not analiseOutorgaMB.isEditMemoriaCalculo[declaracaoUso]}"
+										update="accordionPanel"
+										process="accordionPanel:memoriaCalculo#{c.index}"
+										action="#{analiseOutorgaMB.editMemoriaCalculo}">
+									</p:commandButton>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+					
+					<p:spacer height="5"/>
+					
+					<p:fieldset legend="CNARH40" rendered="#{declaracaoUso.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA'}">
+						<p:commandButton 
+							value = "Preencher Formulário de Dados para cumprimento Metas do CNARH40"
+							update=":principal:panelFormularioCNAR40"
+							actionListener="#{analiseOutorgaMB.inicializaFormularioCNAR40(declaracaoUso)}"
+							oncomplete="PF('formulariocnar40').show();"
+						/>
+					</p:fieldset>
+				</p:tab>
+			</c:forEach>
+
+		</p:accordionPanel>
+	</p:fieldset>
+	
+	<p:fieldset legend="Documentos">
+			<p:dataTable id="datatableDetailDocumento" style="margin-top:10px;margin-bottom:10px;"
+				value="#{analiseOutorgaMB.listDocumentosFinalidade}" 
+				var="processoDocumento" 
+				
+				styleClass="scroll left" 
+				paginator="true" 
+				paginatorPosition="bottom" 
+				pageLinks="5" 
+				rows="10" 
+				rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+	 			emptyMessage="Nenhum registro encontrado.">
+				
+				<p:column headerText="Tipo de Documento">
+					<h:outputText value="#{processoDocumento.documento.nome}"/>	
+				</p:column>
+				
+				<p:column headerText="Descrição" width="490">
+					<h:outputText value="#{processoDocumento.documento.descricao}"/>
+				</p:column>
+				
+				<p:column headerText="Detalhes" styleClass="remover"
+					style="width: 111px;">
+					<p:commandLink styleClass="ui-icon icon-visualizar2"
+						update=":principal:dialogViewDocumento"
+						oncomplete="widgetViewDocumento.show();" title="Visualizar Documento">
+						<f:setPropertyActionListener
+							target="#{analiseOutorgaMB.caminhoArquivoVisualizador}"
+							value="#{processoDocumento.arquivo}" />
+					</p:commandLink>
+				</p:column>
+			</p:dataTable>	
+	</p:fieldset>
+
+	<ui:include src="/outorga/analise/includes/formulariocnar40.xhtml"/>
+
+</ui:composition>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="pageHead">
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/processooutorga.js"/>
+	</ui:define>
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PROCESSOOUTORGA',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{processoOutorgaMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes de Processo de Outorga de Uso de Águas</ui:define>
+
+	<ui:define name="corpo" >		
+		<p:tabView id="tabViewDetail" widgetVar="varTabViewDetail" styleClass="box-panel" onTabShow="scrollToTop();">
+			<p:tab title="Dados Gerais">
+				<ui:include src="/outorga/analise/includes_detail/dadosgerais.xhtml" >
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+			
+			<p:tab title="Declarações de Uso">
+				<ui:include src="/outorga/analise/includes_detail/declaracoesuso.xhtml" >
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+			
+			<p:tab title="Partícipes do Processo">
+				<ui:include src="/outorga/analise/includes_detail/participes.xhtml" >
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+			<p:tab title="Documentos">
+				<ui:include src="/outorga/analise/includes_detail/dialogdetaildocumento.xhtml">
+					<ui:param name="bean" value="#{processoOutorgaMB}"></ui:param>
+				</ui:include>
+
+				<ui:include src="/outorga/analise/includes_detail/documentacao.xhtml">
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+			<p:tab title="Tramitações">			
+				<ui:include src="/outorga/analise/includes_detail/tramitacoes.xhtml">
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+			
+			<p:tab title="Ofícios de Pendência">
+				<ui:include src="/outorga/analise/includes_detail/oficios.xhtml" >
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+			
+			<p:tab id="tabPortaria" title="Portaria de Outorga">
+				<ui:include src="/outorga/analise/includes_detail/portariasoutorga.xhtml">
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+			
+			<p:tab title="Notificações" rendered="#{not empty processoOutorgaMB.notificacoesPendencia}">
+				<ui:include src="/outorga/analise/includes_detail/notificacoes.xhtml">
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+				<ui:include src="/outorga/analise/includes_detail/detalhespendencia.xhtml">
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+
+			<p:tab id="tabTransferencia" title="Transferências" rendered="#{not empty processoOutorgaMB.transferenciasOutorga}">
+				<ui:include src="/outorga/analise/includes_detail/transferenciasoutorga.xhtml">
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+
+			<p:tab id="tabHistoricoBlockchainProcesso" title="Histórico Blockchain">
+				<ui:include src="/outorga/processooutorga/includes_detail/historicoblockchain.xhtml">
+					<ui:param name="bean" value="#{processoOutorgaMB}"/>
+				</ui:include>
+			</p:tab>
+
+		</p:tabView>
+		<ui:include src="/outorga/analise/includes_detail/dialogviewdocumento.xhtml">
+			<ui:param name="bean" value="#{processoOutorgaMB}"></ui:param>
+		</ui:include>
+	</ui:define>	
+</ui:composition>
+	

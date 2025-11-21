@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CADASTROS_SISEA',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{acaoEducacaoMB}" ajax="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Inserir Ação de Educação Ambiental</ui:define>
+		
+	<ui:define name="corpo">
+	
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskMoney.js"/>
+		<script type="text/javascript">
+			$(function (){
+				$(".real").livequery("focus", function(){
+					$(this).unmaskMoney();
+					$(this).maskMoney({showSymbol:false, decimal:",", thousands:"."});
+				});
+			});
+			
+			function clearValue() {
+				$('input[id$=":attr_gerente_input"]:first').val("");
+			}
+		</script>
+		
+		<h:panelGroup styleClass="infobox" layout="block">
+			ATENÇÃO: Caso a ação seja desenvolvida por pessoa jurídica(instituição, empresa, etc.), faça o cadastro com login e senha institucional. Apenas ações realizadas por pessoas físicas devem ser cadastradas com senha pessoal.
+		</h:panelGroup>
+	
+		<p:tabView id="tabviewacaoeducacao" styleClass="box-panel">
+			<p:tab title="Dados Gerais">
+				<ui:include src="includes/dadosgerais.xhtml" />
+			</p:tab>
+			<p:tab title="Detalhamento">
+				<ui:include src="../../acaoeducacao/includes/outrasinformacoes.xhtml" />
+			</p:tab>
+			<p:tab title="Atividades">
+				<ui:include src="../../acaoeducacao/includes/atividades.xhtml" />
+			</p:tab>
+			<p:tab title="Anexos">
+				<ui:include src="../../acaoeducacao/includes/anexos.xhtml" />
+			</p:tab>
+		</p:tabView>
+	</ui:define>
+	
+</ui:composition>

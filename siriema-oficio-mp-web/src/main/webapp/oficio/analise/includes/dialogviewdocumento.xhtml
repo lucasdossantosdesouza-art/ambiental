@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:of="http://omnifaces.org/functions"
+		xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:dialog id="dialogViewDocumento" header="Visualizar Documento" widgetVar="widgetViewDocumento" closable="true"
+			  dynamic="true" modal="true"	height="600" width="800" appendTo="@(body)" resizable="false">
+		<p:panelGrid id="panelGridDialogView">
+
+			<p:row>
+				<p:column>
+					<p:outputPanel
+							rendered="#{not bean.caminhoArquivoVisualizador.endsWith('.jpg')
+							and not bean.caminhoArquivoVisualizador.endsWith('.pdf')
+			    			and not bean.caminhoArquivoVisualizador.endsWith('.jpeg')
+			    			and not bean.caminhoArquivoVisualizador.endsWith('.png')
+			    			and not bean.caminhoArquivoVisualizador.endsWith('.gif')}">
+						O seu navegador não pode exibir arquivos nesse formato,
+						<h:outputLink value="#{bean.caminhoArquivoVisualizador}"
+									  title="Baixar Arquivo">clique aqui</h:outputLink> para fazer o download.
+					</p:outputPanel>
+
+					<p:media value="#{bean.caminhoArquivoVisualizador}" height="600" width="740"
+							 style="border:0px" rendered="#{bean.caminhoArquivoVisualizador.endsWith('.pdf')}">
+						O seu navegador não pode exibir arquivos em formato PDF,
+						<h:outputLink value="#{bean.caminhoArquivoVisualizador}" title="Baixar Arquivo">clique aqui</h:outputLink> para fazer o download.
+					</p:media>
+
+					<p:graphicImage rendered="#{bean.caminhoArquivoVisualizador.endsWith('.pdf') or bean.caminhoArquivoVisualizador.endsWith('.jpg')
+			    			or bean.caminhoArquivoVisualizador.endsWith('.jpeg') or bean.caminhoArquivoVisualizador.endsWith('.png') or bean.caminhoArquivoVisualizador.endsWith('.gif')}" value="#{bean.caminhoArquivoVisualizador}"/>
+
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:dialog>
+
+</ui:composition>

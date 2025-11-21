@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<h:panelGroup styleClass="tooltip" layout="block">
+		<h:outputText value="#{ceurh['observacaoBarramentoTooltip']}"/>
+	</h:panelGroup>
+
+
+	<p:dialog id="inserirCoordenadasDialog" widgetVar="inserirCoordenadasWidget" header="Inserir Coordenadas" width="750" >
+		<p:messages id="messagesCoordenadasDialog" for="inserirCoordenadasDialog" globalOnly="false" closable="true" />
+		<p:fieldset>
+			<f:validateBean disabled="true">
+				<h:panelGroup layout="block" styleClass="infobox">
+					A coordenada informada deve ser sempre obtida por GPS.
+				</h:panelGroup>
+			
+				<p:panelGrid id="inserirCoordenadasPanel">
+					<p:row>
+						<p:column><h:outputLabel value="Projeção"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_projecaoLocalizacaoPonto" value="#{barramentoMB.model.coordenada.projecao}" title="Projeção" converter="projecaoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{projecaoMB.listLatLong}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Latitude da Coordenada de Entrada" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{barramentoMB.model.coordenada.latGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Latitude da Coordenada de Entrada." converter="grausNegativosConverter"/>&deg;
+							<p:inputText value="#{barramentoMB.model.coordenada.latMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Latitude da Coordenada de Entrada."							
+								validatorMessage="Minutos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{barramentoMB.model.coordenada.latSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Latitude da Coordenada de Entrada."
+						  		validatorMessage="Segundos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column><h:outputLabel value="Longitude da Coordenada de Entrada" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{barramentoMB.model.coordenada.longGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Longitude da Coordenada de Entrada." converter="grausNegativosConverter"/>&deg;
+							<p:inputText value="#{barramentoMB.model.coordenada.longMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Longitude da Coordenada de Entrada."							
+								validatorMessage="Minutos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{barramentoMB.model.coordenada.longSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Longitude da Coordenada de Entrada."							
+								validatorMessage="Segundos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Altimetria da Coordenada de Entrada (m)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_altimetria" value="#{barramentoMB.model.coordenada.altimetria}" styleClass="mask_number"
+								size="20" maxlength="20" title="Altimetria da Coordenada de Entrada do Trecho de Uso." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText><sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Latitude da Coordenada de Eixo" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{barramentoMB.model.coordenadaEixo.latGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Latitude da Coordenada de Entrada." converter="grausNegativosConverter"/>&deg;
+							<p:inputText value="#{barramentoMB.model.coordenadaEixo.latMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Latitude da Coordenada de Entrada."
+								validatorMessage="Minutos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{barramentoMB.model.coordenadaEixo.latSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Latitude da Coordenada de Entrada."
+								validatorMessage="Segundos da Latitude da Coordenada de Eixo - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column><h:outputLabel value="Longitude da Coordenada de Eixo" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{barramentoMB.model.coordenadaEixo.longGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Longitude da Coordenada de Entrada." converter="grausNegativosConverter"/>&deg;
+							<p:inputText value="#{barramentoMB.model.coordenadaEixo.longMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Longitude da Coordenada de Entrada."
+								validatorMessage="Minutos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{barramentoMB.model.coordenadaEixo.longSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Longitude da Coordenada de Entrada."
+								validatorMessage="Segundos da Longitude da Coordenada de Eixo - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Altimetria da Coordenada de Eixo (m)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_altimetriaEixo" value="#{barramentoMB.model.coordenadaEixo.altimetria}" styleClass="mask_number"
+								size="20" maxlength="20" title="Altimetria da Coordenada de Entrada do Trecho de Uso." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText><sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column colspan="2">
+							<p:commandButton value="Confirmar" icon="pos-5-10"
+								process="inserirCoordenadasPanel"
+								update="detalheCoordenadasPanel, barramentoPanel, messagesCoordenadasDialog"
+								action="#{barramentoMB.setCoordenadas}"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) { inserirCoordenadasWidget.hide();}"/>
+							<p:commandButton style="color: firebrick !important;" value="Cancelar" icon="pos-7-9" type="button"
+								immediate="true" onclick="inserirCoordenadasWidget.hide()" />
+						</p:column>
+					</p:row>
+	
+				</p:panelGrid>
+			</f:validateBean>
+		</p:fieldset>
+	</p:dialog>	
+	
+	<p:fieldset>
+	
+		<p:panelGrid id="detalheCoordenadasPanel">
+			<p:row>
+				<p:column style="width:200px; border-right:1px solid #E1E1E1;padding-left:0;">
+					<p:panelGrid columns="2">
+						<p:commandButton style="width:180px;" value="Inserir Coordenadas" icon="pos-10-10" type="button"
+							widgetVar="duplicar" onclick="inserirCoordenadasWidget.show();" immediate="true" />
+						<h:outputLabel id="dicaCoordenadas">  
+	       					<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+		   				</h:outputLabel>  
+		    			<p:tooltip for="dicaCoordenadas" showEffect="fade" hideEffect="fade" style="width:500px; background-color : #FFFFCC">
+			    			<h:outputText escape="false" value="As coordenadas a serem inseridas devem ser as coordenadas do Ponto de Interferência."  />
+		    			</p:tooltip>
+					</p:panelGrid>
+				</p:column>
+				<p:column>
+					<p:panelGrid>
+						<p:row>
+							<p:column style="width:10%;"></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Latitude" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Longitude" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Altimetria (m)" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Obtido Por" /></p:column>
+						</p:row>
+						<p:row>
+							<p:column style="width:10%;text-align:right;" styleClass="form_label"><h:outputLabel value="Entrada" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty barramentoMB.model.latitude ? '---' : barramentoMB.model.latitude }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty barramentoMB.model.longitude ? '---' : barramentoMB.model.longitude }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty barramentoMB.model.altimetria ? '---' : barramentoMB.model.altimetria }"><f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" /></h:outputText></p:column>
+							<p:column rowspan="2" style="text-align:center;"><h:outputText value="#{empty barramentoMB.model.projecaoLocalizacaoPonto.nome ? '---' : barramentoMB.model.projecaoLocalizacaoPonto.nome }" /></p:column>
+							<p:column rowspan="2" style="text-align:center;"><h:outputText value="#{empty barramentoMB.model.referencia ? '---' : barramentoMB.model.referencia }"></h:outputText></p:column>
+							
+						</p:row>
+						<p:row>
+							<p:column style="width:10%;text-align:right;" styleClass="form_label"><h:outputLabel value="Eixo" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty barramentoMB.model.latitudeEixo ? '---' : barramentoMB.model.latitudeEixo }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty barramentoMB.model.longitudeEixo ? '---' : barramentoMB.model.longitudeEixo }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty barramentoMB.model.altimetriaEixo ? '---' : barramentoMB.model.altimetriaEixo }"><f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" /></h:outputText></p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>	
+	
+	<p:fieldset legend="Dados do Barramento">
+		<p:panelGrid id="barramentoPanel">
+		
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Este barramento é utilizado somente como armazenamento de água? " />
+					<h:outputLabel id="dicaArmazenamentoAgua">  
+		      				<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+		  				</h:outputLabel>  
+		   			<p:tooltip for="dicaArmazenamentoAgua" value="Ao marcar essa opção, você está declarando que este barramento não possui 
+		   				finalidade de uso e é utilizado somente para armazenamento de água. Cada captação realizada a partir deste barramento deve ser declarada em outra declaração de uso separada" 
+		   				showEffect="fade" hideEffect="fade" 
+		   				style="width:600px; background-color : #FFFFCC" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+				
+					<h:selectOneRadio id="attr_someArmazena" value="#{barramentoMB.model.armazenamentoAgua}" styleClass="form_radio"
+						title="Identifica se o barramento é somente para armazenamento de água." required="true" requiredMessage="Armazenamento de Água - Preenchimento obrigatório.">
+						<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+						<f:selectItem itemLabel="Não" itemValue="#{false}" />
+					</h:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+					
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Usuário já faz uso da água? " /></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+				
+					<h:selectOneRadio id="attr_usaAgua" value="#{barramentoMB.model.usaAgua}" styleClass="form_radio"
+						title="Identifica se o usuário ja faz uso da agua." 
+						required="true" requiredMessage="Usuário já faz uso da água?  - Preenchimento obrigatório." >
+						<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+						<f:selectItem itemLabel="Não" itemValue="#{false}" />
+					</h:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+					
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_possuiLicensaAutorizacao" value="#{barramentoMB.model.possuiLicensaAutorizacao}" title="Possui Licença/Autorização Ambiental que contempla o uso de água?" hideNoSelectionOption="true" required="true" requiredMessage="Possui Licença/Autorização Ambiental que contempla o uso de água? - Preenchimento obrigatório." 
+						converter="possuiLicensaAutorizacaoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{possuiLicensaAutorizacaoMB.list}" var="possuiLicensaAutorizacao" itemLabel="#{possuiLicensaAutorizacao.valor}" itemValue="#{possuiLicensaAutorizacao}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+				<p:column>
+					<h:outputText value="#{empty barramentoMB.model.municipioPonto.nome ? '---' : barramentoMB.model.municipioPonto.nome }" />
+				</p:column>
+			</p:row>
+		
+			
+			<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Corpo D'água"/></p:column>
+					<p:column>
+						<p:outputPanel id="corpoDaguaPanel">
+							<h:outputText
+								value="#{empty barramentoMB.model.corpoDagua.nome ? '---' : barramentoMB.model.corpoDagua.nome }"
+								rendered="#{not barramentoMB.showDescricaoCorpoDagua}" />
+							<p:inputText id="attr_descricaoCorpoDagua"
+								value="#{barramentoMB.model.descricaoCorpoDagua}"
+								rendered="#{barramentoMB.showDescricaoCorpoDagua}" size="50"
+								required="true" requiredMessage="Corpo D'água - Preenchimento obrigatório." /><sgi:requiredField rendered="#{barramentoMB.showDescricaoCorpoDagua}" />
+						</p:outputPanel>
+					</p:column>
+				</p:row>
+			
+			<p:row rendered="#{not empty barramentoMB.model.corpoDagua.codigoOtto}">
+				<p:column styleClass="form_label"><h:outputLabel value="Código Otto"/></p:column>
+				<p:column>
+					<h:outputText id="attr_codigoOtto" value="#{barramentoMB.model.corpoDagua.codigoOtto}" styleClass="form_output"/>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Bacia"/></p:column>
+				<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.bacia.nome ? '---' : captacaoSubterraneaMB.model.bacia.nome}" /></p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)"/></p:column>
+				<p:column>
+					<h:outputText value="#{empty barramentoMB.model.subBacia.nome ? '---' : barramentoMB.model.subBacia.nome }" />
+				</p:column>
+			</p:row>
+			
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Área do Reservatório (m²)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_areaReservatorio" value="#{barramentoMB.model.areaReservatorio}" styleClass="mask_number"
+						size="20" maxlength="20" title="Área do Reservatório do Barramento (m²)."
+						required="true" requiredMessage="Área do Reservatório - Preenchimento obrigatório" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Capacidade Máxima de Acumulação (m³)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_capacidadeAcumulacao" value="#{barramentoMB.model.capacidadeAcumulacao}" styleClass="mask_number"
+						size="20" maxlength="20" title="Capacidade de Acumulação (m³)." 
+						required="true" requiredMessage="Capacidade Máxima de Acumulação - Preenchimento obrigatório" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Altura da lâmina d'água a montante (m)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_profundidadeEixo" value="#{barramentoMB.model.profundidadeEixo}" styleClass="mask_number"
+						size="20" maxlength="20" title="Altura da lâmina d'água a montante" required="true" requiredMessage="Altura da lâmina d'água a montante (m) - Preenchimento obrigatório">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Borda livre (m)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_bordalivre" value="#{barramentoMB.model.bordaLivre}" styleClass="mask_number"
+								 size="20" maxlength="20" title="Área do Reservatório do Barramento (m²)." required="true" requiredMessage="Borda Livre (m) - Preenchimento obrigatório">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Vazão Defluente" /></p:column>
+				<p:column>
+					<p:inputText id="attr_vazaoDefluente" value="#{barramentoMB.model.vazaoDefluente}" styleClass="mask_number"
+						size="20" maxlength="20" title="Vazão de Defluente" required="true" requiredMessage="Vazão Defluente - Preenchimento obrigatório" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText>
+					&nbsp;
+					<h:selectOneMenu id="attr_unidadeVazaoDefluente" value="#{barramentoMB.model.unidadeVazao}" title="UnidadeVazao"
+						converter="unidadeVazaoConverter" required="true" requiredMessage="Unidade de Vazão Defluente - Preenchimento obrigatório"  >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{unidadeVazaoMB.list}" var="unidadeVazao" itemLabel="#{unidadeVazao.valor}" itemValue="#{unidadeVazao}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Este barramento já está construido?" /></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+	
+						<h:selectOneRadio id="attr_barramentoConstruido"
+							value="#{barramentoMB.model.barramentoConstruido}"
+							styleClass="form_radio"
+							title="Identifica se o barramento já está construido." required="true"
+							requiredMessage="Este barramento já está construido? - Preenchimento obrigatório.">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>	
+	</p:fieldset>
+
+</ui:composition>

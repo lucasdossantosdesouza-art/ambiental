@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:fieldset>
+
+        <p:outputPanel id="panelDeclaracaoUso"	style="width:100%;float:left;margin-top:10px;">
+            <p:dataTable var="declaracaoUso" value="#{bean.listDeclaracaoUsos}" emptyMessage="Nenhum documento adicionado.">
+
+                <p:column headerText="Número" >
+                        <h:outputText value="#{declaracaoUso.numero}"/>
+                </p:column>
+
+                <p:column headerText="Ponto de Interferência" sortBy="#{declaracaoUso.tipoPontoInterferencia}">
+                    <h:outputText value="#{declaracaoUso.tipoPontoInterferencia.valor}" />
+                </p:column>
+
+                <p:column headerText="Finalidade de Uso" sortBy="#{declaracaoUso.tipoFinalidadeUso}">
+                    <h:outputText
+                            value="#{declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUso.tipoPontoInterferencia)}" />
+                </p:column>
+
+                <p:column headerText="Requerente" sortBy="#{declaracaoUso.requerente.nomePessoa}">
+                    <h:outputText value="#{declaracaoUso.requerente.nomePessoa}" />
+                </p:column>
+
+                <ui:remove>
+                    <p:column headerText="Empreendimento" style="width:280px;" sortBy="#{declaracaoUso.empreendimento.nome}">
+                        <h:outputText value="#{declaracaoUso.empreendimento.nome}" />
+                    </p:column>
+                </ui:remove>
+
+                <p:column headerText="Situação" sortBy="#{declaracaoUso.situacao}">
+                    <h:outputText value="#{declaracaoUso.situacao.valor}" />
+                </p:column>
+
+            </p:dataTable>
+        </p:outputPanel>
+
+    </p:fieldset>
+
+</ui:composition>

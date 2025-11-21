@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ESPECIEANIMAL',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{especieAnimalMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Espécie Animal</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome Científico" /></p:column>
+						<p:column>
+							<p:inputText id="attr_nomeCientifico" value="#{especieAnimalMB.model.nomeCientifico}"
+								styleClass="normalCase italic" size="50" maxlength="80" title="Nome Científico da Espécie." 
+								required="true" requiredMessage="Nome Científico - Preenchimento obrigatório." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Classe"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_classe" value="#{especieAnimalMB.model.classe}" title="Classe da Espécie." required="true" requiredMessage="Classe - Preenchimento obrigatório." 
+								converter="classeEspecieAnimalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{classeEspecieAnimalMB.list}" var="classeEspecieAnimal" itemLabel="#{classeEspecieAnimal.valor}" itemValue="#{classeEspecieAnimal}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:outputPanel id="nomesVulgares">
+				<p:fieldset legend="Nomes Vulgares da Espécie">
+					<p:panelGrid id="panelGridNomesVulgares">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Nome Vulgar" /></p:column>
+							<p:column>
+								<p:inputText id="attr_nomeVulgar" value="#{especieAnimalMB.especieNomeVulgar.nome}"
+									styleClass="normalCase" size="60" maxlength="80" title="Nome Vulgar da Espécie." /><sgi:requiredField/>
+								&nbsp;<h:commandButton value="Adicionar" id="adicionar" action="#{especieAnimalMB.addNomeVulgar}">
+									<p:ajax process="panelGridNomesVulgares" update="dataTableEspecieNomesVulgares panelGridNomesVulgares"/>
+								</h:commandButton>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column colspan="2">
+								<p:outputPanel id="outputPanelNomeVulgar">
+									<p:dataTable id="dataTableEspecieNomesVulgares" value="#{especieAnimalMB.especieNomesVulgares}" var="nomeVulgar" emptyMessage="Nenhum registro encontrado.">
+										<p:column headerText="Nome">
+											<h:outputText value="#{nomeVulgar.nome}" />
+										</p:column>
+		
+										<p:column styleClass="remover">
+											<p:commandLink value="X" styleClass="ui-icon pos-3-13" update=":principal:outputPanelNomeVulgar"
+												immediate="true" actionListener="#{especieAnimalMB.removeNomeVulgar(nomeVulgar)}" />
+										</p:column>
+									</p:dataTable>
+								</p:outputPanel>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:outputPanel>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

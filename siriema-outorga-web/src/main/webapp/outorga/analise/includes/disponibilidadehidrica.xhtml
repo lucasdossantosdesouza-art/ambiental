@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:accordionPanel id="accordionPanel" widgetVar="accordionWidget" activeIndex="#{analiseOutorgaMB.indiceAnaliseEmpreendimento}">
+			<p:ajax event="tabChange" listener="#{declaracaoUsoMB.changeListenerPonto}" update="accordionPanel" />
+			<c:forEach items="#{analiseOutorgaMB.listDeclaracaoUsos}" var="declaracaoUso" varStatus="c">
+				<p:tab id="tabDeclaracao#{c.index}" titletip="#{declaracaoUso.id}" title="#{declaracaoUso.numero} - #{declaracaoUso.tipoPontoInterferencia.valor}">
+
+					<p:fieldset style="margin:0;">
+						<p:panelGrid>
+							<ui:include src="#{declaracaoUsoMB.sourcePagePontoResumo}"/>
+						</p:panelGrid>
+						
+					</p:fieldset>
+					
+					<p:spacer height="8" rendered="#{declaracaoUso.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA'}"/>
+
+					<ui:include src="/ceurh/declaracaouso/configuracaovazaocaptacao.xhtml"/>
+
+					<p:fieldset legend="Disponibilidade Hídrica" rendered="#{declaracaoUso.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA'}">
+						<p:panelGrid style="border-bottom:1pt solid E1E1E1;"
+							id="panelInputAquifero#{c.index}" >
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Sistema Aquífero" />
+								</p:column>
+								<p:column>
+									<h:selectOneMenu id="attr_sistemaAquifero#{c.index}"
+										value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].aquifero}"
+										title="Aquífero"
+										converter="corpoDaguaConverter">
+										<f:selectItem itemLabel="Selecione ..." itemValue=""
+											noSelectionOption="true" />
+										<f:selectItems value="#{corpoDaguaMB.getListAquiferos()}"
+											var="aquifero" itemLabel="#{aquifero.dhAflNome}"
+											itemValue="#{aquifero}" />
+									</h:selectOneMenu>
+								</p:column>
+							</p:row>
+
+						</p:panelGrid>
+						<p:panelGrid id="panelDadosAquifero#{c.index}"
+							rendered="#{declaracaoUso.tipoPontoInterferencia == 'CAPTACAOSUBTERRANEA'}">
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Ocorrência do Sistema Aquífero" />
+								</p:column>
+								<p:column>
+									<h:selectOneMenu id="attr_ocorrenciaAquifero#{c.index}"
+										value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].tipoOcorrenciaAquifero}"
+										title="Tipo de Ocorrência do Aquífero" 
+										converter="TipoOcorrenciaAquiferoConverter">
+										<f:selectItem itemLabel="Selecione ..." itemValue=""
+											noSelectionOption="true" />
+										<f:selectItems value="#{tipoOcorrenciaAquiferoMB.list}"
+											var="tipoOcorrenciaAquifero"
+											itemLabel="#{tipoOcorrenciaAquifero.valor}"
+											itemValue="#{tipoOcorrenciaAquifero}" />
+									</h:selectOneMenu>
+									
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Volume Anual Requerido" />
+								</p:column>
+								<p:column>
+									<h:outputText styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+										value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].volumeAnualRequerido}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2"
+											maxFractionDigits="2" />
+									</h:outputText>
+									<h:outputText
+										styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+										value=" m³" />
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel
+										value="Reserva Explotável do Sistema Aquífero antes dessa Outorga" />
+								</p:column>
+								<p:column>
+									<h:outputText
+										styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+										value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoAntesOutorga}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2"
+											maxFractionDigits="2" />
+									</h:outputText>
+									<h:outputText
+										styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+										value=" m³" />
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel
+										value="Reserva Explotável do Sistema Aquífero depois da Outorga" />
+								</p:column>
+								<p:column>
+									<h:outputText styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+										value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoDepoisOutorga}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2"
+											maxFractionDigits="2" />
+									</h:outputText>
+									<h:outputText
+										styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidrica(declaracaoUso)}"
+										value=" m³" />
+
+									<p:spacer width="20"/>
+									
+									<h:outputLabel id="situacaoDH#{c.index}" rendered="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoDepoisOutorga ne 0}">  
+					       				<p:graphicImage value="#{not analiseOutorgaMB.testDisponibilidadeHidrica(declaracaoUso)?'/resources/img/icon_not.png' : '/resources/img/icon_ok.png'}" cache="true" style="opacity: 0.4; width: 19px; height: 19px;" 
+					       					onmouseover="this.style.opacity=1;this.filters.alpha.opacity=100" onmouseout="this.style.opacity=0.4;this.filters.alpha.opacity=40"/>  
+					   				</h:outputLabel>
+									
+									<p:tooltip value="#{not analiseOutorgaMB.testDisponibilidadeHidrica(declaracaoUso) ? 'Vazão insuficiente para essa Captação Subterrânea.' : 'Vazão suficiente para essa Captação Subterrânea'}" 
+										for="situacaoDH#{c.index}" showEffect="fade" hideEffect="fade" style="background-color : #FFFFFF" />
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column colspan="2" styleClass="subpanel">
+									<p:panelGrid id="panelAFL#{c.index}">
+										<p:row
+											rendered="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].tipoOcorrenciaAquifero=='AFLORANTE' 
+											and analiseOutorgaMB.existeMunicipioAquifero(declaracaoUso)==true}">
+											<p:column styleClass="detail_label">
+												<h:outputLabel
+													value="Reserva Explotável do Sistema Aquífero Aflorante no Município antes dessa a Outorga" />
+											</p:column>
+											<p:column>
+												<h:outputText
+													styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidricaMunicipio(declaracaoUso)}"
+													value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoAfloranteMunicipioAntesOutorga}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2"
+														maxFractionDigits="2" />
+												</h:outputText>
+												<h:outputText
+													styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidricaMunicipio(declaracaoUso)}"
+													value=" m³" />
+											</p:column>
+										</p:row>
+										<p:row
+											rendered="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].tipoOcorrenciaAquifero=='AFLORANTE'
+											 and analiseOutorgaMB.existeMunicipioAquifero(declaracaoUso)==true}">
+											<p:column styleClass="detail_label">
+												<h:outputLabel
+													value="Reserva Explotável do Sistema Aquífero Aflorante no Município depois dessa a Outorga" />
+											</p:column>
+											<p:column>
+												<h:outputText styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidricaMunicipio(declaracaoUso)}"
+													value="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoAfloranteMunicipioDepoisOutorga}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2"
+														maxFractionDigits="2" />
+												</h:outputText> 
+												<h:outputText styleClass="#{analiseOutorgaMB.styleClassDisponibilidadeHidricaMunicipio(declaracaoUso)}" value=" m³"/>
+												
+												<p:spacer width="20"/>
+									
+												<h:outputLabel id="situacaoDHMuniciopio#{c.index}" rendered="#{analiseOutorgaMB.memoriaCalculoDisponibilidadeHidricaMap[declaracaoUso].reservaExplotavelAquiferoAfloranteMunicipioDepoisOutorga ne 0}">  
+								       				<p:graphicImage value="#{not analiseOutorgaMB.testDisponibilidadeHidricaMunicipio(declaracaoUso)?'/resources/img/icon_not.png' : '/resources/img/icon_ok.png'}" cache="true" style="opacity: 0.4; width: 19px; height: 19px;" 
+								       					onmouseover="this.style.opacity=1;this.filters.alpha.opacity=100" onmouseout="this.style.opacity=0.4;this.filters.alpha.opacity=40"/>  
+								   				</h:outputLabel>
+												
+												<p:tooltip value="#{not analiseOutorgaMB.testDisponibilidadeHidricaMunicipio(declaracaoUso) ? 'Vazão insuficiente para essa Captação Subterrânea.' : 'Vazão suficiente para essa Captação Subterrânea'}" 
+													for="situacaoDHMuniciopio#{c.index}" showEffect="fade" hideEffect="fade" style="background-color : #FFFFFF" />
+											</p:column>
+										</p:row>
+									</p:panelGrid>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column></p:column>
+								<p:column>
+									<div style="display:inline;float:left;">
+										<p:commandButton value="Processar"  styleClass="button_detail"
+										process="accordionPanel"
+										update="accordionPanel :principal:attr_concluir :principal:attr_widgetHistoricoDURHs"
+										rendered="true"	actionListener="#{analiseOutorgaMB.atualizaVariacaoReservaExplotavel(declaracaoUso)}"/>
+									</div>
+									<div style="display:inline;">
+										<p:commandButton value="Histórico de Outorga"
+										styleClass="button_detail"
+										actionListener="setupHistoricoAquifero(declaracaoUso)"
+										oncomplete="PF('widgetHistoricoDURHs').show();" />
+									</div>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+					
+					<ui:include src="disphidricacaptacaosuperficial.xhtml"/>
+					
+					<ui:include src="disphidricabarramento.xhtml"/>
+					
+					<ui:include src="disphidricalancamento.xhtml"></ui:include>
+				</p:tab>
+			</c:forEach>
+		</p:accordionPanel>
+	</p:fieldset>
+	
+	<p:dialog widgetVar="widgetHistoricoDURHs" id="attr_widgetHistoricoDURHs"
+		header="Histórico de Outorgas" width="1200" resizable="false"
+		closeOnEscape="true" modal="true"> Reserva Explotável do Sistema Aquifero:
+		<h:outputText value="#{analiseOutorgaMB.reservaExplotavelSistemaAquifero}">
+			<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+		</h:outputText> m³ 
+		
+	<p:messages for="widgetHistoricoDURHs" globalOnly="false" autoUpdate="true"
+			closable="true" />
+
+		<p:tabView id="tabViewDetail" widgetVar="varTabViewDetail"
+			styleClass="box-panel tabView">
+			<p:tab title="Tabela">
+				<p:dataTable id="datatableHistoricoDURHs" var="podu"
+					value="#{analiseOutorgaMB.listaHistoricoDURHs}"
+					widgetVar="historicoDURHsTable"
+					emptyMessage="Nenhuma Declaração de Uso encontrada." rows="5"
+					paginator="true" rowsPerPageTemplate="5,10,15"
+					paginatorPosition="bottom"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+					
+					<p:column headerText="Número da DURH" styleClass="truncate" sortBy="declaracaoUso.numero" 	filterStyle="display: none;">
+						<button type="button" onclick="doPopup('/ceurh/declaracaouso/interno/simpleDetail.xhtml?id=#{podu.declaracaoUso.id}',800,500,1)" 
+								title="Detalhes da DURH" style="border: none;background: #fff;cursor: pointer;text-decoration: underline;">
+							<h:outputText value="#{podu.declaracaoUso.numero}"/>
+						</button>
+					</p:column>
+					<p:column headerText="Número Outorga" styleClass="truncate" sortBy="processoOutorga.numero"  filterStyle="display: none;">
+						<h:outputText value="#{podu.processoOutorga.numero}" />
+					</p:column>
+						<p:column headerText="Finalidade de Uso" styleClass="truncate" sortBy="declaracaoUso.tipoFinalidadeUso.valor"   filterStyle="display: none;">
+						<h:outputText value="#{podu.declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(podu.declaracaoUso.tipoPontoInterferencia)}" />
+					</p:column>
+					<p:column headerText="Volume anual (m³)" styleClass="truncate" sortBy="memoriaCalculoDisponibilidadeHidrica.volumeAnualRequeridoFormatado"
+						filterStyle="display: none;" style="text-align:center;">
+						<h:outputText value="#{podu.memoriaCalculoDisponibilidadeHidrica.volumeAnualRequeridoFormatado}" />   
+					</p:column>
+					<p:column headerText="Detalhes"
+						style="width:50px;text-align:center;">
+						<h:commandLink onclick="doPopup('/outorga/analise/simpleDetail.xhtml?id=#{podu.processoOutorga.id}',900,550,1)" 
+								title="Detalhes do Processo Outorga">
+							<p:graphicImage value="/resources/img/icon_localizar.gif" />
+						</h:commandLink>
+					</p:column>
+				</p:dataTable>
+			</p:tab>
+			<p:tab title="Gráfico">
+				<p:lineChart value="#{analiseOutorgaMB.graficoHistoricoAquifero}"  rendered="#{analiseOutorgaMB.graficoHistoricoAquifero!=null}"
+				title="Reserva Explotável do Sistema Aquífero ( m³)"
+				xaxisLabel="Mês" xaxisAngle="-30"
+				yaxisLabel="m³"
+				fill="true" /> 
+			</p:tab>
+			</p:tabView>
+	</p:dialog>
+
+	<p:fieldset legend="Documentos">
+		<p:dataTable id="datatableDetailDocumento"
+			style="margin-top:10px;margin-bottom:10px;"
+			value="#{analiseOutorgaMB.listDocumentosPonto}"
+			var="processoDocumento" styleClass="scroll left" paginator="true"
+			paginatorPosition="bottom" pageLinks="5" rows="10"
+			rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+			emptyMessage="Nenhum registro encontrado.">
+
+			<p:column headerText="Tipo de Documento">
+				<h:outputText value="#{processoDocumento.documento.nome}" />
+			</p:column>
+
+			<p:column headerText="Descrição" width="490">
+				<h:outputText value="#{processoDocumento.documento.descricao}" />
+			</p:column>
+
+			<p:column headerText="Detalhes" styleClass="remover"
+				style="width: 111px;">
+				<p:commandLink styleClass="ui-icon icon-visualizar2"
+					update=":principal:dialogViewDocumento"
+					oncomplete="widgetViewDocumento.show();"
+					title="Visualizar Documento">
+					<f:setPropertyActionListener
+						target="#{analiseOutorgaMB.caminhoArquivoVisualizador}"
+						value="#{processoDocumento.arquivo}" />
+				</p:commandLink>
+			</p:column>
+		</p:dataTable>
+	</p:fieldset>
+
+
+
+</ui:composition>

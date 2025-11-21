@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_EXT_DECLARACAOTFRM',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left" rendered="#{declaracaoTFRMMB.pessoaHasPorteSituacao()}">
+				<p:menuButton value="Nova Declaração">
+					<p:menuitem value="TFRM" icon="icon-inserir" type="push"
+					action="#{declaracaoTFRMMB.viewNewTFRM}" rendered="#{securityMB.hasUserPermissionInModule('MOD_EXT_DECLARACAOTFRM',false,'INSERT') and declaracaoTFRMMB.pessoaHasSituacaoAtiva()}"/>
+					<p:menuitem value="Sem Movimento" icon="icon-inserir" type="push"
+					action="#{declaracaoTFRMMB.viewNewSemMovimento}" rendered="#{securityMB.hasUserPermissionInModule('MOD_EXT_DECLARACAOTFRM',false,'INSERT')}"/>								
+				</p:menuButton>
+				<p:commandButton value="Retificar" icon="icon-alterar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE')}"
+					action="#{declaracaoTFRMMB.viewRetificar}" />
+				<p:commandButton value="Cancelar" icon="icon-recusar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR')}"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){widgetCancelar.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					action="#{declaracaoTFRMMB.viewDetail}" />
+				<p:commandButton value="Pagamento" icon="icon-visualizar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					action="#{declaracaoTFRMMB.viewPagamento(declaracaoTFRMMB.model)}" />
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+					action="#{declaracaoTFRMMB.viewFilter}"/>
+					<p:commandButton value="Limpar Filtro" icon="icon-excluir"  update="datatablePanel, toolbar"
+					actionListener="#{declaracaoTFRMMB.clearFilters}" rendered="#{not declaracaoTFRMMB.filters.isEmpty()}"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+		
+		<p:confirmDialog id="confirmCancelar" widgetVar="widgetCancelar" header="Confirmar Cancelamento"
+			severity="alert"   rendered="#{declaracaoTFRMMB.pessoaHasPorteSituacao()}">
+			<f:facet name="message">
+				Deseja realmente cancelar a declaração selecionada?
+				<p:separator style="visibility:hidden" />#{declaracaoTFRMMB.declaracaoTFRM.mesAnoReferencia}
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10" update=":principal:datatable"
+				action="#{declaracaoTFRMMB.cancelarDeclaracao()}"
+				oncomplete="widgetCancelar.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetCancelar.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+	
+	<ui:define name="titulo">Declarações da TFRM</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" rendered="#{!declaracaoTFRMMB.pessoaHasPorteSituacao()}">
+			<h:panelGroup styleClass="infobox" layout="block">
+				Para emissão da Declaração da TFRM, por favor, atualize seu cadastro de Pessoa Jurídica, informando o porte e a situação da sua empresa. 
+				Faça isso editando seus dados no item de menu Dados Cadastrais.
+			</h:panelGroup>
+		</p:panel>
+	
+		<p:outputPanel id="datatablePanel">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{declaracaoTFRMMB.list}" var="declaracaoTFRM" styleClass="scroll left" 
+			selectionMode="single" selection="#{declaracaoTFRMMB.model}" rowKey="#{declaracaoTFRM.id}" 
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." rendered="#{declaracaoTFRMMB.pessoaHasPorteSituacao()}">
+
+			<p:column headerText="Mês / Ano" styleClass="center">
+				<h:outputText value="#{declaracaoTFRM.mesAnoReferencia}"/>
+			</p:column>
+			
+			<p:column headerText="Situação" sortBy="#{declaracaoTFRM.situacao.valor}" styleClass="center">
+				<h:outputText value="#{declaracaoTFRM.situacao.valor}" />
+			</p:column>
+			
+			<p:column headerText="Pagamento" styleClass="center">
+				<h:outputText value="--" rendered="#{empty declaracaoTFRM.paga}" />
+				<h:outputText value="Não Paga" rendered="#{declaracaoTFRM.paga == 'false'}" />
+				<h:outputText value="Paga" rendered="#{declaracaoTFRM.paga == 'true'}" />
+			</p:column>
+			
+			<p:column headerText="Data de Pagamento" sortBy="#{declaracaoTFRM.daems.dataPagamentoRealizado}" styleClass="center">
+				<h:outputText value="--" rendered="#{empty declaracaoTFRM.daems.dataPagamentoRealizado}" />
+				<h:outputText value="#{declaracaoTFRM.daems.dataPagamentoRealizado}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{declaracaoTFRMMB.list.size()} registros.
+			</f:facet>
+		</p:dataTable>
+		</p:outputPanel>
+	</ui:define>
+			
+</ui:composition>
+	

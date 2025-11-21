@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+    <p:panel styleClass="box-panel">
+        <p:fieldset styleClass="gray-panel" id="fildImovelEmpreendimento">
+            <p:panelGrid id="condicionantePanelEmpreendimento">
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                    car}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="CARMS"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                    car.numero}"/>
+                    </p:column>
+                </p:row>
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                    car}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Situação no CARMS"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                    car.situacaoCar.valor}"/>
+                    </p:column>
+                </p:row>
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                   car}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Bioma do Empreendimento"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.getBiomasEmpreendimento()}"/>
+                    </p:column>
+                </p:row>
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                   empreendimentoImoveis}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Bioma do Empreendimento"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                   empreendimentoImoveis.get(0).imovel.imovelBiomasFormatados}"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Bacias Hidrográficas"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                    empreendimentoBaciasFormatados}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                    car}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Unidades de Conservação"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                    car.imovel.imovelUnidadesConservacaoFormatados}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                empreendimentoImoveis}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Unidades de Conservação"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.
+                    empreendimentoImoveis.get(0).imovel.imovelUnidadesConservacaoFormatados}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{laudoTecnicoGRFMB.estaEmUnidadeDeConservacao()}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Dados do ofício enviado ao órgão gestor"/></p:column>
+                    <p:column>
+                        <p:column>
+                            <p:inputTextarea id="attr_dados_oficio"
+                                             value="#{laudoTecnicoGRFMB.model.dadosOficio}" rows="4" cols="50"
+                                             title="Dados do Ofício"/>
+                        </p:column><sgi:requiredField/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Zona de Amortecimento"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.buscarZonaAmortecimento()}"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Área do Entorno do Rio Taquari 0-3 km"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.buscarRioTaquari()}"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Área de Uso Restrito - Decreto Normativo 15.661 de 04 de maio de 2021"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.buscarPrataFormoso()}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{laudoTecnicoGRFMB.buscarPrataFormoso().equals('Sim')}">
+                    <p:column styleClass="detail_label"> <h:outputLabel
+                            value="Plano de manejo e conservação do solo e água / Câmara Técnica"/>
+                    </p:column>
+                    <p:column> <p:selectOneRadio id="attr_manejoConservacao"
+                                                 value="#{laudoTecnicoGRFMB.model.manejoConservacao}"
+                                                 styleClass="form_radio"
+                                                 title="Plano de manejo e conservação do solo e água / Câmara Técnica"
+                    >
+                        <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                        <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                        <p:ajax event="change" update="fildImovelEmpreendimento"/>
+
+                    </p:selectOneRadio><sgi:requiredField/></p:column>
+                </p:row>
+                <p:row rendered="#{laudoTecnicoGRFMB.model.manejoConservacao eq true}">
+                    <p:column styleClass="detail_label"> <h:outputLabel
+                            value="Folhas"/>
+                    </p:column>
+                    <p:column> <p:inputText id="attr_folhas" value="#{laudoTecnicoGRFMB.model.folhas}"
+                                            size="80" maxlength="250" title="Folhas">
+                    </p:inputText><sgi:requiredField/></p:column>
+                </p:row>
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                   car}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Terras Indígenas"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                    car.imovel.terrasIndigenas? '--' : laudoTecnicoGRFMB.model.processo.empreendimento.
+                    car.imovel.terrasIndigenas}"/>
+                    </p:column>
+                </p:row>
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                   empreendimentoImoveis}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Terras Indígenas"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{empty laudoTecnicoGRFMB.model.processo.empreendimento.
+                    empreendimentoImoveis.get(0).imovel.terrasIndigenas ? '--' : laudoTecnicoGRFMB.model.processo.empreendimento.
+                    empreendimentoImoveis.get(0).imovel.terrasIndigenas}"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Fitofisionomia Informada"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.formacaoVegetal}"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label">
+                        <h:outputLabel value="Volumetria do Material Lenhoso  (m³)"/> </p:column>
+                    <p:column>
+                        <h:outputText rendered="#{laudoTecnicoGRFMB.volumeTotal > 0}"
+                                      value="#{laudoTecnicoGRFMB.volumeTotal}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+                        </h:outputText>
+
+                        <h:outputText value="--" rendered="#{laudoTecnicoGRFMB.volumeTotal == 0}">
+                        </h:outputText>
+
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+        <p:fieldset styleClass="gray-panel" id="fildImovelEmpreendimento1">
+            <p:panelGrid id="condicionantePanelEmpreendimento1">
+            <p:row>
+                <p:column styleClass="detail_label"><h:outputLabel value="Espécies Protegidas"/></p:column>
+                <p:column>
+                    <p:selectOneRadio id="attr_especieProtegida"
+                                      value="#{laudoTecnicoGRFMB.model.especieProtegida}"
+                                      styleClass="form_radio"
+                                      title="Espécies Protegidas">
+                        <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                        <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                        <p:ajax event="change" update="fildImovelEmpreendimento1"/>
+                    </p:selectOneRadio><sgi:requiredField/>
+
+                </p:column>
+            </p:row>
+            <p:row rendered="#{laudoTecnicoGRFMB.model.especieProtegida eq true}">
+                <p:column styleClass="detail_label"><h:outputLabel value="Espécies"/></p:column>
+                <p:column><p:inputText id="attr_especies" value="#{laudoTecnicoGRFMB.model.especies}"
+                                       size="80" maxlength="250" title="Espécie">
+                </p:inputText><sgi:requiredField/>
+                </p:column>
+            </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+        <p:fieldset styleClass="gray-panel" id="fildImovelEmpreendimento2">
+            <p:panelGrid id="condicionantePanelEmpreendimento2">
+            <p:row>
+                <p:column styleClass="detail_label"><p:outputLabel
+                        value="As espécies serão Preservadas?"/></p:column>
+                <p:column><p:selectOneRadio id="attr_especiePreservada"
+                                            value="#{laudoTecnicoGRFMB.model.especiePreservada}"
+                                            styleClass="form_radio"
+                                            title="As espécies serão Preservadas?">
+                    <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                    <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                    <p:ajax event="change" update="fildImovelEmpreendimento2"/>
+                </p:selectOneRadio><sgi:requiredField/></p:column>
+            </p:row>
+
+            <p:row rendered="#{laudoTecnicoGRFMB.model.especiePreservada eq false}">
+                <p:column styleClass="detail_label"> <h:outputLabel
+                        value="Termo de compromisso de espécies protegidas apresentado?"/></p:column>
+                <p:column><p:selectOneRadio id="attr_termoCompromisso"
+                                            value="#{laudoTecnicoGRFMB.model.termoCompromisso}"
+                                            styleClass="form_radio"
+                                            title="Termo de compromisso de espécies protegidas apresentado?"
+                >
+                    <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                    <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                </p:selectOneRadio><sgi:requiredField/></p:column>
+            </p:row>
+
+            <p:row>
+                <p:column styleClass="detail_label"><h:outputLabel
+                        value="Projeto de Manejo e Conservação do Solo e Água?"/></p:column>
+                <p:column><p:selectOneRadio id="attr_manejo"
+                                            value="#{laudoTecnicoGRFMB.model.projetoManejo}" styleClass="form_radio"
+                                            title="Projeto de Manejo e Conservação do Solo e Água"
+                >
+                    <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                    <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                </p:selectOneRadio><sgi:requiredField/></p:column>
+            </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+
+
+
+    </p:panel>
+</ui:composition>

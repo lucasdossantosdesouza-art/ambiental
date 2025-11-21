@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CAR',false,'VIEW')}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Novo" icon="icon-inserir" type="push" immediate="true"
+						rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT')}"
+						action="#{imovelCarMB.viewCadastrante}" />
+
+					<sgi:crudBar bean="#{imovelCarMB}" value="#{imovelCarMB.model.numero}" showNew="false" showDelete="false"/>
+
+					<p:commandButton value="Cancelar" icon="icon-excluir" update="confirmCancelamento"
+									 oncomplete="if(datatableWidget.selection != 'null' &amp;&amp;
+									 datatableWidget.selection != ''){widgetCancelamento.show()}else{facesMessage(null,'Favor selecionar um item para essa operaão.','WARN')}" />
+				</p:toolbarGroup>
+
+				<p:commandButton value="Retificar" ajax="false" icon="ui-icon-copy" action="#{imovelCarMB.retificar}" process="datatable" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE')}"/>
+
+				<p:menuButton value="Imprimir" iconPos="right">
+					<p:menuitem value="Boleto do CAR" icon="icon-imprimir"  actionListener="#{imovelCarMB.validarEmissaoBoleto}" type="push"
+								oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ widgetBoleto.toggle();}" update="emitirBoleto" widgetVar="emitir"/>
+
+					<p:menuitem value="Boleto do TCRAE" icon="icon-imprimir" type="push" actionListener="#{imovelCarMB.validaEmitirBoletoTcrae}"
+								oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ widgetBoletoTCRAE.toggle();}" update="emitirBoletoTCRAE" widgetVar="emitirBoleto"/>
+
+					<p:menuitem value="Boleto de Reativação" icon="icon-imprimir" action="#{imovelCarMB.validaReativacaoCar}" type="push"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error &amp;&amp; !args.warning){
+								$('#principal').prop('target','_blank');$('#emitirBoletoReativacaoCar')[0].onclick(); }" update="datatableCar"/>
+
+					<p:menuitem value="Certificado CAR" icon="icon-imprimir"  action="#{imovelCarMB.validaCertificadoCar}" type="push"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirCertificadoInscricao')[0].onclick(); }"/>
+
+					<p:menuitem value="Certificado de Regularidade" icon="icon-imprimir" action="#{imovelCarMB.validaCertificadoRegularidadeCar}" type="push" style="width: 300px"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirCertificadoRegularidade')[0].onclick(); }"/>
+
+					<p:menuitem value="Recibo Sicar" icon="icon-imprimir" action="#{imovelCarMB.validaReciboSicar}" type="push" style="width: 300px"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirReciboSicar')[0].onclick(); }"/>
+				</p:menuButton>
+
+				<p:commandLink id="emitirBoletoReativacaoCar" action="#{imovelCarMB.emitirBoletoReativacaoCar}"
+							   process="@none"  ajax="false" target="_blank" />
+
+				<p:commandLink id="imprimirCertificadoInscricao" action="#{imovelCarMB.realizarDownloadDoCertificadoDoCar}"
+					process="@none"  ajax="false" target="_blank" />
+					
+				<p:commandLink id="imprimirCertificadoRegularidade" action="#{imovelCarMB.realizarDownloadDoCertificadoDoCar}"
+					process="@none" ajax="false" target="_blank" />
+
+				<p:commandLink id="imprimirTermoCompromissoInstituicaoCota" action="#{imovelCarMB.geraNumeroTermoInstituicaoCota}"
+							   process="@none" ajax="false" target="_blank" />
+
+				<p:commandLink id="imprimirReciboSicar" action="#{imovelCarMB.imprimirReciboSicar}"
+							   process="@none" ajax="false" target="_blank" />
+
+				<p:commandButton value="Trocar Partícipes" ajax="false" icon="ui-icon-transferthick-e-w"
+								 action="#{imovelCarMB.alterarParticipesCar}" process="datatable"/>
+
+				<p:menuButton value="Compensações" iconPos="right" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_TCRAE_COMPENSACACOES')}">
+					<p:menuitem value="CRAE" icon="ui-icon-copy"
+								action="#{imovelCarMB.verCompensacoes()}"
+								rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_TCRAE_COMPENSACACOES')}" type="push"/>
+					<ui:remove>
+					<p:menuitem value="TCRAEs validados" icon="ui-icon-copy"  type="push" style="width: 300px"
+								rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_TCRAE_VALIDADOS')}" />
+
+					<p:menuitem value="Transferências" icon="ui-icon-copy" type="push" style="width: 300px"
+								rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_TRANSFERENCIAS')}" />
+					</ui:remove>
+				</p:menuButton>
+
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+								 styleClass="#{imovelCarMB.filters.isEmpty() ? '' : 'activated'}"
+								 action="#{imovelCarMB.viewFilter}" immediate="true" ajax="false"/>
+
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir"
+					actionListener="#{imovelCarMB.clearFilters}" 
+					rendered="#{!imovelCarMB.filters.isEmpty()}" 
+					update="toolbar datatableCar" process="@this"/>
+
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:confirmDialog id="confirmCancelamento" widgetVar="widgetCancelamento" header="Confirmar Cancelamento"
+						 severity="alert">
+			<f:facet name="message">
+				Deseja realmente cancelar o CAR selecionado? <br/>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10" update=":principal:#{cc.attrs.targetId}"
+							 action="#{imovelCarMB.validaCancelamentoCAR}"
+							 oncomplete="widgetCancelamento.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetCancelamento').hide()" />
+		</p:confirmDialog>
+	</ui:define>
+	
+	<ui:define name="titulo">Imóveis Inscritos no CAR</ui:define>
+
+	<ui:define name="corpo">
+
+		<ui:include src="boleto.xhtml" />
+		<ui:include src="boleto_tcrae_default.xhtml" />
+		<p:outputPanel id="datatableCar">
+			<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{imovelCarMB.lazyList}" var="car" 
+				selectionMode="single" selection="#{imovelCarMB.model}"
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+	 			lazy="true" first="#{preferenciaMB.first}" 
+	 			sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+	 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+	 			emptyMessage="Nenhum registro encontrado.">
+				
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+	 			
+	 			<p:column styleClass="toggler">  
+	  				<p:rowToggler />  
+	  			</p:column>
+				
+				<p:column headerText="Número" sortBy="#{car.numero}" styleClass="center">
+					<h:outputText value="#{not empty car.numero ? car.numero : '---'}" />
+				</p:column>
+				
+				<p:column headerText="Nome do imóvel" sortBy="#{car.imovel.nome}" >
+					<h:graphicImage rendered="#{imovelCarMB.hasNotificacao(car)}" alt="Esse imóvel possui notificações que necessitam de sua intervenção."
+						value="#{request.contextPath}/resources/img/icon_atencao.png" style="margin-right:4px;"  />
+					<h:graphicImage rendered="#{imovelCarMB.hasConflito(car)}" alt="Esse imóvel possui conflito com outro imóvel."
+						value="#{request.contextPath}/resources/img/icon_conflito.png" style="margin-right:4px;"  />
+					<h:outputText value="#{car.imovel.nome}" rendered="#{car.imovel.loteReformaAgraria == null or !car.imovel.loteReformaAgraria}"/>
+					<h:outputText value="#{car.imovel.nomeAssentamento}(#{car.imovel.nome})" rendered="#{car.imovel.loteReformaAgraria != null and car.imovel.loteReformaAgraria}"/>
+				</p:column>	
+			
+				<p:column headerText="Município da Sede" styleClass="center" sortBy="#{car.imovel.municipio.nome}">
+					<h:outputText value="#{car.imovel.municipio.nome}" />
+				</p:column>
+				
+				<p:column headerText="Situação" sortBy="#{car.situacaoCar}" styleClass="center">
+					<h:outputText value="#{car.situacaoCar.valor}" styleClass="car-situacao#{car.situacaoCar.id}" />
+				</p:column>
+
+				<p:column headerText="Cadastrante" styleClass="center" rendered="#{imovelCarMB.security.loggedIn.numeroIdentificacao eq '11.769.256/0001-84' }">
+					<h:outputText value="#{car.pessoaCadastrante.numeroIdentificacao} - #{car.pessoaCadastrante.nomePessoa}" />
+				</p:column>
+
+				<p:rowExpansion>
+					<p:fieldset>
+					<p:dataList var="participe" value="#{car.processoAdministrativoParticipes}" emptyMessage="Nenhum partícipe associado.">
+						<h:outputText  value="#{participe.pessoa.nomeCompleto}" /> - <h:outputText value="#{participe.papel.nome}" />
+					</p:dataList>
+					</p:fieldset>
+				</p:rowExpansion>
+				
+				<f:facet name="footer">
+					Total de #{imovelCarMB.lazyList.rowCount} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+	</ui:define>
+</ui:composition>

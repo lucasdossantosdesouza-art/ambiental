@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Dados da Finalidade">
+
+		<p:panelGrid id="industriaPanel">
+
+			<p:row rendered="#{not industriaMB.isPessoaFisicaOuJuridica()}">
+				<p:column styleClass="form_label"><h:outputLabel value="Ramo de Atividade" /></p:column>
+				<p:column>
+					<sgi:treeRamoAtividade id="ramoAtividadeSelect" ramoAtividade="#{industriaMB.model.ramoAtividade}" />
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{industriaMB.isPessoaFisicaOuJuridica()}">
+				<p:column styleClass="form_label"><h:outputLabel value="Ramo de Atividade"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="id_ramoAtividade" value="#{industriaMB.ramoAtividadePJ}">
+						<f:selectItem itemLabel="Selecione..." itemValue="" />
+						<f:selectItems value="#{industriaMB.getRamoAtividade()}" var="ramoAtividade" itemLabel="#{ramoAtividade.nome}" itemValue="#{ramoAtividade}" />
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_reusoAgua" value="#{industriaMB.model.reusoAgua}" 
+						title="Identifica se a Indústria faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and not empty declaracaoUsoMB.listDeclaracoesUsoOrigem}">
+				<p:column styleClass="form_label"><h:outputLabel value="DURH de Origem"/></p:column>
+				<p:column >
+					<h:selectOneMenu value="#{declaracaoUsoMB.model.durhOrigem}"
+						title="DURH de Origem" converter="declaracaoUsoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{declaracaoUsoMB.listDeclaracoesUsoOrigem}" var="declaracao" itemLabel="#{declaracao.numero} - #{declaracao.tipoPontoInterferencia.valor}" itemValue="#{declaracao}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+	</p:fieldset>
+
+	<p:fieldset legend="Produtos da Indústria" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+
+		<p:panelGrid id="industriaProdutoUnidadePanel">
+		
+	
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Tipo de Produto"/></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_tipoProduto" value="#{industriaMB.industriaProdutoUnidade.tipoProduto}" 
+					title="Tipo de Produto que a Indústria produz." required="false" requiredMessage="Tipo de Produto - Preenchimento obrigatório." >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" />
+					<f:selectItems value="#{tipoProdutoMB.list}" var="tipoProduto" itemLabel="#{tipoProduto.valor}" itemValue="#{tipoProduto}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Produto"/></p:column>
+			<p:column>
+				<p:inputText id="attr_produto" value="#{industriaMB.industriaProdutoUnidade.produto}"
+					size="50" maxlength="80" title="Produto produzido pela Indústria." 
+					required="false" requiredMessage="Produto - Preenchimento obrigatório." /><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Produção Diária"/></p:column>
+			<p:column>
+				<p:inputText id="attr_producaoDiaria" value="#{industriaMB.industriaProdutoUnidade.producaoDiaria}" styleClass="mask_number"
+					size="20" maxlength="20" title="Produção Diária deste Produto." 
+					required="false" requiredMessage="Produção Diária - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+				&nbsp;
+				<h:selectOneMenu id="attr_unidadeProducaoDiaria" value="#{industriaMB.industriaProdutoUnidade.unidadeProducaoDiaria}" 
+					title="Unidade de medida da Produção Diária do Produto." 
+					required="false" requiredMessage="Unidade de Medida (Produção Diária) - Preenchimento obrigatório." >
+					<f:selectItem itemLabel="Selecione a unidade ..." itemValue="" />
+					<f:selectItems value="#{unidadeMB.list}" var="unidade" itemLabel="#{unidade.nomeSimbolo}" itemValue="#{unidade}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Produção Mensal"/></p:column>
+			<p:column>
+				<p:inputText id="attr_producaoMensal" value="#{industriaMB.industriaProdutoUnidade.producaoMensal}" styleClass="mask_number"
+					size="20" maxlength="20" title="Produção Mensal deste Produto." 
+					required="false" requiredMessage="Produção Mensal - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+				&nbsp;
+				<h:selectOneMenu id="attr_unidadeProducaoMensal" value="#{industriaMB.industriaProdutoUnidade.unidadeProducaoMensal}" 
+					title="Unidade de medida da Produção Mensal do Produto." 
+					required="false" requiredMessage="Unidade de Medida (Produção Mensal) - Preenchimento obrigatório." >
+					<f:selectItem itemLabel="Selecione a unidade ..." itemValue="" />
+					<f:selectItems value="#{unidadeMB.list}" var="unidade" itemLabel="#{unidade.nomeSimbolo}" itemValue="#{unidade}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+		
+		<p:row>	
+			<p:column styleClass="form_label"><h:outputLabel value="Meses do Ano" /></p:column>
+			<p:column>
+				<p:selectCheckboxMenu value="#{industriaMB.mesesAno}" label="Meses do Ano" converter="mesesAnoConverter"
+					required="false" requiredMessage="Meses do Ano - Preenchimento obrigatório"
+					title="Meses do ano que o produto é produzido" style="width: 327px">
+       			<f:selectItems value="#{mesesAnoMB.list}" var="ma" itemLabel="#{ma.valor}" />  
+   				</p:selectCheckboxMenu><sgi:requiredField/>
+   			</p:column>
+		</p:row>
+		
+		<p:row>	
+			<p:column styleClass="form_label"><h:outputLabel value="" /></p:column>
+			<p:column>
+				<p:commandButton value="Adicionar Produto" id="adicionar" action="#{industriaMB.addRow}" process=":principal:industriaProdutoUnidadePanel" update=":principal:industriaProdutoUnidadePanel :principal:industriaProdutoUnidadeDataTable"/>
+			</p:column>
+		</p:row>
+		
+		</p:panelGrid>
+		
+		<p:outputPanel id="industriaProdutoUnidadeDataTable">
+			<p:dataTable value="#{industriaMB.listCollector}"
+				var="industriaProdutoUnidade" emptyMessage="Não há ítens associados">
+				
+				<p:column styleClass="toggler">
+            		<p:rowToggler />
+        		</p:column>
+
+				<p:column headerText="Produto" sortBy="#{industriaProdutoUnidade.produto}" >
+					<h:outputText value="#{industriaProdutoUnidade.produto}" />
+				</p:column>
+				
+				<p:column headerText="Produção Diária" sortBy="#{industriaProdutoUnidade.producaoDiaria}" styleClass="center">
+					<h:outputText value="#{industriaProdutoUnidade.producaoDiaria}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+					<p:spacer style="width:4px;"/>
+					<h:outputText value="#{industriaProdutoUnidade.unidadeProducaoDiaria.simbolo}" ></h:outputText>
+				</p:column>
+		
+				<p:column headerText="Produção Mensal" sortBy="#{industriaProdutoUnidade.producaoMensal}" styleClass="center">
+					<h:outputText value="#{industriaProdutoUnidade.producaoMensal}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+					<p:spacer style="width:4px;"/>
+					<h:outputText value="#{industriaProdutoUnidade.unidadeProducaoMensal.simbolo}" ></h:outputText>
+				</p:column>
+		
+				
+				<p:column headerText="Mês" sortBy="#{industriaProdutoUnidade.mesesAno.valor}" styleClass="center">
+					<h:outputText value="#{industriaProdutoUnidade.mesesAno.valor}" />
+				</p:column>
+
+
+				<p:column styleClass="remover">
+					<p:commandLink update=":principal:industriaProdutoUnidadeDataTable" styleClass="ui-icon pos-3-13"
+					process=":principal:industriaProdutoUnidadeDataTable" actionListener="#{industriaMB.deleteRow(industriaProdutoUnidade)}" />
+				</p:column>
+				
+				<p:rowExpansion>
+					<p:panelGrid>
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Produto"/></p:column>
+							<p:column>
+								<h:outputText value="#{industriaProdutoUnidade.tipoProduto.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Produto"/></p:column>
+							<p:column>
+								<h:outputText value="#{industriaProdutoUnidade.produto}"/>
+							</p:column>
+						</p:row>
+		
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Produção Diária"/></p:column>
+							<p:column>
+								<h:outputText value="#{industriaProdutoUnidade.producaoDiaria}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+								<p:spacer style="width:4px;"/>
+								<h:outputText value="#{industriaProdutoUnidade.unidadeProducaoDiaria.simbolo}" ></h:outputText>
+							</p:column>
+						</p:row>
+		
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Produção Mensal"/></p:column>
+							<p:column>
+								<h:outputText value="#{industriaProdutoUnidade.producaoMensal}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+								<p:spacer style="width:4px;"/>
+								<h:outputText value="#{industriaProdutoUnidade.unidadeProducaoMensal.simbolo}" ></h:outputText>								
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Mês"/></p:column>
+							<p:column>
+								<h:outputText value="#{industriaProdutoUnidade.mesesAno.valor}"/>
+							</p:column>
+						</p:row>
+
+
+				
+					</p:panelGrid>
+				</p:rowExpansion>
+
+			</p:dataTable>
+		</p:outputPanel>
+
+	</p:fieldset>
+	
+	<p:fieldset legend="Caracterização do Efluente Bruto" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+		
+		<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Atenção: Informar somente os valores dos parâmetros estimados no seu Empreendimento.
+			</h:panelGroup>
+			
+		<p:fieldset legend="Parâmetro de Qualidade"  style="margin-top:10px;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{industriaMB.model.dbo}" styleClass="mask_number"
+								required="true" requiredMessage="DBO - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{industriaMB.model.temperatura}" size="10" required="true"
+								requiredMessage="Temperatura - Preenchimento Obrigatório." styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{industriaMB.model.nitrogenioAmoniacalTotal}" styleClass="mask_number"
+								required="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}" 
+								requiredMessage="Nitrogênio Amoniacal Total - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField display="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}"  />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{industriaMB.model.fosforoTotal}" size="10" styleClass="mask_number" 
+								required="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}" 
+								requiredMessage="Fósforo Total - Preenchimento Obrigatório.">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField display="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		
+		<p:fieldset legend="Tipo de Tratamento"  style="margin-top:15px;">
+			<p:panelGrid id="panelTipoTratamento">
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Tratamento" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoTratamentoEfluente" value="#{industriaMB.model.tipoTratamento}"
+							title="Tipo de Tratamento utilizado no Efluente lançado no Ponto de Interferência."
+							required="true" requiredMessage="Tipo de Tratamento - Preenchimento obrigatório">
+							<f:selectItem itemLabel="Selecione o tipo de tratamento ..." itemValue="" />
+							<f:selectItems value="#{tipoTratamentoEfluenteMB.list}" var="tipoTratamentoEfluente" 
+								itemLabel="#{tipoTratamentoEfluente.nome}" itemValue="#{tipoTratamentoEfluente}" />
+								<p:ajax event="change" process="attr_tipoTratamentoEfluente" update="panelTipoTratamento"/>
+						</h:selectOneMenu>
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and industriaMB.model.tipoTratamento.nome == 'OUTRO'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+					<p:column>
+						<p:inputText value="#{industriaMB.model.descricaoTipoTratamento}" 
+							size="50" maxlength="255" title="Descreva qual o tipo de tratamento." required="true" requiredMessage="Descrição - Preenchimento Obrigatório."/><sgi:requiredField />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:spacer height="10"/>
+			
+			<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Favor informar a eficiência Média de Remoção (%) para os paramentos abaixo:
+			</h:panelGroup>
+			
+			<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{industriaMB.model.mediaDbo}" styleClass="mask_number"
+								required="true" requiredMessage="DBO - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{industriaMB.model.mediaTemperatura}" size="10" required="true" 
+								 requiredMessage="Temperatura - Preenchimento Obrigatório." styleClass="mask_number">
+								 <f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{industriaMB.model.mediaNitrogenioAmoniacalTotal}" styleClass="mask_number"
+								 required="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}" 
+								 requiredMessage="Nitrogênio Amoniacal Total - Preenchimento Obrigatório." size="10">
+								 <f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+							<sgi:requiredField display="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{industriaMB.model.mediaFosforoTotal}" size="10" styleClass="mask_number" 
+								required="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}" 
+								requiredMessage="Fósforo Total - Preenchimento Obrigatório.">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+							<sgi:requiredField display="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+	</p:fieldset>
+
+</ui:composition>

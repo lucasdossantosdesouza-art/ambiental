@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+		xmlns:of="http://omnifaces.org/functions">
+
+	<p:fieldset id="fieldsetDocumentos" legend="Documentos do Processo de Outorga">
+		<h:panelGroup layout="block" style="margin-left: 10px;margin-bottom: 2px; color: #616161;">
+			<b>Os documentos abaixos devem ser digitalizados e anexados ao seu Processo de Outorga:</b>   
+		</h:panelGroup>
+		
+		<hr style="margin: 5px;"/>
+		
+		<p:panelGrid>
+			<c:forEach items="#{processoOutorgaMB.documentsOutorga}" var="processoOutorgaDocumento" varStatus="status">
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel>
+								#{processoOutorgaDocumento.documento.nome}.
+								<h:outputLink rendered="#{processoOutorgaDocumento.documento.arquivoModelo != null}" 
+									target="_blank" value="#{request.contextPath}#{processoOutorgaDocumento.documento.arquivoModelo}" 
+									style="color: #3C667C">Baixe aqui o modelo.
+								</h:outputLink>
+							</h:outputLabel>
+						</p:column>
+						<p:column>
+							<sgi:autoFileUpload
+								id="idDocumento-#{processoOutorgaDocumento.documento.id}-#{status.index}"
+								prependId="upload#{processoOutorgaDocumento.documento.id}"
+								listener="#{processoOutorgaMB.uploadArquivoProcessoOutorga}"
+								value="#{processoOutorgaDocumento.arquivo}"
+								allowTypes="#{processoOutorgaDocumento.documento.erAllowTypes}"
+								invalidTypeMessage="#{processoOutorgaDocumento.documento.messageAllowTypes}"
+								required="#{processoOutorgaDocumento.obrigatorio}">
+							</sgi:autoFileUpload>
+						</p:column>
+					</p:row>
+			</c:forEach>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset rendered="#{processoOutorgaMB.model.processoOutorgaPreventiva != null}">
+		<ui:include src="../includes/documentospreventiva.xhtml"/>
+	</p:fieldset>
+
+	<p:fieldset rendered="#{processoOutorgaMB.model.processoOutorgaRenovacao != null}">
+		<ui:include src="../includes/documentosprocessoanterior.xhtml"/>
+	</p:fieldset>
+
+	<p:fieldset id="fieldDocumentoPessoa">
+	
+	<p:remoteCommand name="updateFieldDocumentoPessoa" process="@this" global="true" update="fieldDocumentoPessoa"></p:remoteCommand>
+
+		<c:forEach var="entry" items="#{processoOutorgaMB.mapParticipesDocumento}" varStatus="status">
+				<p:spacer height="10"/>
+				
+				<p:panelGrid style="background-color:#E1E1E1;">
+					<p:row>
+				        <p:column styleClass="form_output">				
+							
+							<p:panel rendered="#{entry.key.pessoa.tipoPessoa == 'FISICA'}">
+								<a onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{entry.key.pessoa.id}',850,600,1)" style="margin-right:8px;text-decoration: underline; cursor: pointer;"  title="Detalhes do Partícipe">
+									#{entry.key.pessoa.nomeCompleto} (#{processoOutorgaMB.getPapeisFromListParticipes(entry.key.pessoa)})
+								</a>
+							</p:panel> 
+							<p:panel rendered="#{entry.key.pessoa.tipoPessoa == 'TECNICO'}">
+								<a onclick="doPopup('/main/tecnico/simpleDetail.xhtml?id=#{entry.key.pessoa.id}',850,600,1)" style="margin-right:8px;text-decoration: underline; cursor: pointer;"  title="Detalhes do Partícipe">
+									#{entry.key.pessoa.nomeCompleto} (#{processoOutorgaMB.getPapeisFromListParticipes(entry.key.pessoa)})
+								</a>
+							</p:panel>
+							
+							<p:panel rendered="#{entry.key.pessoa.tipoPessoa == 'JURIDICA'}">
+								<a onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{entry.key.pessoa.id}',850,600,1)" style="margin-right:8px;text-decoration: underline; cursor: pointer;"  title="Detalhes do Partícipe">
+									#{entry.key.pessoa.nomeCompleto} (#{processoOutorgaMB.getPapeisFromListParticipes(entry.key.pessoa)})
+								</a>
+							</p:panel>
+						</p:column>
+				    </p:row>
+				</p:panelGrid>
+				<!-- here -->
+		    	<c:forEach var="pessoaDocumento" items="#{entry.value}" varStatus="index">
+					<p:panelGrid style="background-color:#EEEEEE; border: 1px; border-color: black;">
+						 <p:row>
+					    	<p:column style="width:220;">
+					    		<h:outputText value="#{pessoaDocumento.documento.nome}"/>
+					    	</p:column>
+						    <p:column >
+								<sgi:autoFileUpload
+									id="id-#{pessoaDocumento.pessoa.id}n#{pessoaDocumento.documento.id}-#{index.index+status.index}"
+									prependId="upload#{pessoaDocumento.id}"
+									listener="#{processoOutorgaMB.uploadArquivoProcessoOutorgaDocumentosPessoa}"
+									value="#{pessoaDocumento.arquivo}"
+									allowTypes="/\.(pdf|gif|jpe?g|png)$/"
+									onComplete="updateFieldDocumentoPessoa();"
+									invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG. "
+									required="true">
+								</sgi:autoFileUpload>
+								</p:column>
+					    </p:row>
+					</p:panelGrid>
+				</c:forEach>
+			</c:forEach>
+	</p:fieldset>
+	<p:fieldset id="fieldDocumentosComplementares" rendered="#{processoOutorgaMB.model.isEmRetificacao()}">
+		<h:panelGroup layout="block" style="margin-left: 10px;margin-bottom: 2px; color: #616161;">
+			<b>Documentos complementarares:</b>
+		</h:panelGroup>
+		<hr style="margin: 5px;"/>
+		<p:panelGrid id="panelDocumentosComplementares">
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Documento" />
+				</p:column>
+				<p:column style="width:455px">
+					<h:selectOneMenu id="attr_documento"
+						value="#{processoOutorgaMB.documentoComplementar}"
+						title="Documento" hideNoSelectionOption="true"
+						converter="documentoConverter" style="width: 400px;">
+						<f:selectItem itemLabel="Selecione ..." itemValue=""
+							noSelectionOption="true" />
+						<f:selectItems value="#{documentoMB.listOrderedBy('nome')}"
+							var="documento" itemLabel="#{documento.nome}"
+							itemValue="#{documento}" />
+					</h:selectOneMenu>
+				</p:column>
+				<p:column>
+					<p:commandButton value="Adicionar"
+						id="adicionarDocumentoComplementar"
+						widgetVar="btnDocumentoComplementar"
+						actionListener="#{processoOutorgaMB.addDocumentoComplementar()}"
+						styleClass="button_detail" process="panelDocumentosComplementares"
+						update="panelDocumentosComplementares, dataTableDocumentosComplementares" />
+				</p:column>
+
+			</p:row>
+
+		</p:panelGrid>
+		<p:outputPanel id="dataTableDocumentosComplementares">
+			<hr style="margin: 5px;"/>
+			<c:forEach var="processoOutorgaDocumento"
+					   items="#{processoOutorgaMB.listProcessoOutorgaDocumentosComplementares}"
+					   varStatus="status">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel>
+								#{processoOutorgaDocumento.documento.nome}.
+								<h:outputLink rendered="#{processoOutorgaDocumento.documento.arquivoModelo != null}"
+											  target="_blank" value="#{request.contextPath}#{processoOutorgaDocumento.documento.arquivoModelo}"
+											  style="color: #3C667C">Baixe aqui o modelo.
+								</h:outputLink>
+							</h:outputLabel>
+						</p:column>
+						<p:column style="width:900px">
+							<div style="display:inline;float:left;" >
+
+								<p:commandLink rendered="#{not empty processoOutorgaDocumento.arquivo}"
+											   onclick="(documentosComplementarViewer#{status.index}).show()"
+											   style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+									<h:outputText styleClass="ui-icon ui-button-icon-left pos-11-8" />
+									<h:outputText styleClass="ui-button-text" value="Visualizar" />
+								</p:commandLink>
+
+								<p:dialog id="documetoDialog${status.index}" header="Visualizar Documento" widgetVar="documentosComplementarViewer#{status.index}"
+										  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+									<c:choose>
+										<c:when test="#{of:matches(processoOutorgaDocumento.arquivo, '(?i).*\\.pdf$')}">
+											<p:media value="#{processoOutorgaDocumento.arquivo}" height="570" width="760" style="border:0">
+												O seu navegador não consegue exibir arquivos em formato PDF,
+												<h:outputLink value="#{processoOutorgaDocumento.arquivo}">clique aqui</h:outputLink>
+												para fazer o download sem visualizá-lo.
+											</p:media>
+										</c:when>
+										<c:otherwise>
+											<p:graphicImage value="#{processoOutorgaDocumento.arquivo}" />
+										</c:otherwise>
+									</c:choose>
+								</p:dialog>
+
+							</div>
+
+							<div style="display:inline;float:left;">
+								<p:fileUpload styleClass="auto-upload" label="Anexar "
+											  id="idDocumentoComplementar-#{processoOutorgaDocumento.documento.id}-#{status.index}"
+											  prependId="uploadComp#{processoOutorgaDocumento.documento.id}"
+											  value="#{processoOutorgaDocumento.arquivo}"
+											  fileUploadListener="#{processoOutorgaMB.uploadArquivoDocumentoComplementar}" auto="true"
+											  dragDropSupport="false" showButtons="false" allowTypes="/\.(pdf|gif|jpe?g|png)$/"
+											  invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG. "
+											  required="#{processoOutorgaDocumento.obrigatorio}"
+											  update=":principal:tabView:tabParticipesDoProcesso, dataTableDocumentosComplementares"/>
+							</div>
+							<div style="display:inline;float:left;">
+								<p:commandButton icon="pos-6-9" title="remover" immediate="true"
+												 update=":principal:tabView:dataTableDocumentosComplementares"
+												 actionListener="#{processoOutorgaMB.deleteDocumentoComplementar(processoOutorgaDocumento)}" />
+							</div>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</c:forEach>
+		</p:outputPanel>
+	</p:fieldset>
+
+</ui:composition>

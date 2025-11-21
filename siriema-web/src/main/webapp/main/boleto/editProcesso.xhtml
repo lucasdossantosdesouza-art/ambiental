@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_BOLETO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar"
+					action="#{boletoMB.editarProcessoVinculado}"
+					ajax="true" widgetVar="salvarButton"
+					onclick="disableButton(salvarButton)"
+					oncomplete="enableButton(salvarButton)" />
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="push"
+					immediate="true" action="#{boletoMB.cancel}"
+					widgetVar="cancelarGeneric"
+					onclick="disableButton(cancelarGeneric)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	<ui:define name="titulo">Editar processo vinculado</ui:define>
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Guia"/></p:column>
+						<p:column>
+							<h:outputText value="#{boletoMB.model.id}" />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Contribuinte"/></p:column>
+						<p:column>
+							<h:outputText rendered="#{boletoMB.model.pessoa.tipoPessoa eq 'JURIDICA'}" value="#{boletoMB.model.pessoa.cnpj}" />
+							<h:outputText rendered="#{boletoMB.model.pessoa.tipoPessoa eq 'FISICA'}" value="#{boletoMB.model.pessoa.cpf}" />
+							<h:outputText rendered="#{boletoMB.model.pessoa.tipoPessoa eq 'TECNICO'}" value="#{boletoMB.model.pessoa.cpf}" />
+							 - <h:outputText value="#{boletoMB.model.pessoa.nomePessoa}" />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Processo"/></p:column>
+						<p:column>
+							<h:outputText value="#{boletoMB.model.numeroProcesso}" />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Novo Processo"/></p:column>
+						<p:column>
+							<p:inputText id="attr_numProcesso"
+											value="#{boletoMB.novoNumeroProcesso}" size="30"
+											maxlength="20" />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Valor (R$)"/></p:column>
+						<p:column>
+							<h:outputText value="#{boletoMB.model.valorReal}" />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descrição"/></p:column>
+						<p:column>
+							<h:outputText value="#{boletoMB.model.observacao}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_CRAE',false,'VIEW')}"/>
+        <f:event type="preRenderView" listener="#{tcraeCarMB.rastreamentoTCRAE}"/>
+    </ui:define>
+
+    <ui:define name="pageHead">
+        <script type="text/javascript" src="#{request.contextPath}/resources/js/car.js"/>
+        <link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Fechar" icon="icon-cancelar" action="#{tcraeCarMB.redirectDefaulCRAE}"
+                                 rendered="#{tcraeCarMB.isSearch}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Detalhes TCRAE Nº #{tcraeCarMB.getNumeroRelatorio(tcraeCarMB.model.numeroRelatorio)}</ui:define>
+
+    <ui:define name="corpo">
+        <p:tabView id="tabTcrae" styleClass="box-panel">
+            <p:tab id="tabdadostcrae" title="Dados Gerais">
+                <ui:include src="/car/tcrae/includes_detail/dadostcrae.xhtml" />
+            </p:tab>
+            <p:tab id="tabgeorreferenciamento" title="Georreferenciamento">
+                <ui:include src="/car/tcrae/includes_detail/georreferenciamento.xhtml" />
+            </p:tab>
+            <p:tab id="tabtransacoes" title="Transações">
+                <ui:include src="/car/tcrae/includes_detail/transacoes.xhtml" />
+            </p:tab>
+            <p:tab id="tabrastreamento" title="Rastreamento">
+                <ui:include src="includes/rastreamento.xhtml" />
+            </p:tab>
+            <p:tab id="tabrastreamentohorizontal" title="Rastreamento Horizontal">
+                <ui:include src="includes/rastreamentohorizontal.xhtml" />
+            </p:tab>
+        </p:tabView>
+    </ui:define>
+</ui:composition>

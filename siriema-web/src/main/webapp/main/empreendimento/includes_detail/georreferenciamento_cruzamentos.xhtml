@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:p="http://primefaces.org/ui"
+>
+
+	<p:fieldset id="painelCruzamentos" rendered="#{not empty empreendimentoMB.model.car
+	or (not empty empreendimentoMB.model.empreendimentoImoveis and empreendimentoMB.model.empreendimentoImoveis.get(0).imovel.versao == 1)}">
+		<p:outputPanel id="panelTableCruzamentos" >
+			<p:dataTable id="cruzamento1" value="#{empreendimentoMB.buscarCruzamentosApp}" var="area"
+						 emptyMessage="Nenhum registro encontrado." >
+
+				<p:column headerText="Áreas de Preservação Permanente (APP)" styleClass="detail_label"
+						  style="width:80%; text-align: left;"
+				>
+					<h:outputLabel value="#{area.descricaoArea} " />
+				</p:column>
+				<p:column headerText="Área(ha) / Percentual(%)" styleClass="detail_label right area"
+						  style="width:31%;" >
+					<h:outputLabel value="#{area.valorArea}" rendered="#{area.valorArea > 0}"
+					>
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+					<h:outputLabel value=" / "  rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0}"/>
+					<h:outputLabel value="#{area.porcentagemArea}" rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0}"
+					>
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+					<h:outputLabel value="%" rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0}"/>
+					<h:outputLabel value="---" rendered="#{area.porcentagemArea == 0}" />
+				</p:column>
+				<p:column headerText="Impeditivo para o Licenciamento"
+						  styleClass="detail_label right area"
+						  style="text-align: right;"  rendered="false">
+					<h:outputLabel value="SIM" style="color: #761c19;"
+								   rendered = "#{area.impeditivoLicenciamento and area.porcentagemArea != null and area.porcentagemArea > 0}"/>
+					<h:outputLabel value="NÃO" style="color: #0f6b3a"
+								   rendered = "#{!area.impeditivoLicenciamento and area.porcentagemArea != null and area.porcentagemArea > 0}" />
+					<h:outputLabel value="---" rendered="#{area.porcentagemArea == 0}" />
+				</p:column>
+
+				<p:column headerText="Área de Uso Consolidado(ha) / (%)"
+						  styleClass="detail_label right area" style="width:31%;" >
+					<h:outputLabel value="#{area.valorAreaAUC}"
+								   rendered = "#{area.valorAreaAUC != null and area.valorAreaAUC > 0}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+					<h:outputLabel value=" / " rendered="#{area.porcentagemAreaAUC != null and area.porcentagemAreaAUC > 0 }"/>
+
+					<h:outputLabel value="#{area.porcentagemAreaAUC}"
+								   rendered = "#{area.porcentagemAreaAUC != null and area.porcentagemAreaAUC > 0}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+					<h:outputLabel value="%" rendered="#{area.porcentagemAreaAUC != null and area.porcentagemAreaAUC > 0}"/>
+
+					<h:outputLabel value="---" rendered="#{area.porcentagemAreaAUC == 0}" />
+				</p:column>
+			</p:dataTable>
+			<p:dataTable id="cruzamento2" value="#{empreendimentoMB.buscarCruzamentosAreasReservaLegal}" var="area"
+						 emptyMessage="Nenhum registro encontrado." >
+				<p:column headerText="Áreas de Reserva Legal" styleClass="detail_label" style="width:80%;text-align: left;" >
+					<h:outputLabel value="#{area.descricaoArea} "/>
+				</p:column>
+				<p:column headerText="Área(ha) / Percentual(%)" styleClass="detail_label right area" style="width:28%;">
+					<h:outputLabel value="#{area.valorArea}" rendered="#{area.valorArea != null and area.valorArea > 0}"
+					>
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+					<h:outputLabel value=" / " rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0 }"/>
+					<h:outputLabel value="#{area.porcentagemArea}" rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0}"
+					>
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+					<h:outputLabel value="%" rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0}"/>
+					<h:outputLabel value="---" rendered="#{area.porcentagemArea == 0}" />
+				</p:column>
+			</p:dataTable>
+			<p:dataTable id="cruzamento3" value="#{empreendimentoMB.buscarOutrosCruzamentos}" var="area"
+						 emptyMessage="Nenhum registro encontrado.">
+				<p:column headerText="Outras Informações de Inserção do Empreendimento"
+						  styleClass="detail_label" style="width:17%; text-align: left;"
+				>
+					<h:outputLabel value="#{area.descricaoArea} " />
+				</p:column>
+				<p:column headerText="Área(ha) / Percentual(%)"
+						  styleClass="detail_label right area" style="width:83%;"
+						  rendered="#{not empty area.classe}">
+					<h:outputLabel value="#{area.nomeArea} " rendered="#{empty area.classe and area.valorArea != null and
+				area.valorArea > 0 }"/>
+					<h:outputLabel value="  " />
+					<h:outputLabel value="#{area.valorArea}" rendered="#{area.valorArea != null and area.valorArea > 0}"
+					>
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+					<h:outputLabel value=" / " rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0}" />
+					<h:outputLabel value="#{area.porcentagemArea}" rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0}"
+					>
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+					<h:outputLabel value="%" rendered="#{area.porcentagemArea != null and area.porcentagemArea > 0}"/>
+					<h:outputLabel value="---" rendered="#{area.porcentagemArea == 0}" />
+				</p:column>
+
+				<p:column headerText="Área(ha) / Percentual(%)"
+						  styleClass="detail_label right area" style="width:28%;"
+						  rendered="#{empty area.classe}">
+					<h:outputLabel value="#{area.nomeArea}" />
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+
+	<p:fieldset legend="Municípios que possuem Unidade de Conservação sem shape">
+		<p:dataTable value="#{empreendimentoMB.buscarCruzamentosUcsSemShape}" var="ucsSemShape" emptyMessage="---">
+			<p:column headerText="Município">
+				<p:outputLabel value="#{ucsSemShape.municipio.nomeCompleto != null ? ucsSemShape.municipio.nomeCompleto : '---'}"/>
+			</p:column>
+			<p:column headerText="Unidade de Conservação">
+				<p:outputLabel value="#{ucsSemShape.nome != null ? ucsSemShape.nome : '---'}"/>
+			</p:column>
+			<p:column headerText="Legislação">
+				<p:outputLabel value="#{ucsSemShape.decreto != null ? ucsSemShape.decreto : '---'}"/>
+			</p:column>
+		</p:dataTable>
+	</p:fieldset>
+
+
+</ui:composition>

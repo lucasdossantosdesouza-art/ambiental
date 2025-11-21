@@ -1,0 +1,804 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:spacer height="8" rendered="#{declaracaoUso.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}"/>
+	
+	<p:fieldset id="panelDHL#{declaracaoUso.numero}" legend="Disponibilidade Hídrica" rendered="#{declaracaoUso.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Data envio fila de processamento:" />
+				</p:column>
+				<p:column >
+					<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].dataEnvioFilaFMT}" />
+				</p:column>
+
+			</p:row>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Data retorno fila de processamento:" />
+				</p:column>
+				<p:column >
+					<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].dataRetornoFilaFMT}" />
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Status na fila:" />
+				</p:column>
+				<p:column >
+					<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].statusFilaFMT}" />
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Arquivo Shape da Área de Drenagem" /></p:column>
+				<p:column>
+					<sgi:autoFileUpload id="id-DHL-#{declaracaoUso.numero}"
+						prependId="upload-#{declaracaoUso.numero}"
+						listener="#{analiseOutorgaMB.uploadArquivoAreaDrenagem}"
+						value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].arquivoAreaDrenagem}"
+						allowTypes="/\.zip$/i"
+						invalidTypeMessage="O formato do arquivo deve ser ZIP."
+						uploadAttribute="#{declaracaoUso.numero}" required="true" 
+						disabled="#{analiseOutorgaMB.getAnaliseTecnica().getConcluida()}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+				<p:column>
+					<h:selectOneMenu value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].projecaoArquivoAreaDrenagem}" 
+						title="Projeção" converter="projecaoConverter" disabled="#{analiseOutorgaMB.getAnaliseTecnica().getConcluida()}">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{analiseOutorgaMB.projecoes}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+					</h:selectOneMenu>
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column />
+				<p:column>
+					<p:commandButton value="Processar" type="push" styleClass="button_detail" widgetVar="btnProcessarGeorreferenciamento"
+						actionListener="#{analiseOutorgaMB.processarDisponibilidadeHidricaLancamento(declaracaoUso)}"
+						update="panelDHL#{declaracaoUso.numero}" disabled="#{analiseOutorgaMB.getAnaliseTecnica().getConcluida()}"/>
+					
+					<p:spacer width="10"/>	
+					
+					<p:commandButton value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? 'Editar Memória de Cálculo' : 'Reprovar'}" 
+						styleClass="button_detail" actionListener="#{analiseOutorgaMB.viewReprovarLancamento(declaracaoUso)}" update="reprovar-lancamento-#{declaracaoUso.numero}"
+						oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetReprovarLancamento#{declaracaoUso.numero}').show();}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:spacer height="5"/>
+		
+		<p:outputPanel rendered="#{analiseOutorgaMB.wasProcessDHLancamento(declaracaoUso)}">
+			<p:fieldset style="background-color: #F8F8F8; padding: 0px !important;">
+				<p:panelGrid>
+
+					<p:row
+						rendered="#{not analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada}">
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0">
+							<h:outputLabel value="Área de Drenagem (Km²)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].areaDrenagem}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" Km²" />
+						</p:column>
+					</p:row>
+
+					<p:row
+						rendered="#{not analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada}">
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0">
+							<h:outputLabel value="Vazão específica do ponto (q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoReferenciaNoPonto}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s.km²" />
+
+							<h:outputText value=" ou " />
+
+							<h:outputText
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoReferenciaNoPonto*3.6}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" m³/h.km²" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazão de Referência (Q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.vazaoReferencia 
+								: analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoReferencia}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" />
+							<h:outputText value=" ou " />
+							<h:outputText
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.vazaoReferencia*3.6 
+								: analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoReferencia*3.6}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" m³/h" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0">
+							<h:outputLabel value="Classe do Trecho" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{analiseOutorgaMB.classeDoTrechoLancamento(declaracaoUso)}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0">
+							<h:outputLabel value="Cnat" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? 
+													analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.cnat
+													: analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].cnat}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" mg/L" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0">
+							<h:outputLabel value="Temperatura" />
+						</p:column>
+						<p:column>
+							<p:inplace style="font-weight:bold;"
+								label="#{analiseOutorgaMB.getTemperatura(declaracaoUso)}"
+								effect="none" editor="true" saveLabel="Editar"
+								cancelLabel="Cancelar">
+								<h:panelGroup styleClass="form_column">
+									<p:inputText size="18" maxlength="14"
+										value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada? 
+											analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.temperatura 
+											: analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].temperatura}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2"
+											maxFractionDigits="2" />
+									</p:inputText>
+								</h:panelGroup>
+							</p:inplace>
+							<h:outputText value=" ºC" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0">
+							<h:outputLabel value="Cperm" />
+						</p:column>
+						<p:column>
+							<p:inplace style="font-weight:bold;"
+								label="#{analiseOutorgaMB.getCperm(declaracaoUso)}"
+								effect="none" editor="true" saveLabel="Editar"
+								cancelLabel="Cancelar">
+								<h:panelGroup styleClass="form_column">
+									<p:inputText size="18" maxlength="14"
+										value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ?
+												 analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.ceperm
+												 : analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].ceperm}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2"
+											maxFractionDigits="2" />
+									</p:inputText>
+								</h:panelGroup>
+							</p:inplace>
+							<h:outputText value=" mg/L" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0">
+							<h:outputLabel value="Vazão de Diluição (DBO)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada? 
+								analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.vazaoDiluicaoDBO
+								: analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoDiluicaoDBO}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0">
+							<h:outputLabel value="Vazão de Diluição (Temperatura)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada? 
+									analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.vazaoDiluicaoTemperatura
+									:analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoDiluicaoTemperatura}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0;">
+							<h:outputLabel value="Vazão de Diluição Considerada" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoLancamentoIsSuficiente(declaracaoUso))};"
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada?
+								analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.vazaoDiluicaoConsiderada
+								:analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoDiluicaoConsiderada}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText
+								style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoLancamentoIsSuficiente(declaracaoUso))}"
+								value=" L/s" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0;">
+							<h:outputLabel value="Vazão Remanescente (Qrem)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoLancamentoIsSuficiente(declaracaoUso))};"
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada?
+										analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.vazaoRemanescente
+										:analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoRemanescente}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText
+								style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoLancamentoIsSuficiente(declaracaoUso))}"
+								value=" L/s" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"
+							style="background-color: #F0F0F0;">
+							<h:outputLabel value="Comprometimento Individual (%)" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoLancamentoIsSuficiente(declaracaoUso))};"
+								value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada?
+										analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.comprometimentoIndividual
+										:analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].comprometimentoIndividual}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText
+								style="color: #{analiseOutorgaMB.getRedOrGreen(analiseOutorgaMB.memoriaCalculoLancamentoIsSuficiente(declaracaoUso))}"
+								value=" %" />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column colspan="2">
+							<p:fieldset legend="Comprometimento Coletivo">
+								<p:panelGrid style="border-bottom:1pt solid E1E1E1;">
+									
+									<p:row>
+										<p:column styleClass="detail_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Vazão Remanescente (Qrem)"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<h:outputText
+												value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.vazaoRemanescente : analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoRemanescente}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+											</h:outputText> L/s
+										</p:column>
+									</p:row>
+								
+									<p:row>
+										<p:column styleClass="detail_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Vazão Indisponível total"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<h:outputText
+												value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.somaVazaoIndisponivelMontante : analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].somaVazaoIndisponivelMontante}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="2"
+													maxFractionDigits="2" />
+											</h:outputText> L/s
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="detail_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Índice Quantitativo (%)"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<h:outputText
+												styleClass="#{(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? analiseOutorgaMB.memoriaCalculoColetivoQuantitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual) : analiseOutorgaMB.memoriaCalculoColetivoQuantitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso])) ? 'vazaoSuficienteBarramento' : 'vazaoInsuficienteBarramento'}"
+												value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual.comprometimentoColetivoQuantitativo : analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].comprometimentoColetivoQuantitativo}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="2"
+													maxFractionDigits="2" />
+											</h:outputText>
+											<h:outputText
+												styleClass="#{(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? analiseOutorgaMB.memoriaCalculoColetivoQuantitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual) : analiseOutorgaMB.memoriaCalculoColetivoQuantitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso])) ? 'vazaoSuficienteBarramento' : 'vazaoInsuficienteBarramento'}"
+												value=" %" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="detail_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Verificação Qualitativa" style="font-size:11px;float:left;" />
+											<h:outputLabel id="verifQualitativa#{c.index}">  
+						       					<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+						       				</h:outputLabel>
+											<p:tooltip for="verifQualitativa#{c.index}" showEffect="fade" hideEffect="fade" style="width:600px; background-color : #FFFFCC">
+								    			<h:outputText escape="false" value="Disponível se a Vazão Indisponível Total &lt;= Qrem." />
+							    			</p:tooltip>
+										</p:column>
+										<p:column>
+											<h:outputText
+												rendered="#{(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual):analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso]))}"
+												styleClass="vazaoSuficienteBarramento" value="Disponível" />
+											<h:outputText
+												rendered="#{not (analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoReprovada ? analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].memoriaCalculoManual):analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso]))}"
+												styleClass="vazaoInsuficienteBarramento"
+												value="Indisponível" />
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:fieldset>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+				rendered="#{not analiseOutorgaMB.memoriaCalculoLancamentoIsSuficiente(declaracaoUso)}">
+				<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;"/>
+				<p:spacer width="5"/>
+				Vazão insuficiente para esse Lançamento.
+			</h:panelGroup>
+			
+			<h:panelGroup layout="block" styleClass="greenbox" style="padding:8px 5px !important;"
+				rendered="#{analiseOutorgaMB.memoriaCalculoLancamentoIsSuficiente(declaracaoUso)}">
+				<p:graphicImage value="/resources/img/icon_ok.png" cache="true" style="opacity: 0.8; width: 16px; height: 16px;"/>
+				<p:spacer width="5"/>
+				Vazão suficiente para esse Lançamento
+			</h:panelGroup>
+			
+			<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+				rendered="#{not analiseOutorgaMB.memoriaCalculoColetivoQuantitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;"/>
+				<p:spacer width="5"/>
+				Vazão coletiva quantitativa insuficiente para esse Lançamento.
+			</h:panelGroup>
+			
+			<h:panelGroup layout="block" styleClass="greenbox" style="padding:8px 5px !important;"
+				rendered="#{analiseOutorgaMB.memoriaCalculoColetivoQuantitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_ok.png" cache="true" style="opacity: 0.8; width: 16px; height: 16px;"/>
+				<p:spacer width="5"/>
+				Vazão coletiva quantitativa suficiente para esse Lançamento.
+			</h:panelGroup>
+			
+			<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+				rendered="#{not analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;"/>
+				<p:spacer width="5"/>
+				Vazão coletiva qualitativa insuficiente para esse Lançamento.
+			</h:panelGroup>
+			
+			<h:panelGroup layout="block" styleClass="greenbox" style="padding:8px 5px !important;"
+				rendered="#{analiseOutorgaMB.memoriaCalculoColetivoQualitativoIsSuficiente(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_ok.png" cache="true" style="opacity: 0.8; width: 16px; height: 16px;"/>
+				<p:spacer width="5"/>
+				Vazão coletiva qualitativa suficiente para esse Lançamento.
+			</h:panelGroup>
+
+			<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+				rendered="#{not empty analiseOutorgaMB.getDeclaracaoUsoImpeditivaAjusante(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;" />
+				<p:spacer width="5" />
+				Vazão coletiva a Jusante insuficiente para esse Lançamento. Clique  
+				<p:commandLink update="impeditivaL#{declaracaoUso.numero}"
+					oncomplete="PF('widgetDURHImpeditivasL#{declaracaoUso.numero}').show();">
+					<h:outputText value="aqui" />
+				</p:commandLink> 
+			     para visualizar as declarações impeditivas.
+			</h:panelGroup>
+		</p:outputPanel>
+	</p:fieldset>
+	
+	<p:dialog onShow="updateClassReprovacaoLancamento#{declaracaoUso.numero}();" widgetVar="widgetReprovarLancamento#{declaracaoUso.numero}" id="reprovar-lancamento-#{declaracaoUso.numero}" header="Reprovar" closeOnEscape="true" resizable="false" modal="true" height="600">
+	 		
+	 		<p:messages for="reprovar-lancamento-#{declaracaoUso.numero}" globalOnly="false" autoUpdate="true" closable="true" />
+	 		<h:outputScript library="js">
+				
+				$(document).ready(function(){
+		        	$(".vazaoDiluicao_#{declaracaoUso.numero}").keyup(function(){
+						changeValueVazaoConsiderada();
+					 });
+					  
+					$(".temperatura_#{declaracaoUso.numero}").keyup(function(){
+						changeValueVazaoConsiderada();
+					});  
+		    	});
+		    	
+		    	function changeValueVazaoConsiderada(){
+		    		vazaoDiluicao = $(".vazaoDiluicao_#{declaracaoUso.numero}").val();
+					temperatura = $(".temperatura_#{declaracaoUso.numero}").val();
+					
+					if(vazaoDiluicao.length == 0 &amp;&amp; temperatura.length == 0){
+						$(".vazaoConsiderada_#{declaracaoUso.numero}").val("");
+					}
+					   	
+				   	if(Number(vazaoDiluicao) > Number(temperatura)){
+			   			$(".vazaoConsiderada_#{declaracaoUso.numero}").val(vazaoDiluicao);
+			   		}else{
+			   			$(".vazaoConsiderada_#{declaracaoUso.numero}").val(temperatura);
+			   		}
+		    	}
+		    	
+		    	function updateClassReprovacaoLancamento#{declaracaoUso.numero}(){
+		    		vazaoremanescente = document.getElementById("accordionPanel:vazaoremanescente_#{declaracaoUso.numero}").value;
+		    		vazaoIndisponivel = document.getElementById("accordionPanel:vazaoIndisponivel_#{declaracaoUso.numero}").value;
+		    		
+		    		if(vazaoremanescente != null){
+		    			vazaoremanescente = vazaoremanescente.replace(".", "");
+		    			vazaoremanescente = vazaoremanescente.replace(",", ".");
+		    		}
+		    		
+		    		if(vazaoIndisponivel != null){
+		    			vazaoIndisponivel = vazaoIndisponivel.replace(".", "");
+		    			vazaoIndisponivel = vazaoIndisponivel.replace(",", ".");
+		    		}
+		    		
+		    		campo = $(".outputText-#{declaracaoUso.numero}");
+		    		
+		    		if(Number(vazaoremanescente) > Number(vazaoIndisponivel) || Number(vazaoremanescente) == Number(vazaoIndisponivel)){
+		    			campo.removeClass("vazaoInsuficienteBarramento");
+		    			campo.addClass("vazaoSuficienteBarramento outputText-#{declaracaoUso.numero}");
+		    			campo.text("Disponível");
+		    		}else{
+		    			campo.removeClass("vazaoSuficienteBarramento");
+		    			campo.addClass("vazaoInsuficienteBarramento outputText-#{declaracaoUso.numero}");
+		    			campo.text("Indisponível");
+		    		}	
+		    	
+		    	}
+			</h:outputScript>
+			
+	 		<p:fieldset style="background-color: #F8F8F8; padding: 0px !important;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Metodologia de Cálculo" /></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{analiseOutorgaMB.memoriaReprovarLancamento.metodologiaCalculo}" 
+								title="Metodologia de Cálculo" converter="metodologiaCalculoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{metodologiaCalculoMB.metodologiasCalculoAtivas}" var="metodologia" itemLabel="#{metodologia.descricao}" itemValue="#{metodologia}"/>
+							</h:selectOneMenu>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Considerações" /></p:column>
+						<p:column>
+							<p:inputTextarea rows="10" cols="92" value="#{analiseOutorgaMB.memoriaReprovarLancamento.consideracoes}"/>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Planilha de Cálculo" /></p:column>
+						<p:column>
+							<sgi:autoFileUpload id="id2-planilha-#{declaracaoUso.numero}"
+								prependId="upload-planilha-#{declaracaoUso.numero}"
+								listener="#{analiseOutorgaMB.uploadPlanilhaCalculoLancamento}"
+								value="#{analiseOutorgaMB.memoriaReprovarLancamento.planilhaCalculo}"
+								allowTypes="/\.(xls|xlsx)$/i"
+								invalidTypeMessage="O formato do arquivo deve ser XLS ou XLSX."
+								uploadAttribute="#{declaracaoUso.numero}" required="true" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Vazão de Referência (Q95)" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarLancamento.vazaoReferencia}"
+								maxlength="50">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText>
+						<sgi:requiredField/>
+						<p:spacer width="9"/>
+						<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoReferencia}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+						<h:outputText  styleClass="label_fade" value=" L/s" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Cnat (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarLancamento.cnat}"
+								maxlength="50">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].cnat}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText  styleClass="label_fade" value="mg/L" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Cperm" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarLancamento.ceperm}"
+								maxlength="50">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].ceperm}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText  styleClass="label_fade" value="mg/L" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Vazão de Diluição (DBO)" /></p:column>
+						<p:column>
+							<p:inputText styleClass="vazaoDiluicao_#{declaracaoUso.numero}" value="#{analiseOutorgaMB.memoriaReprovarLancamento.vazaoDiluicaoDBO}"
+								maxlength="50">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoDiluicaoDBO}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText  styleClass="label_fade" value="L/s" />
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Vazão de Diluição (Temperatura)" /></p:column>
+						<p:column>
+							<p:inputText styleClass="temperatura_#{declaracaoUso.numero}" value="#{analiseOutorgaMB.memoriaReprovarLancamento.vazaoDiluicaoTemperatura}"
+								maxlength="50">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoDiluicaoTemperatura}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText  styleClass="label_fade" value="L/s" />
+						</p:column>
+					</p:row>
+					
+					<p:row id="rowReprovarLancamento-#{declaracaoUso.numero}">
+						<p:column styleClass="form_label"><h:outputLabel value="Vazão de Diluição Considerada" /></p:column>
+						<p:column>
+							<p:inputText style="color: #000" styleClass="vazaoConsiderada_#{declaracaoUso.numero}" disabled="true" value="#{analiseOutorgaMB.vazaoDiluicaoConsideradaReprovar}"
+								maxlength="50">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Comprometimento Individual (%)" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarLancamento.comprometimentoIndividual}"
+								maxlength="50">
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].comprometimentoIndividual}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText  styleClass="label_fade" value="%" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2">
+							<p:fieldset legend="Comprometimento Coletivo" id="field-reprovar-lancamento-#{declaracaoUso.numero}">
+								<p:panelGrid >
+									
+									<p:row>
+										<p:column styleClass="form_label" style="background-color: #F0F0F0;"><h:outputText value="Vazão Remanescente (Qrem)"
+												style="font-size:11px;float:left;" /></p:column>
+										<p:column>
+											<p:inputText id="vazaoremanescente_#{declaracaoUso.numero}" onkeyup="updateClassReprovacaoLancamento#{declaracaoUso.numero}();" styleClass="vazaoremanescente_#{declaracaoUso.numero}" value="#{analiseOutorgaMB.memoriaReprovarLancamento.vazaoRemanescente}"
+												maxlength="50">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</p:inputText>
+											<sgi:requiredField/>
+											<p:spacer width="9"/>
+											<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoRemanescente}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+											</h:outputText>
+											<h:outputText  styleClass="label_fade" value="L/s" />
+										</p:column>
+									</p:row>
+									
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Vazão Indisponível total"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<p:inputText id="vazaoIndisponivel_#{declaracaoUso.numero}" onkeyup="updateClassReprovacaoLancamento#{declaracaoUso.numero}();"  value="#{analiseOutorgaMB.memoriaReprovarLancamento.vazaoIndisponivel}"
+												maxlength="50">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</p:inputText>
+											<sgi:requiredField/>
+											<p:spacer width="9"/>
+											<h:outputText  styleClass="label_fade"
+												value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].vazaoIndisponivel}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="2"
+													maxFractionDigits="2" />
+											</h:outputText>
+											<h:outputText  styleClass="label_fade" value="L/s" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Índice Quantitativo (%)"
+												style="font-size:11px;float:left;" />
+										</p:column>
+										<p:column>
+											<p:inputText value="#{analiseOutorgaMB.memoriaReprovarLancamento.comprometimentoColetivoQuantitativo}"
+												maxlength="50">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</p:inputText>
+											<sgi:requiredField/>
+											<p:spacer width="9"/>
+											<h:outputText style="background-color: #FFFFFF !important; color: #B5B5B5 !important;"
+												value="#{analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso].comprometimentoColetivoQuantitativo}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="2"
+													maxFractionDigits="2" />
+											</h:outputText>
+											<h:outputText style="background-color: #FFFFFF !important; color: #B5B5B5 !important;"
+												value=" %" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column styleClass="form_label"
+											style="background-color: #F0F0F0;">
+											<h:outputText value="Verificação Qualitativa" style="font-size:11px;float:left;" />
+											<h:outputLabel id="verifQualitativaManual#{c.index}">  
+						       					<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+						       				</h:outputLabel>
+											<p:tooltip for="verifQualitativaManual#{c.index}" showEffect="fade" hideEffect="fade" style="width:600px; background-color : #FFFFCC">
+								    			<h:outputText escape="false" value="Disponível se a Vazão Indisponível Total &lt;= Qrem." />
+							    			</p:tooltip>
+										</p:column>
+										<p:column>
+											<p:outputPanel>
+												<h:outputText
+												styleClass="vazaoSuficienteBarramento outputText-#{declaracaoUso.numero}" value="Disponível" />
+											</p:outputPanel>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:fieldset>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+	 					<p:column style="left">
+	 						<p:commandButton value="Salvar" styleClass="ui-priority-primary" actionListener="#{analiseOutorgaMB.saveReprovarLancamento(declaracaoUso)}" 
+	 							process="reprovar-lancamento-#{declaracaoUso.numero}"
+	 							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetReprovarLancamento#{declaracaoUso.numero}').hide();}"
+	 							update="panelDHL#{declaracaoUso.numero}" />
+	 						
+	 						<p:spacer width="10px" />
+	 						
+	 						<p:commandButton value="Cancelar" styleClass="ui-priority-primary" type="button" onclick="PF('widgetReprovarLancamento#{declaracaoUso.numero}').hide();"/>
+	 					</p:column>
+	 				</p:row>
+					
+				</p:panelGrid>		
+			</p:fieldset>
+	 	</p:dialog>
+	 	
+	 	<p:dialog widgetVar="widgetDURHImpeditivasL#{declaracaoUso.numero}" id="impeditivaL#{declaracaoUso.numero}" 
+	 		header="Declarações de Uso Impeditivas" closeOnEscape="" resizable="false" modal="true" width="800">
+	 		
+ 			<p:dataTable id="datatableDURHsImpeditivasL#{declaracaoUso.numero}" var="podu" 
+ 				value="#{analiseOutorgaMB.getDeclaracaoUsoImpeditivaAjusante(analiseOutorgaMB.memoriaCalculoLancamentoMap[declaracaoUso])}"
+				widgetVar="DURHsImpeditivasTable" emptyMessage="Nenhuma Declaração de Uso encontrada." rows="5"
+				paginator="true" rowsPerPageTemplate="5,10,15" paginatorPosition="bottom"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+				
+				<p:column headerText="Número da DURH" styleClass="truncate" sortBy="processoOutorgaDeclaracaoUso.declaracaoUso.numero" 	filterStyle="display: none;">
+					<button type="button" onclick="doPopup('/ceurh/declaracaouso/interno/simpleDetail.xhtml?id=#{podu.processoOutorgaDeclaracaoUso.declaracaoUso.id}',800,500,1)" 
+							title="Detalhes da DURH" style="border: none;background: #fff;cursor: pointer;text-decoration: underline;">
+						<h:outputText value="#{podu.processoOutorgaDeclaracaoUso.declaracaoUso.numero}"/>
+					</button>
+				</p:column>
+				<p:column headerText="Número Outorga" styleClass="truncate" sortBy="processoOutorgaDeclaracaoUso.processoOutorga.numero"  filterStyle="display: none;">
+					<h:outputText value="#{podu.processoOutorgaDeclaracaoUso.processoOutorga.numero}" />
+				</p:column>
+					<p:column headerText="Ponto de Interferência" styleClass="truncate" sortBy="processoOutorgaDeclaracaoUso.declaracaoUso.tipoPontoInterferencia.valor"   filterStyle="display: none;">
+					<h:outputText value="#{podu.processoOutorgaDeclaracaoUso.declaracaoUso.tipoPontoInterferencia.valor}" />
+				</p:column>
+				<p:column headerText="Detalhes"
+					style="width:50px;text-align:center;">
+					<h:commandLink onclick="doPopup('/outorga/analise/simpleDetail.xhtml?id=#{podu.processoOutorgaDeclaracaoUso.processoOutorga.id}',900,550,1)" 
+							title="Detalhes do Processo Outorga">
+						<p:graphicImage value="/resources/img/icon_localizar.gif" />
+					</h:commandLink>
+				</p:column>
+			</p:dataTable>
+	 	</p:dialog>
+	
+</ui:composition>
+	

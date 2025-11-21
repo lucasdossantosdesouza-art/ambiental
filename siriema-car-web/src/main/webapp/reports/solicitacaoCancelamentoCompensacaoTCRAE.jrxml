@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="solicitacaoCompensacaoTCRAE" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ce7a44c8-bdb2-4c95-a3fb-3f88569b5680">
+	<property name="ireport.zoom" value="1.996500000000001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="409"/>
+	<parameter name="idCarOrigem" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="idCarDestino" class="java.lang.Integer"/>
+	<parameter name="idMovimentacao" class="java.lang.Integer"/>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/luiz/Documentos/Projetos/siriema/siriema-car-web/src/main/webapp/reports"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select t.numeroRelatorio
+from f_MovimentacaoCompensacao m join f_TransacaoMovimentacaoCompensacao t
+    on m.transacaoMovimentacaoCompensacao_id = t.id where m.id = $P{idMovimentacao}]]>
+	</queryString>
+	<field name="numeroRelatorio" class="java.lang.Integer"/>
+	<detail>
+		<band height="240" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="1dd0a565-308d-43e2-86f2-cb1ba6f00c2c" x="1" y="91" width="555" height="22" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="293f0e2a-47e5-4434-a663-b5544b775390" x="1" y="113" width="555" height="127" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement uuid="d4d17dea-0a02-47e2-b3fa-4b25cdd5250e" x="102" y="6" width="349" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n"
++ $P{secretaria} +
+" \nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="2" y="-2" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="456" y="-1" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="21bc9264-d0af-4eac-ba98-26c751ea0163" x="0" y="90" width="556" height="23" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+					<font fontName="SansSerif" size="10" isBold="true" isItalic="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["SOLICITAÇÃO DE CANCELAMENTO DE COMPENSAÇÃO DE RESERVA LEGAL Nº:\t" + String.format("%07d", $F{numeroRelatorio})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="e3f46eb3-c38c-45b5-831b-1d76c26a7772" x="13" y="125" width="531" height="115"/>
+				<textElement textAlignment="Justified">
+					<font size="10"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<text><![CDATA[Nos termos do Decreto Estadual nº 13.977, de 5 de junho de 2014 e suas alterações e da Resolução SEMAC n° 11 de 15 de julho de 2014 e suas alterações, os proprietários abaixo identificados, em comum acordo, solicitam ao Órgão Ambiental, o cancelamento da compensação de reserva legal e o respectivo Termo de Compensação.
+A presente solicitação, somente produzirá os efeitos legais para análise do pedido de cancelamento da compensação pelo ÓRGÃO AMBIENTAL, após anexada ao Sistema CARMS em ambos os cadastros e com firma reconhecida da assinatura dos proprietários signatários deste documento.]]></text>
+			</staticText>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="0cc1f347-e8f9-4e63-a441-a571b1d24ea4" stretchType="RelativeToTallestObject" x="1" y="0" width="554" height="20" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="idCarDestino">
+					<subreportParameterExpression><![CDATA[$P{idCarDestino}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoCancelamentoCompensacaoTCRAE_subDadosGeraisCompensacao.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21">
+			<subreport>
+				<reportElement uuid="0cc1f347-e8f9-4e63-a441-a571b1d24ea4" stretchType="RelativeToTallestObject" x="1" y="0" width="554" height="21" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="idCarOrigem">
+					<subreportParameterExpression><![CDATA[$P{idCarOrigem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoCancelamentoCompensacaoTCRAE_subProprietario.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="19">
+			<subreport>
+				<reportElement uuid="1fd348b6-2393-4ab3-9aed-4b9a17e7c905" x="1" y="-1" width="555" height="20"/>
+				<subreportParameter name="idCarDestino">
+					<subreportParameterExpression><![CDATA[$P{idCarDestino}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoCancelamentoCompensacaoTCRAE_subBeneficiario.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="19">
+			<subreport>
+				<reportElement uuid="1fd348b6-2393-4ab3-9aed-4b9a17e7c905" positionType="Float" x="1" y="-1" width="555" height="20"/>
+				<subreportParameter name="idCarDestino">
+					<subreportParameterExpression><![CDATA[$P{idCarDestino}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoCancelamentoCompensacao_subDadosImovel.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="1fd348b6-2393-4ab3-9aed-4b9a17e7c905" positionType="Float" x="1" y="0" width="555" height="20"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoCompensacaoTCRAE_subAssinatura.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="23">
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="259" y="2" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="243" y="2" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

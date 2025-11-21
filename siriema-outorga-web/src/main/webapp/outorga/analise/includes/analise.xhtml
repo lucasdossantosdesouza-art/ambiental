@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<h:outputStylesheet library="css" name="processoadministrativo.css"/>
+	
+	<p:panel id="panelAnalise" styleClass="box-panel">
+		<p:fieldset>
+			<p:panelGrid id="painelDadosCar" >
+				<p:row>
+					<p:column>
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Número do Processo" /></p:column>
+								<p:column>
+									<h:outputText value="#{empty analiseOutorgaMB.model.numero ? '---' : analiseOutorgaMB.model.numero}" styleClass="form_output"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Tipo do Processo" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.tipoProcesso.nome}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{analiseOutorgaMB.model.tipoProcesso != null and analiseOutorgaMB.model.tipoProcesso.tipoRelatorio eq 'AUTORIZACAOPARADESATIVACAODEPOCOTUBULAR'}">
+								<p:column styleClass="detail_label"><h:outputLabel value="Tipo da Desativação do Poço"/></p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.tipoDesativacaoPoco.valor}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Etapa Atual" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.tramitacaoAtual.etapa.nome}"/>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Requerente" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.pessoaRequerente.nomeCompleto}"  style="color: #008000; font-size:0.9em" styleClass="form_output"/>
+								</p:column>
+							</p:row>
+							
+							<p:row >
+								<p:column styleClass="detail_label"><h:outputLabel value="Data de Formalização do Processo" /></p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.dataFormacao}">
+										<f:convertDateTime pattern="dd'/'MM'/'yyyy" locale="pt_BR"/>
+									</h:outputText>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+
+					<p:column>
+						<p:row rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_MAPA_PROCESSO')}">
+							<p:column>
+								<!--p:outputPanel style="margin-bottom:10px;margin-left:4px; text-align: center; vertical-align: text-top;">
+									<h:commandLink id="botaoVisualizarMapa"
+										onclick="displayMapaPontoInterferencia('#{analiseOutorgaMB.model.id}', '#{initParam['sisla.properties.URL']}', '#{analiseOutorgaMB.serverUrl}','#{analiseOutorgaMB.sessionId}')">
+										<h:graphicImage value="/resources/img/icon_map.png" />
+									</h:commandLink>
+									<br />
+									<p:outputLabel value="Mapa" />
+								</p:outputPanel!-->
+							</p:column>
+						</p:row>
+					</p:column>
+					
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:fieldset legend="Fluxo de Análise" id="fluxoanalise">
+			
+			<div id="content" class="container_1" style="overflow: hidden;min-width: 812px;">
+				<div class="fluxo">
+					<sgi:buttonAnalise id="btnDocumentacao" 
+									type="#{analiseOutorgaMB.getTypeButton(0)}" 
+									value="Documentação" 
+									title="Documentação"
+									actionBean="#{analiseOutorgaMB}" 
+									actionMethod="viewDadosProcesso"
+									actionListenerBean="#{analiseOutorgaMB}"
+									actionListenerProperty="indice"
+									actionListenerValue="0"/>
+				</div>
+				
+				<!--<div class="grid_1">-->
+					<!--<img src="/resources/img/icon_arrow_right.png" class="seta-direita"/>-->
+				<!--</div>-->
+
+				<div class="fluxo" >
+					<sgi:buttonAnalise id="btnDisponibilidade" 
+									type="#{analiseOutorgaMB.getTypeButton(1)}"
+									value="Disponibilidade Hídrica"
+									title="Disponibilidade Hídrica"
+									actionBean="#{analiseOutorgaMB}" 
+									actionMethod="viewDadosProcesso"
+									actionListenerBean="#{analiseOutorgaMB}"
+									actionListenerProperty="indice"
+									actionListenerValue="1"/>
+				</div>
+				
+				<!--<div class="grid_1">-->
+					<!--<img src="/resources/img/icon_arrow_right.png" class="seta-direita"/>-->
+				<!--</div>-->
+
+				<div class="fluxo" >
+					<sgi:buttonAnalise id="btnAnaliseEmpreendimento" 
+									type="#{analiseOutorgaMB.getTypeButton(2)}" 
+									value="Análise do Empreendimento" 
+									title="Análise do Empreendimento"
+									actionBean="#{analiseOutorgaMB}" 
+									actionMethod="viewDadosProcesso"
+									actionListenerBean="#{analiseOutorgaMB}"
+									actionListenerProperty="indice"
+									actionListenerValue="2"/>
+				</div>
+				
+				<!--<div class="grid_1">-->
+					<!--<img src="/resources/img/icon_arrow_right.png" class="seta-direita"/>-->
+				<!--</div>-->
+				
+				<div class="fluxo" >
+					<sgi:buttonAnalise id="btnConclusao" 
+									type="#{analiseOutorgaMB.getTypeButton(3)}" 
+									value="Conclusão" 
+									title="Conclusão" 
+									style="border-radius:35px;"
+									actionBean="#{analiseOutorgaMB}" 
+									actionMethod="viewDadosProcesso"
+									actionListenerBean="#{analiseOutorgaMB}"
+									actionListenerProperty="indice"
+									actionListenerValue="3"
+									disabled="#{!analiseOutorgaMB.podeConcluirAnalise()}"/>
+				</div>
+			</div>	
+        </p:fieldset>
+	</p:panel>
+</ui:composition>

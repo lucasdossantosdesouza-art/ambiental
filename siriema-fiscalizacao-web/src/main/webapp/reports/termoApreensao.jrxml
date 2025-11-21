@@ -1,0 +1,747 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="autoDeInfracao" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="43ab5e82-4695-4f0e-ba7c-cf8997107dac">
+	<property name="ireport.zoom" value="1.3636363636363635"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<subDataset name="Auto" uuid="12f89993-457d-444b-9184-1f355149dcae">
+		<queryString language="SQL">
+			<![CDATA[SELECT * FROM
+f_AutoInfracao]]>
+		</queryString>
+		<field name="id" class="java.lang.Integer"/>
+		<field name="numero" class="java.lang.String"/>
+		<field name="numeroSerie" class="java.lang.String"/>
+		<field name="dataHoraEmissao" class="java.sql.Timestamp"/>
+		<field name="infracoes" class="java.sql.Clob"/>
+		<field name="artigosInfringidos" class="java.sql.Clob"/>
+		<field name="valorMulta" class="java.lang.Double"/>
+		<field name="situacaoPagamento" class="java.lang.Integer"/>
+		<field name="autoDigitalizado" class="java.lang.String"/>
+		<field name="laudoConstatacao_id" class="java.lang.Integer"/>
+		<field name="situacao_id" class="java.lang.Integer"/>
+		<field name="tecnicoResponsavel_id" class="java.lang.Integer"/>
+	</subDataset>
+	<scriptlet name="scriptlet1" class="net.sf.jasperreports.engine.JRDefaultScriptlet"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[31]]></defaultValueExpression>
+	</parameter>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT
+     via,
+     f_TermoApreensaoParalisacao."id" AS f_TermoApreensaoParalisacao_id,
+     f_TermoApreensaoParalisacao."numero" AS f_TermoApreensaoParalisacao_numero,
+     f_TermoApreensaoParalisacao."numeroSerie" AS f_TermoApreensaoParalisacao_numeroSerie,
+     f_TermoApreensaoParalisacao."dataHoraEmissao" AS f_TermoApreensaoParalisacao_dataHoraEmissao,
+     f_TermoApreensaoParalisacao."localApreensaoParalisacao" AS f_TermoApreensaoParalisacao_localApreensaoParalisacao,
+     f_TermoApreensaoParalisacao."localDeposito" AS f_TermoApreensaoParalisacao_localDeposito,
+     f_TermoApreensaoParalisacao."valorAtribuido" AS f_TermoApreensaoParalisacao_valorAtribuido,
+     f_TermoApreensaoParalisacao."justificativa" AS f_TermoApreensaoParalisacao_justificativa,
+     f_TermoApreensaoParalisacao."primeiraTestemunha" AS f_TermoApreensaoParalisacao_primeiraTestemunha,
+     f_TermoApreensaoParalisacao."enderecoPrimeiraTestemunha" AS f_TermoApreensaoParalisacao_enderecoPrimeiraTestemunha,
+     f_TermoApreensaoParalisacao."segundaTestemunha" AS f_TermoApreensaoParalisacao_segundaTestemunha,
+     f_TermoApreensaoParalisacao."enderecoSegundaTestemunha" AS f_TermoApreensaoParalisacao_enderecoSegundaTestemunha,
+     f_TermoApreensaoParalisacao."termoDigitalizado" AS f_TermoApreensaoParalisacao_termoDigitalizado,
+     f_TermoApreensaoParalisacao."autoInfracao_id" AS f_TermoApreensaoParalisacao_autoInfracao_id,
+     f_TermoApreensaoParalisacao."fielDepositario_id" AS f_TermoApreensaoParalisacao_fielDepositario_id,
+     f_TermoApreensaoParalisacao."naturezaParalisacao_id" AS f_TermoApreensaoParalisacao_naturezaParalisacao_id,
+     f_TermoApreensaoParalisacao."tipoTermo_id" AS f_TermoApreensaoParalisacao_tipoTermo_id,
+     f_AutoInfracao."id" AS f_AutoInfracao_id,
+     f_AutoInfracao."numero" AS f_AutoInfracao_numero,
+     f_AutoInfracao."numeroSerie" AS f_AutoInfracao_numeroSerie,
+     f_AutoInfracao."dataHoraEmissao" AS f_AutoInfracao_dataHoraEmissao,
+     f_AutoInfracao."infracoes" AS f_AutoInfracao_infracoes,
+     f_AutoInfracao."artigosInfringidos" AS f_AutoInfracao_artigosInfringidos,
+     f_AutoInfracao."valorMulta" AS f_AutoInfracao_valorMulta,
+     f_AutoInfracao."situacaoPagamento" AS f_AutoInfracao_situacaoPagamento,
+     f_AutoInfracao."autoDigitalizado" AS f_AutoInfracao_autoDigitalizado,
+     f_AutoInfracao."primeiraTestemunha" AS f_AutoInfracao_primeiraTestemunha,
+     f_AutoInfracao."rgPrimeiraTestemunha" AS f_AutoInfracao_rgPrimeiraTestemunha,
+     f_AutoInfracao."segundaTestemunha" AS f_AutoInfracao_segundaTestemunha,
+     f_AutoInfracao."rgSegundaTestemunha" AS f_AutoInfracao_rgSegundaTestemunha,
+     f_AutoInfracao."laudoConstatacao_id" AS f_AutoInfracao_laudoConstatacao_id,
+     f_AutoInfracao."situacao_id" AS f_AutoInfracao_situacao_id,
+     f_AutoInfracao."tecnicoResponsavel_id" AS f_AutoInfracao_tecnicoResponsavel_id,
+     f_NaturezaParalisacao."id" AS f_NaturezaParalisacao_id,
+     f_NaturezaParalisacao."valor" AS f_NaturezaParalisacao_valor,
+     f_pessoa."pkpessoa" AS f_pessoa_pkpessoa,
+     f_pessoa."fkuser" AS f_pessoa_fkuser,
+     f_pessoa."tipo" AS f_pessoa_tipo,
+     f_pessoa."status" AS f_pessoa_status,
+     f_pessoa."cpf" AS f_pessoa_cpf,
+     f_pessoa."nome" AS f_pessoa_nome,
+     f_pessoa."datanascimento" AS f_pessoa_datanascimento,
+     f_pessoa."naturalidade" AS f_pessoa_naturalidade,
+     f_pessoa."nacionalidade" AS f_pessoa_nacionalidade,
+     f_pessoa."estadocivil" AS f_pessoa_estadocivil,
+     f_pessoa."sexo" AS f_pessoa_sexo,
+     f_pessoa."rg" AS f_pessoa_rg,
+     f_pessoa."orgaoemissor" AS f_pessoa_orgaoemissor,
+     f_pessoa."fkestadoemissor" AS f_pessoa_fkestadoemissor,
+     f_pessoa."fkprofissao" AS f_pessoa_fkprofissao,
+     f_pessoa."passaporte" AS f_pessoa_passaporte,
+     f_pessoa."datapassaporte" AS f_pessoa_datapassaporte,
+     f_pessoa."cnpj" AS f_pessoa_cnpj,
+     f_pessoa."razaosocial" AS f_pessoa_razaosocial,
+     f_pessoa."nomefantasia" AS f_pessoa_nomefantasia,
+     f_pessoa."inscricaoestadual" AS f_pessoa_inscricaoestadual,
+     f_pessoa."fkufinscricaoestadual" AS f_pessoa_fkufinscricaoestadual,
+     f_pessoa."datainicioatividade" AS f_pessoa_datainicioatividade,
+     f_pessoa."inscricaomunicipal" AS f_pessoa_inscricaomunicipal,
+     f_pessoa."cnaefiscal" AS f_pessoa_cnaefiscal,
+     f_pessoa."simplesnacional" AS f_pessoa_simplesnacional,
+     f_pessoa."crccontador" AS f_pessoa_crccontador,
+     f_pessoa."fknaturezajuridica" AS f_pessoa_fknaturezajuridica,
+     f_pessoa."fkporte" AS f_pessoa_fkporte,
+     f_pessoa."identificacaoestrangeira" AS f_pessoa_identificacaoestrangeira,
+     f_pessoa."tipoidentificacaoestrangeira" AS f_pessoa_tipoidentificacaoestrangeira,
+     f_pessoa."telefone" AS f_pessoa_telefone,
+     f_pessoa."telefonealternativo1" AS f_pessoa_telefonealternativo1,
+     f_pessoa."telefonealternativo2" AS f_pessoa_telefonealternativo2,
+     f_pessoa."email" AS f_pessoa_email,
+     f_pessoa."emailalternativo" AS f_pessoa_emailalternativo,
+     f_pessoa."fax" AS f_pessoa_fax,
+     f_pessoa."faxalternativo" AS f_pessoa_faxalternativo,
+     f_pessoa."complemento" AS f_pessoa_complemento,
+     f_pessoa."cep" AS f_pessoa_cep,
+     f_pessoa."cidade" AS f_pessoa_cidade,
+     f_pessoa."provincia" AS f_pessoa_provincia,
+     f_pessoa."fkmunicipio" AS f_pessoa_fkmunicipio,
+     f_pessoa."fkestado" AS f_pessoa_fkestado,
+     f_pessoa."fkpais" AS f_pessoa_fkpais,
+     f_pessoa."statusRegimeEspecial" AS f_pessoa_statusRegimeEspecial,
+     f_pessoa."dataRegimeEspecial" AS f_pessoa_dataRegimeEspecial,
+     f_pessoa."periodoRegimeEspecial" AS f_pessoa_periodoRegimeEspecial,
+     f_pessoa."periodoPagamentoRegimeEspecial" AS f_pessoa_periodoPagamentoRegimeEspecial,
+     f_pessoa."fkCentroInformacao" AS f_pessoa_fkCentroInformacao,
+     f_pessoa."datacadastro" AS f_pessoa_datacadastro,
+     f_pessoa."tipoPessoa" AS f_pessoa_tipoPessoa,
+     f_pessoa."numeroconselhoprofissional" AS f_pessoa_numeroconselhoprofissional,
+     f_pessoa."fkconselhoprofissional" AS f_pessoa_fkconselhoprofissional,
+     f_pessoa."fkestadoemissorconselhoprofissional" AS f_pessoa_fkestadoemissorconselhoprofissional,
+     f_pessoa."caixapostal" AS f_pessoa_caixapostal,
+     f_pessoa."endereco" AS f_pessoa_endereco,
+     f_pessoa."profissao" AS f_pessoa_profissao,
+     f_TipoTermo."id" AS f_TipoTermo_id,
+     f_TipoTermo."valor" AS f_TipoTermo_valor
+FROM
+     "dbo"."f_AutoInfracao" f_AutoInfracao LEFT JOIN "dbo"."f_TermoApreensaoParalisacao" f_TermoApreensaoParalisacao ON f_AutoInfracao."id" = f_TermoApreensaoParalisacao."autoInfracao_id"
+     LEFT JOIN "dbo"."f_NaturezaParalisacao" f_NaturezaParalisacao ON f_TermoApreensaoParalisacao."naturezaParalisacao_id" = f_NaturezaParalisacao."id"
+     LEFT JOIN "dbo"."f_pessoa" f_pessoa ON f_TermoApreensaoParalisacao."fielDepositario_id" = f_pessoa."pkpessoa"
+     LEFT JOIN "dbo"."f_TipoTermo" f_TipoTermo ON f_TermoApreensaoParalisacao."tipoTermo_id" = f_TipoTermo."id"
+     AND f_pessoa."pkpessoa" = f_AutoInfracao."tecnicoResponsavel_id"
+ CROSS JOIN
+		(
+		Select '1ª Via: Contato' as via, 1 as sequence
+		UNION
+		SELECT '2ª Via: Processo' as via, 2 as sequence
+		UNION
+		SELECT '3ª Via: Emitente' as via, 3 as sequence
+		) x
+
+WHERE
+	f_TermoApreensaoParalisacao."id" = $P{id}
+ORDER BY sequence]]>
+	</queryString>
+	<field name="via" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_id" class="java.lang.Integer"/>
+	<field name="f_TermoApreensaoParalisacao_numero" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_numeroSerie" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_dataHoraEmissao" class="java.sql.Timestamp"/>
+	<field name="f_TermoApreensaoParalisacao_localApreensaoParalisacao" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_localDeposito" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_valorAtribuido" class="java.lang.Double"/>
+	<field name="f_TermoApreensaoParalisacao_justificativa" class="java.sql.Clob"/>
+	<field name="f_TermoApreensaoParalisacao_primeiraTestemunha" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_enderecoPrimeiraTestemunha" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_segundaTestemunha" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_enderecoSegundaTestemunha" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_termoDigitalizado" class="java.lang.String"/>
+	<field name="f_TermoApreensaoParalisacao_autoInfracao_id" class="java.lang.Integer"/>
+	<field name="f_TermoApreensaoParalisacao_fielDepositario_id" class="java.lang.Integer"/>
+	<field name="f_TermoApreensaoParalisacao_naturezaParalisacao_id" class="java.lang.Integer"/>
+	<field name="f_TermoApreensaoParalisacao_tipoTermo_id" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_id" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_numero" class="java.lang.String"/>
+	<field name="f_AutoInfracao_numeroSerie" class="java.lang.String"/>
+	<field name="f_AutoInfracao_dataHoraEmissao" class="java.sql.Timestamp"/>
+	<field name="f_AutoInfracao_infracoes" class="java.sql.Clob"/>
+	<field name="f_AutoInfracao_artigosInfringidos" class="java.sql.Clob"/>
+	<field name="f_AutoInfracao_valorMulta" class="java.lang.Double"/>
+	<field name="f_AutoInfracao_situacaoPagamento" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_autoDigitalizado" class="java.lang.String"/>
+	<field name="f_AutoInfracao_primeiraTestemunha" class="java.lang.String"/>
+	<field name="f_AutoInfracao_rgPrimeiraTestemunha" class="java.lang.String"/>
+	<field name="f_AutoInfracao_segundaTestemunha" class="java.lang.String"/>
+	<field name="f_AutoInfracao_rgSegundaTestemunha" class="java.lang.String"/>
+	<field name="f_AutoInfracao_laudoConstatacao_id" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_situacao_id" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_tecnicoResponsavel_id" class="java.lang.Integer"/>
+	<field name="f_NaturezaParalisacao_id" class="java.lang.Integer"/>
+	<field name="f_NaturezaParalisacao_valor" class="java.lang.String"/>
+	<field name="f_pessoa_pkpessoa" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkuser" class="java.lang.Integer"/>
+	<field name="f_pessoa_tipo" class="java.lang.Integer"/>
+	<field name="f_pessoa_status" class="java.lang.Integer"/>
+	<field name="f_pessoa_cpf" class="java.lang.String"/>
+	<field name="f_pessoa_nome" class="java.lang.String"/>
+	<field name="f_pessoa_datanascimento" class="java.sql.Timestamp"/>
+	<field name="f_pessoa_naturalidade" class="java.lang.String"/>
+	<field name="f_pessoa_nacionalidade" class="java.lang.String"/>
+	<field name="f_pessoa_estadocivil" class="java.lang.Integer"/>
+	<field name="f_pessoa_sexo" class="java.lang.Integer"/>
+	<field name="f_pessoa_rg" class="java.lang.String"/>
+	<field name="f_pessoa_orgaoemissor" class="java.lang.String"/>
+	<field name="f_pessoa_fkestadoemissor" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkprofissao" class="java.lang.Integer"/>
+	<field name="f_pessoa_passaporte" class="java.lang.String"/>
+	<field name="f_pessoa_datapassaporte" class="java.sql.Timestamp"/>
+	<field name="f_pessoa_cnpj" class="java.lang.String"/>
+	<field name="f_pessoa_razaosocial" class="java.lang.String"/>
+	<field name="f_pessoa_nomefantasia" class="java.lang.String"/>
+	<field name="f_pessoa_inscricaoestadual" class="java.lang.String"/>
+	<field name="f_pessoa_fkufinscricaoestadual" class="java.lang.Integer"/>
+	<field name="f_pessoa_datainicioatividade" class="java.sql.Timestamp"/>
+	<field name="f_pessoa_inscricaomunicipal" class="java.lang.String"/>
+	<field name="f_pessoa_cnaefiscal" class="java.lang.String"/>
+	<field name="f_pessoa_simplesnacional" class="java.lang.Integer"/>
+	<field name="f_pessoa_crccontador" class="java.lang.String"/>
+	<field name="f_pessoa_fknaturezajuridica" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkporte" class="java.lang.Integer"/>
+	<field name="f_pessoa_identificacaoestrangeira" class="java.lang.String"/>
+	<field name="f_pessoa_tipoidentificacaoestrangeira" class="java.lang.String"/>
+	<field name="f_pessoa_telefone" class="java.lang.String"/>
+	<field name="f_pessoa_telefonealternativo1" class="java.lang.String"/>
+	<field name="f_pessoa_telefonealternativo2" class="java.lang.String"/>
+	<field name="f_pessoa_email" class="java.lang.String"/>
+	<field name="f_pessoa_emailalternativo" class="java.lang.String"/>
+	<field name="f_pessoa_fax" class="java.lang.String"/>
+	<field name="f_pessoa_faxalternativo" class="java.lang.String"/>
+	<field name="f_pessoa_complemento" class="java.lang.String"/>
+	<field name="f_pessoa_cep" class="java.lang.String"/>
+	<field name="f_pessoa_cidade" class="java.lang.String"/>
+	<field name="f_pessoa_provincia" class="java.lang.String"/>
+	<field name="f_pessoa_fkmunicipio" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkestado" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkpais" class="java.lang.Integer"/>
+	<field name="f_pessoa_statusRegimeEspecial" class="java.lang.Integer"/>
+	<field name="f_pessoa_dataRegimeEspecial" class="java.sql.Timestamp"/>
+	<field name="f_pessoa_periodoRegimeEspecial" class="java.lang.Integer"/>
+	<field name="f_pessoa_periodoPagamentoRegimeEspecial" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkCentroInformacao" class="java.lang.Integer"/>
+	<field name="f_pessoa_datacadastro" class="java.sql.Timestamp"/>
+	<field name="f_pessoa_tipoPessoa" class="java.lang.Integer"/>
+	<field name="f_pessoa_numeroconselhoprofissional" class="java.lang.String"/>
+	<field name="f_pessoa_fkconselhoprofissional" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkestadoemissorconselhoprofissional" class="java.lang.Integer"/>
+	<field name="f_pessoa_caixapostal" class="java.lang.String"/>
+	<field name="f_pessoa_endereco" class="java.lang.String"/>
+	<field name="f_pessoa_profissao" class="java.lang.String"/>
+	<field name="f_TipoTermo_id" class="java.lang.Integer"/>
+	<field name="f_TipoTermo_valor" class="java.lang.String"/>
+	<group name="Via" isResetPageNumber="true" keepTogether="true">
+		<groupExpression><![CDATA[$F{via}]]></groupExpression>
+		<groupHeader>
+			<band height="145">
+				<staticText>
+					<reportElement uuid="768a4f4c-aad3-440e-8b49-0c79a46e5c11" x="0" y="77" width="108" height="34"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="20" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Termos:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="a69c0256-26b3-4e4b-84ef-e2f677251bce" x="148" y="70" width="72" height="18"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[APREENSÃO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="927f1f21-7787-4ef8-80d7-0e5daa959c74" x="404" y="86" width="64" height="15"/>
+					<textElement textAlignment="Right">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Nº de série:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="d3f1e14d-8dd1-4ca6-b906-cfb9ed6a2a2f" x="404" y="72" width="64" height="15"/>
+					<textElement textAlignment="Right">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Nº:]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="046b499f-3518-48e8-b005-ebbf81a81033" x="128" y="70" width="20" height="18"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="SansSerif" size="14" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_TermoApreensaoParalisacao_tipoTermo_id} == 0) ?
+"X" : ""]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="83cc8092-c99a-4867-b80a-64bd92fc819d" x="468" y="85" width="86" height="15"/>
+					<box leftPadding="5"/>
+					<textElement/>
+					<textFieldExpression><![CDATA[$F{f_TermoApreensaoParalisacao_numeroSerie}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement uuid="17233ab4-b789-4ced-ae80-a883c3d29c6d" x="468" y="71" width="86" height="15"/>
+					<box leftPadding="5"/>
+					<textElement/>
+					<textFieldExpression><![CDATA[$F{f_TermoApreensaoParalisacao_numero}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement uuid="548cd349-f071-423a-a880-363da3e2bd71" x="128" y="96" width="20" height="18"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="SansSerif" size="14" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_TermoApreensaoParalisacao_tipoTermo_id} == 0) ?
+"X" : ""]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="a497f387-a70e-4c97-abd4-635af27114e6" x="148" y="96" width="64" height="18"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[DEPÓSITO]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="93beb87f-354f-44b6-a769-3fc21cac71c8" x="128" y="124" width="20" height="18"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="SansSerif" size="14" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{f_TermoApreensaoParalisacao_tipoTermo_id} == 1) ?
+"X" : ""]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="1a63dfda-df0d-4c41-9234-8e84d37ce36b" x="148" y="124" width="89" height="18"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[PARALISAÇÃO]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="5d03db51-a161-43c6-aeb2-6ae8baa61240" x="89" y="7" width="465" height="60"/>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font size="11"/>
+					</textElement>
+					<textFieldExpression><![CDATA["\n" + $P{secretaria} + "\n" + "ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+				</textField>
+				<image>
+					<reportElement uuid="12d1153f-f69e-4286-af38-00ca487c92e9" x="7" y="10" width="70" height="59"/>
+					<imageExpression><![CDATA["C:\\workspace\\siriema\\siriema-web\\src\\main\\webapp\\resources\\img\\logo_imasul.jpg"]]></imageExpression>
+				</image>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="21"/>
+		</groupFooter>
+	</group>
+	<detail>
+		<band height="270">
+			<staticText>
+				<reportElement uuid="f7326045-d3ed-49fd-8c6b-4be909bb0bff" x="1" y="129" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[03]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="81f0deea-123b-4653-950f-0760b98b4506" x="18" y="129" width="538" height="17"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{f_pessoa_razaosocial} != null) ?
+$F{f_pessoa_razaosocial} : $F{f_pessoa_nome}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="73bd7585-ecbe-4ba3-a95d-bb45fd5fe876" x="18" y="118" width="537" height="14"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Autuado / Depositário:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="aeac1995-38d4-4588-a577-279e328ede1a" x="1" y="156" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[04]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="08c9ef8b-74ea-4f08-9941-c3c91e671417" x="18" y="156" width="538" height="17"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="37b31880-8c6e-4118-8171-59ed80454727" x="18" y="145" width="537" height="14"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Filiação:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0ce9465b-9236-4d2c-8e60-e1aeed575eff" x="18" y="172" width="219" height="14"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Naturalidade:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="4c1d789a-02dd-4a36-a1cb-b2a5ac73a99e" x="18" y="183" width="219" height="17"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="58c6f367-9ae6-4343-8657-fde24ea96785" x="1" y="183" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[05]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ebd7026e-322f-4f3b-ae1f-5442d61d9b14" x="243" y="183" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[06]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ee86023-9c81-4bf4-b468-65c6895a9130" x="260" y="183" width="130" height="17"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="939af432-e032-47e2-91fa-94dfaf1052f2" x="260" y="172" width="130" height="14"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[RG/Título Eleitoral/C. Proffis.:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="07afafd2-2b1e-48c5-ae64-09ca1d1a0cb2" x="396" y="183" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[07]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f2e94eb0-6439-49e4-91e9-060892b8a709" x="413" y="172" width="141" height="14"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Estado Civil:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="183b2c06-4889-46e3-a168-3ea0935c5929" x="413" y="183" width="143" height="17"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="3ebede0b-d052-4606-a15d-4ba96e752e99" x="2" y="0" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[01]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2c911b9b-daed-47b6-91e1-6920397e6ba0" x="19" y="0" width="241" height="14"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Bens Apreendidos:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c0c1a20e-e1bb-47f1-978e-67297f73ab3e" x="296" y="0" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[02]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="48a52d90-5478-4686-a65b-79708239b849" x="313" y="0" width="241" height="14"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Natureza da paralisação]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1ef9cff4-326a-4daa-b8cc-78e27b61547b" x="237" y="29" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="624eccba-c323-47cd-b957-c21734b2bd28" x="0" y="29" width="237" height="17"/>
+				<box leftPadding="3" rightPadding="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Produtos / Subprodutos florestais e pesqueiros]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dbc763cd-cced-4402-b9f4-aae89bd115b3" x="237" y="51" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="fb14688d-e2b0-4428-8e4c-e727af95f486" x="0" y="51" width="237" height="17"/>
+				<box leftPadding="3" rightPadding="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Animais Silvestres]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a3f52242-5a19-4174-b34c-cef988f909b7" x="0" y="73" width="237" height="17"/>
+				<box leftPadding="3" rightPadding="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Armas / Petrechos de Caça e Pesca]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b9687750-2641-4b76-b80e-578d93c76747" x="237" y="73" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7ba8177f-46a2-4aa7-b440-0beffa79df9f" x="237" y="95" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="34b92fef-8572-4315-8b87-edbd4ff7a215" x="0" y="95" width="237" height="17"/>
+				<box leftPadding="3" rightPadding="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Outros (as)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="9248f60e-6d28-4e79-b57a-5c85c3d10c56" x="515" y="29" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="818289c9-81e4-46dc-a0e3-8f5e5ca9dc84" x="278" y="29" width="237" height="17"/>
+				<box leftPadding="3" rightPadding="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Florestal]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3453a026-eb7a-482a-871c-146b77743a92" x="278" y="51" width="237" height="17"/>
+				<box leftPadding="3" rightPadding="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Comercial / Industrial]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dad858fb-2f42-4b6f-8859-55d88248ad34" x="515" y="51" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f39e9b05-9940-4ae1-9cb9-b08b31062860" x="515" y="73" width="17" height="17"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a5af3392-f8ed-4345-b068-31d1c51cdfcc" x="278" y="73" width="237" height="17"/>
+				<box leftPadding="3" rightPadding="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Outros]]></text>
+			</staticText>
+		</band>
+		<band height="327"/>
+		<band height="49"/>
+	</detail>
+	<pageFooter>
+		<band height="35"/>
+	</pageFooter>
+</jasperReport>

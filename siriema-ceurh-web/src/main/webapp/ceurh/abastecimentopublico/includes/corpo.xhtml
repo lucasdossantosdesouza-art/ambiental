@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset legend="Dados da Finalidade">
+		<p:panelGrid id="abastecimentoPublicoPanel">
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome do Sistema de Abastecimento" /></p:column>
+				<p:column>
+					<p:inputText style="width: 308px" id="attr_nomeSistemaAbastecimento" value="#{abastecimentoPublicoMB.model.nomeSistemaAbastecimento}"
+						size="80" maxlength="250" title="Nome do Sistema de Abastecimento." 
+						required="true" requiredMessage="Nome do Sistema de Abastecimento - Preenchimento obrigatório" /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_reusoAgua" value="#{abastecimentoPublicoMB.model.reusoAgua}" 
+						title="Identifica se o Abastecimento Público faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Indice de perdas (%)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_indicePerdas" value="#{abastecimentoPublicoMB.model.indicePerdas}"
+						size="20" maxlength="250" title="Indice de perdas (%)" 
+						required="true" requiredMessage="Indice de perdas (%) - Preenchimento obrigatório" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />	
+					</p:inputText><sgi:requiredField/>
+				</p:column><sgi:requiredField/>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Taxa de Crescimento Geométrico (%)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_taxaCrescimento" value="#{abastecimentoPublicoMB.model.taxaCrescimentoGeometrico}"
+						size="20" maxlength="250" title="Taxa de Crescimento Gerométrico (%)" 
+						required="true" requiredMessage="Taxa de Crescimento Gerométrico (%) - Preenchimento obrigatório" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column><sgi:requiredField/>
+			</p:row>
+			
+		<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Vazão Industrial"/></p:column>
+				<p:column>
+					
+					<p:inputText id="attr_vazaoIndustrial" value="#{abastecimentoPublicoMB.model.vazaoIndustrial}"
+							     size="20" maxlength="250" title="Vazão Industrial" >
+							
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText>
+					
+					<p:spacer width="10" height="10" />
+					
+					<h:selectOneMenu id="attr_vazaoIndustrialUnidade" value="#{abastecimentoPublicoMB.model.vazaoIndustrialUnidade}" 
+						title="UnidadeVazao" hideNoSelectionOption="true" converter="unidadeVazaoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{unidadeVazaoMB.list}" var="unidadeVazao" itemLabel="#{unidadeVazao.simbolo}" itemValue="#{unidadeVazao}"/>
+					</h:selectOneMenu>
+										
+						
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Municípios Atendidos">
+		<p:panelGrid id="abastecimentoMunicipioPanel">
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Município" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_municipio" value="#{abastecimentoPublicoMB.abastecimentoMunicipio.municipio}" 
+									converter="municipioConverter">
+						<f:selectItem itemLabel="Selecione um Município ..." itemValue="" />
+						<f:selectItems value="#{municipioMB.listByEstadoDefault('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="População Atendida" /></p:column>
+				<p:column>
+					<p:inputText id="attr_populacaoAtendida" value="#{abastecimentoPublicoMB.abastecimentoMunicipio.populacaoAtendida}" styleClass="mask_number"
+						size="20" maxlength="20" title="População atendida pelo sistema de abastecimento público." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Consumo (l/hab. dia)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_consumo" value="#{abastecimentoPublicoMB.abastecimentoMunicipio.consumo}" styleClass="mask_number"
+						size="20" maxlength="20" title="Consumo de litros por habitante por dia." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column></p:column>
+				<p:column>
+					<p:commandButton id="abastecimentoMunicipioButton" value="Adicionar Município" 
+						action="#{abastecimentoPublicoMB.addRow}"
+						process=":principal:abastecimentoMunicipioPanel" update=":principal:abastecimentoMunicipioPanel :principal:abastecimentoMunicipioDataTable" />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+
+		<p:outputPanel id="abastecimentoMunicipioDataTable">
+			<p:dataTable value="#{abastecimentoPublicoMB.listCollector}" var="abastecimentoMunicipio" emptyMessage="Nenhum registro encontrado.">
+
+				<p:column headerText="Município" sortBy="#{abastecimentoMunicipio.municipio.nome}">
+					<h:outputText value="#{abastecimentoMunicipio.municipio.nome}" />
+				</p:column>
+        		  
+				<p:column headerText="População Atendida" sortBy="#{abastecimentoMunicipio.populacaoAtendida}" styleClass="center">
+					<h:outputText value="#{abastecimentoMunicipio.populacaoAtendida}" />
+				</p:column>
+
+				<p:column headerText="Consumo (l/hab. dia)" sortBy="#{abastecimentoMunicipio.consumo}" styleClass="center">
+					<h:outputText value="#{abastecimentoMunicipio.consumo}" />
+				</p:column>
+				
+				<p:column styleClass="remover">
+					<p:commandLink styleClass="ui-icon pos-3-13"
+						action="#{abastecimentoPublicoMB.deleteRow(abastecimentoMunicipio)}"
+						process=":principal:abastecimentoMunicipioDataTable" update=":principal:abastecimentoMunicipioDataTable" />
+				</p:column>
+
+			</p:dataTable>
+		</p:outputPanel>
+
+	</p:fieldset>	
+
+</ui:composition>

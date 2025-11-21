@@ -1,0 +1,1823 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<h:outputStylesheet>
+		.alinhar-margem-direita{
+			margin-left: 20px;
+		}
+		
+		textarea.alinhar-margem-direita{
+			margin-left: 12px;
+		}
+		
+		table.alinhar-margem-direita{
+			margin-left: 10px !important;
+		}
+	</h:outputStylesheet>
+
+	<script type="text/javascript">
+		function mostrarNovamente(target, nameRadio) {
+			var target = "[id*='" + target + "']";
+			if ($('input[name=' + nameRadio + ']:checked').val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		}
+
+		function mostrarNovamenteSeFalso(target, nameRadio) {
+			var target = "[id*='" + target + "']";
+			if ($('input[name=' + nameRadio + ']:checked').val() === "false") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		}
+
+		$(".rendered-hide")
+				.livequery(
+						function() {
+							mostrarNovamente("numero_certificacao_incra_row",
+									'documentos_incra');
+							mostrarNovamente("areaAPP_area_total_row",
+									"app_passivo");
+							mostrarNovamente("areaRL_area_total_row",
+									"areaRL_passivoRL");
+							mostrarNovamente("row_app_lat_long",
+									"app_nao_identificado");
+							
+							mostrarNovamente("terras_indigenas_row",
+									"areas_imovel_inseridoTerrasIndigenas_radio");
+							mostrarNovamente(
+									"areas_imovel_zonasAmortecimento_row",
+									"areas_imovel_inseridoZA");
+							mostrarNovamente(
+									"areas_imovel_unidade_conservacao_row",
+									"areas_imovel_inseridoUC");
+							mostrarNovamente("numero_certificacao_incra_row",
+									"documentos_incra");
+							mostrarNovamente("numero_titulo_cota_rl_row",
+									"documentos_cota_RL");
+							mostrarNovamenteSeFalso(
+									"area_remanescente_vegetacao_nativa_row",
+									"attr_areaRemanescenteConfereAnalisada");
+							mostrarNovamente("quais_pendencias_row",
+									"attr_deveCriarPendencias");
+							mostrarNovamente("row_areaRL_numeroDocumento",
+									"areaRL_aprovada");
+							mostrarNovamente(
+									"row_areaConsolidada_SobrepostaRL",
+									"attr_areaUsoRestritoSobrepostaRL");
+							mostrarNovamente("com_pendencia_ou_sem_row",
+									"attr_pradaAprovado");
+							mostrarNovamenteSeFalso(
+									"quantidade_recursos_hidricos_ocultados_row",
+									"areas_imovel_recurso_hidrico");
+							mostrarNovamente("area_rl_computada_como_app_row",
+									"attr_areaRlFoiComputadaComoApp");
+							mostrarNovamenteSeFalso("foramCorrigidos_row",
+									"attr_conferePassivosAppInformados");
+							
+							mostrarNovamente("row_areaRL_areas_tcrae","areaRL_tcrae");
+							mostrarNovamente("row_areaRL_areas_tcrae3","areaRL_tcrae");
+							mostrarNovamente("row_areaRL_areas_tcrae5","areaRL_tcrae");
+
+							$(this).hide();
+						});
+
+		$(".rendered-show").livequery(function() {
+			$(this).show();
+		});
+
+		$(document).ready(function() {
+			if ($("#desabilita").val() === "true") {
+				$(".desabilitar").attr("disabled", true);
+				$(".desabilitar *").attr("disabled", true);
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "areaAPP_area_total_row" + "']";
+			if ($("#possuiPassivoAPP").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "areaRL_area_total_row" + "']";
+			if ($("#possuiPassivoRL").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "row_areaRL_qtdAprovada" + "']";
+			if ($("#possuiAreaRLaprovada").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "row_app_lat_long" + "']";
+			if ($("#appNaoIdentificado").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "row_areaRL_areas_tcrae" + "']";
+			var target3 = "[id*='" + "row_areaRL_areas_tcrae3" + "']";
+			var target5 = "[id*='" + "row_areaRL_areas_tcrae5" + "']";
+			if ($("#areasTcrae").val() === "true") {
+				$(target).show();
+				$(target3).show();
+				$(target5).show();
+			} else {
+				$(target).hide();
+				$(target3).hide();
+				$(target5).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "terras_indigenas_row" + "']";
+			if ($("#areas_imovel_inseridoTerrasIndigenas").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(
+				function() {
+					var target = "[id*='"
+							+ "areas_imovel_zonasAmortecimento_row" + "']";
+					if ($("#possuiZonaAmortecimento").val() === "true") {
+						$(target).show();
+					} else {
+						$(target).hide();
+					}
+				});
+
+		$(document)
+				.ready(
+						function() {
+							var target = "[id*='"
+									+ "areas_imovel_unidade_conservacao_row"
+									+ "']";
+							if ($("#areas_imovel_possui_unidade_conservacao")
+									.val() === "true") {
+								$(target).show();
+							} else {
+								$(target).hide();
+							}
+						});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "numero_certificacao_incra_row" + "']";
+			if ($("#eCertificadoPeloIncra").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "numero_titulo_cota_rl_row" + "']";
+			if ($("#possuiTituloCotaRL").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document)
+				.ready(
+						function() {
+							var target = "[id*='"
+									+ "area_remanescente_vegetacao_nativa_row"
+									+ "']";
+							if ($("#area_Remanescente_Confere_Analisada").val() === "false") {
+								$(target).show();
+							} else {
+								$(target).hide();
+							}
+						});
+
+		$(document)
+				.ready(
+						function() {
+							var target = "[id*='"
+									+ "quantidade_recursos_hidricos_ocultados_row"
+									+ "']";
+							if ($("#recurso_hidrico_confere_existente").val() === "false") {
+								$(target).show();
+							} else {
+								$(target).hide();
+							}
+						});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "quais_pendencias_row" + "']";
+			if ($("#deve_criar_pendencias").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "foramCorrigidos_row" + "']";
+			if ($("#confere_passivos_app_informados").val() === "false") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "row_areaRL_numeroDocumento" + "']";
+			if ($("#possuiAreaRLaprovada").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "area_rl_computada_como_app_row" + "']";
+			if ($("#hidden_area_rl_computada_como_app").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "row_areaConsolidada_SobrepostaRL" + "']";
+			if ($("#area_UsoRestrito_SobrepostaRL").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		$(document).ready(function() {
+			var target = "[id*='" + "com_pendencia_ou_sem_row" + "']";
+			if ($("#prada_aprovado").val() === "true") {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		});
+
+		function onChangeToggleAdaptado(origin, id) {
+			var value = origin.value;
+			var target = "[id*='" + id + "']";
+			if (value == 'false') {
+				$(target).show();
+			} else {
+				$(target).hide();
+			}
+		}
+	</script>
+
+	<h:inputHidden id="hidden_area_rl_computada_como_app"
+		value="#{analiseCarMB.listaVerificacoes.areaRlFoiComputadaComoApp}">
+	</h:inputHidden>
+
+	<h:inputHidden id="prada_aprovado"
+		value="#{analiseCarMB.listaVerificacoes.pradaAprovado}">
+	</h:inputHidden>
+
+	<h:inputHidden id="area_UsoRestrito_SobrepostaRL"
+		value="#{analiseCarMB.listaVerificacoes.areaUsoRestritoSobrepostaRL}">
+	</h:inputHidden>
+
+	<h:inputHidden id="confere_passivos_app_informados"
+		value="#{analiseCarMB.listaVerificacoes.conferePassivosAppInformados}">
+	</h:inputHidden>
+
+	<h:inputHidden id="area_Remanescente_Confere_Analisada"
+		value="#{analiseCarMB.listaVerificacoes.areaRemanescenteConfereAnalisada}">
+	</h:inputHidden>
+
+	<h:inputHidden id="deve_criar_pendencias"
+		value="#{analiseCarMB.listaVerificacoes.deveCriarPendencias}">
+	</h:inputHidden>
+
+	<h:inputHidden id="areas_imovel_possui_unidade_conservacao"
+		value="#{analiseCarMB.listaVerificacoes.inseridoUC}">
+	</h:inputHidden>
+
+	<h:inputHidden id="areas_imovel_inseridoTerrasIndigenas"
+		value="#{analiseCarMB.listaVerificacoes.inseridoTerrasIndigenas}">
+	</h:inputHidden>
+
+	<h:inputHidden id="desabilita" value="#{analiseCarMB.etapaConcluida}">
+	</h:inputHidden>
+
+	<h:inputHidden id="possuiPassivoRL"
+		value="#{analiseCarMB.listaVerificacoes.possuiPassivoRL}">
+	</h:inputHidden>
+
+	<h:inputHidden id="possuiPassivoAPP"
+		value="#{analiseCarMB.listaVerificacoes.passivoAPP}">
+	</h:inputHidden>
+
+	<h:inputHidden id="possuiAreaRLaprovada"
+		value="#{analiseCarMB.listaVerificacoes.areaRLaprovada}">
+	</h:inputHidden>
+
+	<h:inputHidden id="appNaoIdentificado"
+		value="#{analiseCarMB.listaVerificacoes.appNaoIdentificado}">
+	</h:inputHidden>
+
+	<h:inputHidden id="areasTcrae"
+		value="#{analiseCarMB.listaVerificacoes.possuiAreaPropostaTCRAE}">
+	</h:inputHidden>
+
+	<h:inputHidden id="possuiZonaAmortecimento"
+		value="#{analiseCarMB.listaVerificacoes.inseridoZA}">
+	</h:inputHidden>
+
+	<h:inputHidden id="eCertificadoPeloIncra"
+		value="#{analiseCarMB.listaVerificacoes.certificadoIncra}">
+	</h:inputHidden>
+
+	<h:inputHidden id="possuiTituloCotaRL"
+		value="#{analiseCarMB.listaVerificacoes.tituloCotaRL}">
+	</h:inputHidden>
+
+	<h:inputHidden id="recurso_hidrico_confere_existente"
+		value="#{analiseCarMB.listaVerificacoes.recursoHidrico}">
+	</h:inputHidden>
+
+	<h:panelGroup styleClass="infobox" layout="block"
+		rendered="#{analiseCarMB.possuiuOficios()}">
+		O CAR #{analiseCarMB.model.numero} apresentou ofícios de pendências enviados.
+	</h:panelGroup>
+
+	<p:spacer height="8" />
+
+	<p:fieldset legend="Dados Gerais">
+
+		<p:panelGrid id="dados_gerais">
+
+			<p:row>
+				<p:column style="width:30%">
+					<h:outputLabel value="Nome ou Razão Social" />
+				</p:column>
+				<p:column style="width:70%;">
+					<h:outputLabel styleClass="alinhar-margem-direita"
+						id="dados_imovel_pessoa_cadastrante"
+						value="#{analiseCarMB.nomeRazaoSocialPrimeiroParticipe}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%">
+					<h:outputLabel value="N° CAR" />
+				</p:column>
+				<p:column style="width:70%;">
+					<h:outputLabel styleClass="alinhar-margem-direita"
+						id="dados_imovel_numero" value="#{analiseCarMB.model.numero}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%">
+					<h:outputLabel value="Nome do Imóvel" />
+				</p:column>
+				<p:column style="width:70%;">
+					<h:outputLabel styleClass="alinhar-margem-direita"
+						id="dados_imovel_nome" value="#{analiseCarMB.model.imovel.nome}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%">
+					<h:outputLabel value="Município" />
+				</p:column>
+				<p:column style="width:70%;">
+					<h:outputLabel styleClass="alinhar-margem-direita"
+						id="dados_municipio_nome"
+						value="#{analiseCarMB.model.imovel.municipio.nome}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Área foi consolidada antes de julho de 2008?" />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio styleClass="form_radio desabilitar"
+							id="dados_area_consolidada"
+							value="#{analiseCarMB.listaVerificacoes.areaConsolidada}"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Imóvel possui Imóveis lindeiros de mesma Titularidade?" />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio styleClass="form_radio" disabled="#{analiseCarMB.etapaConcluida}"
+										  id="dados_area_de_lindeiros"
+										  value="#{analiseCarMB.listaVerificacoes.possuiImoveisLindeirosDeMesmaTitularidade}"
+										  style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:spacer height="8" />
+
+	<p:fieldset legend="Documentos">
+		<p:panelGrid id="documentos">
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="Denominação constante na matricula coincide com a informada?" />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.isdenominacao}"
+							id="documentos_isdenominacao" styleClass="form_radio desabilitar"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Denominação" />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<p:inputTextarea id="documentos_denominacao"
+							styleClass="alinhar-margem-direita desabilitar"
+							value="#{analiseCarMB.listaVerificacoes.denominacao}" rows="5"
+							cols="70" maxlength="1024" />
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Matricula(s) / Documento(s) de posse" />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<p:inputTextarea id="documentos_matricula"
+							styleClass="alinhar-margem-direita desabilitar"
+							value="#{analiseCarMB.listaVerificacoes.matricula}" rows="5"
+							cols="70" maxlength="1024" />
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Imóvel é certificado pelo INCRA?" />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.certificadoIncra}"
+							id="documentos_incra" styleClass="form_radio desabilitar"
+							onchange="onChangeToggle(this,'numero_certificacao_incra_row')"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="numero_certificacao_incra_row">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Número da matrícula de Certificação" />
+				</p:column>
+				<p:column>
+					<p:inputText styleClass="alinhar-margem-direita"
+						value="#{analiseCarMB.listaVerificacoes.numeroMatriculaCertificacao}"
+						disabled="#{analiseCarMB.etapaConcluida}" />
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="Imóvel possui Titulo de Cota de Reserva Legal aprovado? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.tituloCotaRL}"
+							id="documentos_cota_RL" styleClass="form_radio desabilitar"
+							onchange="onChangeToggle(this,'numero_titulo_cota_rl_row')"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="numero_titulo_cota_rl_row">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Número do Título da Cota" />
+				</p:column>
+				<p:column>
+					<p:inputText styleClass="alinhar-margem-direita"
+						value="#{analiseCarMB.listaVerificacoes.numeroTituloCota}"
+						disabled="#{analiseCarMB.etapaConcluida}" />
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="A Reserva Legal do Imóvel está submetida à legislação de qual período?" />
+				</p:column>
+				<p:column>
+					<h:selectOneMenu id="documentos_periodo"
+						value="#{analiseCarMB.listaVerificacoes.periodoRL}"
+						converter="periodoReservaLegalConverter"
+						hideNoSelectionOption="true"
+						styleClass="alinhar-margem-direita desabilitar">
+						<f:selectItem itemLabel="Selecione ..." itemValue=""
+							noSelectionOption="true" />
+						<f:selectItems value="#{periodoReservaLegalMB.list}"
+							var="periodoReservaLegal"
+							itemLabel="#{periodoReservaLegal.valor}"
+							itemValue="#{periodoReservaLegal}" />
+					</h:selectOneMenu>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:spacer height="8" />
+
+	<p:fieldset legend="Áreas do Imóvel">
+		<p:panelGrid id="areas_imovel">
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Área total " />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.imovelAreaTotal}"
+						id="areas_imovel_area_total"
+						styleClass="alinhar-margem-direita mask_number desabilitar"
+						size="14" maxlength="16"
+						converterMessage="Área total - É permitido somente números para o preenchimento desse campo.">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+							maxFractionDigits="4" />
+					</p:inputText>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Área remanescente de vegetação nativa " />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.imovelAreaRemanescente}"
+						id="areas_imovel_area_remanescente"
+						styleClass="alinhar-margem-direita mask_number desabilitar"
+						size="14" maxlength="16"
+						converterMessage="Área remanescente de vegetação nativa - É permitido somente números para o preenchimento desse campo.">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+							maxFractionDigits="4" />
+					</p:inputText>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label" style="width:30%">
+					<h:outputLabel value="Biomas" />
+				</p:column>
+				<p:column>
+					<h:panelGrid columns="2">
+						<p:pickList styleClass="alinhar-margem-direita"
+							id="areas_imovel_biomas" value="#{analiseCarMB.biomaDualList}"
+							var="bioma" style="margin:0;" converter="biomaPickConverter"
+							itemLabel="#{bioma.nome}"
+							disabled="#{analiseCarMB.etapaConcluida}" itemValue="#{bioma}"
+							filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+						<sgi:requiredField />
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="A área remanescente de vegetação nativa informada pelo declarante, confere com área existente analisada? " />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.areaRemanescenteConfereAnalisada}"
+							id="attr_areaRemanescenteConfereAnalisada"
+							onchange="onChangeToggleAdaptado(this,'area_remanescente_vegetacao_nativa_row')"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="area_remanescente_vegetacao_nativa_row">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Informe a área (ha) " />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.areaRemanescenteVegetacaoNativa}"
+						id="area_remanescente_vegetacao_nativa"
+						styleClass="alinhar-margem-direita mask_number desabilitar"
+						size="14" maxlength="16"
+						converterMessage="Informe a área (ha) - É permitido somente números para o preenchimento desse campo.">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+							maxFractionDigits="4" />
+					</p:inputText>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="Todos os Recursos Hídricos informados pelo declarante conferem com os existentes na área analisada? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.recursoHidrico}"
+							id="areas_imovel_recurso_hidrico"
+							styleClass="form_radio desabilitar" style="border:none;"
+							onchange="onChangeToggleAdaptado(this,'quantidade_recursos_hidricos_ocultados_row')">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="quantidade_recursos_hidricos_ocultados_row">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="Quantidade de Recursos Hídricos ocultados pelo declarante " />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.quantidadeRecursoHidricoOcultado}"
+						styleClass="alinhar-margem-direita mask_number"
+						converterMessage="Quantidade de Recursos Hídricos ocultados pelo declarante - É permitido somente números para o preenchimento desse campo."
+						disabled="#{analiseCarMB.etapaConcluida}" />
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="Morros/Encostas/Escarpas foram identificados? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio value="#{analiseCarMB.listaVerificacoes.morros}"
+							id="areas_imovel_morros" styleClass="form_radio desabilitar"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="Foi informado pelo declarante da existência de classes: áreas de inclinação 25º a 45º, Topo de Morro ou Tabuleiro? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.possuiAreaInclinacao}"
+							id="areas_imovel_area_inclinacao"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="O imóvel está inserido em UC's? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.inseridoUC}"
+							id="areas_imovel_inseridoUC" styleClass="form_radio desabilitar"
+							onchange="onChangeToggle(this,'areas_imovel_unidade_conservacao_row')"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="areas_imovel_unidade_conservacao_row">
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Em quais UC's?" />
+				</p:column>
+				<p:column>
+					<h:panelGrid columns="2" styleClass="alinhar-margem-direita">
+						<p:pickList id="areas_imovel_unidade_conservacao"
+							value="#{analiseCarMB.unidadeConservacaoDualList}"
+							var="unidadeConservacao" style="margin:0;"
+							converter="unidadeConservacaoPickConverter"
+							itemLabel="#{unidadeConservacao.nome}"
+							disabled="#{analiseCarMB.etapaConcluida}"
+							itemValue="#{unidadeConservacao}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+						<sgi:requiredField />
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="O imóvel está inserido em Z.A.? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.inseridoZA}"
+							id="areas_imovel_inseridoZA" styleClass="form_radio desabilitar"
+							onchange="onChangeToggle(this,'areas_imovel_zonasAmortecimento_row')"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="areas_imovel_zonasAmortecimento_row">
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Em quais Zonas de Amortecimento?" />
+				</p:column>
+				<p:column>
+					<h:panelGrid columns="2" styleClass="alinhar-margem-direita">
+						<p:pickList id="areas_imovel_zonasAmortecimento"
+							value="#{analiseCarMB.zonaAmortecimentoDualList}"
+							var="zonaAmortecimento" style="margin:0;"
+							converter="unidadeConservacaoPickConverter"
+							itemLabel="#{zonaAmortecimento.nome}"
+							disabled="#{analiseCarMB.etapaConcluida}"
+							itemValue="#{zonaAmortecimento}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+						<sgi:requiredField />
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="O imóvel está inserido em terras indígenas? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.inseridoTerrasIndigenas}"
+							id="areas_imovel_inseridoTerrasIndigenas_radio"
+							styleClass="form_radio desabilitar" style="border:none;"
+							onchange="onChangeToggle(this,'terras_indigenas_row')">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="terras_indigenas_row">
+				<p:column>
+					<h:outputLabel value="Em quais Terras Indígenas?" />
+				</p:column>
+				<p:column>
+					<h:panelGrid columns="2" styleClass="alinhar-margem-direita">
+						<p:pickList id="terrasIndigenasInformadas"
+							value="#{analiseCarMB.terraIndigenaDualList}" var="terra"
+							style="margin:0;" itemLabel="#{terra}" itemValue="#{terra}"
+							filterMatchMode="contains"
+							disabled="#{analiseCarMB.etapaConcluida}">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+						<sgi:requiredField />
+					</h:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="O imóvel possui área de uso consolidado?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.possuiAreaUsoConsolidada}"
+							id="areas_imovel_possuiAreaUsoConsolidada"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio><sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Área de Preservação Permanente">
+		<p:panelGrid id="area_preservacao_permanente">
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Área total " />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.preservacaoAreaTotal}"
+						styleClass="alinhar-margem-direita mask_number desabilitar"
+						id="app_area_total" size="14"
+						converterMessage="Área total - É permitido somente números para o preenchimento desse campo."
+						maxlength="16">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+							maxFractionDigits="4" />
+					</p:inputText>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Área de uso consolidado sobreposta à APP " />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.preservacaoAreaUsoConsolidado}"
+						styleClass="alinhar-margem-direita mask_number desabilitar"
+						id="app_area_consolidado"
+						converterMessage="Área de uso consolidado sobreposta à APP - É permitido somente números para o preenchimento desse campo."
+						size="14" maxlength="16">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+							maxFractionDigits="4" />
+					</p:inputText>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Possui passivo de APP? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.passivoAPP}"
+							id="app_passivo" styleClass="form_radio desabilitar"
+							style="border:none;"
+							onchange="onChangeToggle(this,'areaAPP_area_total_row')">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="areaAPP_area_total_row">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="areaAPP_area_total_row2"
+						styleClass="#{analiseCarMB.listaVerificacoes.passivoAPP ? 'rendered-show' : 'rendered-hide'}">
+						<p:row>
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel value="Área total de passivo " />
+							</p:column>
+							<p:column>
+								<p:inputText
+									value="#{analiseCarMB.listaVerificacoes.passivoAPPAreaTotal}"
+									styleClass="alinhar-margem-direita mask_number desabilitar"
+									converterMessage="Área total de passivo - É permitido somente números para o preenchimento desse campo."
+									id="app_passivo_area_total" size="14" maxlength="16">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4"
+										maxFractionDigits="4" />
+								</p:inputText>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel
+									value="Todos os passivos de APP informados pelo declarante confere com os identificados na área analisada?" />
+							</p:column>
+							<p:column>
+								<p:panelGrid columns="2" style="width:auto;">
+									<h:selectOneRadio id="attr_conferePassivosAppInformados"
+										value="#{analiseCarMB.listaVerificacoes.conferePassivosAppInformados}"
+										onchange="onChangeToggleAdaptado(this,'foramCorrigidos_row')"
+										styleClass="form_radio desabilitar" style="border:none;">
+										<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+										<f:selectItem itemLabel="Não" itemValue="#{false}" />
+									</h:selectOneRadio>
+									<sgi:requiredField />
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+
+						<p:row id="foramCorrigidos_row">
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel value="Eles foram corrigidos?" />
+							</p:column>
+							<p:column>
+								<p:panelGrid columns="2" style="width:auto;">
+									<h:selectOneRadio id="attr_foramCorrigidos"
+										value="#{analiseCarMB.listaVerificacoes.foramCorrigidos}"
+										styleClass="form_radio desabilitar" style="border:none;">
+										<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+										<f:selectItem itemLabel="Não" itemValue="#{false}" />
+									</h:selectOneRadio>
+									<sgi:requiredField />
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="Foi encontrado passivo de APP não identificado pelo sistema? " />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.appNaoIdentificado}"
+							id="app_nao_identificado" styleClass="form_radio desabilitar"
+							onchange="onChangeToggle(this,'row_app_lat_long')"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="row_app_lat_long">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="row_app_lat_long2"
+						styleClass="#{analiseCarMB.listaVerificacoes.appNaoIdentificado ? 'rendered-show' : 'rendered-hide'}">
+						<p:row>
+							<p:column style="width:30%">
+								<h:outputLabel
+									value="Latitude do passivo de APP não identificado pelo sistema" />
+							</p:column>
+							<p:column style="width:auto;">
+								<span class="alinhar-margem-direita">-&nbsp;</span>
+								<p:inputText
+									value="#{analiseCarMB.listaVerificacoes.appLatGrau}" size="3"
+									maxlength="2" styleClass="mask_int desabilitar"
+									converterMessage="Latitude do passivo de APP não identificado pelo sistema - É permitido somente números para o preenchimento desse campo."
+									title="Graus da Latitude da Coordenada de Entrada."
+									converter="grausNegativosConverter" />&deg;
+							<p:inputText value="#{analiseCarMB.listaVerificacoes.appLatMin}"
+									size="3" maxlength="2" styleClass="mask_int desabilitar"
+									title="Minutos da Latitude da Coordenada de Entrada."
+									validatorMessage="Minutos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59."
+									converterMessage="Latitude do passivo de APP não identificado pelo sistema - É permitido somente números para o preenchimento desse campo.">
+									<f:validateLongRange minimum="0" maximum="59" />
+								</p:inputText>&apos;
+							<p:inputText value="#{analiseCarMB.listaVerificacoes.appLatSeg}"
+									size="10" maxlength="5"
+									styleClass="mask_double_complete desabilitar"
+									title="Segundos da Latitude da Coordenada de Entrada."
+									validatorMessage="Segundos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99."
+									converterMessage="Latitude do passivo de APP não identificado pelo sistema - É permitido somente números para o preenchimento desse campo.">
+									<f:validateDoubleRange minimum="0" maximum="59.99" />
+								</p:inputText>&quot;
+							<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="row_app_lat_long3">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="row_app_lat_long4"
+						styleClass="#{analiseCarMB.listaVerificacoes.appNaoIdentificado ? 'rendered-show' : 'rendered-hide'}">
+						<p:row>
+							<p:column style="width:30%">
+								<h:outputLabel
+									value="Longitude do passivo de APP não identificado pelo sistema" />
+							</p:column>
+							<p:column style="width:auto;">
+								<span class="alinhar-margem-direita">-&nbsp;</span>
+								<p:inputText
+									value="#{analiseCarMB.listaVerificacoes.appLongGrau}" size="3"
+									maxlength="2" styleClass="mask_int desabilitar"
+									title="Graus da Longitude da Coordenada de Entrada."
+									converterMessage="Longitude do passivo de APP não identificado pelo sistema - É permitido somente números para o preenchimento desse campo."
+									converter="grausNegativosConverter" />&deg;
+							<p:inputText value="#{analiseCarMB.listaVerificacoes.appLongMin}"
+									size="3" maxlength="2" styleClass="mask_int desabilitar"
+									title="Minutos da Longitude da Coordenada de Entrada."
+									validatorMessage="Minutos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59."
+									converterMessage="Longitude do passivo de APP não identificado pelo sistema - É permitido somente números para o preenchimento desse campo.">
+									<f:validateLongRange minimum="0" maximum="59" />
+								</p:inputText>&apos;
+							<p:inputText value="#{analiseCarMB.listaVerificacoes.appLongSeg}"
+									size="10" maxlength="5"
+									styleClass="mask_double_complete desabilitar"
+									title="Segundos da Longitude da Coordenada de Entrada."
+									validatorMessage="Segundos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99."
+									converterMessage="Longitude do passivo de APP não identificado pelo sistema - É permitido somente números para o preenchimento desse campo.">
+									<f:validateDoubleRange minimum="0" maximum="59.99" />
+								</p:inputText>&quot;
+							<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Área de Reserva Legal">
+		<p:panelGrid id="area_reserva_legal">
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label desabilitar">
+					<h:outputLabel
+						value="Possui área de reserva legal aprovada pelo IBAMA ou SEDAM? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.areaRLaprovada}"
+							id="areaRL_aprovada" styleClass="form_radio desabilitar"
+							onchange="onChangeToggle(this,'row_areaRL_qtdAprovada');onChangeToggle(this,'row_areaRL_numeroDocumento')"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="row_areaRL_numeroDocumento">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Informe o número do documento" />
+				</p:column>
+				<p:column>
+					<p:inputText styleClass="alinhar-margem-direita desabilitar"
+						value="#{analiseCarMB.listaVerificacoes.numeroDocumentoReservaLegal}"
+						size="14" maxlength="16" />
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row id="row_areaRL_qtdAprovada">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="row_areaRL_qtdAprovada2"
+						styleClass="#{analiseCarMB.listaVerificacoes.areaRLaprovada ? 'rendered-show' : 'rendered-hide'}">
+						<p:row>
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel value="Área de reserva legal aprovada " />
+							</p:column>
+							<p:column>
+								<p:inputText
+									value="#{analiseCarMB.listaVerificacoes.qtdAreaRLAprovada}"
+									styleClass="alinhar-margem-direita mask_number desabilitar"
+									id="areaRL_qtdAprovada"
+									converterMessage="Área de reserva legal aprovada - É permitido somente números para o preenchimento desse campo."
+									size="14" maxlength="16">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4"
+										maxFractionDigits="4" />
+								</p:inputText>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{analiseCarMB.renderedAreaProposta()}">
+				<p:column style="width:30%" styleClass="form_label desabilitar">
+					<h:outputLabel
+						value="A área proposta para reserva legal contempla 20% da área total do imóvel? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.areaRLcontempla}"
+							id="areaRL_contempla" styleClass="form_radio desabilitar"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Possui área proposta para TCRAE? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.possuiAreaPropostaTCRAE}"
+							id="areaRL_tcrae" styleClass="form_radio desabilitar"
+							onchange="onChangeToggle(this,'row_areaRL_areas_tcrae');onChangeToggle(this,'row_areaRL_areas_tcrae3');onChangeToggle(this,'row_areaRL_areas_tcrae5');"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="row_areaRL_areas_tcrae">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="row_areaRL_areas_tcrae2">
+						<p:row>
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel value="Área no bioma Cerrado " />
+							</p:column>
+							<p:column>
+								<p:inputText
+									value="#{analiseCarMB.listaVerificacoes.areaCerrado}"
+									styleClass="alinhar-margem-direita mask_number desabilitar"
+									id="areaRL_area_cerrado" size="14" maxlength="16"
+									converterMessage="Área no bioma Cerrado - É permitido somente números para o preenchimento desse campo.">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4"
+										maxFractionDigits="4" />
+								</p:inputText>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="row_areaRL_areas_tcrae3">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="row_areaRL_areas_tcrae4">
+						<p:row>
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel value="Área no bioma Mata Atlântica " />
+							</p:column>
+							<p:column>
+								<p:inputText
+									value="#{analiseCarMB.listaVerificacoes.areaMataAtlantica}"
+									styleClass="alinhar-margem-direita mask_number desabilitar"
+									converterMessage="Área no bioma Mata Atlântica - É permitido somente números para o preenchimento desse campo."
+									id="areaRL_area_mata_atlantica" size="14" maxlength="16">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4"
+										maxFractionDigits="4" />
+								</p:inputText>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="row_areaRL_areas_tcrae5">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="row_areaRL_areas_tcrae6">
+						<p:row>
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel value="Área no bioma Pantanal " />
+							</p:column>
+							<p:column>
+								<p:inputText
+									value="#{analiseCarMB.listaVerificacoes.areaPantanal}"
+									styleClass="alinhar-margem-direita mask_number desabilitar"
+									id="areaRL_area_pantanal"
+									converterMessage="Área no bioma Pantanal - É permitido somente números para o preenchimento desse campo."
+									size="14" maxlength="16">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4"
+										maxFractionDigits="4" />
+								</p:inputText>
+			<p:row>
+				<p:column styleClass="detail_label" style="width:50%">
+					<h:outputLabel value="Área de reserva legal sobreposta à APP" />
+				</p:column>
+				<p:column styleClass="detail_label area" style="width:50%;">
+					<h:outputLabel value="#{analiseCarMB.convertValorDeficit(
+											analiseCarMB.listaVerificacoes.areaRLSobrepostaAPP)}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Área de reserva legal sobreposta à APP " />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.areaRLSobrepostaAPP}"
+						styleClass="alinhar-margem-direita mask_number desabilitar"
+						id="areaRL_area_sobreposta" size="14" maxlength="16"
+						converterMessage="Área de reserva legal sobreposta à APP - É permitido somente números para o preenchimento desse campo.">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+							maxFractionDigits="4" />
+					</p:inputText>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="A área de Reserva Legal possui blocos confrontantes com APP?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio id="attr_blocosConfrontantesComApp"
+							value="#{analiseCarMB.listaVerificacoes.blocosConfrontantesComApp}"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="A área de uso restrito sobrepõe a reserva legal?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio id="attr_areaUsoRestritoSobrepostaRL"
+							value="#{analiseCarMB.listaVerificacoes.areaUsoRestritoSobrepostaRL}"
+							onchange="onChangeToggle(this,'row_areaConsolidada_SobrepostaRL');"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="row_areaConsolidada_SobrepostaRL">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Informe a área" />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.areaConsolidadaSobrepostaRL}"
+						styleClass="alinhar-margem-direita mask_number desabilitar"
+						id="areaRL_area_consolidada"
+						converterMessage="Informe a área - É permitido somente números para o preenchimento desse campo."
+						size="14" maxlength="16">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+							maxFractionDigits="4" />
+					</p:inputText>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="A área de RL aprovada foi computada como área de APP?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio id="attr_areaRlFoiComputadaComoApp"
+							value="#{analiseCarMB.listaVerificacoes.areaRlFoiComputadaComoApp}"
+							styleClass="form_radio desabilitar" style="border:none;"
+							onchange="onChangeToggle(this,'area_rl_computada_como_app_row')">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="area_rl_computada_como_app_row">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Informar a área de APP" />
+				</p:column>
+				<p:column>
+					<p:inputText
+						value="#{analiseCarMB.listaVerificacoes.areaRlComputadaComoApp}"
+						styleClass="alinhar-margem-direita mask_number desabilitar"
+						id="area_rl_computada_como_app"
+						converterMessage="Informar a área de APP - É permitido somente números para o preenchimento desse campo."
+						size="14" maxlength="16">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4"
+							maxFractionDigits="4" />
+					</p:inputText>
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+			
+			<p:row id="areaRL_area_umida_row">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="A área de reserva legal sobrepõe área úmida? " />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.sobrepoeAreaUmida}"
+							id="sobrepoe_area_umidaRL" styleClass="form_radio desabilitar"
+							style="border:none;" >
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Possui passivo de reserva legal? " />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<h:selectOneRadio
+							value="#{analiseCarMB.listaVerificacoes.possuiPassivoRL}"
+							id="areaRL_passivoRL" styleClass="form_radio desabilitar"
+							style="border:none;"
+							onchange="onChangeToggle(this,'areaRL_area_total_row')">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="areaRL_area_total_row">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="areaRL_area_total_row2"
+						styleClass="#{analiseCarMB.listaVerificacoes.possuiPassivoRL ? 'rendered-show' : 'rendered-hide'}">
+						<p:row>
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel value="Área total de passivo " />
+							</p:column>
+							<p:column>
+								<p:inputText
+									value="#{analiseCarMB.listaVerificacoes.passivoRLAreaTotal}"
+									styleClass="alinhar-margem-direita mask_number desabilitar"
+									id="areaRL_area_total"
+									converterMessage="Área total de passivo - É permitido somente números para o preenchimento desse campo."
+									size="14" maxlength="16">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4"
+										maxFractionDigits="4" />
+								</p:inputText>
+								<sgi:requiredField />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row id="areaRL_area_total_row3">
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="areaRL_area_total_row4"
+						styleClass="#{analiseCarMB.listaVerificacoes.possuiPassivoRL ? 'rendered-show' : 'rendered-hide'}">
+						<p:row>
+							<p:column style="width:30%" styleClass="form_label">
+								<h:outputLabel value="Alternativas para regularização de reserva Legal "/>
+							</p:column>
+							<p:column>
+								<p:panelGrid columns="7" style="width:70%" styleClass="alinhar-margem-direita">
+									<p:row>
+										<p:column>
+											<p:selectBooleanCheckbox styleClass="desabilitar"
+												value="#{analiseCarMB.listaVerificacoes.rlAlternativaRegeneracao}">
+											</p:selectBooleanCheckbox>
+										</p:column>
+										<p:column>
+											<h:outputText value="  Regeneração" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column>
+											<p:selectBooleanCheckbox styleClass="desabilitar"
+												value="#{analiseCarMB.listaVerificacoes.rlAlternativaRecomposicao}">
+											</p:selectBooleanCheckbox>
+										</p:column>
+										<p:column>
+											<h:outputText value="  Recomposição" />
+										</p:column>
+									</p:row>
+
+									<p:row>
+										<p:column>
+											<p:selectBooleanCheckbox styleClass="desabilitar"
+												value="#{analiseCarMB.listaVerificacoes.rlAlternativaCompensacao}">
+											</p:selectBooleanCheckbox>
+										</p:column>
+										<p:column>
+											<h:outputText value="  Compensação" />
+										</p:column>
+									</p:row>
+
+									<p:row/><sgi:requiredField />
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset
+		legend="Projeto de Recuperação de Área Degradada e Alterada">
+		<p:panelGrid id="area_degradada_e_alterada">
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="O Imóvel possui PRADA?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio id="attr_possuiPrada"
+							value="#{analiseCarMB.listaVerificacoes.possuiPrada}"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="A proposta de PRADA foi aprovada?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio id="attr_pradaAprovado"
+							value="#{analiseCarMB.listaVerificacoes.pradaAprovado}"
+							onchange="onChangeToggle(this,'com_pendencia_ou_sem_row')"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="com_pendencia_ou_sem_row">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Com Pendência ou Sem Pendência?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio id="attr_comPendenciaOuSem"
+							value="#{analiseCarMB.listaVerificacoes.comPendenciaOuSem}"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Deve criar Pendências?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio id="attr_deveCriarPendencias"
+							value="#{analiseCarMB.listaVerificacoes.deveCriarPendencias}"
+							onchange="onChangeToggle(this,'quais_pendencias_row')"
+							styleClass="form_radio desabilitar" style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row id="quais_pendencias_row">
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Quais Pendências?" />
+				</p:column>
+				<p:column>
+					<p:inputTextarea styleClass="alinhar-margem-direita desabilitar"
+						value="#{analiseCarMB.listaVerificacoes.quaisPendencias}" rows="5"
+						cols="70" maxlength="1024" />
+					<sgi:requiredField />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Área de Uso Restrito">
+		<p:panelGrid id="area_uso_restrito">
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Possui área de uso restrito?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio styleClass="form_radio desabilitar"
+							id="uso_restrito_possui"
+							value="#{analiseCarMB.listaVerificacoes.possuiAreaUsoRestrito}"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="O imóvel está inserido em área de uso restrito da planície do pantanal?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio styleClass="form_radio desabilitar"
+							id="uso_isInseridoPantanal"
+							value="#{analiseCarMB.listaVerificacoes.isInseridoPantanal}"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="O imóvel possui área de uso restrito com inclinação de 25 a 45 graus de declividade?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio styleClass="form_radio desabilitar"
+							id="uso_possuiInclinacao"
+							value="#{analiseCarMB.listaVerificacoes.possuiInclinacao}"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Multas e TACs">
+		<p:panelGrid id="multas_tacs">
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="O imóvel possui multas em aberto relativas a supressão irregular de APP, reserva legal ou área de uso restrito?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio styleClass="form_radio desabilitar"
+							id="multas_tacs_possui_aberto"
+							value="#{analiseCarMB.listaVerificacoes.possuiMultasAberto}"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel
+						value="Existe algum Termo de Ajuste de Conduta (TAC) aprovado referente a passivo de imóvel?" />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio styleClass="form_radio desabilitar"
+							id="multas_tacs_existe_termo"
+							value="#{analiseCarMB.listaVerificacoes.existeTAC}"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Conclusão">
+		<p:panelGrid id="conclusao">
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Análise com vistoria? " />
+				</p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio styleClass="form_radio desabilitar"
+							id="conclusao_analise_vistoria"
+							value="#{analiseCarMB.listaVerificacoes.analiseComVistoria}"
+							style="border:none;">
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneRadio>
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Imagens utilizadas para análise" />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<p:inputTextarea id="conclusao_imagens"
+							styleClass="alinhar-margem-direita desabilitar"
+							value="#{analiseCarMB.listaVerificacoes.imagensAnalise}" rows="5"
+							cols="70" maxlength="1024" />
+						<sgi:requiredField />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column style="width:30%" styleClass="form_label">
+					<h:outputLabel value="Observação" />
+				</p:column>
+				<p:column>
+
+					<p:panelGrid columns="2" style="width:auto;">
+
+						<p:inputTextarea id="observacao_conclusao"
+							styleClass="alinhar-margem-direita desabilitar"
+							value="#{analiseCarMB.listaVerificacoes.observacaoConclusao}" rows="5"
+							cols="70" maxlength="1024" />
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>

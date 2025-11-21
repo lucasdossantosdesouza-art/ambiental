@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:of="http://omnifaces.org/functions"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid id="painelDadosTcraeCAR" >
+			<p:row>
+				<p:column>
+					<p:panelGrid>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Número do TCRAE" />
+							</p:column>
+							<p:column styleClass="form_output" colspan="5">
+								<h:outputLabel value="#{empty tcraeCarMB.model.numeroRelatorio ? '---'
+								: tcraeCarMB.getNumeroRelatorio(tcraeCarMB.model.numeroRelatorio)}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{not empty tcraeCarMB.model.situacaoTcraeCar.valor}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Situação do TCRAE"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="5">
+								<p:outputLabel value="#{tcraeCarMB.model.situacaoTcraeCar.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Situação de pagamento do TCRAE"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="5">
+								<p:outputLabel value="#{empty tcraeCarMB.model.situacaoPagamentoTcrae.valor ? '---' : tcraeCarMB.model.situacaoPagamentoTcrae.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Número do CAR" />
+							</p:column>
+							<p:column styleClass="form_output" colspan="5">
+								<h:outputText value="#{empty tcraeCarMB.model.car.numero ? '---' : tcraeCarMB.model.car.numero}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{not empty tcraeCarMB.model.car.situacaoCar.valor}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Situação do CAR"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="5">
+								<p:outputLabel value="#{tcraeCarMB.model.car.situacaoCar.valor}"/>
+							</p:column>
+						</p:row>
+
+						<c:forEach items="#{tcraeCarMB.listContasCorrenteComSaldoAtualTCRAE}" var="conta">
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputText value="Bioma"/>
+								</p:column>
+								<p:column styleClass="form_output">
+									<p:column style="width:30%; background-color: #DDDDDD !important;">
+										<p:outputLabel value="#{conta.bioma.nome}" />
+									</p:column>
+								</p:column>
+								<p:column styleClass="detail_label_cotas">
+									<h:outputText value="Quantidade de Cotas"/>
+								</p:column>
+								<p:column styleClass="form_output">
+									<p:column style="width:30%; background-color: #DDDDDD !important;">
+										<p:outputLabel value="#{conta.quantidadeCotasOriginal}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+										</p:outputLabel>
+									</p:column>
+								</p:column>
+								<p:column styleClass="detail_label_saldo">
+									<h:outputText value="Saldo"/>
+								</p:column>
+								<p:column styleClass="form_output">
+									<p:column style="width:40%; background-color: #DDDDDD !important;">
+										<p:outputLabel value="#{conta.saldo}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+										</p:outputLabel>
+									</p:column>
+								</p:column>
+							</p:row>
+						</c:forEach>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Temporariedade"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="5">
+								<p:outputLabel value="#{tcraeCarMB.model.prazoVigenciaTCRAE == null ? 'Perpétua'  : tcraeCarMB.model.prazoVigenciaTCRAE}"/>
+								<h:outputLabel value=" anos" rendered="#{tcraeCarMB.model.prazoVigenciaTCRAE != null}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{not empty tcraeCarMB.model.dataVencimento}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Data de Vencimento" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{tcraeCarMB.model.dataVencimento}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{not empty tcraeCarMB.model.regimeDeUso}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Regime Proposto"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="5">
+								<p:outputLabel value="#{tcraeCarMB.model.regimeDeUso.valor}"/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas != null and not tcraeCarMB.model.situacaoTcraeCar.valor.equals('Suspenso') }">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Visualizar Documentos:"/>
+							</p:column>
+							<p:column>
+								<p:commandButton rendered="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas != null}"
+												 title="Imprimir Termo de Compromisso de Instituição de Cota de Reserva Ambiental Estadual"
+												 action="#{tcraeCarMB.imprimirTermoCompromissoInstituicaoCota()}"
+												 icon="icon-imprimir" ajax="false"
+												 onclick="$('#principal').prop('target','_blank');"/>
+								<p:commandButton oncomplete="solicitacaoViewer.show()" rendered="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas != null}"
+												 icon="icon-inserir" actionListener="#{tcraeCarMB.populaTcraeCarCompensacao()}" update="solicitacaoDialog"
+												 title="Imprimir Termo de Compromisso de Instituição de Cota de Reserva Ambiental Estadual Assinado">
+								</p:commandButton>
+								<p:dialog id="solicitacaoDialog" header="Visualizar Documento" widgetVar="solicitacaoViewer"
+										  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+									<c:choose>
+										<c:when test="#{of:matches(tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas, '(?i).*\\.pdf$')}">
+											<p:media value="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas}" height="570" width="760" style="border:0">
+												O seu navegador não consegue exibir arquivos em formato PDF,
+												<h:outputLink value="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas}">clique aqui</h:outputLink>
+												para fazer o download sem visualizá-lo.
+											</p:media>
+										</c:when>
+										<c:otherwise>
+											<p:graphicImage value="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas}" />
+										</c:otherwise>
+									</c:choose>
+								</p:dialog>
+								<p:commandButton rendered="#{tcraeCarMB.model.situacaoTcraeCar == 'AGUARDANDODOCUMENTACAO' or tcraeCarMB.model.caminhoRelatorioTituloCotas != null}"
+												 title="Imprimir de Título de Cotas de Reserva Ambiental Estadual"
+												 action="#{tcraeCarMB.imprimirTcrae()}"
+												 icon="icon-imprimir" ajax="false"
+												 onclick="$('#principal').prop('target','_blank');"/>
+
+
+								<p:commandButton oncomplete="solicitacaoViewerRelatorio.show()" rendered="#{tcraeCarMB.model.caminhoRelatorioTituloCotas != null}"
+												 icon="icon-inserir"
+												 actionListener="#{tcraeCarMB.populaTcraeCarCompensacao()}"
+												 update="solicitacaoDialogRelatorioTCRAEAnexado"
+												 title="Imprimir Título de Cotas de Reserva Ambiental Estadual Assinado">
+								</p:commandButton>
+								<p:dialog id="solicitacaoDialogRelatorioTCRAEAnexado" header="Visualizar Documento" widgetVar="solicitacaoViewerRelatorio"
+										  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+									<c:choose>
+										<c:when test="#{of:matches(tcraeCarMB.model.caminhoRelatorioTituloCotas, '(?i).*\\.pdf$')}">
+											<p:media value="#{tcraeCarMB.model.caminhoRelatorioTituloCotas}" height="570" width="760" style="border:0">
+												O seu navegador não consegue exibir arquivos em formato PDF,
+												<h:outputLink value="#{tcraeCarMB.model.caminhoRelatorioTituloCotas}">clique aqui</h:outputLink>
+												para fazer o download sem visualizá-lo.
+											</p:media>
+										</c:when>
+										<c:otherwise>
+											<p:graphicImage value="#{tcraeCarMB.model.caminhoRelatorioTituloCotas}" />
+										</c:otherwise>
+									</c:choose>
+								</p:dialog>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>

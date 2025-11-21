@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:ui="http://java.sun.com/jsf/facelets">
+
+    <p:fieldset>
+        <p:panel style="text-align: center" rendered="#{transferenciaCotasMB.transferenciaPai.children.size() eq 0}">
+            <p:outputLabel value="Nenhum registro encontrado."/>
+        </p:panel>
+        <p:tree value="#{transferenciaCotasMB.transferenciaPai}" var="transferencia"
+                rendered="#{transferenciaCotasMB.transferenciaPai.children.size() > 0}">
+            <p:treeNode>
+                <p:fieldset styleClass="gray-panel" style="padding: 0 12px; width: 720px;">
+                    <p:panelGrid>
+                        <p:row>
+                            <p:column style="width:2%;">
+                                <h:outputText styleClass="#{transferencia.numero eq transferenciaCotasMB.model.numero ?
+                                    'ui-icon ui-icon-bullet' : 'ui-icon ui-icon-radio-off'}"/>
+                            </p:column>
+                            <p:column rendered="#{transferencia != null}" style="width:auto">
+                                <h:outputLabel value="TRANSFERÊNCIA Nº #{transferenciaCotasMB.getNumeroRelatorio(transferencia.numero)} DE "
+                                               styleClass="detail_label_rastreamento"/>
+                                <h:outputLabel value="#{transferencia.saldo}" styleClass="detail_label_rastreamento">
+                                    <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                                     maxFractionDigits="4" />
+                                </h:outputLabel>
+                                <h:outputLabel styleClass="detail_label_rastreamento" value=" COTAS NO #{transferencia.contaCorrentePessoaDestino.bioma.nome} PARA
+                                    #{(transferencia.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                                    transferencia.contaCorrentePessoaDestino.pessoa.cpf : transferencia.contaCorrentePessoaDestino.pessoa.cnpj)
+                                    .concat(' - ').concat(transferencia.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                                    transferencia.contaCorrentePessoaDestino.pessoa.nomePessoa : transferencia.contaCorrentePessoaDestino.pessoa.razaoSocial)}. "/>
+                            </p:column>
+                        </p:row>
+                    </p:panelGrid>
+                </p:fieldset>
+            </p:treeNode>
+        </p:tree>
+    </p:fieldset>
+</ui:composition>

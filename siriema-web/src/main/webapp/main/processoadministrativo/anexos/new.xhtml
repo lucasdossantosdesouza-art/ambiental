@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'INSERT_DOCUMENTO')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{processoAdministrativoDocumentoMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Análise de Processo - #{analiseCarMB.model.numero}</ui:define>
+			
+	<ui:define name="corpo">
+		
+		<ui:insert name="breadcrumb">
+			<p:breadCrumb styleClass="breadcrumb">
+		   		<p:menuitem value="Análise de Processo - CAR" title="Análise de Processo - CAR" action="#{oficioPendenciaCARMB.viewAnalise}"  style="opacity: 0.6;"/>
+		   		<p:menuitem value="Anexos" action="#{processoAdministrativoDocumentoMB.viewDefault}"  style="opacity: 0.6;"/>
+		   		<p:menuitem value="Novo Anexo" disabled="true" style="opacity: 10;" />
+		   	</p:breadCrumb>
+	   	</ui:insert>
+		
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Modelo de Documento"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_modeloDocumento" value="#{processoAdministrativoDocumentoMB.model.documento}" style="width: 250px;"
+								title="Modelo de Documento" hideNoSelectionOption="true" required="true" requiredMessage="Modelo de Documento - Preenchimento obrigatório." 
+								converter="documentoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{documentoMB.list}" var="documento" itemLabel="#{documento.nome}" itemValue="#{documento}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Documento Digitalizado" /></p:column>
+						<p:column>
+							<sgi:autoFileUpload
+								prependId="uploadDocumento"
+								listener="#{processoAdministrativoDocumentoMB.uploadDocumento}"
+								value="#{processoAdministrativoDocumentoMB.model.arquivo}"
+								allowTypes="/\.(pdf|jpe?g|png)$/i"
+								invalidTypeMessage="O formato do arquivo deve ser PDF, JPEG ou PNG."
+								onStart="disableButton(salvarGeneric), disableButton(cancelarGeneric)" 
+								onComplete="enableButton(salvarGeneric), enableButton(cancelarGeneric)"
+								required="true" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+						<p:column>					
+							<p:inputTextarea rows="10" cols="100" id="attr_descricao" value="#{processoAdministrativoDocumentoMB.model.descricao}"
+								maxlength="1024" title="Descrição" required="true" requiredMessage="Descrição - Preenchimento obrigatório."/><sgi:requiredField/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

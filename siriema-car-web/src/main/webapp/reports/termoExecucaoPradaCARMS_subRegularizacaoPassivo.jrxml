@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoExecucaoPradaCARMS_subRegularizacaoPassivo" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="ba74f327-e64a-4fbd-bee3-30c16ee1fdaa">
+	<property name="ireport.zoom" value="1.6500000000000017"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<subDataset name="dataset1" uuid="69eb02e4-0a0c-4b71-a25a-f10facd96518"/>
+	<parameter name="id" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[DECLARE @compensacaoTitulo as VARCHAR(30)
+DECLARE @compensacaoDoacao as VARCHAR(30)
+DECLARE @compensacao AS TINYINT
+
+SET @compensacao = (Select top 1 rRl.compensacao from f_CAR as c
+join f_RegularizacaoPassivoRL rRl on c.regularizacaoPassivoRL_id = rRl.id
+where c.id = $P{id})
+IF(@compensacao = 1)
+    SET @compensacaoTitulo = (Select top 1(CASE tipoAlternativaCompensacaoCar_id
+                                        WHEN 0 THEN '(x)'
+                                        WHEN 1 THEN '(  )'
+                                        WHEN 2 THEN '(  )'
+                                      END) AS tipoAlternativa  from f_CAR as c
+                                LEFT join f_RegularizacaoPassivoRL rRl on c.regularizacaoPassivoRL_id = rRl.id
+                                LEFT join f_AlternativaCompensacaoCar al on al.cAR_id = c.id
+                              where c.id = $P{id})
+
+ELSE  SET @compensacaoTitulo = '(  )'
+IF(@compensacao = 1)
+    SET @compensacaoDoacao = (Select top 1(CASE tipoAlternativaCompensacaoCar_id
+                                        WHEN 0 THEN '(  )'
+                                        WHEN 1 THEN '(x)'
+                                        WHEN 2 THEN '(  )'
+                                      END) AS tipoAlternativa  from f_CAR as c
+                                LEFT join f_RegularizacaoPassivoRL rRl on c.regularizacaoPassivoRL_id = rRl.id
+                                LEFT join f_AlternativaCompensacaoCar al on al.cAR_id = c.id
+                              where c.id = $P{id})
+
+ELSE  SET @compensacaoDoacao = '(  )'
+
+        select pa.id,
+             (CASE rRl.regeracaoVegetacaoNativa
+                WHEN 1 THEN '(x)'
+                WHEN 0 THEN '(  )'
+             END) AS lv_RegeneracaoRL,
+
+             (CASE rRl.recomposicao
+                WHEN 1 THEN '(x)'
+                WHEN 0 THEN '(  )'
+             END) AS recomposicaoRL,
+
+              @compensacaoDoacao as compensacaoDoacao,
+              @compensacaoTitulo as compensacaoTitulo,
+
+              (CASE rApp.regeracaoVegetacaoNativa
+                WHEN 1 THEN '(x)'
+                WHEN 0 THEN '(  )'
+              END) AS regeneracaoAPP,
+
+              (CASE rApp.recomposicao
+                WHEN 1 THEN '(x)'
+                WHEN 0 THEN '(  )'
+              END) AS recomposicaoApp
+
+        from
+        f_CAR c
+        LEFT JOIN  f_RegularizacaoPassivoRL rRl on c.regularizacaoPassivoRL_id = rRl.id
+        LEFT JOIN  f_RegularizacaoPassivoApp rApp on c.regularizacaoPassivoApp_id = rApp.id
+        LEFT JOIN f_AlternativaCompensacaoCar ac on ac.cAR_id =+ c.id
+        LEFT JOIN f_ProcessoAdministrativo pa on pa.id = c.id
+        where pa.id = $P{id}]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="lv_RegeneracaoRL" class="java.lang.String"/>
+	<field name="recomposicaoRL" class="java.lang.String"/>
+	<field name="compensacaoDoacao" class="java.lang.String"/>
+	<field name="compensacaoTitulo" class="java.lang.String"/>
+	<field name="regeneracaoAPP" class="java.lang.String"/>
+	<field name="recomposicaoApp" class="java.lang.String"/>
+	<detail>
+		<band height="186" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="2cacbc4a-3c95-4bbe-a416-4d02fc8e1f16" mode="Opaque" x="1" y="3" width="554" height="20" backcolor="#C0C0C0"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DESCRIÇÃO DA PROPOSTA SIMPLIFICADA DE REGULARIZAÇÃO DO PASSIVO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3e47ec1e-9c6c-4f98-9f11-1518315026ca" x="1" y="23" width="115" height="20"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[RESERVA LEGAL:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="cdb68212-b760-4bfe-bc82-764c601c2a62" x="36" y="43" width="194" height="20"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="8" isBold="true" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[Regeneração de Reserva Legal]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="010a5650-d96d-4f39-95e6-a4e4be9b8b7c" x="36" y="63" width="194" height="20"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="8" isBold="true" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[Recomposição de Reserva Legal]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0446aad9-17c6-4801-986c-ea216a8f388e" x="36" y="83" width="297" height="20"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="8" isBold="true" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[Compensação de Reserva Legal por Título de Cotas]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="74f20c02-df07-49e4-ad6e-30bbf5104c81" x="36" y="103" width="422" height="20"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[Compensação por Doação de Área localizada em unidade de Conservação]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="23e0c39b-f59b-46d7-8f06-76d78916578c" x="0" y="122" width="555" height="1"/>
+			</line>
+			<staticText>
+				<reportElement uuid="8a330eec-3a51-43e6-a2e5-e7d91518545e" x="1" y="123" width="201" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[PRESERVAÇÃO PERMANENTE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="38ee92dd-ff74-422c-afd3-51377a221019" x="36" y="144" width="298" height="20"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[Regeneração de Área de Preservação Permanente]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="03ca1981-69c2-4168-a892-87eb010abcf6" x="35" y="164" width="299" height="22"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[Recomposição de Área de Preservação Permanente]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="ef043ce1-19d0-4316-8098-28cf962f8fb2" x="1" y="43" width="35" height="20"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_RegeneracaoRL} == null ? "(  )" : $F{lv_RegeneracaoRL}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b56ff74a-b960-49c5-a3bd-d83d2475f814" x="1" y="63" width="35" height="20"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{recomposicaoRL} == null ? "(  )" : $F{recomposicaoRL}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="5ec5fdfd-edcb-466c-80ba-0bf2c989426a" x="1" y="83" width="35" height="20"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{compensacaoTitulo} == null ? "(  )" : $F{compensacaoTitulo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="677dfa98-f94d-474c-a008-9e3ee2c47ee6" x="1" y="103" width="35" height="20"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{compensacaoDoacao} == null ? "(  )" : $F{compensacaoDoacao}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="318a102d-43d8-48df-8aa1-41fd2e41805c" x="1" y="143" width="35" height="21"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{regeneracaoAPP} == null ? "(  )" : $F{regeneracaoAPP}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="be983fa7-7e97-42df-9f9d-346d68872162" x="1" y="163" width="35" height="23"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{recomposicaoApp} == null ? "(  )" : $F{recomposicaoApp}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="7aa9bea3-4e92-4f53-af79-92eee273d88b" x="1" y="185" width="554" height="1"/>
+			</line>
+			<line>
+				<reportElement uuid="8c22e3ab-a75b-47ef-95f8-7db3a0990d11" x="554" y="23" width="1" height="99"/>
+			</line>
+			<line>
+				<reportElement uuid="42acf97a-311a-434c-b05e-f04f0998757b" x="554" y="123" width="1" height="62"/>
+			</line>
+		</band>
+	</detail>
+</jasperReport>

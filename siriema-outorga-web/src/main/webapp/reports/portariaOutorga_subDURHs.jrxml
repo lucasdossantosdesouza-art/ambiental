@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="portariaOutorga_subDURHs" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="b6ed27ab-ed90-469c-9cce-00b694dc262c">
+	<property name="ireport.zoom" value="1.366026910730141"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idOutorga" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\jrcsilva\\Desktop\\Report_Portaria\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+   tpa.descricao AS descricaoTipoProcessoOutorga,
+   po.situacaoOutorga_id AS situacaoOutorga,
+   durh.numero AS numeroDURH,
+   mccs.volumeAnualRequerido AS VAR,
+   durh.id AS idDeclaracao,
+   pessoa.numeroIdentificacao AS identificacaoRequerente,
+   pessoa.nomePessoa AS nomeRequerente,
+   tpi.valor AS tipoPontoInterferencia,
+   (CASE WHEN tpi.id = 3 /*Lancamento*/ and tfu.id = 4 /*Dessedentacao Animal*/ THEN 'Confinamento Animal' ELSE tfu.valor END) AS 	tipoFinalidadeUso,
+   subbacia.nome AS subBacia,
+   corpoDagua.nome AS aquifero,
+   projecao.nome as nomeProjecao,
+   (CASE WHEN tpi.id = 0 THEN b.latitudeEixo ELSE ponto.latitude END) AS latitude,
+   (CASE WHEN tpi.id = 0 THEN b.longitudeEixo ELSE ponto.longitude END) AS longitude,
+   m.nome AS nomeMunicipio
+FROM f_ProcessoOutorgaDeclaracaoUso podu
+INNER JOIN f_DeclaracaoUso durh ON podu.declaracaoUso_id = durh.id
+INNER JOIN f_ProcessoOutorga po ON podu.processoOutorga_id = po.id
+INNER JOIN f_ProcessoAdministrativo pa ON podu.processoOutorga_id = pa.id
+INNER JOIN f_TipoProcessoAdministrativo tpa ON pa.tipoProcesso_id = tpa.id
+INNER JOIN f_TipoPontoInterferencia tpi ON durh.tipoPontoInterferencia_id = tpi.id
+LEFT JOIN f_TipoFinalidadeUso tfu ON durh.tipoFinalidadeUso_id = tfu.id
+INNER JOIN f_pessoa pessoa ON durh.requerente_id = pessoa.pkpessoa
+INNER JOIN f_PontoInterferencia ponto ON durh.pontoInterferencia_id = ponto.id
+LEFT JOIN  f_Barramento b ON b.id = ponto.id
+INNER JOIN f_Projecao  projecao on ponto.projecaoLocalizacaoPonto_id = projecao.pkProjecao
+INNER JOIN f_municipio m ON ponto.municipioPonto_id = m.pkmunicipio
+LEFT JOIN f_MemoriaCalculoCaptacaoSubterranea mccs ON mccs.id = podu.memoriaCalculoDisponibilidadeHidrica_id
+LEFT JOIN f_CorpoDagua subbacia ON ponto.subBacia_id = subbacia.id
+LEFT JOIN f_CorpoDagua corpoDagua ON mccs.aquifero_id = corpoDagua.id
+WHERE podu.processoOutorga_id = $P{idOutorga}
+and podu.id = (SELECT max(fpodu.id) from f_ProcessoOutorgaDeclaracaoUso fpodu WHERE fpodu."processoOutorga_id" = podu."processoOutorga_id" and fpodu."declaracaoUso_id" = podu."declaracaoUso_id")
+ORDER BY durh.numero]]>
+	</queryString>
+	<field name="descricaoTipoProcessoOutorga" class="java.lang.String"/>
+	<field name="situacaoOutorga" class="java.lang.Integer"/>
+	<field name="numeroDURH" class="java.lang.String"/>
+	<field name="VAR" class="java.lang.Double"/>
+	<field name="idDeclaracao" class="java.lang.Integer"/>
+	<field name="identificacaoRequerente" class="java.lang.String"/>
+	<field name="nomeRequerente" class="java.lang.String"/>
+	<field name="tipoPontoInterferencia" class="java.lang.String"/>
+	<field name="tipoFinalidadeUso" class="java.lang.String"/>
+	<field name="subBacia" class="java.lang.String"/>
+	<field name="aquifero" class="java.lang.String"/>
+	<field name="nomeProjecao" class="java.lang.String"/>
+	<field name="latitude" class="java.lang.String"/>
+	<field name="longitude" class="java.lang.String"/>
+	<field name="nomeMunicipio" class="java.lang.String"/>
+	<detail>
+		<band height="216">
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement uuid="c5dbe913-43fe-44b3-a738-317c67e51368" x="183" y="30" width="354" height="24" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Usos de recursos hídricos de domínio estadual constantes da "+$F{numeroDURH}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="5ed3fa8c-a96e-49af-9b16-96421c709ab9" x="13" y="0" width="170" height="30" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Ato]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="cb9b2e4a-15f3-430d-92b7-608372f238b4" x="183" y="0" width="354" height="30"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{situacaoOutorga} == 9 ? "Indeferimento do Pedido de"+$F{descricaoTipoProcessoOutorga}:$F{descricaoTipoProcessoOutorga}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="89909eca-5baa-4d13-a8c1-41e849299b3c" x="13" y="30" width="170" height="24" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Objeto do Ato]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="6f00da3d-0639-48c6-983a-02b5b231667b" positionType="Float" x="183" y="54" width="354" height="32"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{identificacaoRequerente} + " - " + $F{nomeRequerente}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="82e993e6-b552-407b-82af-3f9412f180e8" x="13" y="54" width="170" height="32" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Requerente]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="d70b448c-ebfa-48f2-ba73-f69501440f22" x="183" y="86" width="354" height="16" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoPontoInterferencia}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="2de9502f-8abd-4855-a054-f427d1e513a7" x="13" y="86" width="170" height="16" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Tipo de Ponto de Interferência]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="d5b153a6-24fb-4910-be27-ff92aab191a1" x="183" y="134" width="354" height="20" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{subBacia}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="1faff677-7f7b-4be2-af49-d9a3bdbff13f" x="13" y="134" width="170" height="20" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Unidade de Planejamento e Gerenciamento]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="false">
+				<reportElement uuid="bb88880f-3363-4846-a359-33c961fc6e0c" positionType="Float" isPrintRepeatedValues="false" x="183" y="154" width="354" height="16" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{tipoPontoInterferencia}.equals("Captação Subterrânea")]]></printWhenExpression>
+				</reportElement>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{aquifero}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="de0fb065-1c55-42cb-9fed-813de3d5215e" x="13" y="154" width="170" height="16" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{tipoPontoInterferencia}.equals("Captação Subterrânea")]]></printWhenExpression>
+				</reportElement>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Sistema Aquífero]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2d1ad366-ed19-4baa-a66c-d44ad34dc9b7" x="13" y="170" width="170" height="16" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Coordenadas do Ponto de Interferência]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="593349c3-a776-42f4-8619-52af7a729e67" x="183" y="170" width="354" height="16" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Latitude: " +$F{latitude} + " -  " + "Longitude: "+ $F{longitude} + " - " + "Projeção:"+ $F{nomeProjecao}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4ea94841-7574-4597-b058-1a65c59f5f6a" x="13" y="186" width="170" height="26" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{tipoPontoInterferencia}.equals("Captação Subterrânea") ? "Volume Anual Captado":"")+
+            		($F{tipoPontoInterferencia}.equals("Lançamento, Transporte e Disposição Final de Efluentes") ? "Vazão Lançada":"")+
+            		($F{tipoPontoInterferencia}.equals("Barramento") ? "Capacidade Máxima de Acumulação":"")+
+                    ($F{tipoPontoInterferencia}.equals("Captação Superficial") ? "Vazão Outorgada":"")]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="171384b2-49bd-4102-9056-398f51a7721e" x="183" y="102" width="354" height="16" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoFinalidadeUso}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="a0db2de1-4995-49fe-947b-8637594c2494" x="13" y="102" width="170" height="16" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Finalidade de Uso]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5f566084-44c6-4a5d-9dfa-6c23eb89142f" x="13" y="118" width="170" height="16" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<text><![CDATA[Município]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="c4947d8f-d0b3-4d70-82d3-60849b951bd3" x="183" y="118" width="354" height="16" isRemoveLineWhenBlank="true"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeMunicipio}]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement uuid="57486302-3733-4b0c-b7b7-8a1c46e139b9" x="183" y="186" width="354" height="26">
+					<printWhenExpression><![CDATA[$F{tipoPontoInterferencia}.equals("Captação Subterrânea")]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="idDeclaracao">
+					<subreportParameterExpression><![CDATA[$F{idDeclaracao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["portariaOutorga_subDURHs_subVazaoSubterranea.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="57486402-3733-4b0c-b737-8a1c96e134d9" x="183" y="186" width="354" height="26">
+					<printWhenExpression><![CDATA[$F{tipoPontoInterferencia}.equals("Captação Superficial")]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="idDeclaracao">
+					<subreportParameterExpression><![CDATA[$F{idDeclaracao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["portariaOutorga_subDURHs_subVazaoSuperficial.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="57486302-3733-4b0c-b1b7-8a1c96e131d2" x="183" y="186" width="354" height="26">
+					<printWhenExpression><![CDATA[$F{tipoPontoInterferencia}.equals("Lançamento, Transporte e Disposição Final de Efluentes")]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="idDeclaracao">
+					<subreportParameterExpression><![CDATA[$F{idDeclaracao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["portariaOutorga_subDURHs_subVazaoLancamento.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="57486302-9633-4b0c-c1c7-8b1c36e131d2" x="183" y="186" width="354" height="26" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{tipoPontoInterferencia}.equals("Barramento")]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="idDeclaracao">
+					<subreportParameterExpression><![CDATA[$F{idDeclaracao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["portariaOutorga_subDURHs_subVazaoBarramento.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

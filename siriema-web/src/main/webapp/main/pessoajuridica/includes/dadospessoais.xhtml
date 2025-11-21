@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+		
+			<p:row>
+				<p:column colspan="2" styleClass="no-padding">
+					<h:panelGroup styleClass="warnbox" layout="block">
+						<h:outputText value="Os representantes legais da empresa devem estar previamente cadastrados no Cadastro Eletrônico de Pessoas Físicas." />
+					</h:panelGroup> 
+				</p:column>
+			</p:row>
+	
+			<p:row rendered="#{empty pessoaJuridicaMB.model.id}">
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Documento"/></p:column>
+				<p:column>
+					<h:selectOneRadio id="attr_tipoIdentificacaoPessoa" value="#{pessoaJuridicaMB.tipoIdentificacaoPessoa}" title="Tipo de Documento" styleClass="form_radio" 
+								converter = "tipoIdentificacaoPessoaConverter">
+						<f:selectItems value="#{tipoIdentificacaoPessoaMB.findAllIdentificacao('pessoaJuridica')}" var="tipoIdentificacaoPessoa" itemLabel="#{tipoIdentificacaoPessoa.valor}" itemValue="#{tipoIdentificacaoPessoa}"/>
+						<p:ajax update="dadosPessoaisPanel" process="@this"/>
+					</h:selectOneRadio>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Razão Social" /></p:column>
+				<p:column>
+					<p:inputText id="attr_razaoSocial" value="#{pessoaJuridicaMB.model.razaoSocial}" required="true" requiredMessage="Razão Social - Preenchimento Obrigatório"
+						size="50" maxlength="150" title="Razão social da Empresa." /><sgi:requiredField/>
+				</p:column>
+			</p:row>					
+			
+			<p:row>
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid id="dadosPessoaisPanel">				
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Nome Fantasia" /></p:column>
+							<p:column>
+								<p:inputText id="attr_nomeFantasia" value="#{pessoaJuridicaMB.model.nomeFantasia}"
+									size="50" maxlength="150" title="Nome fantasia da Empresa." />
+							</p:column>
+						</p:row>
+		
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="CNPJ" /></p:column>
+							<p:column>
+								<p:inputText id="attr_cnpj" value="#{pessoaJuridicaMB.model.cnpj}" required="true" requiredMessage="CNPJ - Preenchimento Obrigatório"
+									size="20" maxlength="18" title="CNPJ da Empresa." disabled="#{pessoaJuridicaMB.isEditExterno}" styleClass="cnpj"/><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Estado da Inscrição Estadual"/></p:column>
+							<p:column>
+								<h:selectOneMenu value="#{pessoaJuridicaMB.model.ufInscricaoEstadual}" title="Estado da Inscrição Estadual" converter="estadoConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{estadoMB.list}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}"/>
+								</h:selectOneMenu>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Inscrição Estadual" /></p:column>
+							<p:column>
+								<p:inputText id="attr_inscricaoEstadual" value="#{pessoaJuridicaMB.model.inscricaoEstadual}"
+									size="18" maxlength="18" title="Inscrição Estadual da Empresa." />
+							</p:column>
+						</p:row>
+				
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Inscrição Municipal" /></p:column>
+							<p:column>
+								<p:inputText id="attr_inscricaoMunicipal" value="#{pessoaJuridicaMB.model.inscricaoMunicipal}"
+									size="18" maxlength="18" title="Inscrição Municipal da Empresa." />
+							</p:column>
+						</p:row>
+					
+					
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Optante do Simples Nacional" /></p:column>
+							<p:column>
+								<h:selectOneRadio id="attr_simplesNacional" value="#{pessoaJuridicaMB.model.simplesNacional}" styleClass="form_radio"
+									title="Identifica se a Empresa é optante do programa Simples Nacional." >
+									<f:selectItem itemLabel="Sim" itemValue="1" />
+									<f:selectItem itemLabel="Não" itemValue="0" />
+								</h:selectOneRadio>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column colspan="2" style="padding:0;margin:0;">
+								<p:panelGrid id="panelNaturezaJuridica">
+									<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+										<p:column styleClass="form_label"><h:outputLabel value="Natureza Jurídica"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_naturezaJuridica" value="#{pessoaJuridicaMB.model.naturezaJuridica}" title="Natureza Jurídica" required="true" requiredMessage="Natureza Jurídica - Preenchimento Obrigatório" 
+														converter = "naturezaJuridicaConverter">
+												<f:selectItem itemLabel="Selecione ..." itemValue="" />
+												<f:selectItems value="#{naturezaJuridicaMB.listOrderedBy('nome')}" var="naturezaJuridica" itemLabel="#{naturezaJuridica.nome}" itemValue="#{naturezaJuridica}"/>
+												<p:ajax process="attr_naturezaJuridica" update="panelNaturezaJuridica" ></p:ajax>
+											</h:selectOneMenu><sgi:requiredField/>
+										</p:column>
+									</p:row>
+									
+									<p:row rendered="#{(pessoaJuridicaMB.tipoIdentificacaoPessoa eq 'CNPJ') 
+										and (pessoaJuridicaMB.model.naturezaJuridica.sigla eq 'DIPU') 
+										and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'PERMITIR_VER_CAR')}">
+										<p:column styleClass="form_label"><h:outputLabel value="Permitir que meus representantes legais/procuradores visualizem as inscrições de CAR em que eles são os cadastrantes"/></p:column>
+										<p:column>							
+											<h:selectOneRadio id="attr_permitirVerCarsCadastrante" value="#{pessoaJuridicaMB.model.permitirVerCarsCadastrante}"
+												 styleClass="form_radio desabilitar" required="true" 
+												 requiredMessage="Permitir que meus representantes legais/procuradores visualizem as inscrições de CAR em que eles são os cadastrantes - Preenchimento Obrigatório">
+												<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+												<f:selectItem itemLabel="Não" itemValue="#{false}" />
+											</h:selectOneRadio><sgi:requiredField/>
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_situacaoPessoaJuridica" value="#{pessoaJuridicaMB.model.situacaoPessoaJuridica}" title="Situação" required="true" requiredMessage="Situação - Preenchimento Obrigatório" 
+											converter = "situacaoPessoaJuridicaConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{situacaoPessoaJuridicaMB.list}" var="situacaoPessoaJuridica" itemLabel="#{situacaoPessoaJuridica.valor}" itemValue="#{situacaoPessoaJuridica}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Porte"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_porteEmpresa" value="#{pessoaJuridicaMB.model.porteEmpresa}" title="Porte da Empresa" required="true" requiredMessage="Porte - Preenchimento Obrigatório" 
+											converter = "porteEmpresaConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{porteEmpresaMB.list}" var="porteEmpresa" itemLabel="#{porteEmpresa.valor}" itemValue="#{porteEmpresa}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+
+
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Nacionalidade" /></p:column>
+							<p:column>
+								<h:outputText value="#{pessoaJuridicaMB.model.nacionalidade}" />
+							</p:column>
+						</p:row>															
+	
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'IDENTIFICACAO_ESTRANGEIRA'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação Estrangeira" /></p:column>
+							<p:column>
+								<p:inputText id="attr_tipoIdentificacaoEstrangeira" value="#{pessoaJuridicaMB.model.tipoIdentificacaoEstrangeira}" required="true" requiredMessage="Tipo de Identificação Estrangeira - Preenchimento Obrigatório"
+									size="30" maxlength="30" title="Tipo da identificação estrangeira da Empresa." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'IDENTIFICACAO_ESTRANGEIRA'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Número de Identificação Estrangeira" /></p:column>
+							<p:column>
+								<p:inputText id="attr_identificacaoEstrangeira" value="#{pessoaJuridicaMB.model.identificacaoEstrangeira}" required="true" requiredMessage="Número de Identificação Estrangeira - Preenchimento Obrigatório"
+									size="20" maxlength="20" title="Número de Identificação estrangeira da Empresa." disabled="#{pessoaJuridicaMB.isEditExterno}" /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+	
+						<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'IDENTIFICACAO_ESTRANGEIRA'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Nacionalidade" /></p:column>
+							<p:column>
+								<p:inputText id="attr_nacionalidade" value="#{pessoaJuridicaMB.model.nacionalidade}" required="true" requiredMessage="Nacionalidade - Preenchimento Obrigatório"
+									size="30" maxlength="30" title="Nacionalidade da Empresa." /><sgi:requiredField/>
+							</p:column>
+						</p:row>								
+			
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Início das Atividades" /></p:column>
+				<p:column>
+					<p:calendar styleClass="mask_calendar" locale="pt" navigator="true"
+						pattern="dd/MM/yyyy" maxlength="10" id="attr_dataInicioAtividade" converterMessage="Data de Início das Atividades - A data informada não é válida."
+						maxdate="today" value="#{pessoaJuridicaMB.model.dataInicioAtividade}" >
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	
+	</p:fieldset>
+	
+</ui:composition>

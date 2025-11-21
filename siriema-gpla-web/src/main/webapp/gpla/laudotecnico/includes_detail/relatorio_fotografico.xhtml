@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+>
+
+    <p:panel styleClass="box-panel">
+        <p:fieldset>
+            <p:panelGrid style="width:auto;"
+                         columnClasses="no-padding">
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Houve necessidade de realizar vistoria?"/></p:column>
+                    <p:column>
+
+                            <p:selectOneRadio id="attr_vistori_imovel"
+                                              value="#{laudoTecnicoGRFMB.model.vistoriaImovel}" disabled="true"
+                                             title="Identifica se foi realizada vistoria no imóvel">
+                                <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                                <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                            </p:selectOneRadio>
+
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Relatório Fotográfico apresentado pelo Responsável Técnico?"/></p:column>
+                    <p:column>
+                            <p:selectOneRadio id="attr_relatorio_tecnico" value="#{laudoTecnicoGRFMB.model.relatorioFotograficoTecnico}" disabled="true"
+                                                title="Identifica se foi apresentado Relatório Fotográfico pelo Responsável Técnico">
+                                <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                                <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+
+                            </p:selectOneRadio>
+
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+            <p:outputPanel  id="panelTableRelatorioFotografico">
+
+                <p:dataTable id="tableRelatorioFotografico" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+                             value="#{laudoTecnicoGRFMB.model.relatoriosFotografico}" var="relatorio"
+                             sortBy="#{empty preferenciaMB.sortBy ? 'dataCriacao' : preferenciaMB.sortBy}"
+                             sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}">
+
+                    <p:columnGroup type="header">
+                        <p:row>
+                            <p:column />
+                            <p:column />
+                            <p:column style="text-align:center;width: 111px;">
+                            </p:column>
+                        </p:row>
+
+                        <p:row>
+                            <p:column headerText="Descrição" />
+                            <p:column headerText="Responsável" />
+                            <p:column headerText="Opções" style="width: 111px;" />
+                        </p:row>
+                    </p:columnGroup>
+
+                    <p:column headerText="Descrição">
+                        <h:outputText value="#{relatorio.descricao}" />
+                    </p:column>
+                    <p:column headerText="Responsável">
+                        <h:outputText value="#{relatorio.responsavelRelatorioFotografico.valor}" />
+                    </p:column>
+                    <p:column headerText="Opções" styleClass="center">
+                        <p:commandButton icon="pos-11-8" title="visualizar"
+                                         update=":principal:dialogViewDocumento"
+                                         process="@this"
+                                         oncomplete="widgetViewDocumento.show();">
+                            <f:setPropertyActionListener target="#{laudoTecnicoGRFMB.caminhoArquivoVisualizador}" value="#{relatorio.arquivo}" />
+                        </p:commandButton>
+                    </p:column>
+                    <p:columnGroup type="footer">
+                        <p:row>
+                            <p:column/>
+                            <p:column/>
+                            <p:column style="text-align:center">
+                                <f:facet name="footer">
+                                    <p:commandButton value="Galeria" style="width: 111px; font-size: 0.9em;"
+                                                     update=":principal:dialogGaleriaDocumento"
+                                                     oncomplete="widgetGaleriaDocumento.show();"/>
+                                </f:facet>
+                            </p:column>
+
+                        </p:row>
+                    </p:columnGroup>
+                </p:dataTable>
+
+            </p:outputPanel>
+
+        </p:fieldset>
+
+    </p:panel>
+
+
+</ui:composition>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoTCRAE_subAssinatura" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="78c163ec-9470-4e4b-9b09-c6a25167d426">
+	<property name="ireport.zoom" value="1.4641000000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idMovimentacao" class="java.lang.String"/>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[DECLARE @data AS DATETIME;
+SET @data = GETDATE();
+SET LANGUAGE Português
+SELECT TOP 1 CONCAT('Campo Grande, ',CAST(DAY(@data) AS INTEGER),' de ', DATENAME(MONTH, @data), ' de ', CAST(YEAR(@data) AS INTEGER), '.') AS local_data,
+             tmc.codigoSeguranca AS codigoSeguranca
+FROM dbo.f_MovimentacaoCompensacao AS mc
+  JOIN dbo.f_TransacaoMovimentacaoCompensacao AS tmc on mc.transacaoMovimentacaoCompensacao_id = tmc.id
+WHERE mc.id = $P{idMovimentacao}]]>
+	</queryString>
+	<field name="local_data" class="java.lang.String"/>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<variable name="stringQrCode" class="java.lang.String">
+		<variableExpression><![CDATA[new String($P{SERVER_NAME}+"/#/validacaotcrae?qrcode="+$F{codigoSeguranca})]]></variableExpression>
+	</variable>
+	<detail>
+		<band height="272" splitType="Stretch">
+			<textField>
+				<reportElement uuid="94a83dbc-1e5f-4a05-b8f3-dd085d1b83fe" x="27" y="32" width="501" height="15" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="5"/>
+				<textElement>
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{local_data}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="16381bf0-3e2c-4720-a085-611fe59f6786" x="27" y="73" width="235" height="15" isPrintInFirstWholeBand="true"/>
+				<textElement textAlignment="Center">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["____________________________________________"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="22f5a077-03de-4b35-9a3e-e57e196da1e1" x="290" y="73" width="238" height="15" isPrintInFirstWholeBand="true"/>
+				<textElement textAlignment="Center">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["____________________________________________"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="6479b216-64af-40f8-86dc-fd99b14818a4" x="27" y="88" width="235" height="29" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none"/>
+				<text><![CDATA[Assinatura(s) do(s) Proprietário(s) das Cotas de Reserva Ambiental Estadual]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d2e51cd7-f5f3-4d0a-938d-e28f3c26ddc5" x="290" y="88" width="238" height="29" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none"/>
+				<text><![CDATA[Assinatura do Proprietário do Imóvel Beneficiado pela Compensação]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="c5897444-3f0b-46b8-9d89-8971fd85b35e" x="438" y="234" width="108" height="13" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigoSeguranca}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="6479b216-64af-40f8-86dc-fd99b14818a4" x="27" y="117" width="235" height="15" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none"/>
+				<text><![CDATA[(reconhecimento de firma obrigatório)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6479b216-64af-40f8-86dc-fd99b14818a4" x="290" y="117" width="238" height="15" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none"/>
+				<text><![CDATA[(reconhecimento de firma obrigatório)]]></text>
+			</staticText>
+			<image>
+				<reportElement uuid="dbcc0617-c31b-44de-a8e5-f4314e425640" x="452" y="155" width="76" height="75"/>
+				<imageExpression><![CDATA[com.google.zxing.client.j2se.MatrixToImageWriter.toBufferedImage(new com.google.zxing.qrcode.QRCodeWriter().encode($V{stringQrCode},
+    com.google.zxing.BarcodeFormat.QR_CODE,400,400))]]></imageExpression>
+			</image>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="8942e22d-33a1-426c-b4e3-b1a39561dc6b" mode="Transparent" x="20" y="155" width="432" height="35" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box leftPadding="5" rightPadding="5"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" isPdfEmbedded="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Certificado impresso por " + ($P{usuarioImpressao}== null ? ("USUÁRIO NÃO IDENTIFICADO") : $P{usuarioImpressao}.toUpperCase()) + " em " + new SimpleDateFormat("dd/MM/yyyy").format(new Date()) + ", às " + new SimpleDateFormat("HH:mm:ss").format(new Date())  +" h, com base nas informações prestadas ao ÓRGÃO AMBIENTAL sob responsabilidade do Registrado."]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

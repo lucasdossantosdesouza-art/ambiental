@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{declaracaoUsoMB.preRenderViewDefault}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup>
+                <div class="containerButtons">
+                    <div id="buttonsAction">
+                        <p:commandButton value="Novo" icon="icon-inserir" type="push"
+                                         action="#{declaracaoUsoMB.newDeclaracaoUso}"
+                                         rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT')}"
+                                         widgetVar="nova" onclick="disableButton(nova)"
+                                         oncomplete="enableButton(nova)"/>
+                        <p:commandButton value="Editar" icon="icon-alterar" type="push"
+                                         action="#{declaracaoUsoMB.viewEdit}"
+                                         rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE')}"
+                                         widgetVar="editar" onclick="disableButton(editar)"
+                                         oncomplete="enableButton(editar)"/>
+                        <p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+                                         action="#{declaracaoUsoMB.viewDetailDeclaracaoUso(true)}"
+                                         widgetVar="detalhes" onclick="disableButton(detalhes)"
+                                         oncomplete="enableButton(detalhes)"/>
+                        <p:commandButton value="Excluir" id="excluirButton" icon="icon-excluir" update="confirmExclusao"
+                                         rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE')}"
+                                         widgetVar="excluir"
+                                         oncomplete="if(datatableWidget.selection != 'null'){widgetExclusao.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"/>
+
+                    </div>
+
+                    <div id="buttons">
+                        <!--<p:separator />-->
+                        <p:commandButton value="Duplicar" icon="icon-duplicar" type="push"
+                                         rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DUPLICARDURH')}"
+                                         update="boxDuplicar"
+                                         oncomplete="if(datatableWidget.selection != 'null'){box_duplicar.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"
+                                         widgetVar="duplicar"/>
+
+                        <!--<p:separator />-->
+                        <p:commandButton value="Usuários Complementares" icon="icon-inserir" type="push"
+                                         action="#{declaracaoUsoMB.viewRelacionarInteressados}"
+                                         rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'RELACIONARINTERESSADOSDURH')}"
+                                         widgetVar="relacionarInteressados"
+                                         onclick="disableButton(relacionarInteressados)"
+                                         oncomplete="enableButton(relacionarInteressados)"/>
+
+                        <p:commandButton value="Inserir Documentos" icon="icon-visualizar" type="push"
+                                         action="#{declaracaoUsoMB.viewInserirDocumento}"
+                                         widgetVar="inserirDocumentos" onclick="disableButton(inserirDocumentos)"
+                                         oncomplete="enableButton(inserirDocumentos)"/>
+
+                        <p:commandButton value="Cancelar" icon="icon-excluir" type="push"
+                                         action="#{declaracaoUsoMB.cancelarDeclaracaoUso}"
+                                         rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR')}"
+                                         widgetVar="cancelar" onclick="disableButton(cancelar)"
+                                         oncomplete="enableButton(cancelar)"/>
+
+                        <p:commandLink id="imprimirCertificadoCL" action="#{declaracaoUsoMB.imprimir}"
+                                       process="@none" ajax="false" target="_blank"/>
+
+                        <p:commandLink id="imprimirCertificadoInscricao"
+                                       action="#{declaracaoUsoMB.imprimirCertificadoInscricao}"
+                                       process="@none" ajax="false" target="_blank"/>
+
+                        <p:menuButton value="Certificados" iconPos="right" styleClass="selecaoVisao"
+                                      rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'EMITIRCERTIFICADODURH')}">
+                            <p:menuitem id="imprimeCertificadoID" value="Imprimir Certificado" icon="icon-imprimir"
+                                        action="#{declaracaoUsoMB.validaImprimir}" type="push"
+                                        oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirCertificadoCL')[0].onclick(); }"/>
+
+                            <p:menuitem value="Imprimir Protocolo" icon="icon-imprimir"
+                                        action="#{declaracaoUsoMB.validaImprimirCertificadoInscricao}" type="push"
+                                        oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirCertificadoInscricao')[0].onclick(); }"/>
+                        </p:menuButton>
+                    </div>
+                </div>
+
+                <p:confirmDialog id="boxDuplicar" widgetVar="box_duplicar" severity="alert"
+                                 header="Confirmar duplicação">
+                    <f:facet name="message">
+                        Deseja realmente duplicar a Declaração de Uso selecionada?
+                        <p:separator style="visibility:hidden"/>Nº #{declaracaoUsoMB.model.numero}
+                    </f:facet>
+                    <p:commandButton value="Sim" icon="pos-5-10" process="@form"
+                                     action="#{declaracaoUsoMB.duplicarDeclaracaoUso}"
+                                     oncomplete="box_duplicar.hide()"/>
+                    <p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+                                     onclick="box_duplicar.hide()"/>
+                </p:confirmDialog>
+
+                <p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao" header="Confirmar Exclusão"
+                                 severity="alert">
+                    <f:facet name="message">
+                        Deseja realmente excluir a Declaração de Uso selecionada?
+                        <p:separator style="visibility:hidden"/>Nº #{declaracaoUsoMB.model.numero}
+                    </f:facet>
+                    <p:commandButton value="Sim" icon="pos-5-10" update=":principal:datatable"
+                                     action="#{declaracaoUsoMB.delete}"
+                                     oncomplete="widgetExclusao.hide()"/>
+                    <p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+                                     onclick="widgetExclusao.hide()"/>
+                </p:confirmDialog>
+
+            </p:toolbarGroup>
+            <p:toolbarGroup>
+                <sgi:toolBar/>
+            </p:toolbarGroup>
+
+        </p:toolbar>
+
+    </ui:define>
+
+    <ui:define name="titulo">Declarações de Uso de Recursos Hídricos</ui:define>
+
+    <ui:define name="corpo">
+        <p:dataTable id="datatable" widgetVar="datatableWidget" value="#{declaracaoUsoMB.lazyList}" var="declaracaoUso"
+                     selectionMode="single" selection="#{declaracaoUsoMB.model}"
+                     paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}"
+                     rowsPerPageTemplate="10,25,50,100"
+                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                     lazy="true" first="#{preferenciaMB.first}"
+                     sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+                     sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+                     emptyMessage="Nenhum registro encontrado.">
+
+            <p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+            <p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+            <p:column headerText="Número" sortBy="#{declaracaoUso.numero}">
+                <h:outputText value="#{declaracaoUso.numero}"/>
+            </p:column>
+
+            <p:column headerText="Ponto de Interferência" sortBy="#{declaracaoUso.tipoPontoInterferencia}">
+                <h:outputText value="#{declaracaoUso.tipoPontoInterferencia.valor}"/>
+            </p:column>
+
+            <p:column headerText="Finalidade de Uso" sortBy="#{declaracaoUso.tipoFinalidadeUso}">
+                <h:outputText
+                        value="#{declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUso.tipoPontoInterferencia)}"/>
+            </p:column>
+
+            <p:column headerText="Requerente" sortBy="#{declaracaoUso.requerente.nomePessoa}">
+                <h:outputText value="#{declaracaoUso.requerente.nomePessoa}"/>
+            </p:column>
+
+            <ui:remove>
+                <p:column headerText="Empreendimento" style="width:280px;"
+                          sortBy="#{declaracaoUso.empreendimento.nome}">
+                    <h:outputText value="#{declaracaoUso.empreendimento.nome}"/>
+                </p:column>
+            </ui:remove>
+
+            <p:column headerText="Situação" sortBy="#{declaracaoUso.situacao}">
+                <h:outputText value="#{declaracaoUso.situacao.valor}"/>
+            </p:column>
+
+            <f:facet name="footer">
+                Total de #{declaracaoUsoMB.lazyList.rowCount} registros.
+            </f:facet>
+
+        </p:dataTable>
+    </ui:define>
+
+</ui:composition>

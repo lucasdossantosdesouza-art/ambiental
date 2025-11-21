@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi" xmlns:P="http://java.sun.com/jsf/html">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{guiaRecolhimentoMB.preRenderViewGuiaRecolhimento}" />
+    </ui:define>
+    <ui:define name="pageHead">
+        <script type="text/javascript">
+            function ajustaNavegador() {
+                var ua = window.navigator.userAgent;
+                var msie = ua.indexOf("MSIE ");
+                //Verificia se é o browser usado é o IE
+                //A segunda verificação é por causa do IE 11
+                if (msie > 0 || !!navigator.userAgent.match(/Trident.*rv\:11\./))
+                    document.getElementById("arquivoLicenca").style.marginTop = "380px";
+            }
+        </script>
+    </ui:define>
+
+    <ui:define name="viewParam">
+        <f:metadata>
+            <f:viewParam name="OId" value="#{guiaRecolhimentoMB.pessoaProcessoID}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Fechar"
+                                 icon="icon-cancelar"
+                                 type="button"
+                                 immediate="true"
+                                 onclick="window.close();"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Solicitação Guia de Recolhimento</ui:define>
+    <ui:define name="corpo">
+
+        <p:fieldset>
+            <p>
+                <b>Caro requerente, confirme os dados abaixo para solicitar sua Guia de Recolhimento de Custas. Após confirmação , sua solicitação será enviada para nossa
+                Central de Atendimento (CAT/ÓRGÃO AMBIENTAL). Após validação dos dados de seu Pré-Processo você receberá, VIA-EMAIL, a guia de Recolhimento para pagamento. Lembramos
+                    ainda que após a Guia ser gerada você não poderá mais editar os dados do seu Pré-Processo.</b></p>
+
+        </p:fieldset>
+
+        <p:fieldset legend="Guia de Solicitação">
+            <p:panelGrid id="painelGuiaSolicitacao" >
+        <p:row>
+
+        <p:column>
+            <p:panelGrid>
+
+            <p:row>
+                <p:column styleClass="detail_label"><h:outputLabel value="Pré-Processo" /></p:column>
+                <p:column>
+                    <h:outputText value="#{guiaRecolhimentoMB.pessoaProcesso.processo.numero}" styleClass="form_output"/>
+                </p:column>
+            </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Tipo de Processo" /></p:column>
+                    <p:column>
+                        <h:outputText value="#{guiaRecolhimentoMB.pessoaProcesso.processo.tipoProcesso.nome}" styleClass="form_output"/>
+                    </p:column>
+                </p:row>
+
+            <p:row>
+                <p:column styleClass="detail_label"><h:outputLabel value="Empreendimento" /></p:column>
+                <p:column>
+                    <h:outputText value="#{guiaRecolhimentoMB.pessoaProcesso.processo.empreendimento.nome}" styleClass="form_output"/>
+                </p:column>
+            </p:row>
+                <p:row>
+                    <p:column id="idEmail" styleClass="detail_label"><h:outputLabel value="Email" /></p:column>
+                    <p:column>
+                        <p:inputText id="attr_email" value="#{guiaRecolhimentoMB.email}"
+                         size="60" maxlength="80" required="true" requiredMessage="Preenchimento do e-mail é obrigatório" styleClass="normalCase">
+                        </p:inputText>
+                        <sgi:requiredField/>
+
+                        <h:outputLabel id="dicaEmail">
+                            <p:graphicImage value="/resources/img/icon_question.svg" style="margin:0 4px;"/>
+                        </h:outputLabel>
+                        <p:tooltip for="dicaEmail"  value="Caso necessite que a Guia de Recolhimento seja enviada para mais de um endereço de email
+                        digite-os separados por ponto-e-vírgula ';' exemplo: email1.com.br; email2.com.br; email3.com.br " showEffect="fade" hideEffect="fade"
+                                   style="width:300px; background-color : #FFFFCC; font-weight: bolder" />
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Telefone" /></p:column>
+                    <p:column>
+                        <p:inputText id="attr_telefone" value="#{guiaRecolhimentoMB.pessoaProcesso.pessoa.telefone}" immediate="true"
+                        size="30" maxlength="20" required="true" requiredMessage="Preenchimento do telefone é obrigatório" styleClass="telefone">
+                            <p:ajax event="blur" process="@this"/>
+                        </p:inputText>
+                        <sgi:requiredField/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                <p:column>
+                <p:commandButton value="Solicitar Guia de Recolhimento" style=" text-align:center; left: 175%"  process="@form" update="@form"
+                                 action="#{guiaRecolhimentoMB.solicitarGuiaRecolhimentoViaEmail()}">
+
+                </p:commandButton>
+                </p:column>
+                </p:row>
+
+             </p:panelGrid>
+        </p:column>
+       </p:row>
+        </p:panelGrid>
+        </p:fieldset>
+
+    </ui:define>
+
+</ui:composition>

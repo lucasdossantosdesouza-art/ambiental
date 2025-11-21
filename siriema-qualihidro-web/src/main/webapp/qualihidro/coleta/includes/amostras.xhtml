@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+		<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column colspan="2" styleClass="form_label">
+						<h:outputLabel rendered="#{not empty coletaMB.model.amostras}" value="Informe se as Amostras da Coleta foram recebidas." />
+						<h:outputLabel rendered="#{empty coletaMB.model.amostras}" value="Esta coleta não possui Amostras." />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:outputPanel rendered="#{not empty coletaMB.model.amostras}">
+		<ui:repeat id="repeatAmostra" var="amostra" value="#{coletaMB.model.amostras}" >
+			<p:fieldset>
+				<p:panelGrid id="amostraPanel">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Amostra #{amostra.numero}:" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_situacao" value="#{amostra.situacao}" converter="situacaoAmostraConverter" disabled="#{amostra.disable}"
+								title="Situação da Amostra." required="false" requiredMessage="Situação da Amostra. - Preenchimento obrigatório." >
+								<f:selectItem itemLabel="Selecione ..." itemValue="PENDENTE" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoAmostraMB.listSituacoesSelecionaveis}" var="situacaoAmostra" itemLabel="#{situacaoAmostra.valor}" itemValue="#{situacaoAmostra}"/>
+								<p:ajax event="change" update="amostraPanel" process="@this" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{amostra.situacao == 'JUSTIFICADA'}">
+						<p:column styleClass="form_label"><h:outputLabel value="Justificativa" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_justificativa" value="#{amostra.justificativa}"
+								cols="50" title="Justificativa para caso a Amostra não tenha sido coletada." />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{amostra.situacao == 'RECEBIDA' and amostra.quantidadeReplicas != null and amostra.quantidadeReplicas gt 0}">
+						<p:column styleClass="form_label"><h:outputLabel value="Quantidade de Réplicas Recebidas" /></p:column>
+						<p:column>
+							<p:inputText id="attr_quantidadeReplicasRecebidas" value="#{amostra.quantidadeReplicasRecebidas}" styleClass="mask_number"
+								size="20" maxlength="20" title="Quantidade de réplicas da Amostra que foram recebidas." />
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+		</ui:repeat>
+		</p:outputPanel>
+
+</ui:composition>

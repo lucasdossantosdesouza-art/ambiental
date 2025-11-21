@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui">
+
+	<script>
+        function ajustarAlturaIframe(iframe) {
+            try {
+                var doc = iframe.contentWindow.document;
+                var body = doc.body;
+                var html = doc.documentElement;
+
+                // Captura a altura máxima considerando todos os possíveis métodos
+                var altura = Math.max(
+                    body.scrollHeight,
+                    body.offsetHeight,
+                    html.clientHeight,
+                    html.scrollHeight,
+                    html.offsetHeight
+                );
+
+                // Captura as margens inferiores do body
+                var estiloBody = window.getComputedStyle(body);
+                var marginBottom = parseFloat(estiloBody.marginBottom) || 0;
+
+                // Captura as bordas do iframe
+                var estiloIframe = window.getComputedStyle(iframe);
+                var borderTop = parseFloat(estiloIframe.borderTopWidth) || 0;
+                var borderBottom = parseFloat(estiloIframe.borderBottomWidth) || 0;
+
+                // Captura o padding total do body
+                var paddingTop = parseFloat(estiloBody.paddingTop) || 0;
+                var paddingBottom = parseFloat(estiloBody.paddingBottom) || 0;
+
+                // Soma todas essas alturas
+                altura += marginBottom + borderTop + borderBottom + paddingTop + paddingBottom;
+
+                // Apenas redefine a altura se realmente mudou
+                if (iframe.style.height !== altura + "px") {
+                    iframe.style.height = altura + "px";
+                    console.log("Altura ajustada para:", altura + "px");
+                }
+            } catch (error) {
+                console.warn("Erro ao acessar o conteúdo do iframe. Verifique a política de mesma origem (same-origin policy).");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var iframe = document.querySelector("iframe");
+
+            if (iframe) {
+                iframe.onload = function () {
+                    ajustarAlturaIframe(this);
+                };
+            }
+        });
+	</script>
+
+	<iframe src="#{bean.content}" name="painelCentro" class="painelCentro" width="100%" height="auto" scrolling="no" frameborder="0"></iframe>
+
+
+</ui:composition>

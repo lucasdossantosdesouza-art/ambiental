@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions">
+
+
+    <p:panel widgetVar="panelVarContaTCRAE" toggleable="true"
+             collapsed="true" style="border:none;">
+        <ui:repeat value="#{tcraeCarMB.listContasCorrenteComSaldoAtualTCRAE}"
+                   var="conta">
+            <p:fieldset
+                    style="border: none !important; margin: 0; padding: 0 12;">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column style="width:50%; background-color: #DDDDDD !important;">
+                            <h:outputText value="Bioma: " />
+                            <p:outputLabel value="#{conta.bioma.nome}" />
+                        </p:column>
+                        <p:column style="width:50%; background-color: #DDDDDD !important;">
+                            <h:outputText value="Saldo: " />
+                            <p:outputLabel value="#{conta.saldo}">
+                                <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                                 maxFractionDigits="4" />
+                            </p:outputLabel>
+                        </p:column>
+                    </p:row>
+                    <p:row rendered="#{not empty tcraeCarMB.model.regimeDeUso}">
+                        <p:column>
+                            <h:outputText value="Regime Proposto: " />
+                            <p:outputLabel value="#{tcraeCarMB.model.regimeDeUso.valor}" />
+                        </p:column>
+                    </p:row>
+                    <p:row rendered="#{not empty tcraeCarMB.model.temporariedadeTCRAE}" >
+                        <p:column style="width:50%; background-color: #DDDDDD !important;">
+                            <h:outputText value="Temporariedade: "/>
+                        </p:column>
+                        <p:column style="width:50%; background-color: #DDDDDD !important;">
+                            <h:outputText value="#{tcraeCarMB.model.prazoVigenciaTCRAE == null ? 'Perpétua' : tcraeCarMB.model.prazoVigenciaTCRAE}"/>
+                            <h:outputLabel value=" anos" rendered="#{tcraeCarMB.model.prazoVigenciaTCRAE != null}"/>
+                        </p:column>
+                    </p:row>
+                    <p:row rendered="#{not empty tcraeCarMB.model.situacaoTcraeCar.valor}">
+                        <p:column>
+                            <h:outputText value="Situação do TCRAE: " />
+                        </p:column>
+                        <p:column>
+                            <p:outputLabel value="#{tcraeCarMB.model.situacaoTcraeCar.valor}" />
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column>
+                            <h:outputText value="Visualizar Documentos: " />
+                            <p:commandButton rendered="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas != null}"
+                                             title="Imprimir Termo de Compromisso de Instituição de Cota de Reserva Ambiental Estadual"
+                                             action="#{tcraeCarMB.imprimirTermoCompromissoInstituicaoCota()}"
+                                             icon="icon-imprimir" ajax="false"
+                                             onclick="$('#principal').prop('target','_blank');"/>
+                            <p:commandButton oncomplete="solicitacaoViewer.show()" rendered="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas != null}"
+                                             icon="icon-inserir" actionListener="#{tcraeCarMB.populaTcraeCarCompensacao()}" update="solicitacaoDialog"
+                                             title="Imprimir Termo de Compromisso de Instituição de Cota de Reserva Ambiental Estadual Assinado">
+                            </p:commandButton>
+                            <p:dialog id="solicitacaoDialog" header="Visualizar Documento" widgetVar="solicitacaoViewer"
+                                      modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                                <c:choose>
+                                    <c:when test="#{of:matches(tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas, '(?i).*\\.pdf$')}">
+                                        <p:media value="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas}" height="570" width="760" style="border:0">
+                                            O seu navegador não consegue exibir arquivos em formato PDF,
+                                            <h:outputLink value="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas}">clique aqui</h:outputLink>
+                                            para fazer o download sem visualizá-lo.
+                                        </p:media>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <p:graphicImage value="#{tcraeCarMB.model.caminhoRelatorioSolicitacaoTituloCotas}" />
+                                    </c:otherwise>
+                                </c:choose>
+                            </p:dialog>
+                            <p:commandButton rendered="#{tcraeCarMB.model.situacaoTcraeCar == 'AGUARDANDODOCUMENTACAO' or tcraeCarMB.model.caminhoRelatorioTituloCotas != null}"
+                                             title="Imprimir de Título de Cotas de Reserva Ambiental Estadual"
+                                             action="#{tcraeCarMB.imprimirTcrae()}"
+                                             icon="icon-imprimir" ajax="false"
+                                             onclick="$('#principal').prop('target','_blank');"/>
+                            <p:commandButton onclick="solicitacaoViewerRelatorioTCRAE.show()" rendered="#{tcraeCarMB.model.caminhoRelatorioTituloCotas != null}"
+                                             icon="icon-inserir"
+                                             title="Imprimir Título de Cotas de Reserva Ambiental Estadual Assinado">
+                            </p:commandButton>
+                            <p:dialog id="solicitacaoDialogRelatorioTCRAEAnexado" header="Visualizar Documento" widgetVar="solicitacaoViewerRelatorioTCRAE"
+                                      modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                                <c:choose>
+                                    <c:when test="#{of:matches(tcraeCarMB.model.caminhoRelatorioTituloCotas, '(?i).*\\.pdf$')}">
+                                        <p:media value="#{tcraeCarMB.model.caminhoRelatorioTituloCotas}" height="570" width="760" style="border:0">
+                                            O seu navegador não consegue exibir arquivos em formato PDF,
+                                            <h:outputLink value="#{tcraeCarMB.model.caminhoRelatorioTituloCotas}">clique aqui</h:outputLink>
+                                            para fazer o download sem visualizá-lo.
+                                        </p:media>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <p:graphicImage value="#{tcraeCarMB.model.caminhoRelatorioTituloCotas}" />
+                                    </c:otherwise>
+                                </c:choose>
+                            </p:dialog>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+        </ui:repeat>
+    </p:panel>
+</ui:composition>

@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"	
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PARAMETROMONITORAMENTO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{parametroMonitoramentoMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Parâmetro de Monitoramento</ui:define>
+			
+	<ui:define name="corpo">
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/editor/jquery.cleditor.css"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/cleditor.buttons.js"/>
+		<style>
+			.ui-orderlist .ui-orderlist-list {
+				height: 300px !important;
+				width: 300px !important;
+			}
+		</style>
+		<script type="text/javascript">
+		
+			function foco() {
+				$("input[id$='attr_metodologia']").focus();
+			}
+		</script>
+	
+		<p:tabView id="tabView" styleClass="box-panel">
+
+			<p:tab title="Dados Gerais">
+				
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+							<p:column>
+								<p:inputText id="attr_nome" value="#{parametroMonitoramentoMB.model.nome}"
+									size="80" maxlength="80" styleClass="normalCase" title="Nome do Parâmetro de Monitoramento." required="true" requiredMessage="Nome - Preenchimento obrigatório." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Abreviatura" /></p:column>
+							<p:column>
+								<p:editor id="attr_abreviaturaID" widgetVar="attr_abreviatura" value="#{parametroMonitoramentoMB.model.abreviatura}" width="280" height="60"
+									validatorMessage="O tamanho do campo Abreviatura excede o maximo caracteres."									
+									styleClass="normalCase" style="float:left;" controls="subscript superscript">
+									<f:validateLength maximum="100"/>
+								</p:editor>
+								<p:commandButton id="attr_limpar" type="button" value="Limpar" style="margin:20px 20px 0px;font-size:0.9em;" 
+									onclick="attr_abreviatura.clear()" icon="pos-12-7" />
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Expresso como" /></p:column>
+							<p:column>
+								<p:editor id="attr_expressoComoId" widgetVar="attr_expressoComo" value="#{parametroMonitoramentoMB.model.expressoComo}" width="280" height="60"
+								validatorMessage="O tamanho do campo Expresso excede o máximo de caracteres. " styleClass="normalCase" style="float:left;" controls="subscript superscript">
+									<f:validateLength maximum="100"/>
+								</p:editor>
+								<p:commandButton id="attr_clearExpressoComo" value="Limpar" style="margin:20px 20px 0px;font-size:0.9em;" onclick="attr_expressoComo.clear()" icon="pos-12-7"/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column colspan="2" style="padding:0;margin:0;">
+							
+								<p:panelGrid id="dadosGeraisLoad">
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Determinação"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_determinacaoValor" value="#{parametroMonitoramentoMB.model.determinacaoValor}" title="Determinação"
+												rendered="#{!parametroMonitoramentoMB.disabledDeterminacao}"
+												required="true" requiredMessage="Determinação - Preenchimento obrigatório." >
+												<f:selectItem itemLabel="Selecione ..." itemValue="" />
+												<f:selectItems value="#{determinacaoParametroMonitoramentoMB.list}" var="determinacaoParametroMonitoramento" itemLabel="#{determinacaoParametroMonitoramento.valor}" itemValue="#{determinacaoParametroMonitoramento}"/>
+												<p:ajax update="dadosGeraisLoad,variaveisAnalise" event="change" process="@this" oncomplete="foco()"/>
+											</h:selectOneMenu><sgi:requiredField display="#{!parametroMonitoramentoMB.disabledDeterminacao}"/>
+											<h:outputText rendered="#{parametroMonitoramentoMB.disabledDeterminacao}" value="#{parametroMonitoramentoMB.model.determinacaoValor}"/>
+										</p:column>
+									</p:row>
+								
+									<p:row>
+										<p:column styleClass="form_label"><h:outputLabel value="Metodologia"/></p:column>
+										<p:column>
+											<p:inputText id="attr_metodologia" value="#{parametroMonitoramentoMB.model.metodologia}"
+												size="80" maxlength="250" styleClass="normalCase" title="Metodologia utilizada na Análise do Parâmetro de Monitoramento." required="true" requiredMessage="Metodologia - Preenchimento obrigatório." /><sgi:requiredField/>
+										</p:column>
+									</p:row>
+									
+									<p:row rendered="#{parametroMonitoramentoMB.model.determinacaoValor == 'LABORATORIO'}">
+										<p:column styleClass="form_label"><h:outputLabel value="Tipos de Preservação"/></p:column>
+										<p:column>
+											<p:pickList id="pickListTipoPreservacaoAmostras" value="#{parametroMonitoramentoMB.tipoPreservacaoAmostrasDualList}" style="margin:0;"  
+							    	            var="tipoPreservacao"
+							        	        itemLabel="#{tipoPreservacao.nome}"
+							            	    itemValue="#{tipoPreservacao}" converter="tipoPreservacaoAmostrasPickConverter" >
+							            	    
+							            	    <p:ajax event="transfer" listener="#{parametroMonitoramentoMB.onTransferTipoPreservacaoAmostra}" process="pickListTipoPreservacaoAmostras" update="pickListTipoPreservacaoAmostras"/>
+							            	    
+							            	</p:pickList>
+										</p:column>
+										<p:column><sgi:requiredField/></p:column>
+									</p:row>
+									
+									<p:row rendered="#{parametroMonitoramentoMB.model.determinacaoValor == 'LABORATORIO'}">
+										<p:column styleClass="form_label"><h:outputLabel value="Recipientes"/></p:column>
+										<p:column>
+											<p:pickList id="pickListRecipienteAmostras" value="#{parametroMonitoramentoMB.recipienteAmostrasDualList}" style="margin:0;"  
+							    	            var="recipiente"
+							        	        itemLabel="#{recipiente.nome}"
+							            	    itemValue="#{recipiente}" converter="recipienteAmostrasPickConverter" >
+							            	    
+							            	    <p:ajax event="transfer" listener="#{parametroMonitoramentoMB.onTransferRecipienteAmostra}" process="pickListRecipienteAmostras" update="pickListRecipienteAmostras"/>
+							            	
+							            	</p:pickList>
+										</p:column>
+										<p:column><sgi:requiredField/></p:column>
+									</p:row>
+									
+									<p:row rendered="#{parametroMonitoramentoMB.model.determinacaoValor == 'LABORATORIO'}">
+										<p:column styleClass="form_label"><h:outputLabel value="Quantidade Mínima" /></p:column>
+										<p:column>
+											<p:inputText id="attr_quatidadeMinima" value="#{parametroMonitoramentoMB.model.quatidadeMinima}" styleClass="mask_number"
+												size="20" maxlength="20" title="Quantidade Mínima necessária para Análise do Parâmetro de Monitoramento. "
+												required="true" requiredMessage="Quantidade Mínima - Preenchimento obrigatório." >
+												<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+											</p:inputText>
+											&nbsp;
+											<h:selectOneMenu id="attr_unidadeQuatidadeMinima" value="#{parametroMonitoramentoMB.model.unidadeQuatidadeMinima}" title="Unidade de Medida" required="true" requiredMessage="Unidade de Medida - Preenchimento obrigatório." 
+														converter="unidadeConverter">
+												<f:selectItem itemLabel="Selecione ..." itemValue="" />
+												<f:selectItems value="#{unidadeMB.list}" var="unidade" itemLabel="#{unidade.nome} (#{unidade.simbolo})" itemValue="#{unidade}"/>
+											</h:selectOneMenu><sgi:requiredField/>
+										</p:column>
+									</p:row>
+								
+									<p:row rendered="#{parametroMonitoramentoMB.model.determinacaoValor == 'LABORATORIO'}">
+										<p:column styleClass="form_label"><h:outputLabel value="Tempo Máximo Recomendado de Armazenamento" /></p:column>
+										<p:column>
+											<p:inputText id="attr_tempoMaximo" value="#{parametroMonitoramentoMB.model.tempoMaximo}"
+												size="50" maxlength="50" title="Tempo máximo recomendado de armazenamento da Amostra na qual o Parâmetro de Monitoramento será analisado."
+												styleClass="normalCase" required="true" requiredMessage="Tempo Máximo Recomendado de Armazenamento - Preenchimento obrigatório." /><sgi:requiredField/>
+										</p:column>
+									</p:row>
+			
+									<p:row rendered="#{parametroMonitoramentoMB.model.determinacaoValor == 'LABORATORIO'}">
+										<p:column styleClass="form_label"><h:outputLabel value="Órgão de Referência"/></p:column>
+										<p:column>
+											<h:selectOneMenu id="attr_orgaoReferencia" value="#{parametroMonitoramentoMB.model.orgaoReferencia}" title="Órgão de Referência" 
+														converter="orgaoConverter">
+												<f:selectItem itemLabel="Selecione ..." itemValue="" />
+												<f:selectItems value="#{orgaoMB.list}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+											</h:selectOneMenu>
+										</p:column>
+									</p:row>
+									
+									<p:row rendered="#{parametroMonitoramentoMB.model.determinacaoValor == 'LABORATORIO'}">
+										<p:column styleClass="form_label"><h:outputLabel value="Método" /></p:column>
+										<p:column>
+											<p:inputText id="attr_referencia"
+												value="#{parametroMonitoramentoMB.model.referencia}" size="80"
+												maxlength="80" styleClass="normalCase" title="Método"
+												required="true" requiredMessage="Método - Preenchimento obrigatório." />
+											<sgi:requiredField />
+										</p:column>
+									</p:row>
+									
+									<p:row rendered="#{parametroMonitoramentoMB.model.determinacaoValor != null}">
+										<p:column styleClass="form_label">
+											<h:outputLabel value="Limite de Quantificação" />
+										</p:column>
+										<p:column>
+											<p:inputText id="attr_quantificacao"
+												value="#{parametroMonitoramentoMB.model.limiteQuantificacao}" size="30"
+												maxlength="30" styleClass="normalCase" title="Limite de Quantificação." />
+										</p:column>
+									</p:row>
+													
+									<p:row rendered="#{parametroMonitoramentoMB.model.determinacaoValor != null}" >
+										<p:column styleClass="form_label">
+											<h:outputLabel value="Limite de Detecção" />
+										</p:column>
+										<p:column>
+											<p:inputText id="attr_deteccao"
+												value="#{parametroMonitoramentoMB.model.limiteDeteccao}" size="30"
+												maxlength="30" styleClass="normalCase" title="Limite de Detecção." />
+										</p:column>
+									</p:row>
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+		
+				<p:dialog id="dialogOrderListID" resizable="false" modal="true" dynamic="true" widgetVar="dialogOrderList">
+					<p:toolbar id="toolbar" >
+						<p:toolbarGroup align="left">
+							<p:commandButton value="Ordenar" type="push" icon="icon-gravar"
+								actionListener="#{parametroMonitoramentoMB.orderVariavelAnalise}"
+								update=":principal:tabView:outputPanelVariavel"
+								oncomplete="dialogOrderList.hide();">
+							</p:commandButton>
+							<p:commandButton value="Cancelar" icon="icon-cancelar" type="button" onclick="dialogOrderList.hide()" />
+						</p:toolbarGroup>
+					</p:toolbar>
+
+					<p:fieldset>
+					<p:orderList id="orderListVariaveisAnalise"
+						value="#{parametroMonitoramentoMB.listaString}" var="nome" 
+						itemLabel="#{nome}" itemValue="#{nome}" controlsLocation="left">
+						<f:facet name="caption">Ordenação de Variáveis de Análise</f:facet>
+						
+						<ui:remove>
+						<p:column>  
+							<h:outputText value="#{nome}" escape="false"/>	  
+						</p:column>  						
+						</ui:remove>
+				    </p:orderList>
+				    </p:fieldset>
+				</p:dialog>
+				
+				<p:outputPanel id="variaveisAnalise">
+					<p:fieldset legend="Variáveis de Análise">
+						<p:panelGrid id="panelGridDataTable">
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Nome da Variável" /></p:column>
+								<p:column>
+									<p:editor id="attr_variaveisAnaliseID"  widgetVar="attr_variaveisAnalise" value="#{parametroMonitoramentoMB.variavelAnalise.nomeFormatado}" width="280" height="60"
+										styleClass="normalCase" style="float:left;" controls="bold italic underline" validatorMessage="O tamanho máximo do nome da variável foi excedido">
+										<f:validateLength maximum="800" />
+									</p:editor><sgi:requiredField/>
+									&nbsp;
+									<p:commandButton value="Adicionar" id="adicionar" action="#{parametroMonitoramentoMB.addVariavelAnalise}"
+										style="font-size:0.9em;" process="panelGridDataTable" update="panelGridDataTable, outputPanelVariavel" icon="pos-3-9" />
+										
+										<p:commandButton value="Limpar" id="limpar" action="#{parametroMonitoramentoMB.limparVariavelDeAnalise}" style="margin:20px 20px 0px;font-size:0.9em;"
+										 process="panelGridDataTable" update="panelGridDataTable, outputPanelVariavel" icon="pos-12-7" />
+									
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column colspan="2">
+									<p:outputPanel id="outputPanelVariavel">
+										<p:dataTable id="dataTableVariavelAnalise" value="#{parametroMonitoramentoMB.variaveisAnalise}" var="variavelAnalise" emptyMessage="Nenhum registro encontrado.">
+											
+											<p:column style="text-align: left;">
+												<f:facet name="header">
+													<p:commandButton value="Ordenar" icon="pos-9-7" style="font-size:0.9em; align"
+														actionListener="#{parametroMonitoramentoMB.loadListaVariaveisAnalise}" immediate="true"
+														process="@all" update=":principal:tabView:orderListVariaveisAnalise"
+														oncomplete="if (#{not empty parametroMonitoramentoMB.variaveisAnalise}) dialogOrderList.show()"/><p:spacer width="8" />
+													<h:outputText value="Nome"/>														
+												</f:facet>
+											
+												<h:outputText value="#{variavelAnalise.nomeFormatado}" escape="false"/>
+											</p:column>
+			
+											<p:column styleClass="remover">
+												<p:commandLink value="X" styleClass="ui-icon pos-3-13" update=":principal:tabView:outputPanelVariavel"
+													 actionListener="#{parametroMonitoramentoMB.removeVariavel(variavelAnalise)}" />
+											</p:column>
+										</p:dataTable>
+								    </p:outputPanel>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				</p:outputPanel>
+			</p:tab>
+			
+			<p:tab title="Valores de Referência" id="valoresReferencia">
+				<p:fieldset>
+					<p:panelGrid id="panelGridPadraoQualidade">
+						<p:row>
+							<p:column colspan="2">
+								<h:outputText style="font-weight:bold" value="Identifique o Valor de Referência do Parâmetro de Monitoramento para cada Padrão de Qualidade:" />
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Padrão de Qualidade" /></p:column>
+							<p:column>
+								<h:selectOneMenu value="#{parametroMonitoramentoMB.valorReferencia.padraoQualidade}" title="Padrão de Qualidade referente ao Valor de Referência estabelecido para o Parâmetro de Monitoramento." converter="padraoQualidadeConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{padraoQualidadeMB.list}" var="padraoQualidade" itemLabel="#{padraoQualidade.nome}" itemValue="#{padraoQualidade}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Operador" /></p:column>
+							<p:column>
+								<h:selectOneMenu value="#{parametroMonitoramentoMB.valorReferencia.operador}" title="Operador utilizado para definição do Valor de Referência." 
+											converter="operadorConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{operadorMB.list}" var="operador" itemLabel="#{operador.valor}" itemValue="#{operador}"/>
+									<p:ajax update="panelGridPadraoQualidade" process="panelGridPadraoQualidade" async="true" event="change" />
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{parametroMonitoramentoMB.valorReferencia.operador != 'ENTRE'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Valor de Referência" /></p:column>
+							<p:column>
+								<p:inputText value="#{parametroMonitoramentoMB.valorReferencia.valorReferencia}"
+									size="50" maxlength="50" title="Valor de Referência do Parâmetro de Monitoramento para este Padrão de Qualidade." styleClass="mask_number" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText><sgi:requiredField/>
+								&nbsp;<h:commandButton value="Adicionar" action="#{parametroMonitoramentoMB.addValorReferencia}">
+									<p:ajax process="panelGridPadraoQualidade" update="dataTablePadraoQualidade panelGridPadraoQualidade" />
+								</h:commandButton>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{parametroMonitoramentoMB.valorReferencia.operador == 'ENTRE'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Valor de Referência Mínimo" /></p:column>
+							<p:column>
+								<p:inputText value="#{parametroMonitoramentoMB.valorReferencia.valorReferenciaMinimo}"
+									size="50" maxlength="50" title="Valor de Referência Mínimo do Parâmetro de Monitoramento para este Padrão de Qualidade." styleClass="mask_number" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{parametroMonitoramentoMB.valorReferencia.operador == 'ENTRE'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Valor de Referência Máximo" /></p:column>
+							<p:column>
+								<p:inputText value="#{parametroMonitoramentoMB.valorReferencia.valorReferenciaMaximo}"
+									size="50" maxlength="50" title="Valor de Referência Máximo do Parâmetro de Monitoramento para este Padrão de Qualidade." styleClass="mask_number" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</p:inputText><sgi:requiredField/>
+								&nbsp;<h:commandButton value="Adicionar" action="#{parametroMonitoramentoMB.addValorReferencia}">
+									<p:ajax process="panelGridPadraoQualidade" update="dataTablePadraoQualidade panelGridPadraoQualidade" />
+								</h:commandButton>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column colspan="2">
+								<p:outputPanel id="outputPanelPadraoQualidade">
+									<p:dataTable id="dataTablePadraoQualidade" value="#{parametroMonitoramentoMB.valoresReferencia}" var="valorReferencia" emptyMessage="Nenhum registro encontrado.">
+										<p:column headerText="Padrão de Qualidade">
+											<h:outputText value="#{valorReferencia.padraoQualidade.nome}" />
+										</p:column>
+										
+										<p:column headerText="Valor de Referência">
+											<h:outputText value="#{valorReferencia.valor}"  escape="false" />
+										</p:column>
+		
+										<p:column styleClass="remover">
+											<p:commandLink value="X" styleClass="ui-icon pos-3-13" update=":principal:tabView:outputPanelPadraoQualidade"
+												immediate="true" actionListener="#{parametroMonitoramentoMB.removeValorReferencia(valorReferencia)}" />
+										</p:column>
+									</p:dataTable>
+								</p:outputPanel>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			
+		</p:tabView>
+		
+	</ui:define>
+	
+</ui:composition>

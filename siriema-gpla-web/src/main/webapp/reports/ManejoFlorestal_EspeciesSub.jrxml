@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ManejoFlorestal_EspeciesSub" language="groovy" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="006c9580-5f9a-41fc-a3bc-8a2386b4b6fa">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pkLicenca" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT  dbo.f_Essencia.nome, dbo.f_Essencia.nomeCientifico, dbo.f_manejoFlorestalVolumeExploravel.volumeExploravel
+FROM     dbo.f_Essencia
+INNER JOIN dbo.f_manejoFlorestalVolumeExploravel ON  dbo.f_Essencia.pkEssencia = dbo.f_manejoFlorestalVolumeExploravel.fkEssencia
+INNER JOIN dbo.f_manejoFlorestal ON dbo.f_manejoFlorestalVolumeExploravel.fkManejoFlorestal = dbo.f_manejoFlorestal.pkManejoFlorestal
+WHERE  (dbo.f_manejoFlorestal.fkLicenca = $P{pkLicenca})]]>
+	</queryString>
+	<field name="nome" class="java.lang.String"/>
+	<field name="nomeCientifico" class="java.lang.String"/>
+	<field name="volumeExploravel" class="java.math.BigDecimal"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="14" splitType="Stretch">
+			<line>
+				<reportElement uuid="aea3bd85-ef29-478b-aaf5-afbb0819eafa" key="line-180" mode="Opaque" x="0" y="13" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="6c565e0e-63a5-466d-aca1-80f4e6b900c5" key="textField-68" x="434" y="1" width="114" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{volumeExploravel}!=null?$F{volumeExploravel}:0]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="05cd14d6-85ac-43ee-ab3f-7ae84959a11c" key="line-61" mode="Opaque" x="215" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="63835667-2932-4858-ae2f-1ce1ba52f3d0" key="line-61" mode="Opaque" x="432" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="424cd041-b9ce-4d8f-a5e6-5ef616f14268" key="line-18" mode="Opaque" x="0" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5d3523c8-978e-48d3-9422-3b62b2f7d7b0" key="textField-68" x="1" y="0" width="215" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}!=null?$F{nome}:""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="36a6279c-f68b-4757-8710-3a6d4e0b21d0" key="textField-68" x="217" y="0" width="215" height="12"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false" isItalic="true" pdfFontName="Helvetica-Oblique" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeCientifico}!=null?$F{nomeCientifico}:""]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="5d7da972-58d6-4cb1-82c9-8099469eb8a4" key="line-61" mode="Opaque" x="549" y="0" width="1" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>

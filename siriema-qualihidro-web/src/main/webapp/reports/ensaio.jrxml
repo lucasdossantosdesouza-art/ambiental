@@ -1,0 +1,819 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ensaio" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="270f79f2-ba8d-47e5-a252-6f060e71e147">
+	<property name="ireport.zoom" value="2.0000000000000355"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="135"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 1">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 1_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 1_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 1_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 2">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 2_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 2_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 2_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 3">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 3_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 3_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 3_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 4">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 4_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 4_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 4_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 5">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 5_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 5_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table 5_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<subDataset name="parametros_monitoramento" uuid="458ab632-6073-4980-9be4-924ac73ddd79">
+		<property name="COLETA_ID" value="$P{COLETA_ID}"/>
+		<parameter name="PARAMETROS_MONITORAMENTO_ID" class="java.util.List" isForPrompting="false">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="COLETA_ID" class="java.lang.Integer" isForPrompting="false">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[SELECT pm.nome 'parametro',
+       pm.metodologia 'metodo',
+       pm.limiteQuantificacao 'LQ',
+       pm.limiteDeteccao 'LD',
+       CASE WHEN (a.dataHoraInicio IS NOT NULL ) THEN
+        a.dataHoraInicio
+       ELSE
+        c.dataHoraRealizacao
+       END AS 'data da analise',
+       cpm.valor 'resultado',
+       pm.expressoComo 'unidade'
+FROM f_Coleta c
+  INNER JOIN f_ColetaParametroMonitoramento cpm ON cpm.coleta_id = c.id
+  INNER JOIN f_ParametroMonitoramento pm ON pm.id = cpm.parametroMonitoramento_id
+  LEFT JOIN f_Analise a ON a.coletaParametroMonitoramento_id = cpm.id
+WHERE coleta_id = $P{COLETA_ID} AND $X{IN, pm.id, PARAMETROS_MONITORAMENTO_ID}]]>
+		</queryString>
+		<field name="parametro" class="java.lang.String"/>
+		<field name="metodo" class="java.lang.String"/>
+		<field name="LQ" class="java.lang.String"/>
+		<field name="LD" class="java.lang.String"/>
+		<field name="data da analise" class="java.sql.Timestamp"/>
+		<field name="resultado" class="java.lang.String"/>
+		<field name="unidade" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="responsaveis_pela_coleta" uuid="3a1c675f-2ebb-438b-8dfb-76977aad4ea9">
+		<parameter name="COLETA_ID" class="java.lang.Integer">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[SELECT p.nome 'tecnico responsavel', p.rg, p.orgaoemissor
+FROM f_ColetaTecnico ct
+  INNER JOIN f_pessoa p ON p.pkpessoa = ct.tecnico_id
+WHERE ct.coleta_id = $P{COLETA_ID}]]>
+		</queryString>
+		<field name="tecnico responsavel" class="java.lang.String"/>
+		<field name="rg" class="java.lang.String"/>
+		<field name="orgaoemissor" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\workspace\\sigams\\siriema\\siriema-qualihidro-web\\src\\main\\resources\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="MATRIZES_E_NUMERO_RELATORIO" class="java.lang.String"/>
+	<parameter name="COLETA_ID" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PARAMETROS_MONITORAMENTO_ID" class="java.util.List"/>
+	<parameter name="INTERESSADO_ID" class="java.lang.Integer"/>
+	<parameter name="OBSERVACOES" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT c.numero 'n coleta',
+  CONVERT (VARCHAR, datahoraregistro, 3) AS 'data',
+  Convert(varchar(10),datahoraregistro,108) AS 'hora',
+  CASE c.chuva24h
+    WHEN 1 THEN 'SIM'
+    WHEN 0 THEN 'NÃO'
+  END AS 'chuva 24h',
+  'MS' AS uf,
+  codigoIMASUL 'codigo imasul',
+  codigoANA 'codigo ana',
+  m.nome 'municipio',
+  pm.descritivoLocalizacao AS descricao
+FROM f_Coleta c
+  INNER JOIN f_PontoMonitoramento pm ON pm.id = c.pontoMonitoramento_id
+  INNER JOIN f_municipio m ON m.pkmunicipio = pm.municipioLocalizacaoPonto_id
+WHERE c.id = $P{COLETA_ID}]]>
+	</queryString>
+	<field name="n coleta" class="java.lang.String"/>
+	<field name="data" class="java.lang.String"/>
+	<field name="hora" class="java.lang.String"/>
+	<field name="chuva 24h" class="java.lang.String"/>
+	<field name="uf" class="java.lang.String"/>
+	<field name="codigo imasul" class="java.lang.String"/>
+	<field name="codigo ana" class="java.lang.String"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="descricao" class="java.lang.String"/>
+	<group name="Amostra" isStartNewPage="true" isResetPageNumber="true" footerPosition="ForceAtBottom">
+		<groupExpression><![CDATA[]]></groupExpression>
+		<groupHeader>
+			<band height="137">
+				<staticText>
+					<reportElement uuid="fdd0e425-5962-4407-8e77-b13596905083" x="1" y="32" width="553" height="14"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[1) DADOS SOBRE A AMOSTRA]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="0a3e4923-66fb-4782-88ee-aea5cb8b0c89" x="0" y="114" width="554" height="1"/>
+				</line>
+				<line>
+					<reportElement uuid="0a3e4923-66fb-4782-88ee-aea5cb8b0c89" x="1" y="60" width="553" height="1"/>
+				</line>
+				<line>
+					<reportElement uuid="0a3e4923-66fb-4782-88ee-aea5cb8b0c89" x="1" y="78" width="553" height="1"/>
+				</line>
+				<line>
+					<reportElement uuid="0a3e4923-66fb-4782-88ee-aea5cb8b0c89" x="1" y="96" width="553" height="1"/>
+				</line>
+				<staticText>
+					<reportElement uuid="feb5ad57-8687-4aa5-b910-dd81c6c4e952" x="0" y="44" width="554" height="16"/>
+					<box topPadding="3">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Local da coleta]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="be490263-f186-47d0-8fcc-7c039e94f8bc" x="76" y="61" width="1" height="54"/>
+				</line>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="2" y="61" width="115" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Código Imasul]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="2" y="79" width="115" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Descrição]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="2" y="97" width="115" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Município]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="be490263-f186-47d0-8fcc-7c039e94f8bc" x="326" y="61" width="1" height="53"/>
+				</line>
+				<line>
+					<reportElement uuid="be490263-f186-47d0-8fcc-7c039e94f8bc" x="261" y="60" width="1" height="55"/>
+				</line>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="262" y="61" width="105" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Código]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="be490263-f186-47d0-8fcc-7c039e94f8bc" x="396" y="61" width="1" height="54"/>
+				</line>
+				<line>
+					<reportElement uuid="be490263-f186-47d0-8fcc-7c039e94f8bc" x="449" y="60" width="1" height="53"/>
+				</line>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="b755e410-d8cd-46ba-948e-cb6b98556935" x="77" y="61" width="184" height="16"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{codigo imasul}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="d0d85bcb-1af1-4a78-a061-9946dbd80d84" x="327" y="61" width="111" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{codigo ana}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="262" y="97" width="105" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[UF]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="7f222e39-8cda-4015-a523-8dd146a0cd7b" x="327" y="97" width="111" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{uf}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="397" y="61" width="92" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[N° Coleta]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="161b23be-9b21-494c-8a8c-7c1d33f044fe" x="450" y="62" width="104" height="16"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{n coleta}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="397" y="79" width="93" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Data]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="397" y="97" width="93" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Hora]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="b168042b-16ce-4fae-a3c4-47249d7eca33" x="450" y="79" width="104" height="16"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{data}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement uuid="391c42d5-f308-4c58-8f33-f8fbb684e17b" x="450" y="97" width="104" height="16"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{hora}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="f3cca70e-d11c-4578-bf92-9d00b2fa484c" x="262" y="80" width="105" height="16"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Chuva 24h]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="dae7e8d8-c555-40fb-af47-024b26f969e3" x="327" y="80" width="111" height="16"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{chuva 24h}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="7f024f6b-f0fb-4eda-99de-37a04da5c22d" x="77" y="80" width="225" height="17"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{descricao}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="1924c57e-c6bf-4a57-b800-59156862ceb5" x="77" y="96" width="225" height="20"/>
+					<box topPadding="3" leftPadding="3" rightPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{municipio}]]></textFieldExpression>
+				</textField>
+				<subreport>
+					<reportElement uuid="7a055fa0-1694-4e1a-b4ba-ca9dfca79828" x="0" y="3" width="554" height="26"/>
+					<subreportParameter name="INTERESSADO_ID">
+						<subreportParameterExpression><![CDATA[$P{INTERESSADO_ID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["sub_interessado_ensaio.jasper"]]></subreportExpression>
+				</subreport>
+				<line>
+					<reportElement uuid="be490263-f186-47d0-8fcc-7c039e94f8bc" x="0" y="44" width="1" height="70"/>
+				</line>
+				<line>
+					<reportElement uuid="be490263-f186-47d0-8fcc-7c039e94f8bc" x="553" y="44" width="1" height="71"/>
+				</line>
+				<componentElement>
+					<reportElement uuid="86654450-2fb4-4a39-96fd-b98776f72b78" key="table 4" style="table 4" x="125" y="115" width="429" height="19"/>
+					<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+						<datasetRun subDataset="responsaveis_pela_coleta" uuid="61d2a7fc-8c94-44f7-9877-6df09cbbc6f7">
+							<datasetParameter name="COLETA_ID">
+								<datasetParameterExpression><![CDATA[$P{COLETA_ID}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+						<jr:column width="298" uuid="df1e18d0-c00b-41b5-a457-7aba9f25d79d">
+							<jr:tableHeader style="table 4_TH" height="17" rowSpan="1">
+								<staticText>
+									<reportElement uuid="806797f5-3d80-4c3c-a259-3f26003e64e4" mode="Opaque" x="0" y="0" width="298" height="16"/>
+									<box topPadding="3" leftPadding="3"/>
+									<textElement textAlignment="Left">
+										<font fontName="Arial" size="8" isBold="true"/>
+									</textElement>
+									<text><![CDATA[Nome]]></text>
+								</staticText>
+							</jr:tableHeader>
+							<jr:detailCell style="table 4_TD" height="20" rowSpan="1">
+								<textField>
+									<reportElement uuid="54f15d37-8341-4a6e-af5a-bddd1d6610d1" x="0" y="0" width="298" height="20"/>
+									<box topPadding="3" leftPadding="3"/>
+									<textElement>
+										<font fontName="Arial" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{tecnico responsavel}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:column width="130" uuid="31cbc4a0-4434-4306-a533-8de6ca432e01">
+							<jr:tableHeader style="table 4_TH" height="17" rowSpan="1">
+								<staticText>
+									<reportElement uuid="945d0dfb-d6f5-4ffd-89e6-5bbb0883b390" mode="Opaque" x="0" y="0" width="130" height="16"/>
+									<box topPadding="3" leftPadding="3"/>
+									<textElement textAlignment="Left">
+										<font fontName="Arial" size="8" isBold="true"/>
+									</textElement>
+									<text><![CDATA[RG]]></text>
+								</staticText>
+							</jr:tableHeader>
+							<jr:detailCell style="table 4_TD" height="20" rowSpan="1">
+								<textField>
+									<reportElement uuid="630d8867-a3f3-426b-b2e5-44787cb84d80" x="0" y="0" width="130" height="20"/>
+									<box topPadding="3" leftPadding="3"/>
+									<textElement>
+										<font fontName="Arial" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{rg} != null && $F{orgaoemissor} != null ?
+$F{rg}.concat(" ").concat($F{orgaoemissor}) :
+$F{rg}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+					</jr:table>
+				</componentElement>
+				<staticText>
+					<reportElement uuid="820d05e8-7a1c-4191-b323-32d05dd58334" x="2" y="115" width="165" height="19"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Responsável(eis) pela Coleta:]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<pageHeader>
+		<band height="125" splitType="Stretch">
+			<textField>
+				<reportElement uuid="0869c712-f027-4df2-8150-71343cc0cd7d" x="36" y="108" width="520" height="16"/>
+				<box topPadding="3" leftPadding="3"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{MATRIZES_E_NUMERO_RELATORIO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d78554e8-5402-441e-bdaa-f8ed89f540bd" x="-1" y="108" width="37" height="16"/>
+				<box topPadding="3" leftPadding="3"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[MATRIZ:]]></text>
+			</staticText>
+			<image onErrorType="Blank">
+				<reportElement uuid="35b8a554-3d4a-431d-929f-8513fdd2d029" x="2" y="2" width="100" height="87"/>
+				<box topPadding="6" leftPadding="6" bottomPadding="6" rightPadding="6">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+				</box>
+				<imageExpression><![CDATA["../resources/img/logo_imasul.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="77696225-f35f-4add-ae39-18c537ac506c" x="117" y="2" width="440" height="47"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ÓRGÃO AMBIENTAL
+DIRETORIA DE LICENCIAMENTO - DILIC
+GERÊNCIA DE CONTROLE E FISCALIZAÇÃO - GCF
+UNIDADE DE LABORATÓRIO/UNILAB]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="dc30fa92-5b53-4774-9619-a132cb385942" x="117" y="49" width="440" height="33"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Rua Desembargador Leão Neto do Carmo s/n, quadra 3, setor 3 - Parque dos Poderes
+Campo Grande/MS - CEP 79031-902
+E-mail: laboratorio@imasul.ms.gov.br - Fone: (67) 3318-5606]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f2949d24-8cca-49fd-acae-bb09fc6bd865" x="1" y="89" width="555" height="18"/>
+				<box topPadding="3"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RELATÓRIO DE ENSAIO]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="49">
+			<componentElement>
+				<reportElement uuid="12473937-5853-48bd-91bb-e9dd0e6e0a00" key="table 5" style="table 5" stretchType="RelativeToBandHeight" x="1" y="13" width="553" height="33" isPrintWhenDetailOverflows="true"/>
+				<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<datasetRun subDataset="parametros_monitoramento" uuid="e21f70af-fe27-4166-add3-5de6e8fea5c7">
+						<datasetParameter name="COLETA_ID">
+							<datasetParameterExpression><![CDATA[$P{COLETA_ID}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="PARAMETROS_MONITORAMENTO_ID">
+							<datasetParameterExpression><![CDATA[$P{PARAMETROS_MONITORAMENTO_ID}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:column width="161" uuid="e4dddea9-4ae7-4554-b4cd-aa2ffae5c5be">
+						<jr:tableHeader height="26" rowSpan="1">
+							<staticText>
+								<reportElement uuid="269c663b-f8d9-4b6a-b78b-422474a49b52" x="0" y="0" width="161" height="25"/>
+								<box topPadding="4">
+									<rightPen lineWidth="1.0"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font fontName="Arial" size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Parâmetro]]></text>
+							</staticText>
+						</jr:tableHeader>
+						<jr:detailCell style="table 5_TD" height="21" rowSpan="1">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement uuid="99027b5f-c224-4560-a690-01ef64446124" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="0" y="0" width="161" height="20" isPrintWhenDetailOverflows="true"/>
+								<box topPadding="3" leftPadding="3"/>
+								<textElement>
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{parametro}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="109" uuid="a6c145b3-7535-4482-a11f-92bce4b75af1">
+						<jr:tableHeader height="26" rowSpan="1">
+							<staticText>
+								<reportElement uuid="f272a039-8211-425d-88d0-3288d17bd69a" x="0" y="0" width="109" height="25"/>
+								<box topPadding="4">
+									<rightPen lineWidth="1.0"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font fontName="Arial" size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Método]]></text>
+							</staticText>
+						</jr:tableHeader>
+						<jr:detailCell style="table 5_TD" height="21" rowSpan="1">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement uuid="9a97111b-b2d9-40d3-a9cf-03a627732649" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="0" y="0" width="109" height="20" isPrintWhenDetailOverflows="true"/>
+								<box topPadding="3" leftPadding="3"/>
+								<textElement>
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{metodo}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="30" uuid="4097e4ef-340b-499b-8229-e1ca62dd37a9">
+						<jr:tableHeader height="26" rowSpan="1">
+							<staticText>
+								<reportElement uuid="0183111d-5508-4b72-bbc6-2d1164e9c7bb" x="0" y="0" width="30" height="25"/>
+								<box topPadding="4">
+									<rightPen lineWidth="1.0"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font fontName="Arial" size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[LQ]]></text>
+							</staticText>
+						</jr:tableHeader>
+						<jr:detailCell style="table 5_TD" height="21" rowSpan="1">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement uuid="89959660-3c58-4f83-8e28-ba364678c5d0" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="0" y="0" width="30" height="20" isPrintWhenDetailOverflows="true"/>
+								<box topPadding="3" leftPadding="3"/>
+								<textElement>
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{LQ}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="31" uuid="3dcec401-8a2f-4975-b11a-aeb34b545a54">
+						<jr:tableHeader height="26" rowSpan="1">
+							<staticText>
+								<reportElement uuid="47d035e6-e067-4589-b689-92f9d148d2ea" x="0" y="0" width="31" height="25"/>
+								<box topPadding="4">
+									<rightPen lineWidth="1.0"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font fontName="Arial" size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[LD]]></text>
+							</staticText>
+						</jr:tableHeader>
+						<jr:detailCell style="table 5_TD" height="21" rowSpan="1">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement uuid="85905fc2-7333-4f08-bded-e7c6b15fb637" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="0" y="0" width="31" height="20" isPrintWhenDetailOverflows="true"/>
+								<box topPadding="3" leftPadding="3"/>
+								<textElement>
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{LD}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="52" uuid="783ccda5-389e-4f7e-948b-4f195c33e96d">
+						<jr:tableHeader height="26" rowSpan="1">
+							<staticText>
+								<reportElement uuid="45a1aa0f-a4fa-466e-858d-db91d9548dad" x="0" y="0" width="52" height="25"/>
+								<box topPadding="4">
+									<rightPen lineWidth="1.0"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font fontName="Arial" size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Data de
+Análise]]></text>
+							</staticText>
+						</jr:tableHeader>
+						<jr:detailCell style="table 5_TD" height="21" rowSpan="1">
+							<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+								<reportElement uuid="8ab70cbe-82c1-4fff-9f2d-0adf201df246" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="52" height="20" isPrintWhenDetailOverflows="true"/>
+								<box topPadding="3" leftPadding="3"/>
+								<textElement>
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{data da analise}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="52" uuid="86eb7e2a-f832-4f25-8f39-f5cf16572757">
+						<jr:tableHeader height="26" rowSpan="1">
+							<staticText>
+								<reportElement uuid="7a465b53-2351-4af6-88e8-69296f07912b" x="2" y="0" width="50" height="25"/>
+								<box topPadding="4">
+									<rightPen lineWidth="1.0"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font fontName="Arial" size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Resultado]]></text>
+							</staticText>
+						</jr:tableHeader>
+						<jr:detailCell style="table 5_TD" height="21" rowSpan="1">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement uuid="b06a2e21-5c78-459d-a398-de6c9df34dba" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="0" y="0" width="52" height="20" isPrintWhenDetailOverflows="true"/>
+								<box topPadding="3" leftPadding="3" rightPadding="3"/>
+								<textElement textAlignment="Right">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{resultado}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="117" uuid="64bf906f-41ee-46eb-8ad0-d09cecc323df">
+						<jr:tableHeader height="26" rowSpan="1">
+							<staticText>
+								<reportElement uuid="cdf11358-1685-477b-9f52-efb1d4ead61a" x="0" y="0" width="117" height="25"/>
+								<box topPadding="4">
+									<rightPen lineWidth="1.0"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font fontName="Arial" size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Unidade]]></text>
+							</staticText>
+						</jr:tableHeader>
+						<jr:detailCell style="table 5_TD" height="21" rowSpan="1">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement uuid="525c0286-9693-4ff9-98b9-b7844c7cede5" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="0" y="0" width="117" height="20" isPrintWhenDetailOverflows="true"/>
+								<box topPadding="3" leftPadding="3"/>
+								<textElement markup="html">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{unidade}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+				</jr:table>
+			</componentElement>
+			<staticText>
+				<reportElement uuid="9bb1297b-d0ce-46cc-885e-c2a3cc88b737" stretchType="RelativeToBandHeight" x="0" y="0" width="554" height="13" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2) PARÂMETROS]]></text>
+			</staticText>
+		</band>
+		<band height="102" splitType="Immediate">
+			<frame>
+				<reportElement uuid="cb879710-8376-44ef-8551-f1e5746b9a43" stretchType="RelativeToTallestObject" x="3" y="13" width="551" height="87"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<staticText>
+					<reportElement uuid="80910410-8232-4e45-8c8b-fb22ac8a693b" x="3" y="1" width="100" height="12"/>
+					<textElement>
+						<font fontName="Arial" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Observações:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true">
+					<reportElement uuid="adb5ca51-265b-4877-bedd-f902db2d3af6" stretchType="RelativeToTallestObject" x="3" y="13" width="548" height="74"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{OBSERVACOES}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+		<band height="88">
+			<staticText>
+				<reportElement uuid="26f53a58-0105-4d03-bf18-966d82484669" positionType="Float" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="272" y="46" width="244" height="40" printWhenGroupChanges="Amostra"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[____________________________________
+Aprovado por]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="26f53a58-0105-4d03-bf18-966d82484669" positionType="Float" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="45" y="46" width="247" height="40" printWhenGroupChanges="Amostra"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[____________________________________
+Visto por]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="dd &apos;de&apos; MMMMM &apos;de&apos; yyyy" isBlankWhenNull="true">
+				<reportElement uuid="ab49e495-3428-4cc9-b755-1e7945de1dc1" stretchType="RelativeToTallestObject" x="367" y="2" width="187" height="11" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new SimpleDateFormat("'Campo Grande, 'dd 'de' MMMMM 'de' yyyy").format(new Date())]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="18">
+			<staticText>
+				<reportElement uuid="dc94fdca-b8c6-4302-b33d-446b39a9eda0" x="2" y="8" width="473" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[REG_0036 - IMASUL - Rev. 03 - ABR/18]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="7043b005-4d90-4af1-96a1-5852e533e2f7" x="530" y="8" width="25" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="5b84c25a-1f9c-41ba-be75-341332988a09" x="475" y="8" width="55" height="10"/>
+				<box rightPadding="3"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<text><![CDATA[Página]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="ce6db225-ce09-4e4a-9de8-77c72ce6cbaf" x="0" y="6" width="555" height="1"/>
+			</line>
+		</band>
+	</pageFooter>
+</jasperReport>

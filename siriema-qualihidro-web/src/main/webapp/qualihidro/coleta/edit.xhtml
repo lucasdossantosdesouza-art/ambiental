@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_COLETA',false,'UPDATE, UPDATEVALIDADA')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar"
+					rendered="#{securityMB.hasUserPermissionInModule('MOD_COLETA',false,'UPDATE, UPDATEVALIDADA')}"
+					action="#{coletaMB.saveEdit}" ajax="false" widgetVar="salvarGeneric" onclick="disableButton(salvarGeneric)" oncomplete="enableButton(salvarGeneric)"/>
+			
+				<sgi:saveBar bean="#{coletaMB}" showSave="false" ajax="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Receber Coleta</ui:define>
+	<ui:define name="corpo">
+		<p:tabView id="tabView" styleClass="box-panel" activeIndex="#{coletaMB.indexView}" >
+			<p:ajax event="tabChange" listener="#{coletaMB.getNextAba()}"></p:ajax>
+			<p:tab title="Dados Gerais" disabled="#{coletaMB.estaColetaPodeSerRetificada()}"><ui:include src="includes/dadosgerais.xhtml"/></p:tab>
+			<p:tab title="Parâmetro de Campo"><ui:include src="includes_edit/parametros.xhtml"/></p:tab>
+			<p:tab title="Amostras" disabled="#{coletaMB.estaColetaPodeSerRetificada()}" ><ui:include src="includes_edit/amostras.xhtml"/></p:tab>
+			<p:tab title="Galeria de Fotos" disabled="#{coletaMB.estaColetaPodeSerRetificada()}" ><ui:include src="includes/galeria.xhtml"/></p:tab>
+		</p:tabView>
+	</ui:define>
+	
+</ui:composition>

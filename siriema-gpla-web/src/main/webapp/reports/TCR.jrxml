@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TCR" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="550" leftMargin="25" rightMargin="20" topMargin="25" bottomMargin="20" uuid="38f95084-2fbf-4632-a628-7c1959782289">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="279"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="REPORT_PATH" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["c:\\workspace\\dev\\siriema\\siriema-gpla-web\\src\\main\\resources\\Reports"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pkLicenca" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT     TOP (1) dbo.getTextoRegistroCartorio($P{pkLicenca}) AS registro_cartorio, CAST(dbo.f_licenca.numero AS varchar) + '/' + CAST(YEAR(dbo.f_licenca.dataExpedicao) AS varchar)
+                      AS numeroLicenca, dbo.f_licenca.dataExpedicao, CONVERT(DATETIME, dbo.f_licenca.dataValidade, 103) AS dataValidade, dbo.f_licenca.observacoes,
+                      dbo.f_licenca.numeroProcesso, dbo.f_licenca.codigoSeguranca, dbo.f_papel.nome AS papelPessoa, dbo.f_pessoa.tipo, dbo.f_pessoa.cpf, dbo.f_pessoa.nome, dbo.f_pessoa.cnpj,
+(SELECT value FROM x_sys_cfg AS sys
+  LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+  WHERE name = 'NOME.SECRETARIA') AS secretaria,
+                      dbo.f_pessoa.razaosocial, dbo.f_pessoa.endereco,
+                      dbo.f_pessoa.complemento, dbo.f_pessoa.cidade, dbo.f_imovel.nome AS nomeImovel, dbo.f_imovel.areatotal AS areaTotalGeorref,
+                      dbo.f_municipio.nome + '/' + dbo.f_estado.uf AS municipioImovel, dbo.f_cartorioimovel.livro, dbo.f_cartorioimovel.folha, dbo.f_cartorioimovel.numero,
+                      dbo.f_cartorioimovel.cartorio, dbo.f_cartorioimovel.areaTotalDocumentada, dbo.f_imovel.ccirincra, CONVERT(DECIMAL(14, 4),
+                      dbo.f_tcr.areaInexistenteReservaLegal) AS areaInexistenteReservaLegal, dbo.Extenso(CONVERT(DECIMAL(14, 4),
+                      dbo.f_tcr.areaInexistenteReservaLegal)) AS ExtensoAreaInexistenteReservaLegal, dbo.getMunicipioPessoa($P{pkLicenca}) AS municipioPessoa,
+dbo.f_tcr.periodoProjetoTecnico
+FROM         dbo.f_licenca INNER JOIN
+                      dbo.f_processo ON dbo.f_licenca.fkprocesso = dbo.f_processo.pkProcesso INNER JOIN
+                      dbo.f_pessoaprocesso ON dbo.f_processo.pkProcesso = dbo.f_pessoaprocesso.fkProcesso INNER JOIN
+                      dbo.f_papel ON dbo.f_pessoaprocesso.fkPapel = dbo.f_papel.pkPapel INNER JOIN
+                      dbo.f_pessoa ON dbo.f_pessoaprocesso.fkPessoa = dbo.f_pessoa.pkpessoa INNER JOIN
+                      dbo.f_empreendimentoimovel ON dbo.f_processo.fkEmpreendimento = dbo.f_empreendimentoimovel.fkEmpreendimento INNER JOIN
+                      dbo.f_imovel ON dbo.f_empreendimentoimovel.fkImovel = dbo.f_imovel.pkimovel INNER JOIN
+                      dbo.f_municipio ON dbo.f_imovel.fkmunicipio = dbo.f_municipio.pkmunicipio INNER JOIN
+                      dbo.f_estado ON dbo.f_municipio.fkestado = dbo.f_estado.pkestado INNER JOIN
+                      dbo.f_cartorioimovel ON dbo.f_imovel.pkimovel = dbo.f_cartorioimovel.fkImovel INNER JOIN
+                      dbo.f_tcr ON dbo.f_licenca.pkLicenca = dbo.f_tcr.fkLicenca
+WHERE     (dbo.f_licenca.pkLicenca = $P{pkLicenca}) AND (dbo.f_papel.nome = 'REQUERENTE')]]>
+	</queryString>
+	<field name="registro_cartorio" class="java.lang.String"/>
+	<field name="numeroLicenca" class="java.lang.String"/>
+	<field name="dataExpedicao" class="java.sql.Timestamp"/>
+	<field name="dataValidade" class="java.sql.Timestamp"/>
+	<field name="observacoes" class="java.lang.String"/>
+	<field name="numeroProcesso" class="java.lang.String"/>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<field name="papelPessoa" class="java.lang.String"/>
+	<field name="tipo" class="java.lang.Integer"/>
+	<field name="cpf" class="java.lang.String"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="cnpj" class="java.lang.String"/>
+	<field name="secretaria" class="java.lang.String"/>
+	<field name="razaosocial" class="java.lang.String"/>
+	<field name="endereco" class="java.lang.String"/>
+	<field name="complemento" class="java.lang.String"/>
+	<field name="cidade" class="java.lang.String"/>
+	<field name="nomeImovel" class="java.lang.String"/>
+	<field name="areaTotalGeorref" class="java.lang.Double"/>
+	<field name="municipioImovel" class="java.lang.String"/>
+	<field name="livro" class="java.lang.String"/>
+	<field name="folha" class="java.lang.String"/>
+	<field name="numero" class="java.lang.String"/>
+	<field name="cartorio" class="java.lang.String"/>
+	<field name="areaTotalDocumentada" class="java.lang.Double"/>
+	<field name="ccirincra" class="java.lang.String"/>
+	<field name="areaInexistenteReservaLegal" class="java.math.BigDecimal"/>
+	<field name="ExtensoAreaInexistenteReservaLegal" class="java.lang.String"/>
+	<field name="municipioPessoa" class="java.lang.String"/>
+	<field name="periodoProjetoTecnico" class="java.lang.Integer"/>
+	<variable name="CURRENT_DATE" class="java.lang.String">
+		<variableExpression><![CDATA[new Date().toLocaleString()]]></variableExpression>
+		<initialValueExpression><![CDATA[new Date().toLocaleString()]]></initialValueExpression>
+	</variable>
+	<variable name="Contador" class="java.lang.Integer" incrementType="Report" calculation="Sum">
+		<initialValueExpression><![CDATA[]]></initialValueExpression>
+	</variable>
+	<group name="PAGINA_1" minHeightToStartNewPage="1">
+		<groupHeader>
+			<band height="128" splitType="Prevent">
+				<image scaleImage="FillFrame" hAlign="Center" vAlign="Top" isUsingCache="true" evaluationTime="Report">
+					<reportElement uuid="62bcdef7-787e-4976-ba38-cde5138ed44d" key="image-2" mode="Opaque" x="40" y="4" width="55" height="54" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.0" lineStyle="Solid"/>
+					</graphicElement>
+					<imageExpression><![CDATA[$P{REPORT_PATH} + File.separator + "imgs"+File.separator +"logo_governo.png"]]></imageExpression>
+				</image>
+				<image scaleImage="FillFrame" hAlign="Center" vAlign="Top" isUsingCache="true" evaluationTime="Report">
+					<reportElement uuid="e0c1d407-d960-47ec-b7ff-73067fcb33d1" key="image-1" mode="Opaque" x="480" y="14" width="52" height="36" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.0" lineStyle="Solid"/>
+					</graphicElement>
+					<imageExpression><![CDATA[$P{REPORT_PATH} + File.separator + "imgs"+File.separator +"logo.png"]]></imageExpression>
+				</image>
+				<staticText>
+					<reportElement uuid="d12ce933-69b6-4886-b8e9-14e0693043c0" x="40" y="73" width="492" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8"/>
+					</textElement>
+					<text><![CDATA[SISTEMA DE RESERVA LEGAL - SISREL/MS]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="69da6c84-4dfa-43cc-a036-f3bfed58772e" x="40" y="93" width="492" height="23"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+						<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["TERMO DE COMPROMISSO DE RESTAURAÇÃO DE RESERVA LEGAL N.º "+$F{numeroLicenca}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement uuid="b163905a-4634-4223-b427-8e46b56075b2" x="95" y="4" width="385" height="64"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+						<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["\n" + $F{secretaria} + "\n" + "ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="16" splitType="Prevent">
+				<subreport isUsingCache="false">
+					<reportElement uuid="28a5e931-eb2e-44d6-96ed-723f6c4f8c37" positionType="Float" isPrintRepeatedValues="false" x="40" y="1" width="496" height="12"/>
+					<subreportParameter name="cpfcnpj">
+						<subreportParameterExpression><![CDATA[( $F{cpf} != null ? "CPF: "+$F{cpf} : "CNPJ: "+$F{cnpj})]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="nome">
+						<subreportParameterExpression><![CDATA[($F{nome} != null ? $F{nome} : $F{razaosocial})]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{REPORT_PATH}+File.separator + "RodapeTermoRLegal_GRFSub.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			<band/>
+			<band height="33">
+				<staticText>
+					<reportElement uuid="306f24b8-1c6f-4ce5-a3d1-bd9973179918" key="staticText-97" positionType="Float" mode="Transparent" x="89" y="1" width="368" height="11" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="9" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[ÓRGÃO AMBIENTAL]]></text>
+				</staticText>
+				<subreport>
+					<reportElement uuid="8d1d57e8-bb9a-42b8-84e7-31e6df7918a5" x="8" y="13" width="535" height="20"/>
+					<subreportParameter name="usuarioImpressao">
+						<subreportParameterExpression><![CDATA[$P{usuarioImpressao}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="SERVER_NAME">
+						<subreportParameterExpression><![CDATA[$P{SERVER_NAME}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "RodapeLicenca_GRFSub_subQRcode.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="256" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement uuid="8bfd5703-a1b6-4b95-b3fa-c0504ef203f7" x="40" y="0" width="493" height="107">
+					<property name="net.sf.jasperreports.export.pdf.tag.td"/>
+					<property name="net.sf.jasperreports.export.pdf.tag.th"/>
+					<property name="net.sf.jasperreports.export.pdf.tag.tr"/>
+					<property name="net.sf.jasperreports.export.pdf.tag.table"/>
+					<property name="net.sf.jasperreports.export.pdf.tag.h1"/>
+					<property name="net.sf.jasperreports.export.pdf.tag.h2"/>
+					<property name="net.sf.jasperreports.export.pdf.tag.h3"/>
+				</reportElement>
+				<textElement textAlignment="Justified" verticalAlignment="Top" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{nome} != null ? "O(a) Sr(a) "+$F{nome} : "A empresa "+$F{razaosocial})+", CPF/CNPJ nº. "+( $F{cpf} != null ? $F{cpf} : $F{cnpj})+", Endereço: "+ $F{endereco}+( $F{complemento} != null ? ", "+$F{complemento} : "")+", Município: "+($F{cidade} != null ? $F{cidade} : $F{municipioPessoa})+", legítimo(a)(os)(as) proprietário(a)(os)(as) do imóvel denominado "+$F{nomeImovel}+", Município: "+$F{municipioImovel}+($F{ccirincra} != null ? ", CCIR nº. "+$F{ccirincra} : "")+", Governo do Estado, registrado sob a(s) "+$F{registro_cartorio}+"em atendimento ao disposto na Lei Federal nº 12.651, de 25/05/2012, no Decreto Estadual n. 12.528, de 27 de março de 2008, e suas respectivas normas de implantação, bem como no competente Provimento da Corregedoria do Tribunal de Justiça, compareceu perante ao Órgão Ambiental, onde foi instruido o processo nº "+$F{numeroProcesso}+" com a documentação necessária para regularizar a área de reserva legal do imóvel supra descrito. A autoridade ambiental competente que a este Termo assina, comprova a inexistência da área de "+br.com.nexen.xfweb.util.NumberUtil.convertToString($F{areaInexistenteReservaLegal}.doubleValue(),4,4)+" ha ("+$F{ExtensoAreaInexistenteReservaLegal}+") necessária a complementar o percentual mínimo exigido por lei, configurando a necessidade de restauração da área para Reserva Legal, conforme limite(s) que encontra(m)-se fixado(s) pelo(s) memorial(is) descritivo(s) em anexo, e, aprova a sua recomposição/regeneração, mediante a implantação do Projeto Técnico de Restauração da reserva legal protocolado no Órgão Ambiental. "]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="4d15310c-d3dd-4777-8770-968593310517" positionType="Float" x="40" y="170" width="492" height="38"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA["O presente Termo tem o valor de Título Executivo Extrajudicial para todos os fins e efeitos de direito, e assinam o(s) proprietário(s) e o Órgão Ambiental, através  de  sua autoridade competente,  em 02 (duas) vias de igual teor."]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="1340fef2-fa90-4ab6-9c99-00536d8d42d6" positionType="Float" x="62" y="141" width="470" height="20"/>
+				<textElement textAlignment="Justified" markup="html">
+					<font size="8"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA["<ol><li>Averbar o presente termo, à margem da competente matrícula do imóvel, em até 90 (noventa) dias de seu recebimento, ficando a(s) área(s) reservada(s) gravada(s) como de utilização limitada não podendo nela(s) ser(em) feito(s) qualquer tipo de exploração, sem a devida autorização, sendo vedada a alteração de sua destinação mesmo no caso de transmissão ou desmembramento a qualquer título do imóvel;</li><li><style isBold=\"true\" pdfFontName=\"Helvetica-Bold\">"+"apresentar ao ÓRGÃO AMBIENTAL, no prazo máximo de 30 dias a contar da averbação cartorária, cópia da matrícula imobiliária contendo a averbação do presente Termo;"+"</style><li>Executar o Projeto Técnico de Restauração da Reserva legal conforme cronograma de execução previsto em "+$F{periodoProjetoTecnico}+" anos, aprovado pelo ÓRGÃO AMBIENTAL, na(s) área(s) a ser(em) recuperada(s) delimitada(s) pelo(s) memorial(is) descritivo(s), apresentando o(s) Laudo(s) Técnicos de Monitoramento das áreas em recomposição/regeneração, nas datas aprovadas pelo ÓRGÃO AMBIENTAL;</li><li>Solicitar nÓRGÃO AMBIENTAL, após concluída a execução do Projeto Técnico de Restauração da Reserva legal, o Termo de Averbação, Provisória ou Definitiva, da Reserva legal em substituição ao presente termo;</li><li>Fazer constar o presente Termo na competente escritura pública, ou em contrato particular, ou, ainda, em qualquer documento equivalente para transmissão ou desmembramento do imóvel, sob pena de incidir no art. 299 do Código Penal;</li><li>Obedecer fielmente o presente instrumento e a legislação vigente, cuja quebra se configurará como desrespeito às leis Florestais, inclusive de solidariedade por omissão, sujeitando-se às implicações penais e administrativas decorrentes da infringência de preceitos legais, sem prejuízo das cominações por quebra de compromisso;</li></ol>"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="a63e26e7-c884-4d70-a12c-e31b36ed1af1" positionType="Float" x="41" y="112" width="492" height="29"/>
+				<textElement verticalAlignment="Top">
+					<font size="8"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<text><![CDATA[O(s) proprietário(s) se compromete(m) perante a autoridade ambiental competente abaixo assinada, do Órgão Ambiental, a:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="0d03da00-77c9-480b-bce7-804effa648dc" positionType="Float" x="40" y="219" width="492" height="20" isRemoveLineWhenBlank="true"/>
+				<textElement markup="html">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{observacoes} != null ? "<b>Obs: </b><br><br>"+$F{observacoes}:"")]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="19">
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="259" y="0" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="243" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>

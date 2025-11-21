@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:panel id="cancelarProcessoPanel" styleClass="localizar_panel" widgetVar="widgetCancelar" toggleable="true" collapsed="true">
+	<p:fieldset legend="Deseja cancelar o Processo abaixo?">
+		<p:panelGrid id="panelGridCancelar">
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Número do Processo Outorga" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseOutorgaMB.model.numero}" />
+				</p:column>
+			</p:row>
+				
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Data da inscrição" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseOutorgaMB.model.dataInicio}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Etapa" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseOutorgaMB.model.tramitacaoAtual.etapa.nome}" />
+				</p:column>
+			</p:row>
+				
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Setor Atual" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseOutorgaMB.model.tramitacaoAtual.centroInformacao.nome} [#{analiseOutorgaMB.model.tramitacaoAtual.centroInformacao.sigla}]" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column>
+					<h:outputLabel value="Justificativa" />
+				</p:column>
+				<p:column>
+					<p:inputTextarea id="attr_justificativa" value="#{analiseOutorgaMB.model.justificativaCancelamento}" 
+							rows="6" cols="100" maxlength="1024"/><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column></p:column>
+				<p:column colspan="2">
+					<p:commandButton id="btnCancelar" value="Confirmar" type="push" action="#{analiseOutorgaMB.cancelarProcesso}" process="panelGridCancelar" oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetCancelar.toggle();}" update="corpoPanel"
+						rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR_PROCESSO')}"/>&nbsp;
+					<p:commandButton value="Cancelar" action="#{analiseOutorgaMB.viewDefaultRedirect}"/>
+				</p:column>
+			</p:row>
+				
+		</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+
+</ui:composition>

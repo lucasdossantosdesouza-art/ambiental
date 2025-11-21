@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+			
+	<p:panel styleClass="localizar_panel" widgetVar="widgetLocalizar" toggleable="true" collapsed="true">
+	<p:spacer height="5px"/>
+	<p:fieldset legend="Localizar Tipos Empreendimento">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Item da Tabela" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoEmpreendimentoMB.filters['item']}"
+						size="50" maxlength="50" title="Pesquise pelo item do Tipo de Empreendimento." />
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoEmpreendimentoMB.filters['nome:LIKE']}"
+						size="50" maxlength="50" title="Pesquise pelo nome do Tipo de Empreendimento." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoEmpreendimentoMB.filters['descricao']}"
+						size="50" maxlength="50" title="Pesquise pela descrição do Tipo de Empreendimento" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Topologia" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_topologia" value="#{tipoEmpreendimentoMB.filters['topologia']}" title="Topologia" 
+						converter="topologiaConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{topologiaMB.listOrderedBy('nome')}" var="topologia" itemLabel="#{topologia.nome}" itemValue="#{topologia}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoEmpreendimentoMB.filters['sigla']}"
+						size="50" maxlength="50" title="Pesquise pela sigla do Tipo de Empreendimento" />
+				</p:column>
+			</p:row>
+				
+			<p:row>
+				<p:column colspan="2">
+					<p:commandButton value="Localizar" icon="ui-icon-search" action="#{tipoEmpreendimentoMB.lazySearch}" update="datatable"/>
+					<p:spacer width="5px"/>
+					<p:commandButton value="Limpar Filtro" icon="ui-icon-close" actionListener="#{tipoEmpreendimentoMB.clearFilters}" 
+						action="#{tipoEmpreendimentoMB.viewDefaultRedirect}" process="@this"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+
+</ui:composition>

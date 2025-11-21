@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'VIEW_OFICIO_PROCESSO')}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Novo" icon="icon-inserir" type="push" action="#{oficioPendenciaCARMB.viewNew}" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_OFICIO_PROCESSO')}"/>
+				
+				<p:commandButton value="Editar" icon="icon-alterar" type="push" action="#{oficioPendenciaCARMB.viewEdit}" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'EDIT_OFICIO_PROCESSO')}"/>
+				
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push" action="#{oficioPendenciaCARMB.viewDetail}" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_OFICIO_PROCESSO')}"/>
+				
+				<p:separator/>
+				
+				<p:commandButton id="btnEnviar" icon="icon-tramitar" value="Enviar" type="push" update="confirmaEnvio" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ENVIAR_OFICIO_PROCESSO')}"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){widgetEnvio.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"/>
+				
+				<p:commandButton id="cancelarButton" icon="icon-excluir" value="Cancelar" update="confirmaCancelamento" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR_OFICIO_PROCESSO')}"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){widgetCancelamento.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+					
+				<p:commandButton id="btnEncerrar" icon="icon-anular" value="Encerrar" type="push" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ENCERRAR_OFICIO_PROCESSO')}"
+					actionListener="#{oficioPendenciaCARMB.validaEncerrarOficio}"
+					oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ widgetEncerrar.toggle();} enableButton(encerrar)"
+					widgetVar="encerrar" onclick="disableButton(encerrar)" update="encerrarPanel"/>
+				
+				<p:separator rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ENVIAR_OFICIO_PROCESSO,CANCELAR_OFICIO_PROCESSO,ENCERRAR_OFICIO_PROCESSO')}"/>
+				
+				<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" 
+					action="#{analiseCarMB.viewAnaliseDetail}"/>
+				
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:sticky target="toolbar"/>
+	</ui:define>
+	
+	<ui:define name="titulo">Análise de Processo - #{analiseCarMB.model.numero}</ui:define>
+
+	<ui:define name="corpo">
+		
+		<p:breadCrumb styleClass="breadcrumb" style="font-size:11px">
+	   		<p:menuitem value="Análise de Processo - CAR" title="Análise de Processo - CAR" action="#{oficioPendenciaCARMB.viewAnalise}" style="opacity: 0.6;"/>
+	   		<p:menuitem value="Ofícios de Pendências" disabled="true" style="opacity: 10;" />
+	   	</p:breadCrumb>
+	   	
+	   	<ui:include src="includes/encerrar.xhtml"/>
+		
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{oficioPendenciaCARMB.list}" var="oficio"
+			selectionMode="single" selection="#{oficioPendenciaCARMB.model}" rowKey="#{oficio.id}" styleClass="scroll left"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+
+			<p:column headerText="Número" sortBy="#{oficio.numero}" styleClass="center">
+				<h:outputText value="#{oficio.numero}" />
+			</p:column>
+			
+			<p:column headerText="Autor" sortBy="#{oficio.responsavelCriacao.nome}" styleClass="center">
+				<h:outputText value="#{oficio.responsavelCriacao.nome}" />
+			</p:column>
+			
+			<p:column headerText="Data de Criação" styleClass="center" sortBy="#{oficio.dataCriacao}">
+				<h:outputText value="#{oficio.dataCriacao}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="Situação" sortBy="#{oficio.situacao}" styleClass="center">
+				<h:outputText value="#{oficio.situacao.valor}" />
+			</p:column>
+			
+			<p:column styleClass="remover">
+				<p:commandLink styleClass="ui-icon pos-11-8" action="#{oficioPendenciaCARMB.imprimirOficio(oficio)}" 
+					ajax="false" onclick="$('#principal').prop('target','_blank');" title="Clique aqui para visualizar o ofício."/>
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{oficioPendenciaCARMB.list.size()} registros.
+			</f:facet>
+		</p:dataTable>
+		
+		
+			
+		<p:confirmDialog id="confirmaEnvio" widgetVar="widgetEnvio" 
+			header="Confirmar Envio" severity="alert">
+			<f:facet name="message">
+				Deseja realmente enviar o Ofício selecionado? <br/>
+				<p style="margin:10px 0 0" >#{oficioPendenciaCARMB.model.numero}</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10" update=":principal:datatable"
+				action="#{oficioPendenciaCARMB.enviarOficio}"
+				oncomplete="widgetEnvio.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetEnvio.hide()" />
+		</p:confirmDialog>
+		
+		<p:confirmDialog id="confirmaCancelamento" widgetVar="widgetCancelamento" 
+			header="Confirmar Cancelamento" severity="alert">
+			<f:facet name="message">
+				Deseja realmente cancelar o Ofício selecionado? <br/>
+				<p style="margin:10px 0 0" >#{oficioPendenciaCARMB.model.numero}</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10" update=":principal:datatable"
+				action="#{oficioPendenciaCARMB.cancelarOficio}"
+				oncomplete="widgetCancelamento.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetCancelamento.hide()" />
+		</p:confirmDialog>
+    	
+	</ui:define>
+			
+</ui:composition>

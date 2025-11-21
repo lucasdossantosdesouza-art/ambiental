@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui">
+
+    <p:fieldset styleClass="gray-panel" style="padding: 0 12;">
+        <p:panelGrid>
+            <p:row>
+                <p:column style="width:5%">
+                    <h:graphicImage value="/resources/img/conta.png" width="48"
+                                    height="48" />
+                </p:column>
+                <p:column style="width:90%">
+                    <h:outputText value="Proposta de Transferência de Cotas efetuada. Consulte seu saldo." />
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+        <p:fieldset style="border: none !important; margin: 0; padding: 0 12;">
+            <p:panelGrid>
+                <p:row>
+                    <p:column style="width:50%; background-color: #DDDDDD !important;">
+                        <h:outputText value="Bioma: " />
+                        <p:outputLabel value="#{transferenciaCotasMB.model.contaCorrentePessoaDestino.bioma.nome}" />
+                    </p:column>
+                    <p:column style="width:50%; background-color: #DDDDDD !important;">
+                        <h:outputText value="Saldo: " />
+                        <p:outputLabel value="#{transferenciaCotasMB.saldoAtualContaCorrenteTransferencia}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                             maxFractionDigits="4" />
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            <p:panelGrid>
+                <p:row>
+                    <p:column>
+                        <h:outputText value="Temporariedade do TCRAE: " />
+                        <p:outputLabel value="#{transferenciaCotasMB.model.contaCorrentePessoaDestino.tcraeCar.prazoVigenciaTCRAE == null ? 'Perpétua' :
+                                        transferenciaCotasMB.model.contaCorrentePessoaDestino.tcraeCar.prazoVigenciaTCRAE}" />
+                        <h:outputLabel value=" anos" rendered="#{transferenciaCotasMB.model.contaCorrentePessoaDestino.tcraeCar.prazoVigenciaTCRAE != null}"/>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            <p:panelGrid rendered="#{not empty transferenciaCotasMB.model.contaCorrentePessoaDestino.tcraeCar.dataVencimento}">
+                <p:row>
+                    <p:column styleClass="detail_label">
+                        <h:outputText value="Data de Vencimento: " />
+                        <p:outputLabel value="#{transferenciaCotasMB.model.contaCorrentePessoaDestino.tcraeCar.dataVencimento}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            <p:panelGrid>
+                <p:row rendered="#{not empty transferenciaCotasMB.model.contaCorrentePessoaDestino.tcraeCar.regimeDeUso.valor}">
+                    <p:column>
+                        <h:outputText value="Regime: " />
+                        <p:outputLabel value="#{transferenciaCotasMB.model.contaCorrentePessoaDestino.tcraeCar.regimeDeUso.valor}" />
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </p:fieldset>
+</ui:composition>

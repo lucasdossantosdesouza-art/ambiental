@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:of="http://omnifaces.org/functions">
+
+
+    <p:panel widgetVar="panelVar#{index}" toggleable="true" collapsed="true" style="border:none;">
+        <p:fieldset style="border: none !important; margin: 0; padding: 0 12;">
+            <p:panelGrid>
+                <p:row>
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Número da Transferência: "/>
+                        <p:outputLabel value="#{imovelCarMB.getNumeroRelatorio(transferencia.numero)}"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Pessoa Beneficiada: "/>
+                        <p:outputLabel value="#{(transferencia.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                                                transferencia.contaCorrentePessoaDestino.pessoa.cpf : transferencia.contaCorrentePessoaDestino.pessoa.cnpj)
+                                                .concat(' - ').concat(transferencia.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                                                transferencia.contaCorrentePessoaDestino.pessoa.nomePessoa : transferencia.contaCorrentePessoaDestino.pessoa.razaoSocial)}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Duração: "/>
+                        <p:outputLabel value="#{transferencia.contaCorrentePessoaDestino.tcraeCar.prazoVigenciaTCRAE != null ?
+								 						(transferencia.contaCorrentePessoaDestino.tcraeCar.prazoVigenciaTCRAE.toString()).concat(' Anos') :
+								 						transferencia.contaCorrentePessoaDestino.tcraeCar.temporariedadeTCRAE.valor}"/>
+
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty transferencia.contaCorrentePessoaDestino.tcraeCar.dataVencimento}">
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Data de Vencimento das Cotas: "/>
+                        <p:outputLabel value="#{transferencia.contaCorrentePessoaDestino.tcraeCar.dataVencimento}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" locale="pt_BR"/>
+                        </p:outputLabel>
+
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{transferencia.contaCorrentePessoaDestino.bioma != null}">
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Bioma: "/>
+                        <p:outputLabel value="#{transferencia.contaCorrentePessoaDestino.bioma.descricao}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Quantidade de cotas: "/>
+                        <p:outputLabel value="#{transferencia.saldo}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Data da criação: "/>
+                        <p:outputLabel value="#{transferencia.dataCriacao}">
+                            <f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{transferencia.dataAceiteRecusa != null}">
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Data do Aceite ou Recusa: "/>
+                        <p:outputLabel value="#{transferencia.dataAceiteRecusa}">
+                            <f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Situação: "/>
+                        <p:outputLabel value="#{transferencia.situacaoTransferencia.valor}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{transferencia.responsavelAceiteRecusa != null}">
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Responsável pelo Aceite ou Recusa: "/>
+                        <p:outputLabel value="#{transferencia.responsavelAceiteRecusa.nomePessoa}">
+                            <f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty transferencia.motivoRecusa
+                                   and transferencia.situacaoTransferencia == 'RECUSADA'}">
+                    <p:column style="width:90%; background-color:#DDDDDD  !important;" >
+                        <h:outputText value="Motivo da Recusa: "/>
+                        <p:outputLabel value="#{transferencia.motivoRecusa}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{transferencia.dataHoraAprovacao != null}">
+                    <p:column style="width:90%; background-color: #DDDDDD !important;" >
+                        <h:outputText value="Data da aprovação: "/>
+                        <p:outputLabel value="#{transferencia.dataHoraAprovacao}">
+                            <f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{transferencia.responsavelAprovacao != null}">
+                    <p:column style="width:90%; background-color: #F2F2F2 !important;" >
+                        <h:outputText value="Responsável pela aprovação "/>
+                        <p:outputLabel value="#{transferencia.responsavelAprovacao.nomePessoa}">
+                        </p:outputLabel>
+                    </p:column>
+                </p:row>
+
+
+                <p:row rendered="#{not empty transferencia.caminhoSolicitacao or not empty transferencia.caminhoTermo}">
+                    <p:column>
+                        <h:outputText value="Visualizar Documentos: " />
+                        <p:commandButton rendered="#{transferencia.caminhoSolicitacao != null}"
+                                         title="Imprimir Solicitação de Transferência de Cotas de Reserva Legal"
+                                         action="#{imovelCarMB.imprimirSolicitacaoTransferenciaCotas(transferencia)}"
+                                         icon="icon-imprimir" ajax="false"/>
+                        <p:commandButton oncomplete="widgetViewDocumento.show();"
+                                         rendered="#{transferencia.caminhoSolicitacao != null}"
+                                         icon="icon-assumir" update="dialogViewDocumento"
+                                         title="Visualizar Solicitação de Transferência de Cotas de Reserva Legal Assinado">
+                            <f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}"
+                                                         value="#{transferencia.caminhoSolicitacao}"/>
+                        </p:commandButton>
+
+                        <p:commandButton rendered="#{transferencia.caminhoTermo != null}"
+                                         title="Imprimir Termo de Transferência de Cotas de Reserva Legal"
+                                         action="#{imovelCarMB.imprimirTermoTransferenciaCotas(transferencia)}"
+                                         icon="icon-imprimir" ajax="false"/>
+                        <p:commandButton rendered="#{transferencia.caminhoTermo != null}" icon="icon-assumir"
+                                         title="Visualizar Termo de Transferência de Cotas de Reserva Legal Assinado"
+                                         oncomplete="widgetViewDocumento.show();" update="dialogViewDocumento">
+                            <f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}"
+                                                         value="#{transferencia.caminhoTermo}"/>
+                        </p:commandButton>
+
+                        <ui:include src="dialogviewdocumento.xhtml">
+                            <ui:param name="bean" value="#{imovelCarMB}" />
+                        </ui:include>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+</ui:composition>

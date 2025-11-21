@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<!--TODO adicionar regra de renderizacao-->
+		<f:event type="preRenderView" listener="#{oficioPendenciaLicenciamentoAmbientalMB.preRenderView}"/>
+	</ui:define>
+
+	<ui:define name="viewParam">
+		<f:metadata>
+			<f:viewParam name="processo" value="#{oficioPendenciaLicenciamentoAmbientalMB.id}" />
+		</f:metadata>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" onclick="window.close();"/>
+
+				<p:separator/>
+
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push" action="#{oficioPendenciaLicenciamentoAmbientalMB.viewDetailExterno}" />
+
+				<p:commandButton id="btnEnviar" icon="icon-tramitar" value="Resolver Ofício" type="push" update="resolverOficio"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){widgetResolverOficio.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"/>
+
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:sticky target="toolbar"/>
+	</ui:define>
+	
+	<ui:define name="titulo">Análise de Processo de Licenciamento Ambiental - #{oficioPendenciaLicenciamentoAmbientalMB.licenciamentoAmbiental.processo.numero}</ui:define>
+
+	<ui:define name="corpo">
+		
+		<p:breadCrumb styleClass="breadcrumb" style="font-size:11px">
+	   		<p:menuitem value="Análise de Processo - Licenciamento Ambiental" title="Análise de Processo - Licenciamento Ambiental" style="opacity: 0.6;"/>
+	   		<p:menuitem value="Ofícios de Pendências" disabled="true" style="opacity: 10;" />
+	   	</p:breadCrumb>
+		<p:fieldset>
+		<p:outputPanel id="panelOficioPendencia" style="width:100%;float:left;">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{oficioPendenciaLicenciamentoAmbientalMB.listVisaoExterna}" var="oficio"
+			selectionMode="single" selection="#{oficioPendenciaLicenciamentoAmbientalMB.model}" rowKey="#{oficio.id}" styleClass="scroll left"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+
+			<p:column headerText="Número" sortBy="#{oficio.numero}" styleClass="center">
+				<h:outputText value="#{oficio.numero}" />
+			</p:column>
+			
+			<p:column headerText="Autor" sortBy="#{oficio.responsavelCriacao.nome}" styleClass="center">
+				<h:outputText value="#{oficio.responsavelCriacao.nome}" />
+			</p:column>
+			
+			<p:column headerText="Data de Envio" styleClass="center" sortBy="#{oficio.dataEnvio}">
+				<h:outputText value="#{oficio.dataEnvio}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+
+			<p:column headerText="Data de Vencimento" styleClass="center" sortBy="#{oficio.dataVencimento}">
+				<h:outputText value="#{oficio.dataVencimento}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="Situação" sortBy="#{oficio.situacao}" styleClass="center">
+				<h:outputText value="#{oficio.situacao.valor}" />
+			</p:column>
+
+			<p:column headerText="Imprimir" style="text-align:center;">
+				<p:commandButton icon="ui-icon ui-icon-print"
+								 action="#{oficioPendenciaLicenciamentoAmbientalMB.imprimirOficio(oficio)}"
+								 ajax="false" onclick="$('#principal').prop('target','_blank');"/>
+			</p:column>
+			
+			<p:column headerText="Dilação de Prazo" style="text-align:center;">
+				<p:commandButton icon="ui-icon ui-icon-pencil" type="push" actionListener="#{oficioPendenciaLicenciamentoAmbientalMB.validaDilacao(oficio)}"
+								 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('confirmDilacao').show();}" process="@this" update=":principal:confirmDilacaoDialog :principal:panelOficioPendencia">
+					<f:setPropertyActionListener value="#{oficio}" target="#{oficioPendenciaLicenciamentoAmbientalMB.model}"/>
+				</p:commandButton>
+			</p:column>
+
+			<f:facet name="footer">
+				Total de #{oficioPendenciaLicenciamentoAmbientalMB.listVisaoExterna.size()} registros.
+			</f:facet>
+		</p:dataTable>
+		</p:outputPanel>
+		</p:fieldset>
+
+		<p:dialog id="confirmDilacaoDialog"
+				  closable="true"
+				  closeOnEscape="true"
+				  widgetVar="confirmDilacao"
+				  header="Prorrogar Prazo">
+			<p:fieldset legend="Justifique abaixo o motivo para a dilação do prazo de resposta do seu Ofício de Pendência">
+
+				<div style="max-width: 500px;">
+					<p:messages autoUpdate="true" id="confirMensagem" closable="true"/>
+				</div>
+				<p:panelGrid>
+					<p:row>
+						<p:column>
+							<h:outputText value="Justificativa"/>
+						</p:column>
+						<p:column>
+							<p:inputTextarea value="#{oficioPendenciaLicenciamentoAmbientalMB.justificativaDilacao}" rows="6" cols="50" maxlength="800"/><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column/>
+						<p:column>
+							<p:commandButton style="margin-left: 30px;" value="Confirmar" icon="pos-5-10" action="#{oficioPendenciaLicenciamentoAmbientalMB.dilacaoPrazo()}"
+											 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){confirmDilacao.hide();aviso.show()}" update=":principal:datatable :principal:avisoDialog"/> &nbsp;
+							<p:commandButton value="Cancelar" icon="pos-7-9" type="button" ajax="false"
+											 onclick="confirmDilacao.hide()" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:dialog>
+
+		<p:confirmDialog id="avisoDialog"
+						 closable="true"
+						 closeOnEscape="true"
+						 widgetVar="aviso"
+						 header="Atenção"
+						 width="400">
+			<f:facet name="message">
+				<h:outputText value="O prazo de resposta do Ofício de Pendência de número #{oficioPendenciaLicenciamentoAmbientalMB.model.numero} foi prorrogado em #{oficioPendenciaLicenciamentoAmbientalMB.model.processoAdministrativo.tipoProcesso.prazo * 2} dias
+					ficando para a data igual a "/>
+				<h:outputText value="#{oficioPendenciaLicenciamentoAmbientalMB.model.dataVencimento}">
+					<f:convertDateTime pattern="dd/MM/yyy" />
+				</h:outputText>
+				<h:outputText value=". O Ofício de Pendência só pode ter seu prazo prorrogado apenas uma vez,
+					caso falhe em responder até a data prorrogada o seu processo será automaticamente arquivado."/>
+			</f:facet>
+			<p:commandButton type="button" onclick="aviso.hide();" value="Ok" style="margin-left:150px"/>
+		</p:confirmDialog>
+		
+			
+		<p:confirmDialog id="resolverOficio" widgetVar="widgetResolverOficio" 
+			header="Resolver Ofício" severity="alert">
+			<f:facet name="message">
+				Deseja realmente enviar o processo para a análise técnica? <br/>Após confirmar, não será possível editar o processo até que seja aberto um novo ofício de pendência.<br/>
+				<p style="margin:10px 0 0" >#{oficioPendenciaLicenciamentoAmbientalMB.model.numero}</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+				action="#{oficioPendenciaLicenciamentoAmbientalMB.responderOficio}"
+				oncomplete="widgetResolverOficio.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetResolverOficio.hide()" />
+		</p:confirmDialog>
+		
+	</ui:define>
+			
+</ui:composition>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:menuButton value="Opções" iconPos="right" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.minhaPauta or analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'OPCOES_PAUTA_PROCESSO')}">	
+				<p:menuitem value="Liberar Retificação/Edição" icon="ui-icon-pencil"
+						actionListener="#{analiseCarMB.validarLiberarCARParaRetificacao}" update="toolbarAnaliseCar, corpoPanel"
+						 rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.minhaPauta or analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'PERMITIRLIBERARRETIFICACAO_PROCESSO')}"
+						oncomplete="if(args &amp;&amp; !args.validationFailed &amp;&amp; !args.error &amp;&amp; !args.warning){widgetLiberarRetificacao.show();}" />	
+
+		<p:menuitem value="Liberar Retificação Doc." icon="ui-icon-pencil"
+					actionListener="#{analiseCarMB.validarLiberarCARParaRetificacaoDocumental}" update="toolbarAnaliseCar, corpoPanel"
+					rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.minhaPauta or analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'LIBERAR_RETIFICACAO_DOCUMENTAL')}"
+					oncomplete="if(args &amp;&amp; !args.validationFailed &amp;&amp; !args.error &amp;&amp; !args.warning){widgetLiberarRetificacaoDocumental.show();}" />
+
+				<p:menuitem value="Inserir/Remover Doc." icon="ui-icon-document"
+						action="#{analiseCarMB.viewInserirDocumentoCar}"
+						 rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.minhaPauta or analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERIRDOCUMENTOCAR_PROCESSO')}" />	
+	</p:menuButton>
+	
+	
+	<p:confirmDialog widgetVar="widgetLiberarRetificacao" header="Confirmar Liberação para Retificação"
+		severity="alert">
+		<f:facet name="message">
+			<h:outputLabel value="Deseja alterar a situação do #{analiseCarMB.model.numero} para Pendente e o liberar para retificação?"/><br/>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10" 
+			actionListener="#{analiseCarMB.liberarCARParaRetificacao}" update="corpoPanel"
+			oncomplete="widgetLiberarRetificacao.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetLiberarRetificacao').hide()" />
+	</p:confirmDialog>
+
+	<p:confirmDialog widgetVar="widgetLiberarRetificacaoDocumental" header="Confirmar Liberação para Retificação"
+					 severity="alert">
+		<f:facet name="message">
+			<h:outputLabel value="Deseja alterar a situação do #{analiseCarMB.model.numero} para Pendente e o liberar para retificação documental?"/><br/>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10"
+						 actionListener="#{analiseCarMB.liberarCARParaRetificacaoDocumental}" update="corpoPanel"
+						 oncomplete="widgetLiberarRetificacaoDocumental.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetLiberarRetificacaoDocumental').hide()" />
+	</p:confirmDialog>
+
+	<p:confirmDialog widgetVar="widgetEdicaoCAR" header="Confirmar liberação/edição do CAR"
+					 severity="alert">
+		<f:facet name="message">
+			<h:outputLabel value="Este CAR teve a edição impedida no processo de licenciamento #{analiseCarMB.model.origemBloqueio}, deseja realmente liberar a retificação/edição?"/><br/>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10"
+						 actionListener="#{analiseCarMB.desbloquearEdicaoCAR}" update="corpoPanel"
+						 oncomplete="widgetEdicaoCAR.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetEdicaoCAR').hide()" />
+	</p:confirmDialog>
+
+	<p:confirmDialog widgetVar="widgetEdicaoDocumentalCAR" header="Confirmar liberação/edição do CAR"
+					 severity="alert">
+		<f:facet name="message">
+			<h:outputLabel value="Este CAR teve a edição impedida no processo de licenciamento #{analiseCarMB.model.origemBloqueio}, deseja realmente liberar a retificação/edição?"/><br/>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10"
+						 actionListener="#{analiseCarMB.desbloquearEdicaoDocumentalCAR}" update="corpoPanel"
+						 oncomplete="widgetEdicaoDocumentalCAR.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetEdicaoDocumentalCAR').hide()" />
+	</p:confirmDialog>
+	
+</ui:composition>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="sub_interessado_ensaio" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="976b6240-c153-4a82-b84b-a9b073f5aac4">
+	<property name="ireport.zoom" value="1.948717100000002"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="INTERESSADO_ID" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT CASE
+       WHEN p.nome IS NULL THEN p.razaosocial
+       ELSE p.nome
+       END AS nome,
+  endereco, m.nome AS municipio, e.uf
+FROM f_pessoa p
+  INNER JOIN f_municipio m ON m.pkmunicipio = p.fkmunicipio
+  INNER JOIN f_estado e ON e.pkestado = m.fkestado
+WHERE pkpessoa = $P{INTERESSADO_ID}]]>
+	</queryString>
+	<field name="nome" class="java.lang.String"/>
+	<field name="endereco" class="java.lang.String"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="uf" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="26" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="1057b550-17ae-4570-9aef-8a580f75a3f4" x="0" y="0" width="554" height="22"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="64b48809-7845-4855-96f2-a099d820ead8" x="0" y="0" width="66" height="10"/>
+				<box topPadding="0" leftPadding="3" rightPadding="0"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Interessado: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="64b48809-7845-4855-96f2-a099d820ead8" x="0" y="10" width="65" height="12"/>
+				<box topPadding="0" leftPadding="3" rightPadding="0"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Endereço: ]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="12f8e25d-f5cb-488b-a636-5198af34ad4b" x="65" y="0" width="489" height="22" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="0" leftPadding="3" rightPadding="0"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="c6bf111c-a32b-4544-b208-d794a8517778" x="66" y="10" width="277" height="12"/>
+				<box topPadding="0" leftPadding="3" rightPadding="0"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{endereco}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="64b48809-7845-4855-96f2-a099d820ead8" x="340" y="10" width="46" height="12"/>
+				<box topPadding="0" leftPadding="3" rightPadding="0"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Município: ]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="41c8cab1-a7bf-4655-976f-a25c47c48449" x="386" y="10" width="117" height="12"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{municipio}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="64b48809-7845-4855-96f2-a099d820ead8" x="503" y="10" width="22" height="12"/>
+				<box topPadding="0" leftPadding="3" rightPadding="0"/>
+				<textElement>
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[UF: ]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="af93aa2a-6d96-4220-b00c-c7fdbbf0d660" x="525" y="10" width="29" height="12"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{uf}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+</jasperReport>

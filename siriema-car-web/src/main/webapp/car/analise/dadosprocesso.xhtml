@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="analise.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'ANALISAR_PROCESSO')}"/>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+    	        
+    	        <p:commandButton value="Concluir" 
+    	        				title="Concluir Etapa" 
+    	        				icon="ui-icon-circle-check"
+    	        				rendered="#{!analiseCarMB.isIndiceFinal() and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CONCLUIR_ETAPA_PROCESSO')}"
+    	        				disabled="#{analiseCarMB.analiseTecnicaCAR.concluida}"
+    	        				immediate="true"
+    	        				update="confirmConclusao"
+    	        				oncomplete="widgetConfirmConclusao.show()" />
+    	        
+        	    <p:separator rendered="#{!analiseCarMB.isIndiceFinal() and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CONCLUIR_ETAPA_PROCESSO')}"/>
+				
+				<p:commandButton value="Anterior" 
+								icon="icon-previous"
+								rendered="#{analiseCarMB.indice > 0}" 
+								action="#{analiseCarMB.voltar}" 
+								update="panelDadosProcesso, breadcrumb, toolbar"/>
+        	    
+        	    <p:commandButton value="Próxima" 
+        	    				icon="icon-next"
+        	    				action="#{analiseCarMB.avancar}"
+        	    				rendered="#{!analiseCarMB.isIndiceFinal()}"
+        	    				update="panelDadosProcesso, breadcrumb, toolbar"/>
+        	    
+        	    <p:separator rendered="#{!analiseCarMB.isIndiceFinal()}"/>
+        	    
+        	    <p:commandButton id="dynaButton" value="Registro de Pendência" type="button" icon="pos-5-2" iconPos="right" 
+        	    	rendered="#{!analiseCarMB.deveExibirRegistroPendencia() and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PENDENCIA,INSERT_PENDENCIA')}"/>
+        	    	
+        	    <p:menu overlay="true" trigger="dynaButton" my="left top" at="left bottom">
+
+		        	<p:menuitem value="A partir do modelo" icon="ui-icon-clipboard" actionListener="#{analiseCarMB.validaRegistroPendencia}"
+		        		oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetPendenciaModelo').show();}" update="pendenciaModelo"
+		        		rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA')}"/>
+
+			        <p:menuitem value="Redigir Nova" actionListener="#{analiseCarMB.validaRegistroPendencia}" 
+			        	oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetNovaPendencia').show();}" 
+			        	icon="ui-icon-pencil" update="panelNovaPendencia" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA')}"/>
+			        	
+			        <p:separator rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PENDENCIA')}"/>
+			        	
+			        <p:menuitem value="Ver Pendência" global="false" oncomplete="PF('widgetVerPendencias').show();" update="fieldVerPendencia"
+			        	process="@none" icon="ui-icon-note" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PENDENCIA')}"/>
+			    </p:menu>
+				
+				<ui:include src="opcoes/menu.xhtml"/>
+				<p:separator/>
+
+				<p:commandButton id="editarListaVerificacoes" value="Editar"
+					icon="icon-alterar"
+					rendered="#{analiseCarMB.deveExibirEditarListaVerificacoes()}"
+					action="#{analiseCarMB.desconcluirListaVerificacoes}"
+					update="panelDadosProcesso, breadcrumb, toolbar"  />
+
+				<p:separator rendered="#{analiseCarMB.deveExibirEditarListaVerificacoes()}" />
+
+				<p:commandButton value="Fechar" id="fecharButton" icon="icon-cancelar" 
+					action="#{analiseCarMB.viewAnalise}"  update="panelDadosProcesso, breadcrumb, toolbar"/>
+			
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:sticky target="toolbar"/>
+		
+		<p:confirmDialog id="confirmConclusao" widgetVar="widgetConfirmConclusao" header="Confirmar Conclusão" severity="alert" >
+			<f:facet name="message">
+				Confirma a conclusão da etapa #{analiseCarMB.analiseTecnicaCAR.etapa.valor}?
+			</f:facet>
+			<p:commandButton  value="Sim" icon="pos-5-10" action="#{analiseCarMB.concluirEtapa}" type="push"
+				update="panelDadosProcesso, breadcrumb, toolbar" 
+				oncomplete="widgetConfirmConclusao.hide()" ajax="true"/>
+			<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetConfirmConclusao.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+	
+	<ui:define name="corpo">
+		<p:breadCrumb id="breadcrumb" styleClass="breadcrumb" style="font-size:11px" >  
+	  		<p:menuitem value="Análise de Processo - CAR" action="#{analiseCarMB.viewAnalise}"/>
+	  		<c:forEach var="menu" items="#{analiseCarMB.listBreadCrumb}" varStatus="i">
+	  			<p:menuitem value="#{menu}"
+	  				disabled="#{i.index eq analiseCarMB.getIndiceDaPagina(analiseCarMB.paginaAtual)}" 
+	  				action="#{analiseCarMB.setPaginaAtual(i.index)}" update="panelDadosProcesso, breadcrumb, toolbar"
+	  				style="#{i.index != analiseCarMB.getIndiceDaPagina(analiseCarMB.paginaAtual) ? 'opacity:0.6' : 'opacity:10' }"/>
+	  		</c:forEach>
+	  	</p:breadCrumb>
+	  	
+	  	<p:panel id="panelDadosProcesso" styleClass="box-panel">
+	  		<h:panelGroup styleClass="greenbox" layout="block" rendered="#{analiseCarMB.analiseTecnicaCAR.concluida and analiseCarMB.isNotEtapaConclusao}">
+					<h:graphicImage value="/resources/img/icon_completed.gif" /> A análise técnica dessa etapa foi concluída.
+			</h:panelGroup>
+	  		<ui:include src="includes/#{analiseCarMB.paginaAtual}.xhtml"/>
+	  		<ui:include src="includes/dialogviewdocumento.xhtml"/>
+	  	</p:panel>
+	  	
+	  	<p:dialog widgetVar="widgetNovaPendencia" id="novaPendencia" header="Nova Pendência" resizable="false" closeOnEscape="true" modal="true">
+	  		
+	  		<p:messages for="novaPendencia" globalOnly="false" autoUpdate="true" closable="true" />
+			<p:messages for="mensagemPendencia" globalOnly="false" autoUpdate="true" closable="true"/>
+	  		
+	  		<p:fieldset>
+	  			<p:panelGrid id="panelNovaPendencia">
+	  				<p:row>
+	  					<p:column>
+	  						<p:inputTextarea rows="10" cols="92" value="#{analiseCarMB.pendencia.descricao}" maxlength="1024"/>
+	  					</p:column>
+	  				</p:row>
+	  				
+	  				<p:row>
+	  					<p:column style="text-align: right;">
+	  						<p:commandButton value="Salvar" styleClass="ui-priority-primary" actionListener="#{analiseCarMB.registrarNovaPendencia}" 
+	  							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetNovaPendencia').hide();}" 
+	  							update="panelNovaPendencia, panelDadosProcesso, breadcrumb, toolbar, verPendecias"
+	  							rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA')}"/>
+	  						
+	  						<p:spacer width="10px" />
+	  						
+	  						<p:commandButton value="Cancelar" styleClass="ui-priority-primary" type="button" onclick="PF('widgetNovaPendencia').hide();"/>
+	  					</p:column>
+	  				</p:row>
+	  			</p:panelGrid>
+	  		</p:fieldset>
+	  	</p:dialog>
+	  	
+	  	<p:dialog widgetVar="widgetPendenciaModelo" id="pendenciaModelo" header="Modelos de Pêndencia" width="650" resizable="false" closeOnEscape="true" modal="true">
+	  		
+	  		<p:messages for="pendenciaModelo" globalOnly="false" autoUpdate="true" closable="true" />
+	  		
+			<p:dataTable id="datatablePendenca" var="modeloPendencia" value="#{analiseCarMB.listModeloPendenciaCar}" widgetVar="modeloPendenciaTable" 
+				filteredValue="#{analiseCarMB.filteredModelosPendencia}" emptyMessage="Nenhum Modelo de Pendência encontrado."
+				rows="5" paginator="true" rowsPerPageTemplate="5,10,15" paginatorPosition="bottom"
+                paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+
+				<p:ajax event="filter" global="false"/>
+
+		        <f:facet name="header">
+		            <p:outputPanel style="text-align: left;">
+		                <h:outputText value="Pesquisar" /><p:spacer width="12"/>
+		                   <p:inputText id="globalFilter" onkeyup="PF('modeloPendenciaTable').filter()" style="width:150px"/>
+		            </p:outputPanel>
+		        </f:facet>
+		        
+		        <p:column style="width:16px">
+		            <p:rowToggler />
+		        </p:column>
+		        
+		        <p:column headerText="Modelo de Pendência" filterBy="#{modeloPendencia.descricao}" filterMatchMode="contains" 
+		        	styleClass="truncate" filterStyle="display: none;">
+		            <h:outputText value="#{modeloPendencia.descricao}" />
+		        </p:column>
+		        
+		        <p:column headerText="Adicionar" style="width: 80px; text-align: center;">
+		        	<p:commandButton icon="ui-icon-plusthick" title="Adicionar" type="push" process="@this"
+		        		action="#{analiseCarMB.registrarModeloDePendencia(modeloPendencia)}" />
+		        </p:column>
+		 
+		        <p:rowExpansion styleClass="gray-panel">
+		        	<h:outputText value="#{modeloPendencia.descricao}" />
+		        </p:rowExpansion>
+		    </p:dataTable>
+	  	</p:dialog>
+	  	
+	  	<p:dialog widgetVar="widgetVerPendencias" id="verPendecias" header="Pendências da Etapa" resizable="false" closeOnEscape="true" 
+	  		onHide="cancelEditPendencia()" modal="true">
+	  		
+	  		<p:messages for="dialogVerPendenciaMensagem" globalOnly="false" autoUpdate="true" closable="true"/>
+	  		
+	  		<p:fieldset id="fieldVerPendencia">
+	  			<p:dataTable id="datatable" var="pendenciaAnalise"
+	  					value="#{analiseCarMB.listPendenciaAnaliseTecnicas()}" 
+	  					emptyMessage="Não existem pendências registradas para essa etapa."
+	  					style="width:600px !important" rendered="#{not analiseCarMB.editarPendencia}">
+	  					
+			        <p:column style="width:16px">
+			            <p:rowToggler />
+			        </p:column>
+			        
+			        <p:column headerText="Descrição" styleClass="truncate">
+			            <h:outputText value="#{pendenciaAnalise.processoAdministrativoPendencia.descricao}" />
+			        </p:column>
+			 		
+			 		<p:column headerText="Opções" style="width: 80px; text-align: center;">	            	
+			 			<p:commandButton icon="ui-icon-pencil" title="Editar" type="push" process="@this"
+			 				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_PENDENCIA')}"
+		        			actionListener="#{analiseCarMB.viewEditPendencia(pendenciaAnalise)}" oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){editPendencia();}"/>
+			 			
+			 			<p:spacer width="5"/>
+			 			
+			            <p:commandButton icon="ui-icon-closethick" title="Remover" type="push" process="@this" update="datatable"
+		        			action="#{analiseCarMB.deletePendenciaAnaliseTecnica(pendenciaAnalise)}" />
+			        </p:column>
+			 		
+			        <p:rowExpansion styleClass="gray-panel">
+            			<h:outputText value="#{pendenciaAnalise.processoAdministrativoPendencia.descricao}"/>
+			        </p:rowExpansion>
+			    </p:dataTable>
+			    
+	  			<p:panelGrid id="panelEditarPendencia" rendered="#{analiseCarMB.editarPendencia}">
+	  				<p:row>
+	  					<p:column>
+	  						<p:inputTextarea rows="10" cols="92" maxlength="1024" 
+	  							value="#{analiseCarMB.pendenciaAnaliseTecnicaEdit.processoAdministrativoPendencia.descricao}"/>
+	  					</p:column>
+	  				</p:row>
+	  				
+	  				<p:row>
+	  					<p:column style="text-align: right;">
+	  						<p:commandButton value="Salvar" styleClass="ui-priority-primary" 
+	  							actionListener="#{analiseCarMB.updatePendencia}"
+	  							update=":principal:fieldVerPendencia"/>
+	  						
+	  						<p:spacer width="10px" />
+	  						
+	  						<p:commandButton value="Cancelar" type="push"
+	  							action="#{analiseCarMB.cancelEditPendencia}" 
+	  							update=":principal:fieldVerPendencia"
+	  							styleClass="ui-priority-primary" />
+	  					</p:column>
+	  				</p:row>
+	  			</p:panelGrid>
+	  		</p:fieldset>
+	  	</p:dialog>
+	  	<p:remoteCommand name="editPendencia" update=":principal:fieldVerPendencia" />
+	  	<p:remoteCommand name="cancelEditPendencia" action="#{analiseCarMB.cancelEditPendencia}" update=":principal:fieldVerPendencia" />
+	</ui:define>
+</ui:composition>
+	

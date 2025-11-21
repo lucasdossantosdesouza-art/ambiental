@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	<ui:define name="pageHead">
+		<style type="text/css">
+			#uploadDocumentoAlteracaoPanel {
+				visibility: hidden;
+			}
+
+			/* Separador personalizado */
+			.section-divider {
+				margin: 25px 0;
+				position: relative;
+				text-align: center;
+			}
+
+			.section-divider hr {
+				border: 0;
+				height: 1px;
+				background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0));
+				margin-bottom: 15px;
+			}
+
+			.section-divider span {
+				background-color: #f5f5f5;
+				padding: 0 15px;
+				position: relative;
+				top: -10px;
+				color: #666;
+				font-size: 0.9em;
+				font-weight: 500;
+			}
+
+			/* Estilos adicionais para os botões de ação */
+			.action-buttons {
+				display: flex;
+				justify-content: flex-end;
+				gap: 5px;
+			}
+
+			.action-buttons .ui-button {
+				margin-right: 3px;
+			}
+
+			.action-button-small {
+				font-size: 0.85em !important;
+				padding: 2px 8px !important;
+			}
+
+			/* Estilos adicionais para visualização sem bean */
+			.mock-field {
+				border: 1px solid #ccc;
+				padding: 4px;
+				background-color: #f9f9f9;
+				min-width: 200px;
+				display: inline-block;
+			}
+
+			.gray-panel {
+				background-color: #f1f1f1;
+				padding: 10px;
+				border-radius: 4px;
+			}
+
+			.form_label {
+				font-weight: bold;
+				text-align: right;
+				padding-right: 10px;
+				width: 150px;
+			}
+
+			.detail_label {
+				font-weight: normal;
+				padding: 5px;
+			}
+		</style>
+	</ui:define>
+	<h:form id="formManutencaoDocumentos">
+		<p:outputPanel id="panelPessoaDocumentoLista">
+			<p:fieldset id="fieldSetDocumentosAtuaisPreFuncional" legend="Documentos Atuais">
+				<p:remoteCommand name="updateFieldpanelPessoaDocumentoPreFuncional" process="@this"
+								 global="true" update="fieldSetDocumentosAtuaisPreFuncional"></p:remoteCommand>
+				<!-- Área de mensagens -->
+				<p:messages id="messagesFuncional" for="fieldSetDocumentosAtuaisPreFuncional"
+								showDetail="true" closable="true" autoUpdate="true" />
+				<!-- Versão visualizável da lista de documentos -->
+				<p:panelGrid id="panelPessoaDocumentoPreFuncional">
+					<c:choose>
+						<!-- Caso 1: Documentos encontrados -->
+						<c:when test="#{not empty pessoaDocumentoAPIMB and not empty pessoaDocumentoAPIMB.documentosPessoaSafe}">
+							<c:forEach items="#{pessoaDocumentoAPIMB.documentosPessoaSafe}" var="pessoaDocss" varStatus="status">
+								<p:row>
+									<p:column style="width: 80%" styleClass="detail_label">
+										<h:outputLabel value="#{pessoaDocss.nomeArquivoComTipo}"/>
+									</p:column>
+									<p:column style="width: 20%" styleClass="detail_label">
+										<div class="action-buttons">
+											<p:commandButton action="#{pessoaDocumentoAPIMB.downloadArquivoParaSalvar(pessoaDocss.pessoaId, pessoaDocss.documentoId, pessoaDocss.nomeArquivoSimples)}"
+															 ajax="false" icon="ui-icon-arrowthickstop-1-s"
+															 styleClass="action-button-small" title="Baixar o Documento"/>
+											<p:commandButton action="#{pessoaDocumentoAPIMB.prepararUpload(pessoaDocss.documentoId)}"
+															 icon="ui-icon-pencil" onclick="PF('dlgUploadFuncional').show();"
+															 styleClass="action-button-small" title="Alterar o Documento"/>
+											<p:commandButton
+													icon="ui-icon-trash"
+													update="@form"
+													process="@this"
+													actionListener="#{pessoaDocumentoAPIMB.excluirDocumento(pessoaDocss.pessoaId, pessoaDocss.documentoId)}"
+													styleClass="action-button-small"
+													title="Excluir"
+													onclick="return confirm('Deseja realmente excluir este documento?');"/>
+										</div>
+									</p:column>
+								</p:row>
+							</c:forEach>
+						</c:when>
+					</c:choose>
+					<c:if test="#{empty pessoaDocumentoAPIMB.documentosPessoaSafe}">
+						<p:row>
+							<p:column styleClass="detail_label" style="width: 80%">
+								<h:outputLabel value="Nenhuma documentação associada." />
+							</p:column>
+						</p:row>
+						<h:outputScript>
+
+							PF('ajaxDialog').hide();
+
+						</h:outputScript>
+					</c:if>
+
+				</p:panelGrid>
+
+
+				<!-- Separador visual elegante -->
+				<div class="section-divider">
+					<hr/>
+					<span>
+    NOVA DOCUMENTAÇÃO
+   </span>
+				</div>
+				<p:commandButton
+						value="Adicionar Novo Documento"
+						action="#{pessoaDocumentoAPIMB.ativarNovoDocumento}"
+						update="wrapperNovoDocumento panelPessoaDocumentoPreFuncional"
+						process="@this"/>
+				<p:outputPanel id="wrapperNovoDocumento">
+					<!-- Seção de upload de documentos para visualização -->
+					<p:fieldset id="panelNovoDocumentoPreNew2Funcional"
+								styleclass="gray-panel"
+								rendered="#{pessoaDocumentoAPIMB.novoDocumentoAtivo}">
+						<p:panelGrid>
+							<p:row>
+								<p:column styleclass="form_label">
+									<h:outputLabel value="Tipo de Documento: ">
+									</h:outputLabel>
+								</p:column>
+								<p:column>
+									<div style="display: flex; align-items: center;">
+										<p:selectOneMenu id="attr_tipoDocumentoFuncional" style="width: 343px;"
+														 value="#{pessoaDocumentoAPIMB.pkDocumentoSelecionado}">
+											<f:selectItem itemlabel="Selecione ..." itemvalue="" noselectionoption="true">
+											</f:selectItem>
+											<f:selectItems value="#{pessoaDocumentoAPIMB.listaDocumentos}"
+														   var="doc"
+														   itemLabel="#{doc.nome}"
+														   itemValue="#{doc.pkDocumento}"/>
+											<p:ajax listener="#{pessoaDocumentoAPIMB.onSelecionarTipoDocumento}" update="attr_descricaoDocumentoFuncional">
+											</p:ajax>
+										</p:selectOneMenu>
+										<span style="color: red; margin-left: 10px;">*</span>
+									</div>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleclass="form_label">
+									<h:outputLabel value="Orientações sobre o tipo de documento">
+									</h:outputLabel>
+								</p:column>
+								<p:column>
+									<p:inputTextarea id="attr_descricaoDocumentoFuncional"
+													 rows="3" cols="50"
+													 autoResize="false"
+													 style="width: 100%;"
+													 value="#{pessoaDocumentoAPIMB.descricaoDocumento}"
+													 readonly="true" />
+
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleclass="form_label">
+									<h:outputLabel value="Documento Digitalizado: ">
+									</h:outputLabel>
+								</p:column>
+								<p:column>
+									<h:form enctype="multipart/form-data" id="formUpload">
+										<p:fileUpload
+												fileUploadListener="#{pessoaDocumentoAPIMB.uploadDocumentoPessoaInclusao}"
+												mode="advanced"
+												auto="true"
+												dragDropSupport="true"
+												update="@form nomeArquivoDisplay"
+												label="Selecionar"
+												cancelLabel="Cancelar"
+												uploadLabel="Enviar"
+												multiple="false"
+												allowTypes="/(\.|\/)(pdf|png|jpg|jpeg)$/"
+												invalidFileMessage="Arquivo inválido. Apenas PDF, PNG, JPG ou JPEG são aceitos." />
+										<h:outputText id="nomeArquivoDisplay" value="Nome do arquivo: #{pessoaDocumentoAPIMB.nomeArquivo}" />
+									</h:form>
+								</p:column>
+								<p:column>
+									<span style="color: red; margin-left: 5px;">*</span>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+						<p:outputPanel id="panelBotoesDocumentoNew3Funcional" style="font-size:0.9em;float:right;margin:8px 4px 8px;">
+							<p:commandButton id="limparDocumentoPessoaFuncional"
+											 action="#{pessoaDocumentoAPIMB.limparCamposInclusao}"
+											 style="font-size:inherit;"
+											 styleclass="button_detail"
+											 title="Limpa o conteúdo dos campos do formulário acima."
+											 value="Limpar Campos"
+											 update="panelNovoDocumentoPreNew2Funcional"
+											 process="@this">
+							</p:commandButton>
+							<p:spacer width="8">
+							</p:spacer>
+							<p:commandButton
+									action="#{pessoaDocumentoAPIMB.confirmarInclusaoDocumento}"
+									oncomplete="PF('dlgUploadFuncional').hide();"
+									style="font-size:inherit;"
+									styleClass="button_detail"
+									value="Enviar Documento"
+									process="@this"
+									update="panelPessoaDocumentoLista" />
+						</p:outputPanel>
+					</p:fieldset>
+				</p:outputPanel>
+			</p:fieldset>
+		</p:outputPanel>
+	</h:form>
+
+	<p:dialog closable="true" draggable="true" header="Upload de Documento" modal="true" resizable="false" widgetVar="dlgUploadFuncional">
+		<h:form enctype="multipart/form-data">
+			<p:messages globalOnly="true"/>
+			<p:panelGrid columns="2">
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Arquivo do Projeto (.pdf, .png, .jpg, .jpeg)"/>
+					</p:column>
+					<p:column>
+						<sgi:autoFileUploadAPI allowTypes="/\.pdf|png|jpg|jpeg$/i"
+											   invalidTypeMessage="O formato do arquivo deve ser PDF, PNG, JPEG, JPG."
+											   listener="#{pessoaDocumentoAPIMB.uploadDocumentoPessoaApi}"
+											   prependId="prepararUpload"
+											   required="true"
+											   value="#{pessoaDocumentoAPIMB.nomeArquivo}"
+											   onComplete="updateFieldpanelPessoaDocumentoPreFuncional(); PF('dlgUploadFuncional').hide(); "/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			<p:separator/>
+			<p:commandButton immediate="true" onclick="PF('dlgUploadFuncional').hide();" type="button" value="Cancelar"/>
+		</h:form>
+	</p:dialog>
+</ui:composition>

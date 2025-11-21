@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+				xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="viewParam">
+		<f:metadata>
+			<f:viewParam name="id" value="#{imovelCarMB.id}" />
+		</f:metadata>
+	</ui:define>
+
+	<ui:define name="viewParam">
+		<f:metadata>
+			<f:viewParam name="numero" value="#{imovelCarMB.model.numero}" />
+		</f:metadata>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes do CAR</ui:define>
+
+
+	<ui:define name="corpo">
+
+	<p:fieldset>
+		<p:panelGrid id="painelDadosCar" >
+			<p:row>
+			
+				<p:column>
+					<p:panelGrid>
+						
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Número do CAR" /></p:column>
+							<p:column>
+								<h:outputText value="#{empty imovelCarMB.model.numero ? '---' : imovelCarMB.model.numero}" styleClass="form_output"/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Situação do CAR" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.situacaoCar.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.situacaoCar == 'CANCELADO' and imovelCarMB.model.condicaoAnaliseSicar != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Fator Motivador do Cancelamento" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.condicaoAnaliseSicar.descricao}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.situacaoCar == 'CANCELADO' and imovelCarMB.model.justificativaCancelamento != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Justificativa do Cancelamento" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.justificativaCancelamento}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.situacaoCar == 'CANCELADO' and imovelCarMB.model.dataCancelamento != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Data da Autorização de Cancelamento" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.dataCancelamento}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.situacaoCar == 'CANCELADO' and imovelCarMB.model.responsavelCancelamento != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Técnico Responsável pela Autorização de Cancelamento" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.responsavelCancelamento.nome}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.situacaoCar == 'CANCELADO' and imovelCarMB.model.dataExclusao != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Data de Cancelamento" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.dataExclusao}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.situacaoCar == 'CANCELADO' and imovelCarMB.model.pessoaExclusao != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Responsável pelo Cancelamento" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.pessoaExclusao.nomeCompleto}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Pessoa Cadastrante" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.pessoaCadastrante.nomeCompleto}" style="color: #008000; font-size:0.9em" styleClass="form_output"/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Data de Inscrição" /></p:column>
+							<p:column>
+								<h:outputText value="#{empty imovelCarMB.model.dataInicio ? '---' : imovelCarMB.model.dataInicio}" >
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.ultimaDataRetificacao != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Data da Última Retificação" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.ultimaDataRetificacao}" >
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row >
+							<p:column styleClass="detail_label"><h:outputLabel value="Data do Impedimento de Edição/Retificação" /></p:column>
+							<p:column>
+								<h:outputText value="#{empty imovelCarMB.model.dataBloqueioEdicao ? '---' : imovelCarMB.model.dataBloqueioEdicao}" >
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row >
+							<p:column styleClass="detail_label"><h:outputLabel value="Responsável pelo Impedimento de Edição/Retificação" /></p:column>
+							<p:column>
+								<h:outputText value="#{empty imovelCarMB.model.tecnicoBloqueioEdicao.nomePessoa ? '---' : imovelCarMB.model.tecnicoBloqueioEdicao.nomePessoa}" />
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.situacaoPagamento != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Situação de Pagamento do CAR" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.situacaoPagamento.valor}" />
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{not empty imovelCarMB.listTcraeCar}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Situação de Pagamento do TCRAE" /></p:column>
+							<p:column>
+								<p:dataList var="tcrae" value="#{imovelCarMB.listTcraeCar}">
+									<h:outputText value="#{imovelCarMB.converteNumeroRelatorio(tcrae.numeroRelatorio)} - #{tcrae.situacaoPagamentoTcrae.valor}"/>
+								</p:dataList>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{imovelCarMB.model.tramitacaoAtual != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Responsável Atual" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.tramitacaoAtual.tecnico == null ? '---' : imovelCarMB.model.tramitacaoAtual.tecnico.nome}" />
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.tecnicoLiberacaoRetificacao != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Responsável pela Liberação de Retificação" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.tecnicoLiberacaoRetificacao.nomePessoa}" />
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.dataLiberacaoRetificacao != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Data da Liberação de Retificação" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.dataLiberacaoRetificacao}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{imovelCarMB.model.ativo != null and imovelCarMB.model.situacaoCar != 'CANCELADO'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Ativo" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.ativo == null ? '---' : imovelCarMB.model.ativo == true? 'Sim' : 'Não'}" />
+							</p:column>
+						</p:row>
+							
+						<p:row rendered="#{imovelCarMB.model.tramitacaoAtual != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Etapa Atual" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.tramitacaoAtual.etapa == null ? '---' : imovelCarMB.model.tramitacaoAtual.etapa.nome}" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+				
+				<p:column>
+					<p:row rendered="#{not empty imovelCarMB.model.arquivoGeorreferenciamento}">
+						<p:column>
+							<p:outputPanel style="margin-bottom:10px;margin-left:4px;">
+								<h:commandLink id="botaoVisualizarMapa"
+											   target="_blank"
+											   ajax="false"
+											   actionListener="#{imovelCarMB.viewDesenhoCar}">
+									<h:graphicImage value="/resources/img/icon_map_view.png"
+													title="Mapa do Imóvel"
+													alt="Mapa do Imovel"/>
+								</h:commandLink>
+
+								<br/>
+
+								<h:commandLink id="linkVisualizarMapaSisla"
+											   onclick="dysplayMapaImovel('#{imovelCarMB.model.id}', '#{initParam['sisla.properties.URL']}')">
+									<h:outputText value="ou se preferir acesse o SISLA"/>
+								</h:commandLink>
+								<h:inputText id="idsEmpreendimentos" value="#{imovelCarMB.idsEmpreendimentos}" style="display:none"/>
+
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+				</p:column>
+				
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:spacer height="5"/>
+	
+	<p:fieldset legend="Análise Automática" rendered="#{imovelCarMB.model.numero != null}">
+		<ui:include src="/car/analise/includes_detail/analiseautomatica.xhtml" />
+	</p:fieldset>
+	
+	<p:spacer height="5"/>
+	
+	<p:accordionPanel id="detailAccordion">
+		<p:tab title="Ofícios de Pendência" rendered="#{not empty imovelCarMB.listOficioPendencia}">
+			<ui:include src="/car/analise/includes_detail/oficios.xhtml">
+				<ui:param name="bean" value="#{imovelCarMB}" />
+			</ui:include>
+		</p:tab>
+	
+		<p:tab id="tabNotificacoes" title="Notificações" rendered="#{not empty imovelCarMB.notificacoesPendencia || not empty imovelCarMB.notificacoesPendenciaResolvidas}">
+			
+			<ui:include src="/car/analise/includes_detail/notificacoes.xhtml"/>
+
+			<ui:include src="/car/analise/includes_detail/detalhespendencia.xhtml"/>
+
+			<ui:include src="/car/analise/includes_detail/detalhespendenciaresolvida.xhtml"/>
+
+		</p:tab>
+		
+		<p:tab id="tabDadosGerais" title="Dados Gerais">
+		
+			<ui:include src="/car/analise/includes_detail/dadosimovel.xhtml" />
+			
+		</p:tab>
+		
+		<p:tab id="tabDocumentacao" title="Documentação">
+			
+			<ui:include src="/car/analise/includes_detail/documentacao.xhtml" />
+			
+		</p:tab>
+		
+		<p:tab title="Georreferenciamento">
+			
+			<ui:include src="/car/analise/includes_detail/dadosgeo.xhtml" />
+			
+		</p:tab>
+		
+		<p:tab title="Regularização de passivo">
+			
+			<ui:include src="/car/analise/includes_detail/regularizacaopassivo.xhtml" />
+			
+		</p:tab>
+		
+		<p:tab title="Partícipes">
+			<ui:include src="/car/analise/includes_detail/participes.xhtml" />
+		</p:tab>
+		
+		<p:tab title="Tramitações" rendered="#{!imovelCarMB.model.tramitacoes.isEmpty()}">
+			<ui:include src="/car/analise/includes_detail/tramitacoes.xhtml" />
+		</p:tab>
+
+		<p:tab title="Transações" rendered="#{not empty imovelCarMB.listContasCorrenteComSaldoAtualTCRAE or
+											  not empty imovelCarMB.listContasCorrenteComSaldoAtualTCRLC}">
+
+			<ui:include src="/car/analise/includes_detail/transacoes.xhtml">
+				<ui:param name="bean" value="#{imovelCarMB}" />
+			</ui:include>
+		</p:tab>
+		
+		<p:tab title="Anexos">
+			<ui:include src="/car/analise/includes_detail/anexos.xhtml" />
+		</p:tab>
+		
+		<p:tab title="Retificações" rendered="#{not imovelCarMB.carsRetificados.isEmpty()}">
+			<ui:include src="/car/analise/includes_detail/retificacao.xhtml">
+				<ui:param name="bean" value="#{imovelCarMB}" />
+			</ui:include>
+		</p:tab>
+
+		<p:tab title="Licencimento Ambiental">
+			<ui:include src="/car/analise/includes_detail/licenciamentoambiental.xhtml">
+				<ui:param name="bean" value="#{imovelCarMB}" />
+			</ui:include>
+		</p:tab>
+
+		<p:tab title="SICAR" rendered="#{imovelCarMB.model.reciboCarNacional != null}">
+			<ui:include src="/car/analise/includes_detail/sicar.xhtml">
+				<ui:param name="bean" value="#{imovelCarMB}" />
+			</ui:include>
+		</p:tab>
+
+	</p:accordionPanel>
+	
+	<ui:include src="/car/analise/includes_detail/dialogviewdocumento.xhtml" >
+		<ui:param name="bean" value="#{imovelCarMB}" />
+	</ui:include>
+	<ui:include src="/car/analise/includes_detail/dialog_pendenciadocumento.xhtml" />
+	
+	</ui:define>
+
+</ui:composition>

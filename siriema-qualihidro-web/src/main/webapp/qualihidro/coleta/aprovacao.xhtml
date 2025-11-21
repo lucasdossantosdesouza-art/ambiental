@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_COLETA',false,'APROVAR_RESULTADO')}" />
+	</ui:define>
+
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbarAp">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Aprovar" icon="icon-gravar" type="push" immediate="true"
+					rendered="#{securityMB.hasUserPermissionInModule('MOD_COLETA',false,'APROVAR_RESULTADO')}"
+					action="#{coletaMB.aprovarColetaParametroMonitoramento}"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true"
+					action="#{coletaMB.cancel}" widgetVar="cancelarGeneric" onclick="disableButton(cancelarGeneric)" oncomplete="enableButton(cancelarGeneric)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Aprovação dos Resultados da Coleta: #{coletaMB.model.numero}</ui:define>
+			
+	<ui:define name="corpo">
+		<script type="text/javascript">
+			$(function () {
+			    $('.checkall').on('click', function(){
+			    	$(':checkbox').not(this).attr('checked', this.checked);
+			    });
+			});
+		</script>
+	
+		<p:fieldset>
+			
+			<p:dataTable id="datatableAp" value="#{coletaMB.model.coletaParametroMonitoramentos}" var="coletaParametro" styleClass="scroll left"
+				rowKey="#{coletaParametro}" widgetVar="datatableWidgetAp" editable="true" 
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+	 			emptyMessage="Nenhum registro encontrado.">
+
+				<p:column styleClass="toggler">
+					<p:rowToggler/>
+				</p:column>
+
+				<p:column style="alignment:center; width:20px">
+					<f:facet name="header">
+						<h:selectBooleanCheckbox id="attr_checkAllAp" value="#{coletaMB.checkAll}" styleClass="checkall">
+							<p:ajax event="change" update="datatableAp" listener="#{coletaMB.checkAllSituacaoColetaParametro(coletaMB.model)}" process="attr_checkAllAp"/>
+						</h:selectBooleanCheckbox>
+					</f:facet>
+				
+				
+					<p:outputPanel rendered="#{coletaParametro.situacao == 'VALIDADO'}">
+						<h:selectBooleanCheckbox value="#{coletaParametro.validarResultado}">
+							<p:ajax event="change" update="datatableAp" listener="#{coletaMB.setPropertyColetaParametro(coletaParametro)}" />
+						</h:selectBooleanCheckbox>
+					</p:outputPanel>
+					
+					<p:outputPanel rendered="#{coletaParametro.situacao == 'APROVADO'}">
+						<p:graphicImage value="/resources/img/icon_aceitar.gif" />
+					</p:outputPanel>
+				</p:column>			
+	
+				<p:column headerText="Parâmetro de Monitoramento" sortBy="#{coletaParametro.parametroMonitoramento.nome}" >
+					<h:outputText id="outputTextParametro" value="#{coletaParametro.parametroMonitoramento.nome} (#{coletaParametro.parametroMonitoramento.determinacaoValor.valor})" />
+				</p:column>			
+	
+				<p:column headerText="Matriz" sortBy="#{coletaParametro.matriz.nome}" >
+					<h:outputText value="#{coletaParametro.matriz.nome}" />
+				</p:column>			
+				
+				<p:column headerText="Valor" sortBy="#{coletaParametro.valor}" >
+					<p:outputPanel rendered="#{coletaParametro.valor != null}">
+						<h:outputText value="#{coletaParametro.valor}" />
+					</p:outputPanel>
+					<p:outputPanel rendered="#{coletaParametro.valor == null}">
+						<h:outputText value="--" />
+					</p:outputPanel>
+				</p:column>			
+				
+				<p:column headerText="Valor de Referência">
+					<h:outputText value="#{coletaParametro.valorReferencia}" rendered="#{coletaParametro.valorReferencia != null}" escape="false"/>
+					<h:outputText value="--" rendered="#{coletaParametro.valorReferencia == null}"/>
+				</p:column>	
+				
+				<p:column headerText="Resultado">
+					<h:outputText value="--" rendered="#{coletaParametro.valor == null and (coletaParametro.valorReferencia == null or coletaParametro.valorReferencia != null)}"/>
+					
+					<h:outputText value="#{coletaParametro.resultado.valor}" rendered="#{coletaParametro.valor != null and coletaParametro.valorReferencia != null}" />
+					
+					<h:selectOneMenu id="attr_resultadoAp" value="#{coletaParametro.resultado}" title="Resultado do Parâmetro de Monitoramento"
+								rendered="#{(coletaParametro.valor != null and coletaParametro.valorReferencia == null)}" 
+								converter="resultadoParametroMonitoramentoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{resultadoParametroMonitoramentoMB.list}" var="resultadoParametroMonitoramento" itemLabel="#{resultadoParametroMonitoramento.valor}" itemValue="#{resultadoParametroMonitoramento}"/>
+						<p:ajax event="change" process="@this"/>
+					</h:selectOneMenu>
+				</p:column>
+				<p:column  style="alignment:center; width:83px" headerText="Solicitação de Correção">
+					<p:column>
+						<p:commandButton icon="ui-icon pos-3-9" title="Inserir uma Constestação para o Parâmetro de Coleta Selecionado"
+										 rendered="#{coletaMB.isPodeInserirContestacaoAprovar(coletaParametro)}" update="contestacaoApDialog" actionListener="#{coletaMB.contestar(coletaParametro)}"
+										 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){contestacaoAp.show();}"/>
+						<p:dialog id="contestacaoApDialog" widgetVar="contestacaoAp" severity="alert" header="Solicitação de correção">
+							<p:messages for="attr_contestacaoAp" globalOnly="false" autoUpdate="true" closable="true" />
+							Justificativa<br/>
+							<p:inputTextarea id="attr_contestacaoApDialog"
+											 value="#{coletaMB.coletaParametroMonitoramentoContestacao.descricao}" rows="4" cols="70"
+											 title="Justificativa"/>
+							<sgi:requiredField/>
+							<br/>
+							<p:commandButton value ="Salvar" icon="pos-5-10" process="contestacaoApDialog"
+											 actionListener="#{coletaMB.gravarContestacao}"
+											 update="datatableAp"
+											 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){contestacaoAp.hide();}" />
+							<p:commandButton value="Cancelar" icon="pos-7-9"
+											 onclick="contestacaoAp.hide()" />
+						</p:dialog>
+					</p:column>
+					<p:column>
+						<p:commandButton icon="ui-icon pos-13-13" title="Visualizar/Editar uma Constestação para o Parâmetro de Coleta Selecionado"
+										 rendered="#{coletaMB.isTemContestacao(coletaParametro)}" update="editContestacaoApDialog" actionListener="#{coletaMB.setarContestacao(coletaParametro)}"
+										 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){editContestacaoAp.show();}"/>
+						<p:dialog id="editContestacaoApDialog" widgetVar="editContestacaoAp" severity="alert" header="Solicitação de correção">
+							<p:messages for="attr_editApContestacao" globalOnly="false" autoUpdate="true" closable="true" />
+							Justificativa<br/>
+							<p:inputTextarea id="attr_editApContestacaoDialog"
+											 value="#{coletaMB.coletaParametroMonitoramentoContestacao.descricao}" rows="4" cols="70"
+											 title="Justificativa"/>
+							<sgi:requiredField/>
+							<br/>
+							<p:commandButton value ="Salvar" icon="pos-5-10" process="editContestacaoApDialog"
+											 actionListener="#{coletaMB.gravarContestacao}"
+											 update="datatableAp"
+											 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){editContestacaoAp.hide();}" />
+							<p:commandButton value="Cancelar" icon="pos-7-9"
+											 onclick="editContestacaoAp.hide()" />
+						</p:dialog>
+					</p:column>
+					<p:column>
+						<p:commandButton icon="ui-icon pos-3-13" title="Excluir Contestação para o Parâmetro de Coleta Selecionado"
+										 rendered="#{coletaMB.isPodeExcluirContestacao(coletaParametro)}" update="exclusaoContestacaoApDialog"
+										 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){exclusaoContestacaoAp.show();}"/>
+						<p:confirmDialog id="exclusaoContestacaoApDialog" widgetVar="exclusaoContestacaoAp" header="Confirmar Exclusão">
+							<f:facet name="message">
+								Confirma a exclusão da solicitação de correção?
+							</f:facet>
+							<p:commandButton value="Sim" icon="pos-5-10" update="datatableAp"
+											 action="#{coletaMB.removerContestacao(coletaParametro)}"
+											 oncomplete="exclusaoContestacaoAp.hide()" />
+							<p:commandButton value="Não" icon="pos-7-9"
+											 onclick="exclusaoContestacaoAp.hide()" />
+						</p:confirmDialog>
+					</p:column>
+				</p:column>
+
+				<p:rowExpansion>
+					<h:outputText value="Nenhum registro de Solicitação de Correção encontrado." rendered="#{empty coletaParametro.coletaParametroMonitoramentoContestacoes}" />
+					<p:dataTable id="dataTableContestacaoParametro" value="#{coletaParametro.coletaParametroMonitoramentoContestacoes}"
+								 var="coletaParametroMonitoramentoContestacao" rendered="#{not empty coletaParametro.coletaParametroMonitoramentoContestacoes}">
+						<p:column headerText="Solicitação de Correção">
+							<h:outputText value="#{coletaParametroMonitoramentoContestacao.descricao}" escape="false" />
+						</p:column>
+						<p:column headerText="Solicitante" style="width:187px">
+							<h:outputText value="#{coletaParametroMonitoramentoContestacao.responsavelContestacao.nome}" />
+						</p:column>
+						<p:column headerText="Data" style="alignment:center; width:70px">
+							<h:outputText value="#{coletaParametroMonitoramentoContestacao.dataContestacao}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+						<p:column headerText="Situação" style="alignment:center; width:70px" >
+							<h:outputText value="#{coletaParametroMonitoramentoContestacao.situacaoContestacaoColeta.valor}" />
+						</p:column>
+					</p:dataTable>
+				</p:rowExpansion>
+
+			</p:dataTable>
+		</p:fieldset>
+	</ui:define>
+	
+</ui:composition>
+	

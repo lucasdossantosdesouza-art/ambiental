@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:of="http://omnifaces.org/functions"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:dialog widgetVar="widgetVercondicionantes" id="verCondicionantes" header="Condicionantes da Etapa" resizable="false" closeOnEscape="true" modal="true">
+	  		
+	  		<p:messages for="dialogVercondicionanteMensagem" globalOnly="false" autoUpdate="true" closable="true"/>
+	  		
+	  		<p:fieldset id="fieldVercondicionante">
+	  			<p:dataTable id="datatableCondicionante" var="condicionanteAnalise"
+	  					value="#{analiseOutorgaMB.listCondicionanteAnaliseTecnicas}" 
+	  					emptyMessage="Não existem condicionantes registradas para essa etapa."
+	  					style="width:600px !important">
+	  					
+			        <p:column style="width:16px">
+			            <p:rowToggler />
+			        </p:column>
+			        
+			         <p:column headerText="Número">
+			            <h:outputText value="#{condicionanteAnalise.processoAdministrativoCondicionanteEspecifica.numero}" />
+			        </p:column>
+			        
+			        <p:column headerText="Descrição" styleClass="truncate">
+			            <h:outputText value="#{condicionanteAnalise.processoAdministrativoCondicionanteEspecifica.descricao}"  styleClass="normalCase"/>
+			        </p:column>
+			 		
+			 		<p:column headerText="Opções" style="width: 80px; text-align: center;">	            	
+			 			<p:commandButton icon="ui-icon-pencil" title="Editar" type="push" process="@this"
+			 				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'EDIT_CONDICIONANTE_PROCESSO')}"
+			 				update=":principal:novaCondicionante"
+		        			oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetNovaCondicionante').show();}">
+		        			<f:setPropertyActionListener 
+		        				value="${condicionanteAnalise.processoAdministrativoCondicionanteEspecifica}" 
+		        				target="#{analiseOutorgaMB.condicionanteEspecifica}"/>	
+		        		</p:commandButton>
+		        			
+			 			
+			 			<p:spacer width="5"/>
+			 			
+			            <p:commandButton 
+			            	icon="ui-icon-closethick" 
+			            	title="Remover" 
+			            	type="push" process="@this" update="datatableCondicionante" 
+			            	action="#{analiseOutorgaMB.deletarCondicionante(condicionanteAnalise)}"/>
+			        </p:column>
+			 		
+			        <p:rowExpansion styleClass="gray-panel">
+            			<h:outputText value="#{condicionanteAnalise.processoAdministrativoCondicionanteEspecifica.descricao}"/>
+			        </p:rowExpansion>
+			    </p:dataTable>
+	  		</p:fieldset>
+	  	</p:dialog>
+</ui:composition>

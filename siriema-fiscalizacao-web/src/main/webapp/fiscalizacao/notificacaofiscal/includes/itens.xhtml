@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:outputPanel id="notasPanel">
+		<p:fieldset>
+		
+			<p:panelGrid>
+				<p:row>		
+					<p:column styleClass="form_label"><h:outputLabel value="Item"/></p:column>
+					<p:column>
+						<p:inputTextarea id="attr_descritivo" value="#{notificacaoFiscalMB.nota.descritivo}"
+							cols="72" title="Descritivo da Nota." /><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Prazo (dias)" /></p:column>
+					<p:column>
+						<p:inputText id="attr_prazo" value="#{notificacaoFiscalMB.nota.prazo}" styleClass="mask_number"
+							size="20" maxlength="20" title="Prazo para correção das irregularidades do Item." /><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column></p:column>
+					<p:column>
+						<p:commandButton value="Adicionar" action="#{notificacaoFiscalMB.addNota}" process="notasPanel" update=":principal:tabView:notasDataTable :principal:tabView:notasPanel"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			
+			<p:outputPanel id="notasDataTable">
+				<p:dataTable id="tableNotas" value="#{notificacaoFiscalMB.listaNota}" var="nota" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+					<p:column width="10">
+						<p:rowToggler rendered="#{nota.situacao.valor eq 'Cumprido' || nota.situacao.valor eq 'Parcialmente Cumprido'}" />
+					</p:column>
+					<p:column  headerText="Número" styleClass="center">
+						<h:outputText value="#{nota.numero}" />
+					</p:column>	
+					<p:column headerText="Item">
+						<h:outputText value="#{fn:replace(nota.descritivo,'\\n','&lt;br/&gt;')}" escape="false"/>
+					</p:column>
+					<p:column headerText="Prazo (dias)" styleClass="center">
+						<h:outputText value="#{nota.prazo}" />
+					</p:column>
+					<p:column headerText="Situacão" styleClass="center">
+						<h:outputText value="#{nota.situacao.valor}" />
+					</p:column>	
+					
+					<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-5-8" title="Editar" immediate="true"
+									actionListener="#{notificacaoFiscalMB.editNota(nota)}"
+									update=":principal:tabView:dialogEdit"
+									oncomplete="dialogNotaEdit.show();"  />
+					<p:spacer width="8" />
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="remover" update=":principal:tabView:notasDataTable"
+										immediate="true" actionListener="#{notificacaoFiscalMB.deleteNota(nota)}"/>
+					</p:column>
+					</p:column>
+					<p:rowExpansion>
+						<p:panelGrid>
+							<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Cumprimento" /></p:column>
+								<p:column>
+									<h:outputText value="#{nota.cumprimento}" />
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:rowExpansion>
+				</p:dataTable>
+				
+			</p:outputPanel>
+		</p:fieldset>
+	</p:outputPanel>
+	
+	<p:dialog id="dialogEdit" header="Editar Nota" widgetVar="dialogNotaEdit" 
+			dynamic="true" modal="true"	height="360" width="700">
+			
+			<p:toolbar id="toolbarEdit">
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Aplicar" icon="icon-gravar" type="push" ajax="true"
+						action="#{notificacaoFiscalMB.novaNota}"
+						process="@this, panelGriddialogNotaEdit"
+						update=":principal:tabView:notasDataTable"
+						oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) dialogNotaEdit.hide();">
+					</p:commandButton>
+					<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+						oncomplete="dialogNotaEdit.hide()"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+
+			<p:fieldset>
+				<p:panelGrid id="panelGriddialogNotaEdit">
+
+						<p:row>		
+						<p:column styleClass="form_label"><h:outputLabel value="Item"/></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_descritivoDialog" value="#{notificacaoFiscalMB.nota.descritivo}"
+								cols="72" title="Descritivo da Nota." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Prazo (dias)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_prazoDialog" value="#{notificacaoFiscalMB.nota.prazo}" styleClass="mask_number"
+								size="20" maxlength="20" title="Prazo para correção das irregularidades do Item." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_situacaoNota" value="#{notificacaoFiscalMB.nota.situacao}" title="Situação" 
+								converter="situacaoNotaConverter">
+								<f:selectItems value="#{situacaoNotaMB.list}" var="situacaoNota" itemLabel="#{situacaoNota.valor}" itemValue="#{situacaoNota}"/>
+							<p:ajax event="change"
+								update="columnCumprimento, panelCumprimento" />
+						</h:selectOneMenu><sgi:requiredField/>	
+						</p:column>			
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><p:outputPanel id="columnCumprimento"><h:outputLabel value="Cumprimento" rendered="#{notificacaoFiscalMB.nota.situacao.valor eq 'Cumprido' || notificacaoFiscalMB.nota.situacao.valor eq 'Parcialmente Cumprido'}"/></p:outputPanel></p:column>
+						<p:column>
+							<p:outputPanel id="panelCumprimento"> 
+								<p:inputTextarea id="attr_cumprimento"
+								rendered="#{notificacaoFiscalMB.nota.situacao.valor eq 'Cumprido' || notificacaoFiscalMB.nota.situacao.valor eq 'Parcialmente Cumprido'}"
+								value="#{notificacaoFiscalMB.nota.cumprimento}" cols="72"
+								title="Cumprimento da Nota." 
+								autoResize="false"
+								rows="8" />
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+
+			</p:panelGrid>
+			</p:fieldset>
+ 	</p:dialog>
+
+</ui:composition>

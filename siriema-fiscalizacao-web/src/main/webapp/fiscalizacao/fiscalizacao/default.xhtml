@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_FISCALIZACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{fiscalizacaoMB}" value="#{fiscalizacaoMB.model.numero}" />
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Fiscalizações</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{fiscalizacaoMB.list}" var="fiscalizacao" styleClass="scroll left" 
+			selectionMode="single" selection="#{fiscalizacaoMB.model}" rowKey="#{fiscalizacao.id}" 
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+			
+			<p:column headerText="Data/Hora da Fiscalização" sortBy="#{fiscalizacao.dataHoraRealizacao}" >
+				<h:outputText value="#{fiscalizacao.dataHoraRealizacao}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<ui:remove>
+			<p:column headerText="Contato na Ocasião" sortBy="#{fiscalizacao.contatoOcasiao}" >
+				<h:outputText value="#{fiscalizacao.contatoOcasiao}"/>
+			</p:column>
+			
+			<p:column headerText="Cargo do Contato" sortBy="#{fiscalizacao.cargoOcasiao}" >
+				<h:outputText value="#{fiscalizacao.cargoOcasiao}"/>
+			</p:column>
+			
+			<p:column headerText="Telefone do Contato" sortBy="#{fiscalizacao.telefoneOcasiao}" >
+				<h:outputText value="#{fiscalizacao.telefoneOcasiao}"/>
+			</p:column>
+			
+			<p:column headerText="Descritivo do Local da Fiscalização" sortBy="#{fiscalizacao.descritivoLocal}" >
+				<h:outputText value="#{fiscalizacao.descritivoLocal}"/>
+			</p:column>
+			
+			<p:column headerText="Latitude" sortBy="#{fiscalizacao.latitude}" >
+				<h:outputText value="#{fiscalizacao.latitude}"/>
+			</p:column>
+			
+			<p:column headerText="Longitude" sortBy="#{fiscalizacao.longitude}" >
+				<h:outputText value="#{fiscalizacao.longitude}"/>
+			</p:column>
+			
+			<p:column headerText="Centro de Informação" sortBy="#{fiscalizacao.centroInformacao.nome}" >
+				<h:outputText value="#{fiscalizacao.centroInformacao.nome}" />
+			</p:column>
+			
+			<p:column headerText="Empreendimento" sortBy="#{fiscalizacao.empreendimentoFiscalizado.nome}" >
+				<h:outputText value="#{fiscalizacao.empreendimentoFiscalizado.nome}" />
+			</p:column>
+			
+			<p:column headerText="Imóvel" sortBy="#{fiscalizacao.imovelFiscalizado.nirf}" >
+				<h:outputText value="#{fiscalizacao.imovelFiscalizado.nirf}" />
+			</p:column>
+			
+			<p:column headerText="Imóvel" sortBy="#{fiscalizacao.licencaFiscalizada.numero}" >
+				<h:outputText value="#{fiscalizacao.licencaFiscalizada.numero}" />
+			</p:column>
+			
+			<p:column headerText="Município" sortBy="#{fiscalizacao.municipio.nome}" >
+				<h:outputText value="#{fiscalizacao.municipio.nome}" />
+			</p:column>
+			
+			<p:column headerText="Órgão Fiscalizador" sortBy="#{fiscalizacao.orgaoFiscalizador.nome}" >
+				<h:outputText value="#{fiscalizacao.orgaoFiscalizador.nome}" />
+			</p:column>
+			</ui:remove>
+			
+			<p:column headerText="Pessoa" sortBy="#{fiscalizacao.pessoaFiscalizada.nomePessoa}" >
+				<h:outputText value="#{fiscalizacao.pessoaFiscalizada.nomePessoa}" />
+			</p:column>
+			
+			<p:column headerText="Projeção" sortBy="#{fiscalizacao.projecao.nome}" >
+				<h:outputText value="#{fiscalizacao.projecao.nome}" />
+			</p:column>
+			
+			<p:column headerText="Situação" sortBy="#{fiscalizacao.situacao.valor}" styleClass="center">
+				<h:outputText value="#{fiscalizacao.situacao.valor}" />
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{fiscalizacaoMB.list.size()} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

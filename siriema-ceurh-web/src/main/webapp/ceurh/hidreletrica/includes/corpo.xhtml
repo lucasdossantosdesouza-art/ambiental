@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+		
+	<p:fieldset legend="Dados da Finalidade">
+	<p:panelGrid id="hidreletricaPanel">
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Autorização/Concessão ANEEL" /></p:column>
+			<p:column>
+				<p:inputText id="attr_concessaoANEEL" value="#{hidreletricaMB.model.concessaoANEEL}"
+					size="30" maxlength="30" title="Número de Autorização/Concessão da ANEEL."/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Data de Autorização/Concessão" /></p:column>
+			<p:column>
+				<p:calendar id="attr_dataConcessao" value="#{hidreletricaMB.model.dataConcessao}"
+					pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Tipo de Aproveitamento" /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_tipoAproveitamento" value="#{hidreletricaMB.model.tipoAproveitamento}" title="Tipo de Aproveitamento utilizado pela Hidrelétrica." 
+					required="true" requiredMessage="Tipo de Aproveitamento - Preenchimento obrigatório." >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" />
+					<f:selectItems value="#{tipoAproveitamentoMB.list}" var="tipoAproveitamento" itemLabel="#{tipoAproveitamento.valor}" itemValue="#{tipoAproveitamento}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Tipo de Turbina" /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_tipoTurbina" value="#{hidreletricaMB.model.tipoTurbina}" title="Tipo de Turbina utilizado pela Hidrelétrica." 
+					required="true" requiredMessage="Tipo de Turbina - Preenchimento obrigatório." >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" />
+					<f:selectItems value="#{tipoTurbinaMB.list}" var="tipoTurbina" itemLabel="#{tipoTurbina.valor}" itemValue="#{tipoTurbina}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Número de Unidades Geradoras" /></p:column>
+			<p:column>
+				<p:inputText id="attr_numeroUnidadesGeradoras" value="#{hidreletricaMB.model.numeroUnidadesGeradoras}" styleClass="mask_number"
+					size="30" maxlength="30" title="Número de Unidades Geradoras." 
+					required="true" requiredMessage="Número de Unidades Geradoras - Preenchimento obrigatório." /><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Potência Instalada (MW)" /></p:column>
+			<p:column>
+				<p:inputText id="attr_potenciaInstalada" value="#{hidreletricaMB.model.potenciaInstalada}" styleClass="mask_number"
+					size="30" maxlength="30" title="Potência Instalada." 
+					required="true" requiredMessage="Potência Instalada - Preenchimento obrigatório." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Vazão Turbinada" /></p:column>
+			<p:column>
+				<p:inputText id="attr_vazaoTurbinada" value="#{hidreletricaMB.model.vazaoTurbinada}" styleClass="mask_number"
+					size="20" maxlength="20" title="Vazão Turbinada." 
+					required="true" requiredMessage="Vazão Turbinada - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+				&nbsp;
+				<h:selectOneMenu id="attr_unidadeVazaoTurbinada" value="#{hidreletricaMB.model.unidadeVazaoTurbinada}" title="Unidade de medida referente à Vazão Turbinada." 
+					required="true" requiredMessage="Unidade de Medida (Vazão Turbinada) - Preenchimento obrigatório." >
+					<f:selectItem itemLabel="Selecione a unidade ..." itemValue="" />
+					<f:selectItems value="#{unidadeMB.list}" var="unidade" itemLabel="#{unidade.nomeSimbolo}" itemValue="#{unidade}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Vazão do Trecho Reduzido" /></p:column>
+			<p:column>
+				<p:inputText id="attr_vazaoTrechoReduzido" value="#{hidreletricaMB.model.vazaoTrechoReduzido}" styleClass="mask_number"
+					size="20" maxlength="20" title="Vazão do Trecho Reduzido." 
+					required="true" requiredMessage="Vazão do Trecho Reduzido - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+				&nbsp;
+				<h:selectOneMenu id="attr_unidadeVazaoTrechoReduzido" value="#{hidreletricaMB.model.unidadeVazaoTrechoReduzido}" title="Unidade de medida referente à Vazão do Trecho Reduzido." 
+					required="true" requiredMessage="Unidade de Medida (Vazão do Trecho Reduzido) - Preenchimento obrigatório." converter="unidadeVazaoConverter">
+					<f:selectItem itemLabel="Selecione a unidade ..." itemValue="" />
+					<f:selectItems value="#{unidadeVazaoMB.list}" var="unidadeVazao" itemLabel="#{unidadeVazao.valor}" itemValue="#{unidadeVazao}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Extensão do Trecho Reduzido (m)" /></p:column>
+			<p:column>
+				<p:inputText id="attr_extensaoTrechoReduzido" value="#{hidreletricaMB.model.extensaoTrechoReduzido}" styleClass="mask_number"
+					size="20" maxlength="20" title="Extensão do Trecho Reduzido." 
+					required="true" requiredMessage="Extensão do Trecho Reduzido - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Energia Firme (MW)" /></p:column>
+			<p:column>
+				<p:inputText id="attr_energiaFirme" value="#{hidreletricaMB.model.energiaFirme}" styleClass="mask_number"
+					size="30" maxlength="30" title="Energia Firme." 
+					required="true" requiredMessage="Energia Firme - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+			</p:column>
+		</p:row>
+	
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_reusoAgua" value="#{hidreletricaMB.model.reusoAgua}" 
+					title="Identifica se a Hidrelétrica faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+					<f:selectItem itemLabel="Selecione ..." itemValue="" />
+					<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+			<p:column styleClass="form_label"><h:outputLabel value="DURH de Origem"/></p:column>
+			<p:column >
+				<h:selectOneMenu value="#{declaracaoUsoMB.model.durhOrigem}"
+					title="DURH de Origem" converter="declaracaoUsoConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{declaracaoUsoMB.listDeclaracoesUsoOrigem}" var="declaracao" itemLabel="#{declaracao.numero} - #{declaracao.tipoPontoInterferencia.valor}" itemValue="#{declaracao}"/>
+				</h:selectOneMenu>
+			</p:column>
+		</p:row>
+
+	</p:panelGrid>
+	</p:fieldset>
+
+
+	<p:fieldset legend="Geração Energética">
+		<p:outputPanel id="previsaoGeracaoHidreletricaDataTable">
+			<p:dataTable value="#{hidreletricaMB.listCollector}" emptyMessage="Não há registros cadastrados."
+				var="previsaoGeracaoHidreletrica" style="width:50%;">
+				
+				<p:column headerText="Mês" sortBy="#{previsaoGeracaoHidreletrica.mesesAno.valor}" >
+					<h:outputText value="#{previsaoGeracaoHidreletrica.mesesAno.valor}" />
+				</p:column>
+
+				<p:column headerText="Previsão de Geração (MW)" sortBy="#{previsaoGeracaoHidreletrica.previsaoGeracao}" >
+					<p:inputText id="attr_previsaoGeracao" value="#{previsaoGeracaoHidreletrica.previsaoGeracao}" styleClass="mask_number"
+						size="30" maxlength="30" title="Previsão de Geração." 
+						required="true" requiredMessage="Previsão de Geração (MW): Preenchimento obrigatório." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+		
+			</p:dataTable>
+			
+	</p:outputPanel>
+	
+	</p:fieldset>
+	
+</ui:composition>

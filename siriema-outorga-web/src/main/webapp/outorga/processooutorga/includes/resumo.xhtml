@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<style type="text/css">
+		.lineSeparator{
+			border-color: #E1E1E1!important;
+			border-width: 0 0 1px!important;
+			height: inherit!important;
+			margin-bottom: 0px!important;
+		}
+	</style>
+
+	<p:fieldset id="fieldsetResumo">
+
+
+		<h:panelGroup styleClass="infobox" layout="block">
+			ATENÇÃO: Ao confirmar a solicitação do Processo de Outorga,
+			um Pré-Processo será enviado para ÓRGÃO AMBIENTAL para validação. Este Pré-Processo somente será formalizado como Processo após criteriosa avaliação do seu conteúdo, podendo ainda ser recusado pelo ÓRGÃO AMBIENTAL.
+		</h:panelGroup>
+
+		<h:panelGroup styleClass="warnbox" layout="block" rendered="#{processoOutorgaMB.tipoProcessoPossuiPreRequisito() and !processoOutorgaMB.isProcessoRenovacao()}">
+			Ao enviar esta solicitação de Outorga, não será mais possível realizar edições na(s) Declaração(ões) de uso vinculada(s) exceto por pendências na análise do processo.
+		</h:panelGroup>
+
+		<p:accordionPanel multiple="true">
+			<p:tab title="Declaração de Uso">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label">
+							<p:outputLabel value="Custas Processuais" />
+						</p:column>
+
+						<p:column rendered="#{processoOutorgaMB.custasProcessuais > 0}">
+							<p:outputLabel value="R$"/><p:spacer width="2"/>
+							<p:outputLabel value="#{processoOutorgaMB.custasProcessuais}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+							</p:outputLabel>
+						</p:column>
+						<p:column rendered="#{processoOutorgaMB.custasProcessuais == 0}">
+							<p:outputLabel value="ISENTO" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<p:outputLabel value="Tipo de Processo"/>
+						</p:column>
+						<p:column>
+							<p:outputLabel value="#{processoOutorgaMB.model.tipoProcesso.nome}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{processoOutorgaMB.model.tipoProcesso != null and processoOutorgaMB.model.tipoProcesso.tipoRelatorio eq 'AUTORIZACAOPARADESATIVACAODEPOCOTUBULAR'}">
+						<p:column styleClass="detail_label">
+							<p:outputLabel value="Tipo da Desativação do Poço"/>
+						</p:column>
+						<p:column>
+							<p:outputLabel value="#{processoOutorgaMB.model.tipoDesativacaoPoco.valor}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<p:outputLabel value="Possui número de processo no SPI - Sistema de Protocolo Integrado?"/>
+						</p:column>
+						<p:column>
+							<p:outputLabel rendered="#{processoOutorgaMB.possuiProtocoloSPIPreenchido()}" value="#{processoOutorgaMB.possuiProtocoloSPI() ? 'Sim' : 'Não'}"/>
+							<p:outputLabel rendered="#{not processoOutorgaMB.possuiProtocoloSPIPreenchido()}" value="---"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<p:outputLabel value="Número de processo no SPI"/>
+						</p:column>
+						<p:column>
+							<p:outputLabel rendered="#{processoOutorgaMB.numeroProtocoloSPIPreenchido()}" value="#{processoOutorgaMB.model.numeroProtocoloSPI}"/>
+							<p:outputLabel rendered="#{not processoOutorgaMB.numeroProtocoloSPIPreenchido()}" value="---"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<p:outputLabel value="Número do processo deferido anteriormente"/>
+						</p:column>
+						<p:column rendered="#{!processoOutorgaMB.isProcessoOutorgaPreRequisitoNaoInformado()}">
+							<p:outputLabel value="#{processoOutorgaMB.model.processoOutorgaPreventiva.numero}"/>
+						</p:column>
+						<p:column rendered="#{!processoOutorgaMB.isProcessoOutorgaRenovacaoNaoInformado()}">
+							<p:outputLabel value="#{processoOutorgaMB.model.processoOutorgaRenovacao.numero}"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				<p:separator styleClass="lineSeparator"/>
+				<c:choose>
+					<c:when test="#{processoOutorgaMB.listProcessoOutorgaDeclaracaoUso.isEmpty()}">
+						<p:panelGrid>
+							<p:row>
+								<p:column style="text-align:center;">
+									<h:outputText value="Nenhum registro encontrado"/>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</c:when>
+
+					<c:otherwise>
+
+						<ui:repeat value="#{processoOutorgaMB.listProcessoOutorgaDeclaracaoUso}" var="outorgaDeclaracaoUso">
+							<p:panelGrid>
+								<p:row>
+									<p:column styleClass="detail_label">
+										<p:outputLabel value="Declaração de Uso"/>
+									</p:column>
+
+									<p:column>
+										<p:outputLabel value="#{outorgaDeclaracaoUso.declaracaoUso.numero}"/>
+									</p:column>
+								</p:row>
+
+								<p:row>
+									<p:column styleClass="detail_label">
+										<p:outputLabel value=" Tipo de Ponto de Interferência"/>
+									</p:column>
+
+									<p:column>
+										<p:outputLabel value="#{outorgaDeclaracaoUso.declaracaoUso.tipoPontoInterferencia.valor}"/>
+									</p:column>
+								</p:row>
+
+								<p:row>
+									<p:column styleClass="detail_label">
+										<p:outputLabel value=" Finalidade de Uso"/>
+									</p:column>
+
+									<p:column>
+										<p:outputLabel value="#{outorgaDeclaracaoUso.declaracaoUso.tipoFinalidadeUso.getValorByPontoInterferencia(outorgaDeclaracaoUso.declaracaoUso.tipoPontoInterferencia)}"/>
+									</p:column>
+								</p:row>
+
+								<p:row>
+									<p:column styleClass="detail_label">
+										<p:outputLabel value="Requerente"/>
+									</p:column>
+
+									<p:column>
+										<p:outputLabel value="#{outorgaDeclaracaoUso.declaracaoUso.requerente.nomePessoa}"/>
+									</p:column>
+								</p:row>
+
+							</p:panelGrid>
+							<hr/>
+						</ui:repeat>
+
+					</c:otherwise>
+				</c:choose>
+			</p:tab>
+			
+			<p:tab title="Partícipes do Processo">
+				
+				<p:dataTable id="datatableDetailProcessoOutorga" style="margin-top:10px;margin-bottom:10px;"
+					value="#{processoOutorgaMB.listProcessoAdministrativoParticipes}"
+					var="participe" 
+					styleClass="scroll left" 
+					paginator="true" 
+					paginatorPosition="bottom" 
+					pageLinks="5" 
+					rows="10" 
+					rowsPerPageTemplate="10,25,50,100"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		 			emptyMessage="Nenhum registro encontrado.">
+					
+					<p:column headerText="Número de Identificação">
+						<h:outputText value="#{participe.pessoa.numeroIdentificacao}"/>	
+					</p:column>
+					
+					<p:column headerText="Nome/Razão Social">
+						<h:outputText value="#{participe.pessoa.nomePessoa}"/>
+					</p:column>
+					
+					<p:column headerText="Papel">
+						<h:outputText value="#{participe.papel.nome}"/>
+					</p:column>
+					
+				</p:dataTable>
+				
+			</p:tab>
+			
+			<p:tab title="Documentos">
+			
+				<p:dataTable id="datatableDetailDocumento" style="margin-top:10px;margin-bottom:10px;"
+					value="#{processoOutorgaMB.listProcessoOutorgaDocumentos}" 
+					var="processoDocumento" 
+					styleClass="scroll left" 
+					paginator="true" 
+					paginatorPosition="bottom" 
+					pageLinks="5" 
+					rows="10" 
+					rowsPerPageTemplate="10,25,50,100"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		 			emptyMessage="Nenhum registro encontrado.">
+					
+					<p:column headerText="Nome">
+						<h:outputText value="#{processoDocumento.documento.nome}"/>	
+					</p:column>
+					
+					<p:column headerText="Descrição">
+						<h:outputText value="#{processoDocumento.documento.descricao}"/>
+					</p:column>
+					
+					<p:column headerText="Arquivo">
+						<h:outputLink value="#{request.contextPath}#{processoDocumento.arquivo}" target="_blank" rendered="#{not empty processoDocumento.arquivo}">
+							<h:outputText value="Visualizar"/>
+						</h:outputLink>
+					</p:column>
+					
+				</p:dataTable>
+				
+			</p:tab>
+		</p:accordionPanel>
+	
+	</p:fieldset>
+					
+</ui:composition>

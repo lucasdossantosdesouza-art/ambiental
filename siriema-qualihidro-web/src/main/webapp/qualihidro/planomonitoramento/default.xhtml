@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{planoMonitoramentoMB.preRenderViewDefault}" />
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{planoMonitoramentoMB}" value="#{planoMonitoramentoMB.model.nome}" showDelete="false" showEdit="false" />
+
+				<p:commandButton value="Editar" icon="icon-alterar" type="push" id="editarPlanoMonitoramento"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE,EDITARPLANOMONITORAMENTOAUTORIZADO')}"
+					action="#{planoMonitoramentoMB.viewEdit}" />
+
+				<p:commandButton value="Excluir" icon="icon-excluir" type="push" update="dialogExcluir"
+					id="excluirPlanoMonitoramento"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE')}"
+					actionListener="#{planoMonitoramentoMB.checkExcluir}"
+					oncomplete="if (args &amp;&amp; !args.warning) excluirDialog.show()"/>  
+
+				<p:separator/>
+
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+					styleClass="#{planoMonitoramentoMB.filters.isEmpty() ? '' : 'activated'}"
+					action="#{planoMonitoramentoMB.viewFilter}" immediate="true" ajax="false"/>
+					
+				<p:separator/>
+
+				<p:toolbarGroup align="right" >
+					<p:menuButton value="Imprimir" >  
+            				<p:menuitem value="Fichas de Coleta" icon="icon-imprimir" type="push"
+								id="imprimirColetaPlanoMonitoramento"
+								rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'IMPRIMIR_FICHAS')}"
+								action="#{planoMonitoramentoMB.checkImprimirFichaColetas}"/>
+								
+							<p:menuitem id="imprimirPontoMonitoramento" icon="icon-imprimir" value="Pontos do Plano" update="dialogImpressaoPonto"
+								actionListener="#{planoMonitoramentoMB.validateImpressaoPontoMonitoramento}"
+								oncomplete="if (args &amp;&amp; !args.warning) confirmationImprimirPonto.show()"/>
+								
+							<p:menuitem id="imprimirEtiquetaAmostra" icon="icon-imprimir" value="Etiquetas" update="dialogImpressaoEtiquetas"
+								rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'IMPRIMIR_ETIQUETAS')}"
+								actionListener="#{planoMonitoramentoMB.validateImpressaoEtiquetasAmostra}"
+								oncomplete="if (args &amp;&amp; !args.warning) confirmationImprimirEtiquetas.show()"/>
+					</p:menuButton>
+				  
+       				<p:menuButton value="Opções" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR,AUTORIZARPLANOMONITORAMENTO,COPIAR')}">  
+           				<p:menuitem value="Autorizar" icon="icon-aceitar" type="push" update="dialogAutorizar"
+							id="autorizarPlanoMonitoramento"
+							rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'AUTORIZARPLANOMONITORAMENTO')}"
+							actionListener="#{planoMonitoramentoMB.checkAutorizar}"
+							oncomplete="if (args &amp;&amp; !args.warning) autorizar.show()"/> 
+							
+						<p:menuitem value="Cancelar" icon="icon-recusar" type="push" update="dialogCancelar"
+							id="cancelarPlanoMonitoramento"
+							rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR')}"
+							actionListener="#{planoMonitoramentoMB.checkCancelar}"
+							oncomplete="if (args &amp;&amp; !args.warning) cancelar.show()"/>
+							 
+						<p:separator />
+						
+						<p:menuitem id="copiarPlanoMonitoramento" value="Copiar" icon="icon-duplicar" update="dialogConfirmCopia"
+							actionListener="#{planoMonitoramentoMB.validateCopiarPlano}" type="push"
+							rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'COPIAR')}"
+							oncomplete="if (args &amp;&amp; !args.warning) confirmation.show()"/>
+
+   					</p:menuButton>  
+   				</p:toolbarGroup> 
+				
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Planos de Monitoramento</ui:define>
+	
+	<ui:define name="corpo">
+		<p:confirmDialog id="dialogExcluir" header="Confirmar Exclusão" 
+			severity="alert" widgetVar="excluirDialog">  
+			<f:facet name="message">
+				Deseja realmente excluir o Plano de Monitoramento selecionado?
+				<p:separator style="visibility:hidden" />#{planoMonitoramentoMB.model.nome}
+			</f:facet>
+                  
+        	<p:commandButton value="Sim" update="messages"
+        			onclick="excluirDialog.hide()"  
+                    action="#{planoMonitoramentoMB.delete}" ajax="false" />  
+        	<p:commandButton value="Não" onclick="excluirDialog.hide()" type="button" />   
+    	</p:confirmDialog>
+    	
+		<p:confirmDialog id="dialogConfirmCopia" header="Confirmar Cópia" 
+			severity="alert" widgetVar="confirmation">  
+			<f:facet name="message">
+				Deseja realmente copiar o plano de monitoramento selecionado?
+				<p:separator style="visibility:hidden" />#{planoMonitoramentoMB.model.nome}
+			</f:facet>
+			
+        	<p:commandButton id="confirm" value="Confirmar" update="messages"
+        			onclick="confirmation.hide()"  
+                    action="#{planoMonitoramentoMB.copyPlanoMonitoramento}" ajax="false" />  
+        	<p:commandButton id="decline" value="Cancelar" onclick="confirmation.hide()" type="button" />   
+    	</p:confirmDialog>
+    	
+		<p:confirmDialog id="dialogAutorizar" header="Confirmar Autorização" 
+			severity="alert" widgetVar="autorizar">  
+			<f:facet name="message">
+				Deseja realmente autorizar o Plano de Monitoramento selecionado?
+				<p:separator style="visibility:hidden" />#{planoMonitoramentoMB.model.nome}
+			</f:facet>
+			
+        	<p:commandButton value="Autorizar" update="messages"
+        			onclick="autorizar.hide()"  
+                    action="#{planoMonitoramentoMB.autorizarPlanoMonitoramento}" ajax="false" />  
+        	<p:commandButton value="Cancelar" onclick="autorizar.hide()" type="button" />   
+    	</p:confirmDialog> 	
+    	
+    	<p:confirmDialog id="dialogCancelar" header="Confirmar Cancelamento" 
+			severity="alert" widgetVar="cancelar">  
+			<f:facet name="message">
+				Deseja realmente cancelar o Plano de Monitoramento selecionado?
+				<p:separator style="visibility:hidden" />#{planoMonitoramentoMB.model.nome}
+			</f:facet>
+			
+        	<p:commandButton value="Sim" update="messages"
+        			onclick="cancelar.hide()"  
+                    action="#{planoMonitoramentoMB.cancelarPlanoMonitoramento}" ajax="false" />  
+        	<p:commandButton value="Não" onclick="cancelar.hide()" type="button" />   
+    	</p:confirmDialog>
+    	
+		<p:confirmDialog id="dialogImpressaoPonto"
+			header="Imprimir ponto(s) do plano" severity="alert"
+			widgetVar="confirmationImprimirPonto">
+			<f:facet name="message">
+				Deseja imprimir o(s) ponto(s) do plano de monitoramento?
+				<p:separator style="visibility:hidden" />#{planoMonitoramentoMB.model.nome}
+			</f:facet>
+			
+		<p:commandButton value="Confirmar" update="messages" onclick="this.form.target='_blank';confirmationImprimirPonto.hide()"  
+                    action="#{planoMonitoramentoMB.impressaoPontoMonitoramento}" ajax="false" />  
+        	<p:commandButton value="Cancelar" onclick="confirmationImprimirPonto.hide()" type="button" />   
+    	</p:confirmDialog> 	
+    	
+    	<p:confirmDialog id="dialogImpressaoEtiquetas" header="Imprimir Etiqueta(s) das Amostras" 
+			severity="alert" widgetVar="confirmationImprimirEtiquetas">  
+			<f:facet name="message">
+				Deseja imprimir a(s) Etiquetas(s) de Amostra do Plano de Monitoramento?
+				<p:separator style="visibility:hidden" />#{planoMonitoramentoMB.model.nome}
+			</f:facet>
+			
+        	<p:commandButton value="Confirmar" update="messages" onclick="this.form.target='_blank';confirmationImprimirEtiquetas.hide();"  
+                    action="#{planoMonitoramentoMB.impressaoEtiquetasAmostra}" ajax="false" />  
+        	<p:commandButton value="Cancelar" onclick="confirmationImprimirEtiquetas.hide();" type="button" />   
+    	</p:confirmDialog>
+    	
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{planoMonitoramentoMB.lazyList}" var="planoMonitoramento" 
+			selectionMode="single" selection="#{planoMonitoramentoMB.model}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			lazy="true" first="#{preferenciaMB.first}" 
+ 			sortBy="#{empty preferenciaMB.sortBy ? 'nome' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado.">
+			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+			
+			<p:column headerText="Nome" sortBy="#{planoMonitoramento.nome}" >
+				<h:outputText value="#{planoMonitoramento.nome}"/>
+			</p:column>
+			
+			<p:column styleClass="center" headerText="Data de Início" sortBy="#{planoMonitoramento.dataInicio}" >
+				<h:outputText value="#{planoMonitoramento.dataInicio}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column styleClass="center" headerText="Data de Término" sortBy="#{planoMonitoramento.dataTermino}" >
+				<h:outputText value="#{planoMonitoramento.dataTermino}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column styleClass="center" headerText="Situação" sortBy="#{planoMonitoramento.situacao}">
+				<h:outputText value="#{planoMonitoramento.situacao.valor}" />
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{planoMonitoramentoMB.lazyList.rowCount} registros.
+			</f:facet>
+		</p:dataTable>
+		
+	</ui:define>
+			
+</ui:composition>

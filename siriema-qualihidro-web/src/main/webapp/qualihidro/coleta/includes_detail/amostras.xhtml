@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<p:dataTable value="#{coletaMB.amostras}" var="amostra"
+			styleClass="scroll left" emptyMessage="Esta coleta não possui amostras.">
+			
+			<p:column styleClass="toggler">
+           		<p:rowToggler />  
+       		</p:column>
+       		
+			<p:column headerText="Número da Amostra" style="text-align:center">
+				<h:outputText value="#{amostra.numero}" />
+			</p:column>
+			
+			<p:column headerText="Réplicas Recebidas" style="text-align:center">
+				<h:outputText value="#{amostra.quantidadeReplicasRecebidas}" rendered="#{amostra.quantidadeReplicasRecebidas != null}" />
+				<h:outputText value="--" rendered="#{amostra.quantidadeReplicasRecebidas == null}" />
+			</p:column>			
+			
+			<p:column headerText="Situação" style="text-align:center">
+				<h:outputText value="#{amostra.situacao.valor}" />
+			</p:column>
+			
+			<p:column headerText="Justificativa">
+				<h:outputText value="#{amostra.justificativa}" rendered="#{amostra.justificativa != null}" />
+				<h:outputText value="--" rendered="#{amostra.justificativa == null}" />
+			</p:column>
+			
+			<p:rowExpansion>  
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Parâmetros da Amostra:"/></p:column>
+						<p:column >
+							<p:dataList value="#{amostra.coletaParametroMonitoramento}" var="coletaParametro" itemType="disc" >  
+							    <h:outputText value="#{coletaParametro.parametroMonitoramento.nome} (#{coletaParametro.parametroMonitoramento.determinacaoValor.valor})" />
+							</p:dataList>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Matriz:"/></p:column>
+						<p:column>
+							<h:outputText value="#{amostra.matriz.nome}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Capacidade Total:"/></p:column>
+						<p:column>
+							<h:outputText value="#{amostra.capacidadeTotal}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" #{amostra.unidade.valor}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+        	</p:rowExpansion>
+		</p:dataTable>
+	</p:fieldset>
+
+</ui:composition>

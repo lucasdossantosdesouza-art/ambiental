@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:outputPanel id="atividadesPanel">
+		<h:panelGroup styleClass="infobox" layout="block">
+			Entende-se por ATIVIDADE a divisão da ação cadastrada como forma de planejamento e visando sua execução, podendo ser em metas, linhas de atuação, atividades ou projetos menores.
+		</h:panelGroup>
+	
+		<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome da Atividade" /></p:column>
+					<p:column>
+						<p:inputText id="attr_nome" value="#{acaoEducacaoMB.acaoEducacaoAtividade.nome}"
+							size="80" maxlength="80" title="Nome da Atividade" />
+						<sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Responsável"/></p:column>
+					<p:column>
+						<sgi:searchPessoa tipoIdentificacaoPessoa="CPF,CNPJ"/><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Detalhes" /></p:column>
+					<p:column>
+						<p:inputTextarea id="attr_detalhe" value="#{acaoEducacaoMB.acaoEducacaoAtividade.detalhe}"
+							cols="50" title="Campo onde se descreve os Detalhes de uma Atividade." />
+						<sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label" ><h:outputLabel value="Data Inicial"/></p:column>
+					<p:column>
+						<p:calendar id="attr_dataInicial"
+							value="#{acaoEducacaoMB.acaoEducacaoAtividade.dataInicial}"
+							styleClass="mask_calendar" 
+							pattern="dd/MM/yyyy" yearRange="c-100:c+10" mode="popup"
+							navigator="true" locale="pt"
+							converterMessage="Data da Inicial - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar><sgi:requiredField />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Data Final"/></p:column>
+					<p:column>
+						<p:calendar id="attr_dataFinal"
+							value="#{acaoEducacaoMB.acaoEducacaoAtividade.dataFinal}"
+							styleClass="mask_calendar"
+							pattern="dd/MM/yyyy" yearRange="c-100:c+10" mode="popup"
+							navigator="true" locale="pt"
+							converterMessage="Data da Final - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar><sgi:requiredField />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column colspan="2">
+						<p:commandButton value="Adicionar" id="adicionarAtividade" action="#{acaoEducacaoMB.addAtividade}" process="tabviewacaoeducacao:atividadesPanel" update="tabviewacaoeducacao:atividadesDataTable tabviewacaoeducacao:atividadesPanel"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:outputPanel id="atividadesDataTable">
+				<p:dataTable value="#{acaoEducacaoMB.acaoEducacaoAtividades}" var="atividades" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+					<p:column headerText="Nome da Atividade">
+						<h:outputText value="#{atividades.nome}" />
+					</p:column>
+					<p:column headerText="Nome do Responsável">
+						<h:outputText value="#{atividades.responsavel.nomePessoa}" />
+					</p:column>
+					<p:column headerText="Data Inicial">
+						<h:outputText value="#{atividades.dataInicial}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					<p:column headerText="Data Final">
+						<h:outputText value="#{atividades.dataFinal}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					<p:column headerText="Detalhe">
+						<h:outputText value="#{atividades.detalhe}" />
+					</p:column>
+					<p:column styleClass="remover">
+						<p:commandLink update=":principal:tabviewacaoeducacao:atividadesDataTable" styleClass="ui-icon pos-3-13"
+							process=":principal:tabviewacaoeducacao:atividadesDataTable" actionListener="#{acaoEducacaoMB.deleteAtividade(atividades)}" >
+						</p:commandLink>
+					</p:column>				
+				</p:dataTable>
+			</p:outputPanel>		
+			
+		</p:fieldset>
+	</p:outputPanel>
+
+</ui:composition>

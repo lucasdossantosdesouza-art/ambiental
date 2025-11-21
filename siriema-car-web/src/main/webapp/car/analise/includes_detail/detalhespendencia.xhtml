@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:dialog id="detalhesPendencia" header="Detalhes" widgetVar="widgetDetalhesPendencia" modal="true" closeOnEscape="true" width="600">
+		<p:fieldset>
+			<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Situação" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{imovelCarMB.pendenciaSelected.situacao.valor}"/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Título" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{imovelCarMB.pendenciaSelected.titulo}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Tipo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{imovelCarMB.pendenciaSelected.tipo.valor}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Prazo #{imovelCarMB.pendenciaSelected.tipo.getNomeUnidadePrazo() != null ? imovelCarMB.pendenciaSelected.tipo.getNomeUnidadePrazo() : ''}" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{imovelCarMB.pendenciaSelected.prazo != null ? imovelCarMB.pendenciaSelected.prazo : '--'}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data de Criação" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{imovelCarMB.pendenciaSelected.dataCriacao}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not empty imovelCarMB.pendenciaSelected.dataFinalizacao}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data de Finalização" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{imovelCarMB.pendenciaSelected.dataFinalizacao}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Vencimento" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{imovelCarMB.pendenciaSelected.vencimento == null ? '--' : imovelCarMB.pendenciaSelected.vencimento}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" style="width:400px;">
+							<h:outputLabel value="Descrição" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{imovelCarMB.pendenciaSelected.descricao}" escape="false" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column> 
+							<p:commandButton value="Fechar" type="button"
+								onclick="PF('widgetDetalhesPendencia').hide();" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+	</p:dialog>
+</ui:composition>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		
+		<p:outputPanel id="buttonAtualizarDocumentacao" rendered="#{'EXT_CAR'.equals(securityMB.codigo)}">
+			<p:commandButton value="Atualizar Documentação"
+				rendered="#{imovelCarMB.existeDocumentacaoPendenteParticipe}"
+				oncomplete="PF('dialogDocumento').show();" process="@this" 
+				update=":principal:dialogPendenciaDocumento"/>
+			<p:spacer width="5"/>
+			<p:remoteCommand name="updatePanelParticipes" process="@this" update=":principal"/>
+		</p:outputPanel>
+			
+		<p:outputPanel id="panelParticipes" style="width:100%;float:left;margin-top:10px;">
+			<p:dataTable var="participe" value="#{imovelCarMB.listParticipantes}"
+				emptyMessage="Nenhum documento adicionado.">  
+				
+				<p:column headerText="CPF/CNPJ" style="text-align:center; width: 17% !important;">
+					<h:outputText  value="#{participe.pessoa.numeroIdentificacao}" />
+				</p:column>
+				
+				<p:column headerText="Nome/Razão Social">				
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'FISICA'}" style="border: none;">
+						<a onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Detalhes do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+					
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'JURIDICA'}" style="border: none;">
+						<a onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Detalhes do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'TECNICO'}" style="border: none;">
+						<a onclick="doPopup('/main/tecnico/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Detalhes do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+
+					
+				</p:column>
+
+				<p:column headerText="Papel">
+					<h:outputText value="#{participe.papel.nome}" />
+				</p:column>
+				
+				<p:column rendered="#{imovelCarMB.isRequerente()}" headerText="Ações" style="text-align: center; width: 15% !important;">
+					<p:commandButton
+						icon="ui-icon-transferthick-e-w"
+						title="Alterar Procurador/Designado/Representante Legal"
+						oncomplete="PF('alteraProcurador').show();" process="@this"
+						rendered="#{participe.papel.codigo eq 'procurador'}"
+						update=":principal:dialogAlterarProcurador, :principal:confirmAlteracaoParticipe">
+						<f:setPropertyActionListener value="#{participe.pessoa}" target="#{imovelCarMB.procuradorParaRemover}"/>
+					</p:commandButton>
+					<p:commandButton
+						icon="ui-icon-cancel"
+						title="Remover Procurador do CAR"
+						rendered="#{participe.papel.codigo eq 'procurador'}"
+						actionListener="#{imovelCarMB.deletarParticipeProcessoAdministrativo(participe)}"
+						update=":principal:detailAccordion:panelParticipes">
+						<p:confirm header="Confirmar Exclusão" icon="ui-icon-alert" message="Tem certeza que deseja remover o procurador dos partícipes desse CAR?"/>
+					</p:commandButton>
+					<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+						<p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+						<p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+					</p:confirmDialog>
+				</p:column>
+							
+			</p:dataTable>
+		</p:outputPanel>
+	
+	</p:fieldset>
+		
+</ui:composition>

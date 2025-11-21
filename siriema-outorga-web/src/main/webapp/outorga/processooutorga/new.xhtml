@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PROCESSOOUTORGA',false,'INSERT')}" />
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{processoOutorgaMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+					<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" 
+						immediate="true" action="#{processoOutorgaMB.cancel}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/processooutorga.js"/>
+		<script type="text/javascript">
+			function changeMask(obj){
+				$("[id*='attr_numeroIdentificacaoPessoa']").toggleClass("cpf cnpj");
+				if (obj.value() == "cnpj") {
+					$("[id*='attr_numeroIdentificacaoPessoa']").attr('maxlength','18');	
+				} else {
+					$("[id*='attr_numeroIdentificacaoPessoa']").attr('maxlength','14');
+				}
+			}
+			function showTable(){
+				$("[id*='searchDeclaracaoUsoTable']").show();	
+			}
+
+		</script>
+	</ui:define>
+	
+	<ui:define name="titulo">Novo Processo de Outorga de Uso de Águas</ui:define>
+			
+	<ui:define name="corpo">
+		
+		<p:tabView id="tabView" widgetVar="varTabView" styleClass="box-panel" activeIndex="#{processoOutorgaMB.model.passoAtual}" onTabShow="scrollToTop();">
+			
+			<p:tab id="tabDeclaracaoDeUso" title="Declaração de Uso" disabled="true">
+				<h:panelGroup id="etapaDeclaracaoDeUso">
+					<p:outputPanel rendered="#{processoOutorgaMB.model.passoAtual eq processoOutorgaMB.tabDeclaracaoDeUso}">
+						<ui:include src="includes/declaracaodeuso.xhtml" />
+					</p:outputPanel>
+					
+					<h:panelGroup layout="block" style="margin-top:8px;margin-left:4px;">
+						<p:commandButton value="Avançar" styleClass="car-navegacao"
+							rendered="#{!processoOutorgaMB.necessitaConfirmacaoParaAvancar()}"
+							actionListener="#{processoOutorgaMB.saveTabDeclaracaoDeUso(processoOutorgaMB.tabParticipes)}"
+							process="tabView:etapaDeclaracaoDeUso"
+							update="tabView:etapaParticipes"
+							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){varTabView.select(#{processoOutorgaMB.validaAvancarParaTabParticipes})}"
+							icon="pos-3-2" iconPos="right">
+						</p:commandButton>
+
+						<!--BT avançar para tipos de processo que possuem pré-requisito-->
+						<p:commandButton value="Avançar" onclick="PF('confirmDlgAvancar').show();" type="button"
+										 rendered="#{processoOutorgaMB.necessitaConfirmacaoParaAvancar()}"
+										 disabled="#{processoOutorgaMB.naoPodeAvancar}"
+										 icon="ui-icon-alert" iconPos="right"
+										 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){varTabView.select(#{processoOutorgaMB.validaAvancarParaTabParticipes})}"/>
+
+						<p:confirmDialog widgetVar="confirmDlgAvancar" message="" modal="true"
+										 header="Atenção" severity="alert" closable="true" closeOnEscape="true" resizable="true"
+										 width="850" minWidth="400">
+							<f:facet name="message">
+								<h:panelGroup styleClass="warnbox" layout="block">
+									Ao avançar para etapa de partícipe não poderá mais ser alterado o número de processo de outorga
+									vinculado anteriormente. Caso seja necessário efetue as correções.<br/> Deseja avançar para etapa de Partícipes?
+								</h:panelGroup>
+							</f:facet>
+
+							<p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check"
+											 onclick="avancarCommand();"
+											 ajax="false"/>
+
+							<p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"
+											 onclick="PF('confirmDlgAvancar').hide();"/>
+						</p:confirmDialog>
+
+						<p:remoteCommand name="avancarCommand"
+										 actionListener="#{processoOutorgaMB.saveTabDeclaracaoDeUso(processoOutorgaMB.tabParticipes)}"
+										 process="tabView:etapaDeclaracaoDeUso"
+										 update="@form" oncomplete="PF('confirmDlgAvancar').hide();" ajax="false"/>
+					</h:panelGroup>
+				</h:panelGroup>
+			</p:tab>
+
+			<p:tab id="tabParticipesDoProcesso" title="Partícipes do Processo" disabled="true">
+				<h:panelGroup id="etapaParticipes">
+					<p:outputPanel rendered="#{processoOutorgaMB.model.passoAtual eq processoOutorgaMB.tabParticipes}">
+						<ui:include src="includes/participesdoprocesso.xhtml" />
+					</p:outputPanel>
+
+					<h:panelGroup id="panelGroupTabParticipesProcesso" layout="block" style="margin-top:8px;margin-left:4px;">
+						<p:commandButton value="Voltar" styleClass="car-navegacao"
+							action="#{processoOutorgaMB.saveTabParticipes}"
+							actionListener="#{processoOutorgaMB.inserePassoAtual(processoOutorgaMB.tabDeclaracaoDeUso)}"
+							process="tabView:etapaParticipes"
+							update="tabView:etapaDeclaracaoDeUso"
+							oncomplete="varTabView.select(#{processoOutorgaMB.tabDeclaracaoDeUso})" 
+							icon="pos-7-2" iconPos="left"/>
+							
+						<p:spacer width="4" />
+						
+						<p:commandButton value="Avançar" styleClass="car-navegacao"
+							action="#{processoOutorgaMB.saveTabParticipes}"
+							actionListener="#{processoOutorgaMB.inserePassoAtual(processoOutorgaMB.tabDocumentos)}"
+							process="tabView:etapaParticipes"
+							update="tabView:etapaDocumentos"
+							oncomplete="varTabView.select(#{processoOutorgaMB.tabDocumentos})" 
+						 	icon="pos-3-2" iconPos="right"/>
+					</h:panelGroup>
+				</h:panelGroup>
+			</p:tab>
+
+			<p:tab id="tabDocumentos" title="Documentos" disabled="true">
+				<h:panelGroup id="etapaDocumentos">
+					<p:outputPanel rendered="#{processoOutorgaMB.model.passoAtual eq processoOutorgaMB.tabDocumentos}">
+						<ui:include src="includes/documentos.xhtml" />
+					</p:outputPanel>
+
+					<h:panelGroup id="panelGroupTabDocumentos" layout="block" style="margin-top:8px;margin-left:4px;float:left;">
+					    <p:splitButton value="Voltar" icon="pos-7-2"
+								action="#{processoOutorgaMB.saveTabDocumentos}"
+								actionListener="#{processoOutorgaMB.inserePassoAtual(processoOutorgaMB.tabParticipes)}"
+								update="tabView:etapaParticipes"
+								oncomplete="varTabView.select(#{processoOutorgaMB.tabParticipes})"
+								style="float:left;margin-right:0;">
+								
+							<p:menuitem value="Declaração de Uso" icon="pos-7-2"
+								action="#{processoOutorgaMB.saveTabDocumentos}"
+								actionListener="#{processoOutorgaMB.inserePassoAtual(processoOutorgaMB.tabDeclaracaoDeUso)}"
+								update="tabView:etapaDeclaracaoDeUso"
+								oncomplete="varTabView.select(#{processoOutorgaMB.tabDeclaracaoDeUso})" />
+						</p:splitButton>
+							
+						<p:spacer width="4" />
+						
+						<p:commandButton value="Avançar" styleClass="car-navegacao"
+							action="#{processoOutorgaMB.saveTabDocumentos}"
+							actionListener="#{processoOutorgaMB.inserePassoAtual(processoOutorgaMB.tabResumo)}"
+							process="tabView:etapaDocumentos"
+							update="tabView:etapaResumo"
+							oncomplete="varTabView.select(#{processoOutorgaMB.tabResumo})" 
+						 	icon="pos-3-2" iconPos="right"/>
+					</h:panelGroup>
+				</h:panelGroup>
+			</p:tab>
+			
+			<p:tab id="tabResumo" title="Resumo" disabled="true">
+				<h:panelGroup id="etapaResumo">
+					<p:outputPanel rendered="#{processoOutorgaMB.model.passoAtual eq processoOutorgaMB.tabResumo}">
+						<ui:include src="includes/resumo.xhtml" />
+					</p:outputPanel>
+
+					<h:panelGroup layout="block" style="margin-top:8px;margin-left:4px;float:left;">
+					    <p:splitButton value="Voltar" icon="pos-7-2"
+								actionListener="#{processoOutorgaMB.inserePassoAtual(processoOutorgaMB.tabDocumentos)}"
+								oncomplete="varTabView.select(#{processoOutorgaMB.tabDocumentos})"
+								update="tabView:etapaDocumentos"
+								style="float:left;margin-right:0;">
+								
+							<p:menuitem value="Partícipes do Processo" icon="pos-7-2"
+								actionListener="#{processoOutorgaMB.inserePassoAtual(processoOutorgaMB.tabParticipes)}"
+								oncomplete="varTabView.select(#{processoOutorgaMB.tabParticipes})"
+								update="tabView:etapaParticipes" />
+								
+							<p:menuitem value="Declaração de Uso" icon="pos-7-2"
+								actionListener="#{processoOutorgaMB.inserePassoAtual(processoOutorgaMB.tabDeclaracaoDeUso)}"
+								oncomplete="varTabView.select(#{processoOutorgaMB.tabDeclaracaoDeUso})"
+								update="tabView:etapaDeclaracaoDeUso" />
+						</p:splitButton>
+							
+						<p:spacer width="4" />
+						
+						<p:commandButton value="Concluir" update="tabView"
+                                         styleClass="car-navegacao" action="#{processoOutorgaMB.concluiProcessoOutorga}"
+                                         process="@this" />
+					</h:panelGroup>
+				</h:panelGroup>
+			</p:tab>
+		</p:tabView>
+	</ui:define>
+</ui:composition>

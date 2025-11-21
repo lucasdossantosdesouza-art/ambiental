@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Nome" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.nome}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Sigla" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.sigla}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Fluxo" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.fluxo.nome}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Tipo Relatório" /></p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.tipoRelatorio.valor}" />
+				</p:column>
+
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Custas Processuais" /></p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.tipoCobranca.valor}" />
+				</p:column>
+
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Prazo para cumprimento do Ofício de Pendência (dias)" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.prazo}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Prazo para confirmação do recebimento de e-mail (dias)" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.prazoConfirmacaoEmail}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Prazo de Validade da Outorga (anos)" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.prazoValidadeOutorga}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Prazo de cumprimento de Outorga" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.prazoCumprimento}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Descrição" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.model.descricao}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Ativo" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{tipoProcessoOutorgaMB.processoAtivo()}" />
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:outputPanel rendered="#{tipoProcessoOutorgaMB.model.tipoCobranca eq 'EMISSAO_DE_BOLETO'}">
+		
+		<p:spacer height="10"/>
+		
+		<p:fieldset legend="Configurações de Custas Processuais" >
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Valor do Relatório Técnico (UFERMS)" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{tipoProcessoOutorgaMB.model.valorRelatorioTecnico}" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Percentual do Custo Administrativo" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{tipoProcessoOutorgaMB.model.percentualCustoAdministrativo}" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Número de Técnicos envolvidos na Análise" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{tipoProcessoOutorgaMB.model.numeroTecnicosAnalise}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Número de horas de Análise" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{tipoProcessoOutorgaMB.model.numeroHorasAnalise}" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Custo da hora de técnicos (UFERMS)" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{tipoProcessoOutorgaMB.model.custoHoraTecnicos}" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Levar em consideração para o cálculo do Custo de Serviço Técnicos o número de DURHs?" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{tipoProcessoOutorgaMB.model.usarNumeroDURHs ? 'Sim' : 'Não'}" />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	
+	</p:outputPanel>
+</ui:composition>

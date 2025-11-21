@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_ITEM_EMP',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{empreendimentoMB}" ajax="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Empreendimento</ui:define>
+			
+	<ui:define name="corpo">
+	 	
+		<p:tabView id="tabEmpreendimento" styleClass="box-panel">
+			<p:tab id="tabdadosempreendimentos" title="Dados do Empreendimento">
+				<ui:include src="/main/empreendimento/includes/dadosempreendimento.xhtml" />
+			</p:tab>
+			<p:tab id="tabresponsavel" title="Responsável">
+				<p:fieldset id="pessoaEmpreendimentoFieldSet" >
+						<c:set var="exibeFormResponsavel" value="#{empreendimentoMB.pessoaEmpreendimentos.size() ne 0}" />
+						<p:panelGrid rendered="#{not exibeFormResponsavel}" >
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Responsável" /></p:column>
+								<p:column>
+									<h:outputText value="#{empreendimentoMB.pessoaLoggedIn.nomeCompleto}" styleClass="form_output" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Definir Papel"/></p:column>
+								<p:column>
+									<h:selectOneMenu value="#{empreendimentoMB.pessoaEmpreendimento.papel}" title="Relação de Propriedade/Posse" 
+												converter = "papelConverter">
+										<f:ajax event="change" listener="#{empreendimentoMB.validatePessoaEmpreendimento}" execute="@this" render="pessoaEmpreendimentoFieldSet" />
+										<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{papelMB.listOrderedBy('nome')}" var="papel" itemLabel="#{papel.nome}" itemValue="#{papel}"/>
+									</h:selectOneMenu>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+				
+				
+						<p:panelGrid rendered="#{exibeFormResponsavel}" id="pessoaEmpreendimentoPanel">
+		
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Associar Pessoa"/></p:column>
+							<p:column>
+								<sgi:searchPessoa /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Definir Papel"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_papel" value="#{empreendimentoMB.pessoaEmpreendimento.papel}" title="Papel" 
+											converter = "papelConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" />
+									<f:selectItems value="#{papelMB.listOrderedBy('nome')}" var="papel" itemLabel="#{papel.nome}" itemValue="#{papel}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column></p:column>
+							<p:column>
+								<p:commandButton id="adicionarPessoaEmpreendimento" value="Adicionar"
+									actionListener="#{empreendimentoMB.addPessoaEmpreendimento}"
+									process="pessoaEmpreendimentoPanel"
+									update="pessoaEmpreendimentoPanel, pessoaEmpreendimentoDataTable" />
+							</p:column>
+						</p:row>						
+					</p:panelGrid>
+					
+					<p:outputPanel id="pessoaEmpreendimentoDataTable" rendered="#{exibeFormResponsavel}">
+						<p:dataTable value="#{empreendimentoMB.pessoaEmpreendimentos}" var="pessoaEmpreendimento" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+							<p:column headerText="Identificação">
+								<h:outputText value="#{pessoaEmpreendimento.pessoa.numeroIdentificacao}" />
+							</p:column>
+							
+							<p:column headerText="Nome/Razão Social">
+								<h:outputText value="#{pessoaEmpreendimento.pessoa.nomePessoa}" />
+							</p:column>
+							
+							<p:column headerText="Papel" >
+								<h:outputText value="#{pessoaEmpreendimento.papel.nome}" />
+							</p:column>
+							
+							<p:column styleClass="remover">
+								<p:commandLink styleClass="ui-icon pos-3-13" immediate="true"
+									actionListener="#{empreendimentoMB.deletePessoaEmpreendimento(pessoaEmpreendimento)}"
+									update=":principal:tabEmpreendimento:pessoaEmpreendimentoFieldSet" />
+							</p:column>
+						</p:dataTable>
+					</p:outputPanel>
+ 				</p:fieldset>
+				
+			</p:tab>
+			<c:choose>
+			<c:when test="${not empty empreendimentoMB.model.id}">
+				<p:tab id="tabimovelempreendimentoEdit" title="Imóvel" rendered="#{empreendimentoMB.model.contemObrasLineares eq true}">
+					<ui:include src="/main/empreendimento/includes/imovel_empreendimento.xhtml" />
+				</p:tab>
+				<p:tab id="tabimovelEdit" title="CAR" rendered="#{empreendimentoMB.model.contemObrasLineares eq null
+				|| empreendimentoMB.model.contemObrasLineares eq false}">
+					<ui:include src="/main/empreendimento/includes/carempreendimento.xhtml" />
+				</p:tab>
+			</c:when>
+			<c:otherwise>
+				<p:tab id="tabimovelempreendimento" title="Imóvel" rendered="#{empreendimentoMB.contemCAR eq false}">
+					<ui:include src="/main/empreendimento/includes/imovel_empreendimento.xhtml" />
+				</p:tab>
+				<p:tab id="tabimovel" title="CAR" rendered="#{empreendimentoMB.contemCAR eq true}">
+					<ui:include src="/main/empreendimento/includes/carempreendimento.xhtml" />
+				</p:tab>
+			</c:otherwise>
+			</c:choose>
+
+
+			<p:tab id="tabprocesso" title="Processos Vinculados">
+				<ui:include src="/main/empreendimento/includes/processo_vinculado.xhtml" />
+			</p:tab>
+			<p:tab id="tabbacia" title="Bacias Hidrográficas">
+				<ui:include src="/main/empreendimento/includes/bacia.xhtml" />
+			</p:tab>
+			<p:tab id="tabmunicipio" title="Municípios">
+				<ui:include src="/main/empreendimento/includes/municipio.xhtml" />
+			</p:tab>
+		
+		</p:tabView>
+		
+		<ui:include src="/main/empreendimento/includes/dialogTipoEmpreendimento.xhtml" />
+		
+	</ui:define>
+</ui:composition>

@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE_OUTORGA',false,'FORMAR_PROCESSO')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton id="formarProcesso" value="Formar" icon="icon-tick" actionListener="#{analiseOutorgaMB.validaFormarProcesso}"
+								 update="escolhaSetor" oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ setorWidget.show(); }"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'FORMAR_PROCESSO')}"/>
+
+				<p:commandButton id="recusarProcesso" value="Recusar" icon="icon-anular"
+								 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ widgetRecusa.show();}"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'FORMAR_PROCESSO')}"/>
+
+				<sgi:saveBar bean="#{analiseOutorgaMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Formar Processo de Outorga - #{analiseOutorgaMB.model.numero}</ui:define>
+
+	<ui:define name="corpo">
+		<p:fieldset id="formarOutorga">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Número do Processo" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.model.numero}" styleClass="form_output"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Processo de Outorga" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.model.tipoProcesso.nome}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Declaração de Uso" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.model.declaracoesUsoFormatados}"/>
+					</p:column>
+				</p:row>
+
+				<p:row rendered="#{analiseOutorgaMB.model.possuiProcessoOutorgaPreventiva()}">
+					<p:column styleClass="detail_label"><h:outputLabel value="Número do Processo Deferido Anteriormente" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.model.processoOutorgaPreventiva.numero}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Requerente do Processo" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.model.requerente.nomeCompleto}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Situação de Pagamento" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.model.situacaoPagamentoProcesso.valor}"/>
+					</p:column>
+				</p:row>
+
+			</p:panelGrid>
+		</p:fieldset>
+
+		<p:fieldset legend="Documentos Anexados">
+			<p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+						 value="#{analiseOutorgaMB.listProcessoAdministrativoDocumento}" var="pad">
+
+				<p:columnGroup type="header">
+					<p:row>
+						<p:column headerText="" />
+						<p:column style="text-align:center;width: 111px;">
+							<f:facet name="header">
+								<p:commandButton value="Galeria" style="width: 111px; font-size: 0.9em;" update=":principal:dialogGaleriaDocumento"
+												 oncomplete="widgetGaleriaDocumento.show();"/>
+							</f:facet>
+						</p:column>
+						<p:column style="width: 100px;">
+							<f:facet name="header">
+								<p:commandButton value="Aceitar todos" style="width: 100px; font-size: 0.9em;" actionListener="#{analiseOutorgaMB.aceitarTodosDocumentos}" oncomplete="onToggleAllClass('aceitar');"/>
+							</f:facet>
+						</p:column>
+						<p:column style="width: 105px;">
+							<f:facet name="header">
+								<p:commandButton value="Recusar todos" style="width: 105px; font-size: 0.9em;" actionListener="#{analiseOutorgaMB.recusarTodosDocumentos}" oncomplete="onToggleAllClass('recusar');"/>
+							</f:facet>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column headerText="Tipo de Documento" />
+						<p:column headerText="Visualizar" style="width: 111px;" />
+						<p:column headerText="Aceitar" style="width: 100px;" />
+						<p:column headerText="Recusar" style="width: 105px;" />
+					</p:row>
+				</p:columnGroup>
+
+				<p:column headerText="Tipo de Documento">
+					<h:outputText value="#{pad.documento.nome}" />
+				</p:column>
+
+				<p:column headerText="Visualizar" styleClass="remover">
+					<p:commandLink styleClass="ui-icon icon-visualizar2" update=":principal:dialogViewDocumento"
+								   oncomplete="widgetViewDocumento.show();">
+						<f:setPropertyActionListener target="#{analiseOutorgaMB.caminhoArquivoVisualizador}" value="#{pad.arquivo}"/>
+					</p:commandLink>
+				</p:column >
+
+				<p:column headerText="Aceitar" styleClass="remover" >
+					<p:commandLink id="aceitarDoc" styleClass="ui-icon icon-aceitar2 #{pad.situacao != 'ACEITO' ? 'doc-nao-selecionado' : ''}" global="false"
+								   actionListener="#{analiseOutorgaMB.aceitarDocumento(pad)}" oncomplete="onToggleClass(this)"/>
+				</p:column>
+
+				<p:column headerText="Recusar" styleClass="remover">
+					<p:commandLink id="recusarDoc" styleClass="ui-icon icon-recusar2 #{pad.situacao != 'RECUSADO' ? 'doc-nao-selecionado' : ''}" global="false"
+								   actionListener="#{analiseOutorgaMB.recusarDocumento(pad)}" oncomplete="onToggleClass(this)"/>
+				</p:column>
+			</p:dataTable>
+
+			<p:spacer height="10"/>
+
+			<p:dataTable id="tipoDocumentoOutorgaAnteriorTable" value="#{analiseOutorgaMB.findProcessoAdministrativoDocumentosOutorgaPreventiva()}"
+						 var="outorgaPreventiva" emptyMessage="Nenhum registro encontrado." rendered="#{analiseOutorgaMB.model.possuiProcessoOutorgaPreventiva()}">
+
+				<p:column headerText="Tipo de Documento de Outorga Anterior">
+					<h:outputText value="#{outorgaPreventiva.documento.nome}" />
+				</p:column>
+
+				<p:column headerText="Visualizar" style="text-align:center;width: 111px;" styleClass="remover">
+					<p:commandLink styleClass="ui-icon icon-visualizar2" update=":principal:dialogViewDocumento"
+								   oncomplete="widgetViewDocumento.show();">
+						<f:setPropertyActionListener target="#{analiseOutorgaMB.caminhoArquivoVisualizador}" value="#{outorgaPreventiva.arquivo}"/>
+					</p:commandLink>
+				</p:column >
+
+				<p:column headerText="Aceitar" style="text-align:center;width: 100px;" styleClass="remover">
+					<p:commandLink id="aceitarDoc" styleClass="ui-icon icon-aceitar2 #{outorgaPreventiva.situacao != 'ACEITO' ? 'doc-nao-selecionado' : ''}" global="false"
+								   actionListener="#{analiseOutorgaMB.aceitarDocumento(outorgaPreventiva)}" oncomplete="onToggleClass(this)"/>
+				</p:column>
+
+				<p:column headerText="Recusar" style="text-align:center;width: 105px;" styleClass="remover">
+					<p:commandLink id="recusarDoc" styleClass="ui-icon icon-recusar2 #{outorgaPreventiva.situacao != 'RECUSADO' ? 'doc-nao-selecionado' : ''}" global="false"
+								   actionListener="#{analiseOutorgaMB.recusarDocumento(outorgaPreventiva)}" oncomplete="onToggleClass(this)"/>
+				</p:column>
+
+			</p:dataTable>
+
+			<p:spacer height="10"/>
+
+			<p:dataTable id="tipoDocumentoSubstituidoOutorgaAnteriorTable" value="#{analiseOutorgaMB.findProcessoAdministrativoDocumentosSubstituidoDaOutorgaAnterior()}"
+						 var="outorga" emptyMessage="Nenhum Tipo de Documento foi Subistituído da Outorga Anterior." rendered="#{analiseOutorgaMB.model.possuiProcessoOutorgaPreventiva()}">
+
+				<p:column headerText="Tipo de Documento Substituído da Outorga Anterior">
+					<h:outputText value="#{outorga.documento.nome}" />
+				</p:column>
+
+				<p:column headerText="Visualizar" style="text-align:center;width: 111px;" styleClass="remover">
+					<p:commandLink styleClass="ui-icon icon-visualizar2" update=":principal:dialogViewDocumento"
+								   oncomplete="widgetViewDocumento.show();">
+						<f:setPropertyActionListener target="#{analiseOutorgaMB.caminhoArquivoVisualizador}" value="#{outorga.arquivo}"/>
+					</p:commandLink>
+				</p:column >
+
+				<p:column headerText="Aceitar" style="text-align:center;width: 100px;" styleClass="remover" >
+					<p:commandLink id="aceitarDoc" styleClass="ui-icon icon-aceitar2 #{outorga.situacao != 'ACEITO' ? 'doc-nao-selecionado' : ''}" global="false"
+								   actionListener="#{analiseOutorgaMB.aceitarDocumento(outorga)}" oncomplete="onToggleClass(this)"/>
+				</p:column>
+
+				<p:column headerText="Recusar" style="text-align:center;width: 105px;" styleClass="remover">
+					<p:commandLink id="recusarDoc" styleClass="ui-icon icon-recusar2 #{outorga.situacao != 'RECUSADO' ? 'doc-nao-selecionado' : ''}" global="false"
+								   actionListener="#{analiseOutorgaMB.recusarDocumento(outorga)}" oncomplete="onToggleClass(this)"/>
+				</p:column>
+
+			</p:dataTable>
+
+			<p:spacer height="10"/>
+
+			<ui:repeat var="entry" value="#{analiseOutorgaMB.mapPessoaProcessoDocumento}" varStatus="status">
+				<p:spacer height="10"/>
+
+				<p:panelGrid style="background-color:#E1E1E1;">
+					<p:row>
+						<p:column>
+
+							<p:panel rendered="#{entry.key.tipoPessoa == 'FISICA'}">
+								<a
+										onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{entry.key.id}',850,600,1)"
+										style="margin-right: 8px; text-decoration: underline; cursor: pointer;"
+										title="Detalhes do Partícipe"> #{entry.key.nomeCompleto}
+									(#{analiseOutorgaMB.getBean().getPapeisOfPessoaFromProcesso(entry.key)}) </a>
+							</p:panel>
+
+							<p:panel rendered="#{entry.key.tipoPessoa == 'TECNICO'}">
+								<a
+										onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{entry.key.id}',850,600,1)"
+										style="margin-right: 8px; text-decoration: underline; cursor: pointer;"
+										title="Detalhes do Partícipe"> #{entry.key.nomeCompleto}
+									(#{analiseOutorgaMB.getBean().getPapeisOfPessoaFromProcesso(entry.key)}) </a>
+							</p:panel>
+
+							<p:panel rendered="#{entry.key.tipoPessoa == 'JURIDICA'}">
+								<a
+										onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{entry.key.id}',850,600,1)"
+										style="margin-right: 8px; text-decoration: underline; cursor: pointer;"
+										title="Detalhes do Partícipe"> #{entry.key.nomeCompleto}
+									(#{analiseOutorgaMB.getBean().getPapeisOfPessoaFromProcesso(entry.key)}) </a>
+							</p:panel>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+
+				<p:panelGrid style="background-color:#EEEEEE; border: 1px; border-color: black;">
+					<p:row>
+						<p:column styleClass="subpanel">
+							<p:dataTable var="documento" value="#{entry.value}" styleClass="hide-column-names" emptyMessage="Nenhum registro encontrado.">
+								<p:column headerText="Tipo de Documento">
+									<h:outputText value="#{documento.documento.nome}" />
+								</p:column>
+
+								<p:column headerText="Visualizar" styleClass="remover"
+										  style="width: 111px;">
+									<p:commandLink styleClass="ui-icon icon-visualizar2"
+												   update=":principal:dialogViewDocumento"
+												   oncomplete="widgetViewDocumento.show();">
+										<f:setPropertyActionListener
+												target="#{analiseOutorgaMB.caminhoArquivoVisualizador}"
+												value="#{documento.arquivo}" />
+									</p:commandLink>
+								</p:column>
+
+								<p:column headerText="Aceitar" styleClass="remover"
+										  style="width: 100px;">
+									<p:commandLink id="aceitarDoc"
+												   styleClass="ui-icon icon-aceitar2 #{documento.situacao != 'ACEITO' ? 'doc-nao-selecionado' : ''}"
+												   global="false"
+												   actionListener="#{analiseOutorgaMB.aceitarDocumento(documento)}"
+												   oncomplete="onToggleClass(this)" />
+								</p:column>
+
+								<p:column headerText="Recusar" styleClass="remover"
+										  style="width: 105px;">
+									<p:commandLink id="recusarDoc"
+												   styleClass="ui-icon icon-recusar2 #{documento.situacao != 'RECUSADO' ? 'doc-nao-selecionado' : ''}"
+												   global="false"
+												   actionListener="#{analiseOutorgaMB.recusarDocumento(documento)}"
+												   oncomplete="onToggleClass(this)" />
+								</p:column>
+
+								<p:columnGroup type="footer" rendered="#{status.last}">
+									<p:row>
+										<p:column/>
+										<p:column style="text-align:center">
+											<f:facet name="footer">
+												<p:commandButton value="Galeria" style="width: 111px; font-size: 0.9em;" update=":principal:dialogGaleriaDocumento"
+																 oncomplete="widgetGaleriaDocumento.show();"/>
+											</f:facet>
+										</p:column>
+										<p:column>
+											<f:facet name="footer">
+												<p:commandButton value="Aceitar todos" style="width: 100px; font-size: 0.9em;"
+																 actionListener="#{analiseOutorgaMB.aceitarTodosDocumentos}" oncomplete="onToggleAllClass('aceitar');"/>
+											</f:facet>
+										</p:column>
+										<p:column>
+											<f:facet name="footer">
+												<p:commandButton value="Recusar todos" style="width: 105px; font-size: 0.9em;"
+																 actionListener="#{analiseOutorgaMB.recusarTodosDocumentos}" oncomplete="onToggleAllClass('recusar');"/>
+											</f:facet>
+										</p:column>
+									</p:row>
+								</p:columnGroup>
+							</p:dataTable>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</ui:repeat>
+
+		</p:fieldset>
+
+		<ui:include src="/outorga/analise/includes_detail/dialogviewdocumento.xhtml" >
+			<ui:param name="bean" value="#{analiseOutorgaMB}" />
+		</ui:include>
+
+		<p:dialog id="dialogGaleriaDocumento" header="Visualizar Documento" widgetVar="widgetGaleriaDocumento" closable="true" onShow="organizaGaleria();"
+				  dynamic="true" modal="true"	height="600" width="735" appendTo="@(body)" resizable="false" style="text-align: center;" >
+
+			<p:galleria id="galeriaDocs" value="#{analiseOutorgaMB.arquivosEtapaDocumentacao}" var="documento" autoPlay="false"
+						panelWidth="700" panelHeight="540" style="border:none;" showCaption="true" styleClass="left: 12px !important"  >
+
+				<p:media value="#{documento.arquivo}"  height="600" width="740" style="border:0px" rendered="#{documento.arquivo.endsWith('.pdf')}" >
+					O seu navegador não pode exibir arquivos em formato PDF,
+					<h:outputLink value="#{documento.arquivo}" title="Baixar Arquivo">clique aqui</h:outputLink> para fazer o download.
+				</p:media>
+
+				<p:graphicImage value="#{documento.arquivo}"
+								rendered="#{documento.arquivo.endsWith('.jpg') or documento.arquivo.endsWith('.jpeg')
+			    							or documento.arquivo.endsWith('.png') or documento.arquivo.endsWith('.gif') 
+			    							or documento.arquivo.endsWith('.tif') or documento.arquivo.endsWith('.tiff')}"
+								height="100%" width="100%" title="#{documento.documento.nome}" alt="#{documento.documento.descricao}"/>
+
+				<p:outputPanel rendered="#{not documento.arquivo.endsWith('.pdf') and not documento.arquivo.endsWith('.jpg')
+			    			and not documento.arquivo.endsWith('.jpeg') and not documento.arquivo.endsWith('.png') and not documento.arquivo.endsWith('.gif')}">
+					O seu navegador não pode exibir arquivos nesse formato,
+					<h:outputLink value="#{documento.arquivo}" title="Baixar Arquivo">clique aqui</h:outputLink> para fazer o download.
+				</p:outputPanel>
+
+			</p:galleria>
+
+		</p:dialog>
+
+		<p:confirmDialog id="confirmRecusa" widgetVar="widgetRecusa" header="Confirmar Recusa"
+						 severity="alert">
+			<f:facet name="message">
+				Motivo da Recusa <br/>
+				<p:inputTextarea value="#{analiseOutorgaMB.motivoRecusaFormar}" rows="25" cols="125" style="max-height: 350px; overflow-y:scroll" />
+				<sgi:requiredField/>
+			</f:facet>
+			<p:commandButton value="Confirmar" icon="pos-5-10" action="#{analiseOutorgaMB.recusarFormarProcesso}"
+							 oncomplete="widgetRecusa.hide()" />
+			<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+							 onclick="widgetRecusa.hide()" />
+		</p:confirmDialog>
+
+		<p:dialog id="escolhaSetor" widgetVar="setorWidget" modal="true"
+				  closable="true" closeOnEscape="true"
+				  resizable="true" width="600" minWidth="400">
+
+			<p:fieldset>
+				<p:dataTable value="#{analiseOutorgaMB.setores}" var="setor"
+							 selectionMode="single" selection="#{analiseOutorgaMB.setorSelected}" rowKey="#{setor.id}">
+
+					<p:column headerText="Escolha o Setor">
+						<h:outputText value="#{setor.nomeAndSigla}" />
+					</p:column>
+
+					<p:ajax event="rowSelect" listener="#{analiseOutorgaMB.formarProcesso}" oncomplete="setorWidget.hide();" />
+
+				</p:dataTable>
+			</p:fieldset>
+		</p:dialog>
+
+	</ui:define>
+
+</ui:composition>
+	

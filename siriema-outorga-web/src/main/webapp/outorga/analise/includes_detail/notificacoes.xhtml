@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset id="fieldNotificacoes">
+		<p:dataTable emptyMessage="Não há notificações para essa Outorga." value="#{bean.notificacoesPendencia}" var="pendencia">
+
+			<p:column headerText="Situação" style="text-align:center;">
+				<h:outputText value="#{pendencia.situacao.valor}" />
+			</p:column>
+
+			<p:column headerText="Título" style="width:40%">
+		        <h:outputText value="#{pendencia.titulo}" />
+		    </p:column>
+		 
+		    <p:column headerText="Data de Criação" style="text-align:center;">
+		        <h:outputText value="#{pendencia.dataCriacao}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </h:outputText>
+		    </p:column>
+		    
+		    <p:column headerText="Vencimento" style="text-align:center;">
+		        <h:outputText value="#{pendencia.vencimento}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </h:outputText>
+		    </p:column>
+		 
+		    <p:column styleClass="option">
+		        <p:commandButton icon="pos-11-8" 
+		        				title="Ver detalhes dessa pendência" 
+		        				process="@this" 
+		        				oncomplete="PF('widgetDetalhesPendencia').show();"
+		        				update=":principal:tabViewDetail:detalhesPendencia">
+		        	<p:ajax listener="#{bean.setPendenciaSelected(pendencia)}"/>
+		        </p:commandButton>
+		    </p:column>
+		</p:dataTable>
+	</p:fieldset>
+</ui:composition>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="solicitacaoCompensacaoTCRAE_subDadosGeraisCompensacao" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="17253d4c-529c-4d18-8d2f-9ee9d89d7321">
+	<property name="ireport.zoom" value="1.6105100000000248"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idCarDestino" class="java.lang.String"/>
+	<parameter name="idCarOrigem" class="java.lang.String"/>
+	<parameter name="numeroTransferenciaOrigem" class="java.lang.Integer"/>
+	<parameter name="numeroTransferenciaAnterior" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT
+  TOP 1
+  pro.numero AS numeroCarDestino,
+  m.valor AS cotasCompensacao,
+  ttt.valor AS temporariedade,
+  m.duracao AS duracao
+FROM dbo.f_CAR AS c
+  LEFT JOIN dbo.f_ProcessoAdministrativo AS pro ON pro.id = c.id
+  LEFT JOIN dbo.f_MovimentacaoCompensacao AS m ON m.carDestino_id = c.id
+  left join f_TipoTemporariedadeTCRAE ttt on m.tipoTemporariedadeTcrae_id = ttt.id
+WHERE c.id = $P{idCarDestino} and m.carOrigem_id = $P{idCarOrigem} and m.situacaoMovimentoCompensacao_id <> 2]]>
+	</queryString>
+	<field name="numeroCarDestino" class="java.lang.String"/>
+	<field name="cotasCompensacao" class="java.lang.Double"/>
+	<field name="temporariedade" class="java.lang.String"/>
+	<field name="duracao" class="java.lang.Integer"/>
+	<detail>
+		<band height="153" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" mode="Opaque" x="0" y="0" width="555" height="24" backcolor="#CCCCCC"/>
+				<box leftPadding="0">
+					<pen lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DA COMPENSAÇÃO DE RESERVA LEGAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4cddd287-1f75-45d1-84fb-b6dff92c87d8" x="0" y="24" width="400" height="20"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.1 Número de Cotas solicitadas nesta Compensação (ha):]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="8620115a-925f-4891-86b1-ccddb2ae1d27" x="400" y="24" width="155" height="20"/>
+				<box topPadding="2" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.0000").format($F{cotasCompensacao})]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.0000">
+				<reportElement uuid="6bfb8757-3d84-462f-847c-4e92dd199be3" x="400" y="65" width="155" height="21"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroCarDestino}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="cfcd27c5-ab2c-4854-91e8-965ed162c42a" positionType="Float" x="0" y="65" width="400" height="21"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.3 Número de inscrição do CARMS do imóvel a ser beneficiado pela compensação:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="cfcd27c5-ab2c-4854-91e8-965ed162c42a" x="0" y="44" width="400" height="21"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.2 Prazo de Validade da Compensação:]]></text>
+			</staticText>
+			<textField pattern="###0.0000">
+				<reportElement uuid="6bfb8757-3d84-462f-847c-4e92dd199be3" x="400" y="44" width="155" height="21"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temporariedade}.equals("Perpétua") ? "Perpétua" : $F{duracao} + " anos"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e0dfcc47-7acf-4b0a-a4ab-80fb26699d24" x="400" y="106" width="155" height="20" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$P{numeroTransferenciaOrigem} != null]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[String.format("%07d", $P{numeroTransferenciaOrigem})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="30b6292a-3fae-42c4-baa3-38ac5b95e896" x="0" y="106" width="400" height="20" isRemoveLineWhenBlank="true"/>
+				<box>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{numeroTransferenciaOrigem} == null ? "":
+" 4.5 Número do Termo de Transferência de Origem"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e0dfcc47-7acf-4b0a-a4ab-80fb26699d24" x="400" y="86" width="155" height="20" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$P{numeroTransferenciaAnterior} != null]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[String.format("%07d",  $P{numeroTransferenciaAnterior})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="30b6292a-3fae-42c4-baa3-38ac5b95e896" x="0" y="86" width="400" height="20" isRemoveLineWhenBlank="true"/>
+				<box>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{numeroTransferenciaOrigem} == null ? "":
+" 4.4 Número do Termo de Transferência Anterior"]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoInscricaoCARMS_subDadosGerais" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="a313aa13-9edd-4aba-b502-79a5ee12be74">
+	<property name="ireport.zoom" value="1.8181818181818703"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<subDataset name="dataset1" uuid="6a571306-d24e-41d9-97bc-2d15983c51d2"/>
+	<subDataset name="dataset2" uuid="83b71b35-9b04-4ea7-b6e6-d112a366ac56"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[
+SELECT DISTINCT p.numeroIdentificacao + ' - ' +  p.nomePessoa  AS nomeCompleto
+FROM
+	f_ProcessoAdministrativoParticipe pap
+INNER JOIN
+	f_pessoa p ON p.pkpessoa = pap.pessoa_id
+WHERE
+	pap.processoAdministrativo_id = $P{id}
+   AND pap.papel_id = 1
+
+UNION
+
+SELECT DISTINCT p2.numeroIdentificacao + ' - ' +  p2.nomePessoa  AS nomeCompleto
+FROM f_pessoa p2
+INNER JOIN f_documentopropriedadepessoa dpp
+        ON dpp.pessoa_id = p2.pkPessoa
+INNER JOIN f_documentopropriedadeimovel dpi
+        ON dpi.id = dpp.documentopropriedadeimovel_id
+WHERE
+	dpi.car_id = $P{id}
+
+;]]>
+	</queryString>
+	<field name="nomeCompleto" class="java.lang.String"/>
+	<detail>
+		<band height="32" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="31c87919-8254-4a4a-ad3a-cdd72a9c04c6" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="0" width="553" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#999999"/>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[PROPRIETÁRIO / POSSUIDORES]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="692a77ee-7349-4e78-a67e-1e8b3f08819f" x="1" y="16" width="553" height="16"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0">
+					<pen lineWidth="0.0" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="false"/>
+					<paragraph leftIndent="20"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeCompleto}]]></textFieldExpression>
+			</textField>
+			<ellipse>
+				<reportElement uuid="ca1c12e6-e52d-43ce-b11d-4402e71ec2ce" x="10" y="23" width="3" height="3" backcolor="#000000"/>
+			</ellipse>
+		</band>
+	</detail>
+</jasperReport>

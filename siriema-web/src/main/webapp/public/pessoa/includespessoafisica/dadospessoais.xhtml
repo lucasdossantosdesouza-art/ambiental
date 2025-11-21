@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid id="panelDadosPessoais">
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText id="attr_nome" value="#{pessoaFisicaMB.model.nome}"
+						size="50" maxlength="150" title="Nome da Pessoa."
+						required="true" requiredMessage="Nome - Preenchimento Obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'PASSAPORTE'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Número do Passaporte" /></p:column>
+				<p:column>
+					<p:inputText id="attr_passaporte" value="#{pessoaFisicaMB.model.passaporte}" required="true"
+								 requiredMessage="Número do Passaporte - Preenchimento Obrigatório." >
+						<p:ajax event="blur" listener="#{pessoaFisicaMB.validaCampoNumeroIdentificacao()}"/>
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'PASSAPORTE'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Expedição do Passaporte" /></p:column>
+				<p:column>
+					<p:calendar styleClass="mask_calendar" locale="pt" navigator="true"
+						pattern="dd/MM/yyyy" maxlength="10" id="attr_dataPassaporte" converterMessage="Data de Expedição do Passaporte - A data informada não é válida."
+						maxdate="today" yearRange="c-100:c" value="#{pessoaFisicaMB.model.dataPassaporte}"
+						required="true" requiredMessage="Data de Expedição do Passaporte - Preenchimento Obrigatório." >
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'CPF'}">
+				<p:column styleClass="form_label"><h:outputLabel value="CPF" /></p:column>
+				<p:column>
+					<p:inputText id="attr_cpf" value="#{pessoaFisicaMB.model.cpf}" styleClass="cpf"
+						size="14" maxlength="14" title="CPF da Pessoa."
+						required="true" requiredMessage="CPF - Preenchimento Obrigatório.">
+						<p:ajax event="blur" listener="#{pessoaFisicaMB.validaCampoNumeroIdentificacao()}"/>
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'CPF'}">
+				<p:column styleClass="form_label"><h:outputLabel value="RG" /></p:column>
+				<p:column>
+					<p:inputText id="attr_rg" value="#{pessoaFisicaMB.model.rg}"
+						size="14" maxlength="14" title="RG da Pessoa." />
+
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'CPF'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Órgão Emissor do RG" /></p:column>
+				<p:column>
+					<p:inputText id="attr_orgaoEmissorRG" value="#{pessoaFisicaMB.model.orgaoEmissor}"
+						size="30" maxlength="50" title="Órgão Emissor do RG." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'CPF'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Estado Emissor do RG"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_estadoEmissorRG" value="#{pessoaFisicaMB.model.estadoEmissor}" title="Estado Emissor do RG" converter="estadoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+						<f:selectItems value="#{estadoMB.list}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Profissão"/></p:column>
+				<p:column>
+						<p:inputText id="attr_profissao" value="#{pessoaFisicaMB.model.profissao}"
+						size="50" maxlength="100" title="Profissão da Pessoa."
+						required="true" requiredMessage="Profissão - Preenchimento Obrigatório." />
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'CPF'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Número do Conselho Profissional" /></p:column>
+				<p:column>
+					<p:inputText id="attr_numeroConselhoProfissional" value="#{pessoaFisicaMB.model.numeroConselhoProfissional}"
+						size="20" maxlength="20" title="Número do Conselhor Profissional da Pessoa." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'CPF'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Conselho Profissional"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_conselhoProfissional" value="#{pessoaFisicaMB.model.conselhoProfissional}" title="Conselho Profissional" 
+								converter = "conselhoProfissionalConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{conselhoProfissionalMB.listOrderedBy('nome')}" var="conselhoProfissional" itemLabel="#{conselhoProfissional.nome}" itemValue="#{conselhoProfissional}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'CPF'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Estado do Conselho Profissional"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_estadoEmissorConselhoProfissional" value="#{pessoaFisicaMB.model.estadoEmissorConselhoProfissional}" title="Estado do Conselho Profissional" converter="estadoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{estadoMB.list}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Sexo"/></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;">
+						<h:selectOneRadio style="margin:0px;" id="attr_sexo" value="#{pessoaFisicaMB.model.sexo}" required="true" 
+							title="Sexo" requiredMessage="Sexo - Preenchimento Obrigatório."  converter = "sexoConverter" >
+							<f:selectItems value="#{sexoMB.list}" var="sexo" itemLabel="#{sexo.valor}" itemValue="#{sexo}"/>
+						</h:selectOneRadio>
+						<sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column colspan="2" styleClass="panel-wrapper">
+					<p:panelGrid id="panelEstadoCivil">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Estado Civil"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_estadoCivil" value="#{pessoaFisicaMB.model.estadoCivil}" title="Estado Civil"
+									required="true" requiredMessage="Estado Civil - Preenchimento Obrigatório." converter="estadoCivilConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+									<f:selectItems value="#{estadoCivilMB.list}" var="estadoCivil" itemLabel="#{estadoCivil.valor}" itemValue="#{estadoCivil}"/>
+									<p:ajax event="change" process="@this" update="panelEstadoCivil" immediate="true"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{pessoaFisicaMB.model.estadoCivil eq 'CASADO'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Cônjuge" /></p:column>
+							<p:column>
+								<p:inplace label="#{empty pessoaFisicaMB.model.conjuge ? 'Selecione uma pessoa ...' : pessoaFisicaMB.model.conjuge.nomeCompleto}"
+									effect="none" editor="true" saveLabel="Modificar" cancelLabel="Cancelar">
+									<h:panelGroup layout="block" styleClass="form_column">
+										<h:outputText value="CPF" styleClass="small" /><br/>
+										<p:inputText id="attr_cpfConjuge" styleClass="cpf select-pessoa" size="20" maxlength="14"
+											value="#{pessoaFisicaMB.pessoaConjuge.cpf}" />
+									</h:panelGroup>
+								</p:inplace>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Nascimento" /></p:column>
+				<p:column>
+					<p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data de Nascimento - A data informada não é válida."
+						pattern="dd/MM/yyyy" yearRange="c-100:c" maxlength="10" id="attr_dataNascimento"
+						required="true" requiredMessage="Data de Nascimento - Preenchimento Obrigatório."
+						maxdate="today" value="#{pessoaFisicaMB.model.dataNascimento}" >
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome do Pai" /></p:column>
+				<p:column>
+					<p:inputText id="attr_filiacaoPai" value="#{pessoaFisicaMB.model.filiacaoPai}"
+					size="50" maxlength="150" title="Nome do Pai da Pessoa." />
+				</p:column>							
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome da Mãe" /></p:column>
+				<p:column>
+					<p:inputText id="attr_filiacaoMae" value="#{pessoaFisicaMB.model.filiacaoMae}"
+					required="true" requiredMessage="Nome da Mãe - Preenchimento Obrigatório."
+					size="50" maxlength="150" title="Nome da Mãe da Pessoa." /><sgi:requiredField/>
+				</p:column>							
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Naturalidade" /></p:column>
+				<p:column>
+					<p:inputText id="attr_naturalidade" value="#{pessoaFisicaMB.model.naturalidade}"
+						size="30" maxlength="30" title="Naturalidade da Pessoa."
+						required="true" requiredMessage="Naturalidade - Preenchimento Obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nacionalidade" /></p:column>
+				<p:column>
+					<p:inputText id="attr_nacionalidade" value="#{pessoaFisicaMB.model.nacionalidade}"
+						size="30" maxlength="30" title="Nacionalidade da Pessoa."
+						required="true" requiredMessage="Nacionalidade - Preenchimento Obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:remoteCommand name="buscarConjuge"
+			actionListener="#{pessoaFisicaMB.autoCompleteConjuge}"
+			process="@this, panelEstadoCivil"
+			update="panelEstadoCivil, dialogConjuge"
+			oncomplete="if(args&amp;&amp;args.conjugenaoencontrado){dialogConjugeWidget.show()}" />
+		
+	</p:fieldset>
+
+	<ui:include src="/main/pessoafisica/includes/dialog_conjuge.xhtml"/>
+
+</ui:composition>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<p:fieldset styleClass="gray-panel" >
+			<p:panelGrid id="panelSemconflitoPerimetro" rendered="#{empty imovelCarMB.getConflitos()}" >
+				<p:row>
+					<p:column>
+						<h:graphicImage value="/resources/img/icon_check.png" width="82" height="80" />
+					</p:column>
+					<p:column style="padding-right:210px;">						
+						<h:outputText value="Conflito de Sobreposição do Perímetro do Imóvel" styleClass="text-detail-highlighted"/>
+						<br/>
+						<h:outputText value="Não foi encontrado conflito de sobreposição de perímetro do Imóvel com outros Imóveis."/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column width="450" styleClass="detail_label"><h:outputLabel value="Data da última verificação de Conflito de Perímetro" /></p:column>
+					<p:column>
+						<h:outputText value="#{imovelCarMB.dataUltimaVerificacaoConflitoFMT}"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			<p:panelGrid id="panelComConflitoPerimetro" rendered="#{not empty imovelCarMB.getConflitos()}" styleClass="gray-panel">
+				<p:row>
+					<p:column>
+						<h:graphicImage value="/resources/img/icon_error.png" width="64" height="64" />
+					</p:column>
+					<p:column style="padding-right:100px;" >						
+						<h:outputText value="Conflito de Sobreposição do Perímetro do Imóvel" styleClass="text-detail-highlighted"/>
+						<br/>
+						<h:outputText value="Foi encontrado conflito de Perímetro do Imóvel com outros Imóveis inscritos no CAR."/>
+						<br/>
+						<h:outputText style="font-weight: bold" rendered="#{not empty imovelCarMB.dataUltimaVerificacaoConflitoFMT}"
+									  value="Data da última verificação de Conflito de Perímetro: #{imovelCarMB.dataUltimaVerificacaoConflitoFMT}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column></p:column>
+					<p:column>
+						<p:fieldset legend="Dados dos Imóveis Conflitantes" toggleable="true" toggleSpeed="500">
+							<ui:repeat var="conflitoPerimetro" value="#{imovelCarMB.getConflitos()}">
+								<p:column >	
+									<h:outputText value="#{imovelCarMB.getCAR(conflitoPerimetro).nomeCompleto}" /><br/>
+									<h:outputText value="Responsável pelo CAR: #{imovelCarMB.getCAR(conflitoPerimetro).pessoaCadastrante.nomePessoa}"/><br/>
+									<h:outputText value="E-mail: #{imovelCarMB.getCAR(conflitoPerimetro).pessoaCadastrante.email}" /><br/>
+									<h:outputText value="Telefone: #{imovelCarMB.getCAR(conflitoPerimetro).pessoaCadastrante.telefone}" /><br/>
+									<br/>
+									<p:outputPanel style="margin-bottom:10px;margin-left:4px;">
+
+										<h:commandLink id="botaoVisualizarMapa"
+													   target="_blank"
+													   ajax="false"
+													   actionListener="#{imovelCarMB.viewDesenhoCarConflito(imovelCarMB.model, imovelCarMB.getCAR(conflitoPerimetro))}">
+											<h:graphicImage value="/resources/img/icon_map_view.png"
+															title="Mapa do Imóvel"
+															alt="Mapa do Imovel"/>
+										</h:commandLink>
+										<br/>
+										<!--h:commandLink id="botaoVisualizarMapa3" type="button"
+											onclick="dysplayMapaConflitoImovel('#{imovelCarMB.model.id}, idConflitante=#{imovelCarMB.getCAR(conflitoPerimetro).id}', 'perimetro', '#{initParam['sisla.properties.URL']}')">
+											<h:outputText value="ou se preferir acesse o SISLA"/>
+										</h:commandLink!-->
+									</p:outputPanel>
+								</p:column>	
+							</ui:repeat>	
+						</p:fieldset>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:fieldset>
+</ui:composition>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ficha_de_coleta_subreportAmostras" language="groovy" pageWidth="300" pageHeight="555" orientation="Landscape" columnWidth="300" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="01dac965-1411-4d3b-abc7-bc886b2e7a56">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="coletaID" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\workspace\\sigams\\siriema\\siriema-qualihidro-web\\src\\main\\resources\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select id as amostraID, numero as numeroAmostra, quantidadeReplicas, dbo.getListParametrosByAmostra(id) as listParametros from f_Amostra
+where coleta_id = $P{coletaID}
+Order by ordem]]>
+	</queryString>
+	<field name="amostraID" class="java.lang.Integer"/>
+	<field name="numeroAmostra" class="java.lang.String"/>
+	<field name="quantidadeReplicas" class="java.lang.Integer"/>
+	<field name="listParametros" class="java.lang.String"/>
+	<group name="numeroAmostra">
+		<groupExpression><![CDATA[$F{numeroAmostra}]]></groupExpression>
+	</group>
+	<detail>
+		<band height="41" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="85" height="17" uuid="e7583964-618e-43bc-a584-b4d4cb4c6063"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroAmostra}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="277" y="0" width="23" height="17" backcolor="#E3E3E3" uuid="9d0bcae5-aedf-40a7-a463-ca766942f66d"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="17" width="300" height="24" uuid="77aa7f70-b037-4d83-bbc4-c750db768fff"/>
+				<box leftPadding="10">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="html">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{listParametros}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="85" y="0" width="192" height="17" uuid="e50aa17b-31a0-4462-a92c-bf3618583658"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{quantidadeReplicas} != null ? "    + " + $F{quantidadeReplicas} + " réplica(s)" : "")]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

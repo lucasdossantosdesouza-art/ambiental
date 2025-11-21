@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid id="dadospessoais">
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Cadastro a partir de" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipo"
+									 value="#{tecnicoMB.tipoIdentificacaoPessoa}"
+									 title="Tipo de Documento" immediate="true"
+									 converter = "tipoIdentificacaoPessoaConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{tipoIdentificacaoPessoaMB.findAllIdentificacao('pessoaFisica')}"
+									   var="tipoIdentificacaoPessoa"
+									   itemLabel="#{tipoIdentificacaoPessoa.valor}"
+									   itemValue="#{tipoIdentificacaoPessoa}"/>
+						<p:ajax event="change"
+								listener="#{tecnicoMB.reiniciarCadastroPorTipo}"
+								update="dadosPessoaisLabelPanel,dadosPessoaisPanel  attr_nomeResponsavelTecnicoPanel nomeReadonlyPanel dataNascimentoReadonlyPanel rgReadonlyPanel orgaoemissorReadonlyPanel contatos Naturalidade Nacionalidade"
+								process="@this"
+								resetValues="true"/>
+					</h:selectOneMenu>
+					<img hspace="2" border="0" height="12" width="12"
+						 src="${pageContext.request.contextPath}/jsp/core/theme/Default/Icons/icon_required.gif" alt="Preenchimento Obrigat&oacute;rio."/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="subpanel">
+					<p:panelGrid id="dadosPessoaisLabelPanel">
+						<p:row rendered="#{tecnicoMB.tipoIdentificacaoPessoa == 'CPF'}">
+							<p:column styleClass="form_label"><h:outputLabel value="CPF" /></p:column>
+						</p:row>
+						<p:row rendered="#{tecnicoMB.tipoIdentificacaoPessoa == 'PASSAPORTE'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Número do Passaporte" /></p:column>
+						</p:row>
+						<p:row rendered="#{tecnicoMB.tipoIdentificacaoPessoa == 'PASSAPORTE'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Data de Expedição do Passaporte" /></p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+				<p:column styleClass="subpanel">
+					<p:panelGrid id="dadosPessoaisPanel">
+						<p:row rendered="#{tecnicoMB.tipoIdentificacaoPessoa == 'CPF'}">
+							<p:column>
+								<p:autoComplete id="attr_numeroidentificacaocpf"
+												value="#{tecnicoMB.cpfSelecionado}"
+												styleClass="cpfAutocomplete"
+												completeMethod="#{tecnicoMB.autoCompletePessoaFisica}"
+												forceSelection="true"
+												size="14"
+												minQueryLength="3"
+												maxlength="14"
+												var="pessoaFisica"
+												itemLabel="#{tecnicoMB.labelPessoa(pessoaFisica)}"
+												itemValue="#{pessoaFisica.cpf}">
+									<p:ajax event="itemSelect"
+											listener="#{tecnicoMB.onPessoaSelecionada}"
+											update="dadosPessoaisPanel attr_nomeResponsavelTecnicoPanel nomeReadonlyPanel dataNascimentoReadonlyPanel rgReadonlyPanel orgaoemissorReadonlyPanel contatos endereco Naturalidade Nacionalidade sexoPanel profissaoPanel estadoCivilPanel centroInformacaoPanel cargoPanel "
+											immediate="true"
+											process="@this"/>
+								</p:autoComplete>
+							</p:column>
+							<p:outputPanel id="attr_nomeResponsavelTecnicoPanel">
+								<h:outputLabel id="attr_nomeResponsavelTecnico"
+											   value="#{empty tecnicoMB.model.nome ? '?' : tecnicoMB.model.nome}" />
+							</p:outputPanel>
+						</p:row>
+
+						<p:row rendered="#{tecnicoMB.tipoIdentificacaoPessoa == 'PASSAPORTE'}">
+							<p:column>
+								<p:autoComplete id="attr_numeropassaporte"
+												value="#{tecnicoMB.model.passaporte}"
+												completeMethod="#{tecnicoMB.autoCompletePassaporte}"
+												forceSelection="true"
+												size="50"
+												maxlength="800"
+												minQueryLength="2"
+												var="pessoaFisica"
+												itemLabel="#{tecnicoMB.labelPessoaPassaporte(pessoaFisica)}"
+												itemValue="#{pessoaFisica.passaporte}">
+									<p:ajax event="itemSelect"
+											listener="#{tecnicoMB.onPessoaSelecionadaByPassport}"
+											update="dadosPessoaisPanel attr_nomeResponsavelTecnicoPanel nomeReadonlyPanel dataNascimentoReadonlyPanel rgReadonlyPanel orgaoemissorReadonlyPanel contatos endereco dataPassaporteReadonlyPanel Naturalidade Nacionalidade sexoPanel profissaoPanel estadoCivilPanel centroInformacaoPanel cargoPanel "
+											process="@this attr_dataPassaporte" />
+								</p:autoComplete>
+								<img hspace="2" border="0" height="12" width="12"
+									 src="${pageContext.request.contextPath}/jsp/core/theme/Default/Icons/icon_required.gif"
+									 alt="Preenchimento Obrigatório."/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{tecnicoMB.tipoIdentificacaoPessoa == 'PASSAPORTE'}">
+							<p:column>
+								<h:panelGroup id="dataPassaporteReadonlyPanelGroup">
+									<p:outputPanel id="dataPassaporteReadonlyPanel">
+										<!-- exibição somente leitura -->
+										<span class="readonly-box  readonly--with-lock w-420" title="#{tecnicoMB.model.dataPassaporte}">
+								  <i class="pi pi-lock" style="opacity:.8;font-size:0.9rem"></i>
+								  <h:outputText value="#{tecnicoMB.model.dataPassaporte}" >
+									  <f:convertDateTime pattern="dd/MM/yyyy"
+														 timeZone="America/Campo_Grande"
+														 locale="pt_BR"/>
+								  </h:outputText>
+								</span>
+										<!-- campo hidden para manter o valor no submit -->
+										<h:inputHidden id="attr_dataPassaporte"
+													   value="#{tecnicoMB.model.dataPassaporte}"
+													   readonly="true"
+													   class="readonly-box  readonly--with-lock w-420">
+											<f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Campo_Grande"/>
+										</h:inputHidden>
+									</p:outputPanel>
+
+								</h:panelGroup>
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:outputPanel id="nomeReadonlyPanel">
+						<!-- exibição somente leitura -->
+						<span class="readonly-box  readonly--with-lock w-420" title="#{tecnicoMB.model.nome}">
+					  <i class="pi pi-lock" style="opacity:.8;font-size:0.9rem"></i>
+					  <h:outputText value="#{tecnicoMB.model.nome}" />
+					</span>
+						<!-- campo hidden para manter o valor no submit -->
+						<h:inputHidden id="attr_nome" value="#{tecnicoMB.model.nome}" />
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column>
+					<h:outputLabel value="Matrícula" />
+				</p:column>
+				<p:column>
+					<p:inputText id="attr_matricula"
+								 value="#{tecnicoMB.model.propriedadesTecnico.matricula}" size="14" maxlength="12"
+								 title="Matrícula do Técnico" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column>
+					<h:outputLabel value="RG" />
+				</p:column>
+				<p:column>
+					<p:outputPanel id="rgReadonlyPanel">
+						<!-- exibição somente leitura -->
+						<span class="readonly-box  readonly--with-lock w-420" title="#{tecnicoMB.model.rg}">
+					  <i class="pi pi-lock" style="opacity:.8;font-size:0.9rem"></i>
+					  <h:outputText value="#{tecnicoMB.model.rg}" />
+					</span>
+						<!-- campo hidden para manter o valor no submit -->
+						<h:inputHidden id="attr_rg" value="#{tecnicoMB.model.rg}" />
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Órgão Emissor" /></p:column>
+				<p:column>
+					<p:outputPanel id="orgaoemissorReadonlyPanel">
+						<!-- exibição somente leitura -->
+						<span class="readonly-box  readonly--with-lock w-420" title="#{tecnicoMB.model.orgaoEmissor}">
+					  <i class="pi pi-lock" style="opacity:.8;font-size:0.9rem"></i>
+					  <h:outputText value="#{tecnicoMB.model.orgaoEmissor}" />
+					</span>
+						<!-- campo hidden para manter o valor no submit -->
+						<h:inputHidden id="attr_orgaoemissao" value="#{tecnicoMB.model.orgaoEmissor}" />
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Estado Emissor" /></p:column>
+				<p:column>
+					<p:outputPanel id="estadoemissorReadonlyPanel">
+					<span class="readonly-box  readonly--with-lock w-420" title="#{tecnicoMB.model.estadoEmissor}">
+					  <i class="pi pi-lock" style="opacity:.8;font-size:0.9rem"></i>
+					  <h:outputText value="#{tecnicoMB.model.estadoEmissor.nome}" />
+					</span>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Profissão" /></p:column>
+				<p:outputPanel id="profissaoPanel">
+					<p:column>
+						<p:inputText id="attr_profissao" value="#{pessoaFisicaMB.model.profissao}"
+									 size="50" maxlength="100" title="Profissão da Pessoa." />
+					</p:column>
+				</p:outputPanel>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Sexo" /></p:column>
+				<p:column>
+					<p:outputPanel id="sexoPanel">
+						<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+							<h:selectOneRadio style="margin:0px;" id="attr_sexo" value="#{tecnicoMB.model.sexo}"
+											  title="Sexo"
+											  converter = "sexoConverter">
+								<f:selectItems value="#{sexoMB.list}" var="sexo" itemLabel="#{sexo.valor}" itemValue="#{sexo}"/>
+							</h:selectOneRadio>
+							<img hspace="2" border="0" height="12" width="12" src="${pageContext.request.contextPath}/jsp/core/theme/Default/Icons/icon_required.gif" alt="Preenchimento Obrigat&oacute;rio."/>
+						</p:panelGrid>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Estado Civil" /></p:column>
+				<p:column>
+					<p:outputPanel id="estadoCivilPanel">
+						<h:selectOneMenu id="attr_estadocivil" value="#{tecnicoMB.model.estadoCivil}" title="Estado Civil"
+										 converter="estadoCivilConverter">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" />
+							<f:selectItems value="#{estadoCivilMB.list}" var="estadoCivil" itemLabel="#{estadoCivil.valor}" itemValue="#{estadoCivil}"/>
+						</h:selectOneMenu>
+						<img hspace="2" border="0" height="12" width="12" src="${pageContext.request.contextPath}/jsp/core/theme/Default/Icons/icon_required.gif" alt="Preenchimento Obrigat&oacute;rio."/>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column>
+					<h:outputLabel value="Data de Nascimento" />
+				</p:column>
+				<p:column>
+					<p:outputPanel id="dataNascimentoReadonlyPanel">
+					<span class="readonly-box  readonly--with-lock" title="#{tecnicoMB.model.dataNascimento}">
+								  <i class="pi pi-lock" style="opacity:.8;font-size:0.9rem"></i>
+								  <h:outputText value="#{tecnicoMB.model.dataNascimento}" >
+									  <f:convertDateTime pattern="dd/MM/yyyy"
+														 timeZone="America/Campo_Grande"
+														 locale="pt_BR"/>
+								  </h:outputText>
+					</span>
+						<!-- campo hidden para manter o valor no submit -->
+						<h:inputHidden id="attr_dataNascimento" value="#{tecnicoMB.model.dataNascimento}" >
+							<f:convertDateTime pattern="dd/MM/yyyy"
+											   timeZone="America/Campo_Grande"
+											   locale="pt_BR"/>
+						</h:inputHidden>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Naturalidade" /></p:column>
+				<p:column>
+					<p:outputPanel id="Naturalidade">
+						<p:inputText id="attr_naturalidade" value="#{tecnicoMB.model.naturalidade}"
+									 size="30" maxlength="30" title="Naturalidade."/>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nacionalidade" /></p:column>
+				<p:column>
+					<p:outputPanel id="Nacionalidade">
+						<p:inputText id="attr_nacionalidade" value="#{tecnicoMB.model.nacionalidade}"
+									 size="30" maxlength="30" title="Nacionalidade."/>
+						<img hspace="2" border="0" height="12" width="12" src="${pageContext.request.contextPath}/jsp/core/theme/Default/Icons/icon_required.gif" alt="Preenchimento Obrigat&oacute;rio."/>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Centro de Informação"/></p:column>
+				<p:column>
+					<p:outputPanel id="centroInformacaoPanel">
+						<sgi:treeCentroInformacao
+								centroInformacao="#{tecnicoMB.model.centroInformacao}" />
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Cargo" /></p:column>
+				<p:column>
+					<p:outputPanel id="cargoPanel">
+						<p:inputText id="attr_cargo" value="#{tecnicoMB.model.cargo}"
+									 size="50" maxlength="50" title="Cargo."/>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+	<style>
+		/* caixa de texto somente leitura */
+		.readonly-box{
+			display:inline-flex;
+			align-items:center;
+			gap:6px;
+			padding:3px 8px;
+			border:1px solid #ffec99;
+			border-radius:4px;
+			background:#fff9db;
+			color:#3f3f3f;
+			min-height:26px;
+			line-height:1;
+			white-space:nowrap;
+			overflow:hidden;
+			text-overflow:ellipsis;
+			box-shadow: inset 0 1px 1px rgba(255,193,7,.12);
+			margin-right:8px;
+			margin-bottom:6px;
+		}
+		/* garante alinhamento vertical em grids e tabelas */
+		.form_label,
+		.ui-panelgrid .ui-panelgrid-cell {
+			vertical-align: middle;
+		}
+		/* opcional: ícone de cadeado no canto esquerdo */
+		.readonly--with-lock{
+			position: relative;
+			padding-left: 26px;
+		}
+		.readonly--with-lock::before{
+			content: "\1F512";
+			position: absolute;
+			left: 8px;
+			top: 50%;
+			transform: translateY(-50%);
+			font-size: 12px;
+			opacity: .75;
+		}
+		.w-420{ width:420px; }
+		.w-520{ width:520px; }
+		.w-200{ width:200px; }
+		.w-170{ width:170px; }
+		.w-150{ width:150px; }
+	</style>
+</ui:composition>

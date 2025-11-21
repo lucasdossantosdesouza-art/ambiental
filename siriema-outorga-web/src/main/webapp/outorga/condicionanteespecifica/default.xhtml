@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE_OUTORGA',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{processoOutorgaCondicionanteEspecificaMB}" value="#{processoOutorgaCondicionanteEspecificaMB.model.descricao}"  />
+				<p:commandButton icon="ui-icon-triangle-2-n-s" value="Reordenar" id="reorderCondicionante"
+								 actionListener="#{processoOutorgaCondicionanteEspecificaMB.viewOrder}" update="panelReordenar" oncomplete="PF('widgetReordenar').show();" />
+				<p:separator/>
+
+				<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar"
+					action="#{analiseOutorgaMB.getBean().viewAnaliseDetail}"/>
+
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+
+
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="pageHead">
+		<style>
+			.reorderCondicionanteGeral .ui-widget-content {
+				width:500px; !important;
+				background-color: white !important;
+				word-wrap: break-word;
+			}
+
+			.ui-orderlist .ui-orderlist-item {
+				cursor: pointer;
+				font-weight: inherit;
+				border-bottom: 1px solid #A8A8A8 !important;
+			}
+		</style>
+	</ui:define>
+
+	<ui:define name="titulo">Análise de Processo - #{analiseOutorgaMB.model.numero}</ui:define>
+
+	<ui:define name="corpo">
+		
+		<p:breadCrumb styleClass="breadcrumb" style="font-size:11px">
+	   		<p:menuitem value="Análise de Processo de Outorga" title="Análise de Processo de Outorga" action="#{analiseOutorgaMB.viewAnaliseDetail}" style="opacity: 0.6;"/>
+	   		<p:menuitem value="Condicionantes" disabled="true" style="opacity: 10;" />
+	   	</p:breadCrumb>
+		
+		<p:outputPanel id="datatablePanel" >
+			<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{processoOutorgaCondicionanteEspecificaMB.lazyListByProcessoAdministrativo}"
+				var="processoCondicionante" styleClass="scroll left"
+				selection="#{processoOutorgaCondicionanteEspecificaMB.model}" selectionMode="single" rowKey="#{processoCondicionante.id}"
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+				lazy="true" first="#{preferenciaMB.first}" sortBy="#{empty preferenciaMB.sortBy ? 'ordem' : preferenciaMB.sortBy}"
+			 	sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}" emptyMessage="Nenhum registro encontrado." >
+
+
+				<f:facet name="header">
+			       	Condicionantes Específicas do Processo
+			    </f:facet>
+				
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+				<p:column headerText="Ordem" sortBy="#{processoCondicionante.ordem}" style="width: auto;">
+					<h:outputText value="#{processoCondicionante.ordem}" />
+				</p:column>
+				
+				<p:column headerText="Descrição" sortBy="#{processoCondicionante.descricao}" styleClass="truncate">
+					<h:outputText value="#{processoCondicionante.descricao}" styleClass="normalCase"/>
+				</p:column>
+				
+				<p:column headerText="Data de Criação" sortBy="#{processoCondicionante.dataCriacao}" style="width: 150px">
+					<h:outputText value="#{processoCondicionante.dataCriacao}" >
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Autor" sortBy="#{processoCondicionante.responsavelCriacao.nomePessoa}" >
+					<h:outputText value="#{processoCondicionante.responsavelCriacao.nomePessoa}" />
+				</p:column>
+				
+				<f:facet name="footer">
+					Total de #{processoOutorgaCondicionanteEspecificaMB.lazyListByProcessoAdministrativo.rowCount} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+
+		<p:dialog widgetVar="widgetReordenar" id="reordenar" header="Reordenar Condicionantes" resizable="false" closeOnEscape="true" modal="true">
+
+		<p:fieldset>
+			<p:panelGrid id="panelReordenar">
+				<p:row>
+					<p:column>
+						<p:orderList  value="#{processoOutorgaCondicionanteEspecificaMB.processosCondicionantesToReorder}" styleClass="reorderCondicionanteGeral"
+									  var="processoCondicionanteOrder" controlsLocation="none"
+									  itemLabel="#{processoCondicionanteOrder}"
+									  itemValue="#{processoCondicionanteOrder}" />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column style="text-align: right;">
+						<p:commandButton value="Reordenar" styleClass="ui-priority-primary" actionListener="#{processoOutorgaCondicionanteEspecificaMB.saveNewOrderProcessoAdministrativoCondicionanteEspecifica}"
+										 oncomplete="PF('widgetReordenar').hide();" update="datatablePanel"/>
+
+
+						<p:spacer width="10px" />
+
+						<p:commandButton value="Cancelar" styleClass="ui-priority-primary" type="button" onclick="PF('widgetReordenar').hide();"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:dialog>
+	</ui:define>
+			
+</ui:composition>
+	

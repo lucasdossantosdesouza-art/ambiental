@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="solicitacaoOutorga_subreportDadosGerais" pageWidth="555" pageHeight="80" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="5" bottomMargin="0" uuid="3f433389-ad7f-4037-a7e5-dfb0ba6218eb">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT * FROM f_ProcessoOutorga po
+  INNER JOIN  f_ProcessoAdministrativo pa on pa.id = po.id
+  INNER JOIN f_TipoProcessoAdministrativo tpa on pa.tipoProcesso_id = tpa.id
+  INNER JOIN f_TipoProcessoOutorga tpo on tpo.id = pa.tipoProcesso_id
+  LEFT OUTER JOIN f_SituacaoPagamentoProcesso sp on sp.id = po.situacaoPagamentoProcesso_id
+WHERE po.id = $P{id}]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="passoAtual" class="java.lang.Integer"/>
+	<field name="situacaoPagamentoProcesso_id" class="java.lang.Integer"/>
+	<field name="situacaoOutorga_id" class="java.lang.Integer"/>
+	<field name="responsavelAprovacao_id" class="java.lang.Integer"/>
+	<field name="dataAprovacao" class="java.sql.Timestamp"/>
+	<field name="tipoDesativacaoPoco_id" class="java.lang.Integer"/>
+	<field name="dataCumprimento" class="java.sql.Timestamp"/>
+	<field name="situacaoRelatorioOutorga_id" class="java.lang.Integer"/>
+	<field name="dataLiberacao" class="java.sql.Timestamp"/>
+	<field name="responsavelLiberacao_id" class="java.lang.Integer"/>
+	<field name="arquivosCopiado" class="java.lang.Short"/>
+	<field name="numeroProtocoloSPI" class="java.lang.String"/>
+	<field name="possuiProtocoloSPI" class="java.lang.Short"/>
+	<field name="processoOutorgaPreventiva_id" class="java.lang.Integer"/>
+	<field name="DTYPE" class="java.lang.String"/>
+	<field name="numero" class="java.lang.String"/>
+	<field name="numeroSPI" class="java.lang.String"/>
+	<field name="dataCriacao" class="java.sql.Timestamp"/>
+	<field name="dataInicio" class="java.sql.Timestamp"/>
+	<field name="referencia_id" class="java.lang.Integer"/>
+	<field name="situacaoProcesso_id" class="java.lang.Integer"/>
+	<field name="tramitacaoAtual_id" class="java.lang.Integer"/>
+	<field name="categoria_id" class="java.lang.Integer"/>
+	<field name="tipoProcesso_id" class="java.lang.Integer"/>
+	<field name="dataFormacao" class="java.sql.Timestamp"/>
+	<field name="responsavelFormacao_id" class="java.lang.Integer"/>
+	<field name="justificativaCancelamento" class="java.lang.String"/>
+	<field name="dataCancelamento" class="java.sql.Timestamp"/>
+	<field name="responsavelCancelamento_id" class="java.lang.Integer"/>
+	<field name="dataConfirmacaoCancelamento" class="java.sql.Timestamp"/>
+	<field name="responsavelAR_id" class="java.lang.Integer"/>
+	<field name="numeroCorreio" class="java.lang.String"/>
+	<field name="dataRecebimentoAR" class="java.sql.Timestamp"/>
+	<field name="arquivoARDigitalizado" class="java.lang.String"/>
+	<field name="responsavelRetificacao_id" class="java.lang.Integer"/>
+	<field name="abertoRetificacao" class="java.lang.Short"/>
+	<field name="dataRetificacao" class="java.sql.Timestamp"/>
+	<field name="emRetificacao" class="java.lang.Short"/>
+	<field name="ativo" class="java.lang.Short"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="sigla" class="java.lang.String"/>
+	<field name="centroInformacaoInicial_id" class="java.lang.Integer"/>
+	<field name="fluxo_id" class="java.lang.Integer"/>
+	<field name="prazoConfirmacaoEmail" class="java.lang.Integer"/>
+	<field name="prazo" class="java.lang.Integer"/>
+	<field name="descricao" class="java.lang.String"/>
+	<field name="limiteOficio" class="java.lang.Integer"/>
+	<field name="tipoCobranca_id" class="java.lang.Integer"/>
+	<field name="prazoValidadeOutorga" class="java.lang.Integer"/>
+	<field name="tipoEmissao_id" class="java.lang.Integer"/>
+	<field name="valorRelatorioTecnico" class="java.lang.Double"/>
+	<field name="percentualCustoAdministrativo" class="java.lang.Double"/>
+	<field name="numeroTecnicosAnalise" class="java.lang.Integer"/>
+	<field name="numeroHorasAnalise" class="java.lang.Double"/>
+	<field name="custoHoraTecnicos" class="java.lang.Double"/>
+	<field name="usarNumeroDURHs" class="java.lang.Short"/>
+	<field name="tipoRelatorioOutorga_id" class="java.lang.Integer"/>
+	<field name="prazoCumprimento" class="java.lang.Integer"/>
+	<field name="valor" class="java.lang.String"/>
+	<title>
+		<band height="75">
+			<textField pattern="dd/MM/yyyy">
+				<reportElement uuid="2b667142-1888-4850-b3ff-4f7dd6712e40" positionType="Float" mode="Opaque" x="169" y="50" width="386" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{dataCriacao} == null ? "--" : $F{dataCriacao}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="3e671123-1ec1-4b9c-a296-e849277d8f7f" positionType="Float" mode="Opaque" x="0" y="50" width="169" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<text><![CDATA[Data de Solicitação:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="364609d6-44d6-4560-91eb-a7ab2e167ca9" positionType="Float" mode="Transparent" x="169" y="25" width="386" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="c56ceaff-4d8b-4012-aef7-f6df79f95f2f" positionType="Float" mode="Transparent" x="0" y="25" width="169" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<text><![CDATA[Tipo de Processo:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="86c7162d-9d79-49f7-a081-534c04493109" positionType="Float" mode="Opaque" x="0" y="0" width="555" height="25" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="12" isBold="true" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[Dados Gerais]]></text>
+			</staticText>
+		</band>
+	</title>
+</jasperReport>

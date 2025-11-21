@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoRegularidadeCARMS_subObservacoes_Info_beneficiario" language="groovy" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="3213b84e-812a-4e95-abea-7b8bccdf5c8e">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT mc.valor AS valor_transacao, pacarOri.numero
+FROM f_CAR c
+  INNER JOIN f_ProcessoAdministrativo pa ON c.id = pa.id
+  INNER JOIN f_MovimentacaoCompensacao mc ON c.id = mc.carDestino_id
+  INNER JOIN f_ProcessoAdministrativo pacarOri ON pacarOri.id = mc.carOrigem_id
+WHERE mc.carDestino_id = $P{id} AND
+      mc.razaoCompensacao_id = 1 AND
+      mc.tipoAlternativaCompensacao_id =  2 AND
+      mc.situacaoMovimentoCompensacao_id IN (1,4)]]>
+	</queryString>
+	<field name="valor_transacao" class="java.lang.Double"/>
+	<field name="numero" class="java.lang.String"/>
+	<detail>
+		<band height="50" splitType="Stretch">
+			<textField>
+				<reportElement uuid="9d8d59b4-00b8-43c9-ac3f-a057b1e2f190" x="21" y="5" width="572" height="44" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<textElement/>
+				<textFieldExpression><![CDATA["Este CAR é beneficiário de "+new java.text.DecimalFormat("#,##0.0000").format($F{valor_transacao}) +" hectares da Reserva Legal em Condomínio alocada no "+$F{numero}]]></textFieldExpression>
+			</textField>
+			<ellipse>
+				<reportElement uuid="dbcb9db6-e0c0-4d3b-a6be-df184008f877" x="14" y="12" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000"/>
+			</ellipse>
+		</band>
+	</detail>
+</jasperReport>

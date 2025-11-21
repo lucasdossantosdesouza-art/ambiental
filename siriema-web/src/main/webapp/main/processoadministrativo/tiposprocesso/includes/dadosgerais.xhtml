@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset >
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoProcessoAdministrativoMB.model.nome}"
+						size="50" maxlength="200" title="Nome do Tipo de Processo Administrativo."  /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoProcessoAdministrativoMB.model.sigla}"
+						size="20" maxlength="20" title="Sigla do Tipo de Processo Administrativo."  /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Categoria do Processo"/></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+						<h:selectOneMenu value="#{tipoProcessoAdministrativoMB.model.categoria}" title="Categoria do Tipo de Processo Administrativo"  
+							converter="categoriaProcessoAdministrativoConverter" hideNoSelectionOption="true" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{categoriaProcessoAdministrativoMB.list}" var="categoria" itemLabel="#{categoria.valor}" itemValue="#{categoria}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Fluxo"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_fluxo" value="#{tipoProcessoAdministrativoMB.model.fluxo}" title="Fluxo do Tipo de Processo Administrativo" 
+						hideNoSelectionOption="true" converter="fluxoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{fluxoMB.listOrderedBy('nome')}" var="fluxo" itemLabel="#{fluxo.nome}" itemValue="#{fluxo}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Prazo para cumprimento do Ofício de Pendência (dias)" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoProcessoAdministrativoMB.model.prazo}" styleClass="mask_number"
+						size="10" maxlength="100" title="Prazo para cumprimento do Ofício de Pendência." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Prazo para confirmação do recebimento de e-mail (dias)" /></p:column>
+				<p:column>
+					<p:inputText value="#{tipoProcessoAdministrativoMB.model.prazoConfirmacaoEmail}" styleClass="mask_number"
+						size="10" maxlength="100" title="Prazo para a Confirmação de Email do Oficio de Pendência." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Limite para criação de Ofícios de Pendência" /></p:column>
+				<p:column>
+					<p:inputText id="attr_limiteOficio" value="#{tipoProcessoAdministrativoMB.model.limiteOficio}" styleClass="mask_number"
+						size="10" maxlength="32" title="Limite para criação de Ofícios de Pendência" /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+				<p:column>
+					<p:inputTextarea style="width: 100%" rows="10" cols="70" value="#{tipoProcessoAdministrativoMB.model.descricao}"
+						title="Prazo para a Confirmação de Email do Oficio de Pendência." />
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>

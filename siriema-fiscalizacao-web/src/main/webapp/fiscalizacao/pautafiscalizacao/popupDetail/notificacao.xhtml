@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+				xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+
+
+
+	<ui:define name="viewParam">
+		<f:metadata>
+			<f:viewParam name="id" value="#{notificacaoFiscalMB.id}" />
+		</f:metadata>
+	</ui:define>
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_NOTIFICACAOFISCAL',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{notificacaoFiscalMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes Notificação</ui:define>
+
+	<ui:define name="corpo" >
+
+		<p:tabView id="tabView" styleClass="box-panel">
+			<p:tab title="Dados Gerais">
+
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Número" /></p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.numero}" styleClass="form_output" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Data de Emissão" /></p:column>
+							<p:column>
+								<h:outputText id="attr_dataEmissao" value="#{notificacaoFiscalMB.model.dataHoraEmissao}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Situação"/></p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.situacao.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row  rendered="#{not empty notificacaoFiscalMB.model.dataCiencia}">
+							<p:column styleClass="detail_label" ><h:outputLabel value="Data da Ultima Ciência" /></p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.dataCiencia}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+
+						<p:row rendered="#{not empty notificacaoFiscalMB.model.formaCiencia}">
+							<p:column styleClass="detail_label" ><h:outputLabel value="Forma da Ultima Ciência" /></p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.formaCiencia.valor}"  />
+							</p:column>
+						</p:row>
+
+
+						<p:row rendered="#{not empty notificacaoFiscalMB.model.observacoes}">
+							<p:column styleClass="detail_label" ><h:outputLabel value="Observações" /></p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.observacoes}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Órgão Emissor" /></p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.orgaoEmissor.nome}" />
+
+								<h:outputLabel value="Centro de Informação"
+											   rendered="#{notificacaoFiscalMB.model.orgaoEmissor.nome eq 'IMASUL'}"
+											   style="margin:0 35px 0 40px"/>
+
+								<h:outputText value="#{notificacaoFiscalMB.model.centroInformacaoEmissor.nome}"
+											  rendered="#{notificacaoFiscalMB.model.orgaoEmissor.nome eq 'IMASUL'}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Município de Lavratura"/>
+							</p:column>
+							<p:column>
+								<h:outputText
+										value="#{notificacaoFiscalMB.model.municipioLavratura != null ? notificacaoFiscalMB.model.municipioLavratura.nome : '-'}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{notificacaoFiscalMB.model.dataDeDisponibilizacaoPorEmail != null}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Data de Envio por Email"/></p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.dataDeDisponibilizacaoPorEmail}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+								<h:panelGroup rendered="#{notificacaoFiscalMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada != null}">
+									<h:outputText
+											rendered="#{notificacaoFiscalMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.email != null}"
+											value=" - #{notificacaoFiscalMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.email} "/>
+									<h:outputText
+											rendered="#{notificacaoFiscalMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo != null and
+                                            notificacaoFiscalMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo.email != null}"
+											value=" - #{notificacaoFiscalMB.model.laudoConstatacao.fiscalizacao.pessoaFiscalizada.pessoaEnderecoCorrespondenciaAtivo.email}"/>
+								</h:panelGroup>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Origem"/></p:column>
+							<p:column>
+								<h:outputText value="#{notificacaoFiscalMB.model.codigo != null ? 'Aplicativo de Fiscalização Móvel' : 'Siriema' }"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Técnicos Responsáveis" /></p:column>
+							<p:column>
+								<p:dataList id="dataList"
+											value="#{notificacaoFiscalMB.model.notificacaoTecnicos}" var="notificacaoTecnico"
+											styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+
+									<p:column headerText="Técnicos">
+										<h:outputText value="#{notificacaoTecnico.tecnico.nome}"/>
+									</p:column>
+								</p:dataList>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Laudo de Constatação" /></p:column>
+							<p:column>
+								<h:commandLink
+										onclick="doPopup('/fiscalizacao/laudoconstatacao/simpledetail.xhtml?id=#{notificacaoFiscalMB.model.laudoConstatacao.id}',800,600,1)"
+										title="Detalhes do Laudo de Constatação">
+									<h:outputText value="#{notificacaoFiscalMB.model.laudoConstatacao.numero}" style="margin-right:8px;" />
+								</h:commandLink>
+							</p:column>
+						</p:row>
+
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+
+			<p:tab title="Itens">
+				<ui:include src="../../notificacaofiscal/includes_detail/itens.xhtml"/>
+			</p:tab>
+
+			<p:tab title="Notificações Digitalizadas">
+				<ui:include src="../../notificacaofiscal/includes_detail/notificacaodigitalizada.xhtml"/>
+			</p:tab>
+
+		</p:tabView>
+	</ui:define>
+
+</ui:composition>

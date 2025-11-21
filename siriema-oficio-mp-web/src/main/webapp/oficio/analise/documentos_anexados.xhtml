@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP', false, 'ANALISAR_OFICIO_MP')}" />
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Novo" icon="icon-inserir" type="push"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo, false, 'ANALISAR_OFICIO_MP')}"
+                                 action="#{documentosAnexadosMB.viewNovo}" process="@this"/>
+
+                <p:commandButton value="Editar" icon="icon-alterar" type="push"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo, false, 'ANALISAR_OFICIO_MP')}"
+                                 action="#{documentosAnexadosMB.viewEditar}" process="@this, datatable"/>
+
+                <p:commandButton value="Excluir" id="excluirButton" icon="icon-excluir" update="confirmExclusao"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo, false, 'ANALISAR_OFICIO_MP')}"
+                                 actionListener="#{documentosAnexadosMB.validaExclusao}" process="@this, datatable"
+                                 oncomplete="if(args &amp;&amp; !args.validationFailed &amp;&amp; !args.warning){widgetExclusao.show()}" />
+
+                <p:commandButton value="Detalhes" icon="icon-visualizar" type="push" action="#{documentosAnexadosMB.viewDetalhes}"
+                                    process="@this, datatable" />
+
+                <p:commandButton value="Galeria"  icon="icon-galeria" oncomplete="widgetGaleriaDocumento.show();"
+                                 process="@this" update="dialogGaleriaDocumento"/>
+
+                <p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao" header="Confirmar Exclusão"
+                                 severity="alert">
+                    <f:facet name="message">
+                        Deseja realmente excluir o registro selecionado? <br/>
+                        <p style="margin:10px 0 0">#{documentosAnexadosMB.documentoAnexo.nomeModeloDocumento}</p>
+                    </f:facet>
+                    <p:commandButton value="Sim" icon="pos-5-10" actionListener="#{documentosAnexadosMB.deleteDocumento}"
+                                     process="@this"
+                                     oncomplete="widgetExclusao.hide()" update="datatable" />
+                    <p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetExclusao').hide()" />
+                </p:confirmDialog>
+
+                <p:separator/>
+
+                <p:commandButton value="Fechar" process="@this" id="fecharButton" type="push" icon="icon-cancelar"
+                                 action="#{documentosAnexadosMB.fecharAnexos}" />
+            </p:toolbarGroup>
+
+            <p:toolbarGroup align="right">
+                <sgi:toolBar method="#{oficioMinisterioPublicoInternoMB.viewDocumentosAnexados()}" />
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Análise de Processo - #{oficioMinisterioPublicoInternoMB.model.numero}</ui:define>
+
+    <ui:define name="corpo">
+        <p:breadCrumb styleClass="breadcrumb" style="font-size:11px">
+            <p:menuitem value="Análise de Processo - Ofício do Ministério Público" title="Análise de Processo - Ofício do Ministério Público" action="#{oficioMinisterioPublicoInternoMB.viewAnalise}" style="opacity: 0.6;"/>
+            <p:menuitem value="Anexos" disabled="true" style="opacity: 10;" />
+        </p:breadCrumb>
+
+        <p:outputPanel id="datatablePanel" >
+            <p:dataTable id="datatable" widgetVar="datatableWidget" value="#{documentosAnexadosMB.documentosAnexados}" var="documento" styleClass="scroll left"
+                         selectionMode="single" selection="#{documentosAnexadosMB.documentoAnexo}" rowKey="#{documento.idDocumento}"
+                         paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         emptyMessage="Nenhum registro encontrado." >
+
+                <p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+                <p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+                <p:column headerText="Modelo de Documento" sortBy="#{documento.nomeModeloDocumento}">
+                    <h:outputText value="#{documento.nomeModeloDocumento}"/>
+                </p:column>
+
+                <p:column headerText="Data do Anexo" sortBy="#{documento.dataAnexo}" style="text-align: center" >
+                    <h:outputText value="#{documento.dataAnexo}">
+                        <f:convertDateTime locale="pt,BR" pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Autor" sortBy="#{documento.nomeTecnicoResponsavel}" style="text-align: center">
+                    <h:outputText value="#{documento.nomeTecnicoResponsavel}"/>
+                </p:column>
+
+                <f:facet name="footer">
+                    Total de #{documentosAnexadosMB.documentosAnexados.size()} registros.
+                </f:facet>
+            </p:dataTable>
+        </p:outputPanel>
+
+        <h:panelGroup id="viewDialogGaleriaDocumento">
+            <ui:include src="/oficio/analise/includes/dialoggaleriadocumento.xhtml" >
+                <ui:param name="bean" value="#{documentosAnexadosMB}" />
+            </ui:include>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

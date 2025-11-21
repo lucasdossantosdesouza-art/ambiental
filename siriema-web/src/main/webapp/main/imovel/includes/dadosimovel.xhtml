@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<p:panelGrid >
+
+			<p:row rendered="#{imovelMB.model.versao == 0}">
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Imóvel"/></p:column>
+				<p:column>
+					<h:selectOneRadio id="attr_tipoImovelAntigo" value="#{imovelMB.model.tipo}" title="Tipo de Imóvel" converter="tipoImovelConverter" >
+						<f:selectItems value="#{tipoImovelMB.tiposImovelVersaoAntigo}" var="tipoImovel" itemLabel="#{tipoImovel.valor}" itemValue="#{tipoImovel}" />
+						<p:ajax process="@this" update="dadosImovelPanel" />
+					</h:selectOneRadio>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelMB.model.versao == 1 or imovelMB.model.versao == null }">
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Imóvel"/></p:column>
+				<p:column>
+					<h:selectOneRadio id="attr_tipoImovel" value="#{imovelMB.model.tipo}" title="Tipo de Imóvel" converter="tipoImovelConverter"
+									  required="true" requiredMessage="Tipo de Imóvel - Preenchimento Obrigatório.">
+						<f:selectItems value="#{tipoImovelMB.tiposImovelVersaoAtual}" var="tipoImovel" itemLabel="#{tipoImovel.valor}" itemValue="#{tipoImovel}" />
+						<p:ajax process="@this" update="dadosImovelPanel" />
+					</h:selectOneRadio>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText id="attr_nome" value="#{imovelMB.model.nome}"
+						size="50" maxlength="50" title="Nome do Imóvel."
+						required="true" requiredMessage="Nome - Preenchimento Obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Município da Sede" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_municipio" value="#{imovelMB.model.municipio}" converter="municipioConverter" hideNoSelectionOption="true"
+						required="true" requiredMessage="Município - Preenchimento Obrigatório">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{municipioMB.listByEstadoDefault('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Roteiro de Acesso Detalhado" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_roteiroAcesso"
+						value="#{imovelMB.model.roteiroAcesso}" rows="4" cols="50" maxlength="800"
+						title="Rua/Av, Número, Bairro, Próximo a" required="true"
+						requiredMessage="Roteiro de Acesso Detalhado - Preenchimento Obrigatório."/><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelMB.model.tipo == 'RURAL'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Outros dados de posse não cartorais" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_outrosDadosPosse" value="#{imovelMB.model.outrosDadosPosse}" rows="4" cols="50"
+							title="Outros dados de posse não registrados em cartório." required="false"	/>
+				</p:column>
+			</p:row>
+			
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Área Total Levantada (ha)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_areaTotal" value="#{imovelMB.model.areaTotal}" styleClass="mask_number"
+						size="14" maxlength="16" title="Área total georeferenciada do Imóvel em hectare (ha)." 
+						required="true" requiredMessage="Área Total Levantada (ha) - Preenchimento Obrigatório." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2" styleClass="subpanel">
+					<p:panelGrid  id="dadosImovelPanel">
+					
+						<p:row rendered="#{imovelMB.model.tipo == 'RURAL'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Área de Reserva Legal (ha)" /></p:column>
+							<p:column>
+								<p:inputText id="attr_areaReservaLegal" value="#{imovelMB.model.areaReservaLegal}" styleClass="mask_number"
+									size="14" maxlength="16" title="Área de Reserva Legal do Imóvel em hectare (ha). " 
+									required="true" requiredMessage="Área de Reserva Legal (ha) - Preenchimento Obrigatório.">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+								</p:inputText><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{imovelMB.model.tipo == 'RURAL'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Área de Preservação Permanente (ha)" /></p:column>
+							<p:column>
+								<p:inputText id="attr_areaPreservacaoPermanente" value="#{imovelMB.model.areaPreservacaoPermanente}" styleClass="mask_number"
+									size="14" maxlength="16" title="Área de Preservação Permanente do Imóvel em hectare (ha). " 
+									required="true" requiredMessage="Área de Preservação Permanente do Imóvel em hectare (ha) - Preenchimento Obrigatório.">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+								</p:inputText><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{imovelMB.model.tipo == 'RURAL'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Área Sazionalmente Inundável (ha)" /></p:column>
+							<p:column>
+								<p:inputText id="attr_asinds" value="#{imovelMB.model.asinds}" styleClass="mask_number"
+									size="14" maxlength="16" title="Área Sazionalmente Inundável do Imóvel em hectare (ha)."
+									 required="true" requiredMessage="Área Sazionalmente Inundável do Imóvel em hectare (ha)- Preenchimento Obrigatório.">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+								</p:inputText><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{imovelMB.model.tipo == 'RURAL'}">
+							<p:column styleClass="form_label"><h:outputLabel value="NIRF/Receita Federal" /></p:column>
+							<p:column>
+								<p:inputText id="attr_nirf" value="#{imovelMB.model.nirf}"
+									size="14" maxlength="25" title="Número do Imóvel na Receita Federal." />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{imovelMB.model.tipo == 'RURAL'}">
+							<p:column styleClass="form_label"><h:outputLabel value="CCIR/INCRA" /></p:column>
+							<p:column>
+								<p:inputText id="attr_ccirIncra" value="#{imovelMB.model.ccirIncra}" required="true" requiredMessage="CCIR/INCRA - Preenchimento Obrigatório. "
+									size="14" maxlength="25" title="Número de inscrição do Imóvel no Cadastro de Imóvel Rural do INCRA." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{imovelMB.model.tipo == 'RURAL'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Número de Certificação do INCRA" /></p:column>
+							<p:column>
+								<p:inputText id="attr_certificacaoIncra" value="#{imovelMB.model.certificacaoIncra}"
+									size="50" maxlength="36" title="Número de certificação do perímetro do Imóvel no INCRA." />
+							</p:column>
+						</p:row>
+						
+						
+						<p:row rendered="#{imovelMB.model.tipo == 'URBANO'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Inscrição Municipal" /></p:column>
+							<p:column>
+								<p:inputText id="attr_inscricaoMunicipal" value="#{imovelMB.model.inscricaoMunicipal}"
+									size="14" maxlength="25" title="Número de Inscrição Imobiliária Municipal do Imóvel. Esse número consta na guia do IPTU." />
+							</p:column>
+						</p:row>
+						
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+	</p:fieldset>
+
+</ui:composition>

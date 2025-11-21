@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Largura do Corpo D'água no Ponto (m)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_larguraCorpoDagua" value="#{pontoMonitoramentoMB.model.larguraCorpoDagua}" styleClass="mask_number"
+						size="10" maxlength="10" title="Largura do Corpo D'água no local onde se encontra o Ponto de Monitoramento." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Morfologia do Corpo D’água no Ponto"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_conformacaoCorpoDaguaPonto" value="#{pontoMonitoramentoMB.model.conformacaoCorpoDaguaPonto}" title="Morfologia do Corpo D’água no Ponto"  
+								converter="conformacaoCorpoDaguaConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{conformacaoCorpoDaguaMB.list}" var="conformacaoCorpoDagua" itemLabel="#{conformacaoCorpoDagua.valor}" itemValue="#{conformacaoCorpoDagua}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Vegetação da Margem Direita"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_vegetacaoMargemDireita" value="#{pontoMonitoramentoMB.model.vegetacaoMargemDireita}" title="Vegetação da Margem Direita"  
+								converter="vegetacaoPontoMonitoramentoConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{vegetacaoPontoMonitoramentoMB.list}" var="vegetacaoPontoMonitoramento" itemLabel="#{vegetacaoPontoMonitoramento.valor}" itemValue="#{vegetacaoPontoMonitoramento}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Vegetação da Margem Esquerda"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_vegetacaoMargemEsquerda" value="#{pontoMonitoramentoMB.model.vegetacaoMargemEsquerda}" title="Vegetação da Margem Esquerda"
+								converter="vegetacaoPontoMonitoramentoConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{vegetacaoPontoMonitoramentoMB.list}" var="vegetacaoPontoMonitoramento" itemLabel="#{vegetacaoPontoMonitoramento.valor}" itemValue="#{vegetacaoPontoMonitoramento}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Condição da Margem Direita"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_condicaoMargemDireita" value="#{pontoMonitoramentoMB.model.condicaoMargemDireita}" title="Condição da Margem Direita"  
+								converter="condicaoPontoMonitoramentoConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{condicaoPontoMonitoramentoMB.list}" var="condicaoPontoMonitoramento" itemLabel="#{condicaoPontoMonitoramento.valor}" itemValue="#{condicaoPontoMonitoramento}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Condição da Margem Esquerda"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_condicaoMargemEsquerda" value="#{pontoMonitoramentoMB.model.condicaoMargemEsquerda}" title="Condição da Margem Esquerda"  
+								converter="condicaoPontoMonitoramentoConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{condicaoPontoMonitoramentoMB.list}" var="condicaoPontoMonitoramento" itemLabel="#{condicaoPontoMonitoramento.valor}" itemValue="#{condicaoPontoMonitoramento}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Facilidade de Extravasamento" /></p:column>
+				<p:column>
+					<h:selectOneRadio id="attr_facilidadeExtravasamento" value="#{pontoMonitoramentoMB.model.facilidadeExtravasamento}" styleClass="form_radio"
+						title="Identifica se o local onde se encontra o Ponto de Monitoramento possui Facilidade de Extravasamento." >
+						<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+						<f:selectItem itemLabel="Não" itemValue="#{false}" />
+					</h:selectOneRadio>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Corredeiras" /></p:column>
+				<p:column>
+					<h:selectOneRadio id="attr_corredeiras" value="#{pontoMonitoramentoMB.model.corredeiras}" styleClass="form_radio"
+						title="Identifica se o local onde se encontra o Ponto de Monitoramento possui Corredeiras." >
+						<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+						<f:selectItem itemLabel="Não" itemValue="#{false}" />
+					</h:selectOneRadio>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Localização das Corredeiras"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_localizacaoCorredeiras" value="#{pontoMonitoramentoMB.model.localizacaoCorredeiras}" title="Localização das Corredeiras"  
+								converter="localizacaoCorredeirasConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{localizacaoCorredeirasMB.list}" var="localizacaoCorredeiras" itemLabel="#{localizacaoCorredeiras.valor}" itemValue="#{localizacaoCorredeiras}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Regime do Corpo D'água"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_regimeCorpoDagua" value="#{pontoMonitoramentoMB.model.regimeCorpoDagua}" title="Regime do Corpo D'água"  
+								converter="regimeCorpoDaguaConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{regimeCorpoDaguaMB.list}" var="regimeCorpoDagua" itemLabel="#{regimeCorpoDagua.valor}" itemValue="#{regimeCorpoDagua}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Fundo do Corpo D'água no Ponto"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_fundoCorpoDagua" value="#{pontoMonitoramentoMB.model.fundoCorpoDagua}" title="Fundo do Corpo D'água no Ponto"  
+								converter="fundoCorpoDaguaConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{fundoCorpoDaguaMB.list}" var="fundoCorpoDagua" itemLabel="#{fundoCorpoDagua.valor}" itemValue="#{fundoCorpoDagua}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Natureza do Leito"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_naturezaLeito" value="#{pontoMonitoramentoMB.model.naturezaLeito}" title="Natureza do Leito"  
+								converter="naturezaLeitoConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{naturezaLeitoMB.list}" var="naturezaLeito" itemLabel="#{naturezaLeito.valor}" itemValue="#{naturezaLeito}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Uso do Solo na Margem Direita" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_usoSoloMargemDireita" value="#{pontoMonitoramentoMB.model.usoSoloMargemDireita}"
+						title="Descrição textual do Uso do Solo na margem direita do Corpo D'água onde se localiza o Ponto de Monitoramento."
+						cols="80" rows="5"/>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Uso do Solo na Margem Esquerda" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_usoSoloMargemEsquerda" value="#{pontoMonitoramentoMB.model.usoSoloMargemEsquerda}"
+						title="Descrição textual do Uso do Solo na margem esquerda do Corpo D'água onde se localiza o Ponto de Monitoramento."
+						cols="80" rows="5"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Equipamentos Instalados" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_equipamentosInstalados" value="#{pontoMonitoramentoMB.model.equipamentosInstalados}"
+						title="Descrição textual dos Equipamentos Instalados no Ponto de Monitoramento."
+						cols="80" rows="5"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+		
+	<p:fieldset legend="Seção das Réguas">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Descrição dos Lances" /></p:column>
+				<p:column>
+					<p:inputText id="attr_descricaoLancesReguas" value="#{pontoMonitoramentoMB.model.descricaoLancesReguas}"
+						size="100" maxlength="100" title="Descrição textual dos Lances de Réguas instalados no Ponto de Monitoramento." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Margem"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_margemSecaoReguas" value="#{pontoMonitoramentoMB.model.margemSecaoReguas}" title="Margem"  
+								converter="margemConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{margemMB.list}" var="margem" itemLabel="#{margem.valor}" itemValue="#{margem}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Amplitude (m)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_amplitudeReguas" value="#{pontoMonitoramentoMB.model.amplitudeReguas}" styleClass="mask_number"
+						size="10" maxlength="10" title="Amplitude das Réguas de Medição instaladas no Ponto de Monitoramento." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Zero das Réguas (m)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_zeroReguas" value="#{pontoMonitoramentoMB.model.zeroReguas}"
+						size="10" maxlength="10" title="Zero das Réguas do Ponto de Monitoramento." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Lances Instalados" /></p:column>
+				<p:column>
+					<p:inputText id="attr_lancesInstaladosReguas" value="#{pontoMonitoramentoMB.model.lancesInstaladosReguas}"
+						size="50" maxlength="50" title="Descrição textual dos Lances de Réguas instalados no Ponto de Monitoramento." />
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Níveis de Refêrencia" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_niveisReferenciaReguas" value="#{pontoMonitoramentoMB.model.niveisReferenciaReguas}"
+						title="Descrição dos Níveis de Referência das Réguas instaladas no Ponto de Monitoramento."
+						cols="80" rows="5"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:fieldset legend="Seção de Medição">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Localização da Seção de Medição" /></p:column>
+				<p:column>
+					<p:inputText id="attr_localizacaoSecaoMedicao" value="#{pontoMonitoramentoMB.model.localizacaoSecaoMedicao}"
+						size="100" maxlength="100" title="Descrição textual da Localização da Seção de Medição do Ponto de Monitoramento." />
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Cota de Transbordamento da Margem Direita (m)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_cotaTransbordoMargemDireitaMedicao" value="#{pontoMonitoramentoMB.model.cotaTransbordoMargemDireitaMedicao}" styleClass="mask_number"
+						size="10" maxlength="10" title="Cota de Transbordamento da margem direita do Corpo D'água onde se localiza o Ponto de Monitoramento." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Cota de Transbordamento da Margem Esquerda (m)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_cotaTransbordoMargemEsquerdaMedicao" value="#{pontoMonitoramentoMB.model.cotaTransbordoMargemEsquerdaMedicao}" styleClass="mask_number"
+						size="10" maxlength="10" title="Cota de Transbordamento da margem esquerda do Corpo D'água onde se localiza o Ponto de Monitoramento." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>	
+
+</ui:composition>

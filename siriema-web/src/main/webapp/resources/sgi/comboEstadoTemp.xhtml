@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui" 
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+<composite:interface>
+	<composite:attribute name="defaultPais" default="" />
+	<composite:attribute name="defaultEstado" default=""/>
+	<composite:attribute name="activeEstado" default="false"/>
+	<!-- VALUES -->
+	<composite:attribute name="valueEstado" type="br.gov.ms.imasul.siriema.entity.Estado" default="estadoMB.estadoSelecionado" />
+	<composite:attribute name="valueMunicipio" type="br.gov.ms.imasul.siriema.entity.Municipio" default="municipioMB.municipioSelecionado" />
+	<composite:attribute name="valueProvincia" default=""/>
+	<composite:attribute name="valueCidade" default=""/>
+	<!-- LABELS -->
+	<composite:attribute name="labelEstado" default="Estado"/>
+	<composite:attribute name="labelProvincia" default="Estado/Província"/>
+	<composite:attribute name="labelMunicipio" default="Município"/>
+	<composite:attribute name="labelCidade" default="Município/Cidade"/>
+	<!-- REQUIRED -->
+	<composite:attribute name="requiredMessage" default=" - Preenchimento Obrigatório"/>
+	<composite:attribute name="requiredEstado" default="false"/>
+	<composite:attribute name="requiredProvincia" default="false"/>
+	<composite:attribute name="requiredMunicipio" default="false"/>
+	<composite:attribute name="requiredCidade" default="false"/>
+</composite:interface>
+<composite:implementation>
+
+	<p:panelGrid id="panelEstado" rendered="#{cc.attrs.activeEstado}">
+		<p:row>
+			<p:column styleClass="form_label" >
+				<p:outputPanel id="labelestado">
+					<h:outputLabel value="#{cc.attrs.labelEstado}" rendered="#{not paisMB.isEmptyEstados()}"/>
+					<h:outputLabel value="#{cc.attrs.labelProvincia}" rendered="#{paisMB.isEmptyEstados()}"/>
+				</p:outputPanel>
+			</p:column>
+			
+			<p:column styleClass="subpanel">
+				<p:outputPanel id="comboEstado">
+					<c:if test="#{cc.attrs.valueProvincia == ''}">
+		
+						<h:selectOneMenu id="selectOneMenuEstado" 
+							required="#{cc.attrs.requiredEstado}" requiredMessage="#{cc.attrs.labelEstado}#{cc.attrs.requiredMessage}"
+							value="#{cc.attrs.valueEstado}" converter="estadoConverter" 
+							valueChangeListener="#{estadoMB.ListMunicipios}">
+							<f:selectItem itemLabel="Selecione um Estado..." itemValue="" />
+							
+							<c:if test="#{empty cc.attrs.defaultEstado and empty cc.attrs.defaultPais}">
+								<f:selectItems value="#{estadoMB.list}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}"/>
+								<f:ajax event="change" execute="@this"/>
+							</c:if>
+							
+							<c:if test="#{empty cc.attrs.defaultEstado and not empty cc.attrs.defaultPais}">
+								<f:selectItems value="#{estadoMB.findAllEstadoByPais(cc.attrs.defaultPais)}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}"/>
+								<f:ajax event="change" execute="@this" />
+							</c:if>
+
+							<c:if test="#{not empty cc.attrs.defaultEstado and empty cc.attrs.defaultPais}">
+								<f:selectItems value="#{estadoMB.findEstadoByUf(cc.attrs.defaultEstado)}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}"/>
+								<f:ajax event="change" execute="@this" />
+							</c:if>
+							
+							<p:ajax event="change" onstart="remoteClearComboMunicipio()"/>
+						</h:selectOneMenu>
+					
+					</c:if>
+					
+					<p:inputText value="#{cc.attrs.valueProvincia}" rendered="#{cc.attrs.valueProvincia != ''}"
+						required="#{cc.attrs.requiredProvincia}" requiredMessage="#{cc.attrs.labelProvincia}#{cc.attrs.requiredMessage}"/>
+		
+					<p:remoteCommand name="remoteClearComboMunicipio" immediate="true" update="panelMunicipio" process="@this">
+						<f:setPropertyActionListener target="#{cc.attrs.valueMunicipio}" value="#{null}"/>
+						<f:setPropertyActionListener target="#{cc.attrs.valueCidade}" value="#{null}"/>
+					</p:remoteCommand>
+	
+				</p:outputPanel>
+			</p:column>
+		</p:row>
+	</p:panelGrid>
+
+	<ui:include src="comboMunicipio.xhtml"/>
+	
+</composite:implementation>
+</html>

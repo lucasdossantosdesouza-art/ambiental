@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset legend="Dados da Finalidade" rendered="#{(declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES') or (declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and not empty declaracaoUsoMB.listDeclaracoesUsoOrigem)}">
+	
+	<p:panelGrid id="mineracaoPanel">
+
+		<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+			<p:column styleClass="form_label"><h:outputLabel value="Método de Extração" /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_metodoExtracao" value="#{mineracaoMB.model.metodoExtracao}" title="Método de Extração utilizado na Mineração." 
+					required="true" requiredMessage="Método de Extração - Preenchimento obrigatório." >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" />
+					<f:selectItems value="#{metodoExtracaoMB.list}" var="metodoExtracao" itemLabel="#{metodoExtracao.valor}" itemValue="#{metodoExtracao}"/>
+					<p:ajax update="mineracaoPanel" event="change" process="@this"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+		
+		<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+			<p:column styleClass="form_label"><h:outputLabel value="Número do Processo DNPM" /></p:column>
+			<p:column>
+				<p:inputText id="attr_numeroDNPM" value="#{mineracaoMB.model.numeroDNPM}"
+					size="30" maxlength="30" title="Número do Processo DNPM." 
+					required="true" requiredMessage="Número do Processo DNPM - Preenchimento obrigatório." /><sgi:requiredField/>
+			</p:column>
+		</p:row>
+		
+		<p:row rendered="#{mineracaoMB.model.metodoExtracao.id == 0 and declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+			<p:column styleClass="form_label"><h:outputLabel value="Extensão do Trecho do Curso D'água Utilizado (m)" /></p:column>
+			<p:column>
+				
+				<p:inputText id="attr_extensaoTrechoUtilizado" value="#{mineracaoMB.model.extensaoTrechoUtilizado}" styleClass="mask_number"
+					size="20" maxlength="20" title="Extensão do Trecho do Curso D'água Utilizado." 
+					required="true" requiredMessage="Extensão do Trecho do Curso D'água Utilizado - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+	
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{mineracaoMB.model.metodoExtracao.id == 1 and declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+			<p:column styleClass="form_label"><h:outputLabel value="Área do Espelho D'água da Cava (m²)" /></p:column>
+			<p:column>
+				<p:inputText id="attr_areaEspelhoDagua" value="#{mineracaoMB.model.areaEspelhoDagua}" styleClass="mask_number"
+					size="20" maxlength="20" title="Área do Espelho D'água da Cava." 
+					required="true" requiredMessage="Área do Espelho D'água da Cava - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{mineracaoMB.model.metodoExtracao.id == 1 and declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+			<p:column styleClass="form_label"><h:outputLabel value="Profundidade Média da Cava (m)" /></p:column>
+			<p:column>
+				<p:inputText id="attr_profundidadeMedia" value="#{mineracaoMB.model.profundidadeMedia}" styleClass="mask_number"
+					size="20" maxlength="20" title="Profundidade Média da Cava." 
+					required="true" requiredMessage="Profundidade Média da Cava - Preenchimento obrigatório." >
+					<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+				</p:inputText><sgi:requiredField/>
+			</p:column>
+		</p:row>
+		
+		<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+			<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_reusoAgua" value="#{mineracaoMB.model.reusoAgua}" 
+					title="Identifica se a Mineração faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+					<f:selectItem itemLabel="Selecione ..." itemValue="" />
+					<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+				</h:selectOneMenu><sgi:requiredField/>
+			</p:column>
+		</p:row>
+		
+		<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and not empty declaracaoUsoMB.listDeclaracoesUsoOrigem}">
+				<p:column styleClass="form_label"><h:outputLabel value="DURH de Origem"/></p:column>
+				<p:column >
+					<h:selectOneMenu value="#{declaracaoUsoMB.model.durhOrigem}"
+						title="DURH de Origem" converter="declaracaoUsoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{declaracaoUsoMB.listDeclaracoesUsoOrigem}" var="declaracao" itemLabel="#{declaracao.numero} - #{declaracao.tipoPontoInterferencia.valor}" itemValue="#{declaracao}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+		
+	</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Substâncias Extraídas" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+	
+	<p:panelGrid id="mineracaoSubstanciaMineralPanel">
+	<p:row>
+		<p:column styleClass="form_label"><h:outputLabel value="Substância Mineral" /></p:column>
+		<p:column>
+			<h:selectOneMenu  id="attr_substanciaMineral" value="#{mineracaoMB.mineracaoSubstanciaMineral.substanciaMineral}"
+				title="Substância Mineral extraída na Mineração." 
+				required="false" requiredMessage="Substância Mineral - Preenchimento obrigatório." >
+				<f:selectItem itemLabel="Selecione ..." itemValue="" />
+				<f:selectItems value="#{substanciaMineralMB.list}" var="substanciaMineral" itemLabel="#{substanciaMineral.nome}" itemValue="#{substanciaMineral}"/>
+			</h:selectOneMenu><sgi:requiredField/>
+		</p:column>
+	</p:row>	
+	
+	<p:row>
+		<p:column styleClass="form_label"><h:outputLabel value="Produção Diária" /></p:column>
+		<p:column>
+			<p:inputText id="attr_producaoDiaria" value="#{mineracaoMB.mineracaoSubstanciaMineral.producaoDiaria}" styleClass="mask_number"
+				size="20" maxlength="20" title="Produção Diária desta Substância Mineral." 
+				required="false" requiredMessage="Produção Diária - Preenchimento obrigatório." >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</p:inputText><sgi:requiredField/>
+			&nbsp;
+			<h:selectOneMenu id="attr_unidadeProducaoDiaria" value="#{mineracaoMB.mineracaoSubstanciaMineral.unidadeProducaoDiaria}" title="Unidade de medida referente à Produção Diária da Substância Mineral." 
+				required="false" requiredMessage="Unidade de Medida (Produção Diária) - Preenchimento obrigatório." >
+				<f:selectItem itemLabel="Selecione a unidade ..." itemValue="" />
+				<f:selectItems value="#{unidadeMB.list}" var="unidade" itemLabel="#{unidade.nomeSimbolo}" itemValue="#{unidade}"/>
+			</h:selectOneMenu><sgi:requiredField/>			
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="form_label"><h:outputLabel value="Produção Mensal" /></p:column>
+		<p:column>
+			<p:inputText id="attr_producaoMensal" value="#{mineracaoMB.mineracaoSubstanciaMineral.producaoMensal}" styleClass="mask_number"
+				size="20" maxlength="20" title="Produção Mensal desta Substância Mineral." 
+				required="false" requiredMessage="Produção Mensal - Preenchimento obrigatório." >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</p:inputText><sgi:requiredField/>
+			&nbsp;
+			<h:selectOneMenu id="attr_unidadeProducaoMensal" value="#{mineracaoMB.mineracaoSubstanciaMineral.unidadeProducaoMensal}" title="Unidade de medida referente à Produção Mensal da Substância Mineral." 
+				required="false" requiredMessage="Unidade de Medida (Produção Mensal) - Preenchimento obrigatório." >
+				<f:selectItem itemLabel="Selecione a unidade ..." itemValue="" />
+				<f:selectItems value="#{unidadeMB.list}" var="unidade" itemLabel="#{unidade.nomeSimbolo}" itemValue="#{unidade}"/>
+			</h:selectOneMenu><sgi:requiredField/>
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="form_label"><h:outputLabel value="Meses do Ano" /></p:column>
+		<p:column>
+			<p:selectCheckboxMenu style="width: 327px;" id="attr_mesesAno" value="#{mineracaoMB.mesesAno}" label="Meses do Ano" converter="mesesAnoConverter" >
+				<f:selectItems value="#{mesesAnoMB.list}" var="mesesAno" itemLabel="#{mesesAno.valor}" itemValue="#{mesesAno}"/>
+			</p:selectCheckboxMenu><sgi:requiredField/>
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="form_label"><h:outputLabel value="Consumo de Água (l/dia)" /></p:column>
+		<p:column>
+			<p:inputText id="attr_consumoAgua" value="#{mineracaoMB.mineracaoSubstanciaMineral.consumoAgua}" styleClass="mask_number"
+				size="20" maxlength="20" title="Consumo de Água para esta Substância Mineral." 
+				required="false" requiredMessage="Consumo de Água - Preenchimento obrigatório." >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</p:inputText><sgi:requiredField/>
+		</p:column>
+	</p:row>
+	
+	
+	
+	<p:row>	
+		<p:column styleClass="form_label"><h:outputLabel value="" /></p:column>
+		<p:column>
+			<p:commandButton value="Adicionar" id="adicionar" action="#{mineracaoMB.addRow}" process=":principal:mineracaoSubstanciaMineralPanel" update=":principal:mineracaoSubstanciaMineralPanel :principal:mineracaoSubstanciaMineralDataTable"/>
+		</p:column>
+	</p:row>
+		</p:panelGrid>
+		<p:outputPanel id="mineracaoSubstanciaMineralDataTable">
+			<p:dataTable value="#{mineracaoMB.listCollector}" emptyMessage="Não há registros cadastrados."
+				var="mineracaoSubstanciaMineral">
+				
+				<p:column headerText="Substância Mineral" sortBy="#{mineracaoSubstanciaMineral.substanciaMineral.nome}">
+					<h:outputText value="#{mineracaoSubstanciaMineral.substanciaMineral.nome}" />
+				</p:column>
+				
+				<p:column headerText="Produção Diária" sortBy="#{mineracaoSubstanciaMineral.producaoDiaria}" styleClass="center">
+					<h:outputText value="#{mineracaoSubstanciaMineral.producaoDiaria}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>&nbsp;<h:outputText value="#{mineracaoSubstanciaMineral.unidadeProducaoDiaria.simbolo}" />
+				</p:column>
+				
+				<p:column headerText="Produção Mensal" sortBy="#{mineracaoSubstanciaMineral.producaoMensal}" styleClass="center">
+					<h:outputText value="#{mineracaoSubstanciaMineral.producaoMensal}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>&nbsp;<h:outputText value="#{mineracaoSubstanciaMineral.unidadeProducaoMensal.simbolo}" />
+				</p:column>
+		
+				<p:column headerText="Meses do Ano" sortBy="#{mineracaoSubstanciaMineral.mesesAno.valor}" styleClass="center">
+					<h:outputText value="#{mineracaoSubstanciaMineral.mesesAno.valor}" />
+				</p:column>
+				
+				<p:column headerText="Consumo de Água (l/dia)" sortBy="#{mineracaoSubstanciaMineral.consumoAgua}" styleClass="center">
+					<h:outputText value="#{mineracaoSubstanciaMineral.consumoAgua}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+				</p:column>
+
+				<p:column styleClass="remover" >
+					<p:commandLink update=":principal:mineracaoSubstanciaMineralDataTable" styleClass="ui-icon pos-3-13"
+					process=":principal:mineracaoSubstanciaMineralDataTable" actionListener="#{mineracaoMB.deleteRow(mineracaoSubstanciaMineral)}" />
+				</p:column>
+			</p:dataTable>
+			
+	</p:outputPanel>
+	
+	</p:fieldset>
+	
+	<p:fieldset legend="Caracterização do Efluente Bruto" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+		
+		<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Atenção: Informar somente os valores dos parâmetros estimados no seu Empreendimento.
+			</h:panelGroup>
+			
+		<p:fieldset legend="Parâmetro de Qualidade"  style="margin-top:10px;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{mineracaoMB.model.dbo}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{mineracaoMB.model.temperatura}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{mineracaoMB.model.nitrogenioAmoniacalTotal}" styleClass="mask_number"	size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{mineracaoMB.model.fosforoTotal}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		
+		<p:fieldset legend="Tipo de Tratamento"  style="margin-top:15px;">
+			<p:panelGrid id="panelTipoTratamento">
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Tratamento" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoTratamentoEfluente" value="#{mineracaoMB.model.tipoTratamento}"
+							title="Tipo de Tratamento utilizado no Efluente lançado no Ponto de Interferência.">
+							<f:selectItem itemLabel="Selecione o tipo de tratamento ..." itemValue="" />
+							<f:selectItems value="#{tipoTratamentoEfluenteMB.list}" var="tipoTratamentoEfluente" 
+								itemLabel="#{tipoTratamentoEfluente.nome}" itemValue="#{tipoTratamentoEfluente}" />
+								<p:ajax event="change" process="attr_tipoTratamentoEfluente" update="panelTipoTratamento"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and mineracaoMB.model.tipoTratamento.nome == 'OUTRO'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+					<p:column>
+						<p:inputText value="#{mineracaoMB.model.descricaoTipoTratamento}" 
+							size="50" maxlength="255" title="Descreva qual o tipo de tratamento." required="true" requiredMessage="Descrição - Preenchimento Obrigatório."/><sgi:requiredField />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:spacer height="10"/>
+			
+			<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Favor informar a eficiência Média de Remoção (%) para os paramentos abaixo:
+			</h:panelGroup>
+			
+			<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{mineracaoMB.model.mediaDbo}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{mineracaoMB.model.mediaTemperatura}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{mineracaoMB.model.mediaNitrogenioAmoniacalTotal}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{mineracaoMB.model.mediaFosforoTotal}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+	</p:fieldset>
+
+</ui:composition>

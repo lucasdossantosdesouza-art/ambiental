@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+<log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/">
+    <!-- ConsoleAppender is set to be a ConsoleAppender -->
+    <appender name="ConsoleAppender" class="org.apache.log4j.ConsoleAppender">
+        <!-- ConsoleAppender uses PatternLayout -->
+        <layout class="org.apache.log4j.PatternLayout">
+            <param name="ConversionPattern" value="[LANC] [%5p]: [%d{ABSOLUTE}] [%c, %L] - [%m]%n" />
+        </layout>
+    </appender>
+
+    <appender name="appenderNormalFile" class="org.apache.log4j.RollingFileAppender">
+        <param name="File" value="../logs/lancamento.log" />
+        <param name="Threshold" value="debug" />
+        <param name="Append" value="true" />
+        <param name="MaxFileSize" value="5MB" />
+        <param name="MaxBackupIndex" value="10" />
+        <!-- Pattern to output the caller's file name and line number -->
+        <layout class="org.apache.log4j.PatternLayout">
+            <param name="ConversionPattern" value="%d %-5p [%c] %m%n" />
+        </layout>
+    </appender>
+
+    <appender name="appenderAquiferoFile" class="org.apache.log4j.RollingFileAppender">
+        <param name="File" value="../logs/aquifero.log" />
+        <param name="Threshold" value="debug" />
+        <param name="Append" value="true" />
+        <param name="MaxFileSize" value="100MB" />
+        <param name="MaxBackupIndex" value="10" />
+        <!-- Pattern to output the caller's file name and line number -->
+        <layout class="org.apache.log4j.PatternLayout">
+            <param name="ConversionPattern" value="%d %-5p [%c] %m%n" />
+        </layout>
+    </appender>
+
+    <!-- common -->
+    <logger name="br.gov.ms.imasul.siriema">
+        <!-- Print only messages of level xxx for br.com.omz appender (package) -->
+        <level value="info" />
+        <appender-ref ref="appenderNormalFile"/>
+    </logger>
+
+    <logger name="SaldoAquiferoLog">
+        <!-- Print only messages of level xxx for br.com.omz appender (package) -->
+        <level value="info" />
+        <appender-ref ref="appenderAquiferoFile"/>
+    </logger>
+
+    <root>
+        <!-- Set root logger level to DEBUG and its only appender to ConsoleAppender -->
+        <priority value="info" />
+        <appender-ref ref="ConsoleAppender" />
+    </root>
+</log4j:configuration>

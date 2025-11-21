@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:include src="documentacao_propriedadeimovel.xhtml"/>
+
+	<p:spacer height="8"/>
+	
+	<ui:include src="documentacao_reservalegal.xhtml"/>
+	
+	<p:spacer height="8"/>
+
+	<p:fieldset id="fieldSetPeriodoReservaLegal">
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label" style="width:40%"><h:outputLabel value="A Reserva Legal do Imóvel está submetida à legislação de qual período?"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_periodoReservaLegal" value="#{imovelCarMB.imovel.periodoReservaLegal}" style="text-overflow:ellipsis;margin-bottom:4px;"
+							title="Período em que a reserva legal do imóvel foi submetida."
+							requiredMessage="A Reserva Legal do Imóvel está submetida à legislação de qual período? - Preenchimento obrigatório"
+							converter="periodoReservaLegalConverter" hideNoSelectionOption="true" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{periodoReservaLegalMB.list}" var="periodoReservaLegal" itemLabel="#{periodoReservaLegal.valor}" itemValue="#{periodoReservaLegal}"/>
+							<p:ajax event="change" process="@this" update="@all" listener="#{imovelCarMB.resetListComprovantes}"/>
+						</h:selectOneMenu><sgi:requiredField/><br/>
+						<h:outputText id="attr_periodoReservaLegalDescricao" styleClass="small"
+							value="#{not empty imovelCarMB.imovel.periodoReservaLegal ? imovelCarMB.imovel.periodoReservaLegal.descricao : ''}"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:panelGrid id="panelGridComprovanteReservaLegal" rendered="#{imovelCarMB.imovel.periodoReservaLegal != null and imovelCarMB.imovel.periodoReservaLegal.isAnterior1989()}">
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Justificativa Jurídica"/></p:column>
+				<p:column>
+					<p:inputTextarea value="#{imovelCarMB.dispensaDocumento.justificativa}" rows="6" cols="80"/>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Comprovante" title="Comprovante que o imóvel não possui reserva legal."/></p:column>
+				<p:column styleClass="form_label">
+					<p:fileUpload styleClass="auto-upload"
+						label="Anexar"
+						allowTypes="/\.(pdf|gif|jpe?g|png)$/i" 
+						auto="true" 
+						fileUploadListener="#{imovelCarMB.uploadComprovanteReservaLegal}"
+						update="datatableComprovantes"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		<p:dataTable rendered="#{imovelCarMB.imovel.periodoReservaLegal != null and imovelCarMB.imovel.periodoReservaLegal.isAnterior1989()}"
+			id="datatableComprovantes"
+			value="#{imovelCarMB.listComprovanteDispensaDocumentos}" 
+			var="comprovante" 
+			emptyMessage="Nenhum registro encontrado.">
+			<p:column>
+				<h:outputText value="#{comprovante.arquivo}"/>
+			</p:column>
+			
+			<p:column style="width: 90px;">
+				<p:commandButton icon="pos-11-8" title="Visualizar o Documento"
+						oncomplete="widgetViewDocumento.show();" update=":principal:dialogViewDocumento">
+					<f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}" value="#{comprovante.arquivo}"/>
+				</p:commandButton>
+				
+				<p:spacer width="8" />
+				
+				<p:commandButton icon="pos-6-9" title="remover" update="datatableComprovantes"
+					immediate="true" actionListener="#{imovelCarMB.removeComprovanteDispensaDocumento(comprovante)}"/>
+			</p:column>
+		</p:dataTable>
+	</p:fieldset>
+
+</ui:composition>

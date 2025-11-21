@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="solicitacaoOutorga_subreportDeclaracaoUso" pageWidth="555" pageHeight="109" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="5" bottomMargin="0" uuid="6ca61789-3405-417f-bff4-54d052175c98">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+     du."id", podu."declaracaouso_id",
+     podu."processoOutorga_id",
+     du."tipoPontoInterferencia_id",
+     du."tipofinalidadeuso_id",
+     tfu."id",
+     du.numero,
+     tpi."valor" AS tipoPonto,
+     tfu."id" AS tipoPonto,
+     tfu."valor" AS tipoFinalidade,
+     po.*,
+     (ROW_NUMBER() over (order by du.numero)) as numeroLinha,
+     total = (SELECT COUNT(*) FROM  "f_DeclaracaoUso" du
+    			 INNER JOIN "f_processoOutorgaDeclaracaoUso" podu ON du."id" = podu."declaracaouso_id"
+    			 INNER JOIN "f_ProcessoOutorga" po on po.id = podu.processoOutorga_id
+				 INNER JOIN "f_TipoPontoInterferencia" tpi ON du."tipoPontoInterferencia_id" = tpi."id"
+				 INNER JOIN "f_tipoFinalidadeUso" tfu ON du."tipofinalidadeuso_id" = tfu."id"
+				WHERE
+					 podu.processoOutorga_id = $P{id})
+FROM
+     "f_DeclaracaoUso" du
+     INNER JOIN "f_processoOutorgaDeclaracaoUso" podu ON du."id" = podu."declaracaouso_id"
+     INNER JOIN "f_ProcessoOutorga" po on po.id = podu.processoOutorga_id
+     INNER JOIN "f_TipoPontoInterferencia" tpi ON du."tipoPontoInterferencia_id" = tpi."id"
+     INNER JOIN "f_tipoFinalidadeUso" tfu ON du."tipofinalidadeuso_id" = tfu."id"
+WHERE
+     podu.processoOutorga_id = $P{id}
+ORDER BY du.numero]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="declaracaouso_id" class="java.lang.Integer"/>
+	<field name="processoOutorga_id" class="java.lang.Integer"/>
+	<field name="tipoPontoInterferencia_id" class="java.lang.Integer"/>
+	<field name="tipofinalidadeuso_id" class="java.lang.Integer"/>
+	<field name="numero" class="java.lang.String"/>
+	<field name="tipoPonto" class="java.lang.String"/>
+	<field name="tipoFinalidade" class="java.lang.String"/>
+	<field name="passoAtual" class="java.lang.Integer"/>
+	<field name="situacaoPagamentoProcesso_id" class="java.lang.Integer"/>
+	<field name="situacaoOutorga_id" class="java.lang.Integer"/>
+	<field name="numeroLinha" class="java.lang.Long"/>
+	<field name="total" class="java.lang.Integer"/>
+	<detail>
+		<band height="102">
+			<staticText>
+				<reportElement uuid="c6cd2628-d6ce-415a-9a38-b0546a34f786" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="75" width="169" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<text><![CDATA[Finalidade de Uso:]]></text>
+			</staticText>
+			<textField pattern="###0">
+				<reportElement uuid="eeb2ef55-2c89-4394-99ff-80796d87e079" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="169" y="75" width="386" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoFinalidade}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="754ad717-3662-426b-b91b-9edf9e5fe809" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="25" width="169" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<text><![CDATA[Declaração:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="0608ee71-45f9-4d46-a077-9cc0545eff1c" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="169" y="25" width="386" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numero}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="640763d2-22d8-4966-92e4-569e5e753c4d" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="50" width="169" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+					<paragraph leftIndent="10"/>
+				</textElement>
+				<text><![CDATA[Tipo de Ponto de Interferência:]]></text>
+			</staticText>
+			<textField pattern="###0">
+				<reportElement uuid="51d6e48a-e579-4b89-babd-1e4181cff4e4" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="169" y="50" width="386" height="25" backcolor="#F4F4F4"/>
+				<textElement verticalAlignment="Middle">
+					<font isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoPonto}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="85bc0359-5583-467a-ab21-f8c99fdaad01" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="0" y="0" width="555" height="25" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="12" isBold="true" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[Declaração(ões) de Uso]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="3a20ff51-dd8c-47b9-980b-cf690c94ae51" x="0" y="100" width="555" height="1" forecolor="#999999">
+					<printWhenExpression><![CDATA[$F{numeroLinha} <= ($F{total} - 1)]]></printWhenExpression>
+				</reportElement>
+			</line>
+		</band>
+	</detail>
+</jasperReport>

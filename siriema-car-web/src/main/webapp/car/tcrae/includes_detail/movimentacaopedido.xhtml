@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+>
+
+
+    <p:panelGrid>
+        <p:row>
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null and
+                              transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.situacaoMovimentoCompensacao == 'PENDENTE'}">
+                <h:graphicImage value="/resources/img/pendente.png" width="48"
+                                height="48" />
+            </p:column>
+
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null and
+                              transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.situacaoMovimentoCompensacao == 'AGUARDANDOAPROVACAO'}">
+                <h:graphicImage value="/resources/img/encaminhado.png" width="48"
+                                height="48" />
+            </p:column>
+
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null and
+                              transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.situacaoMovimentoCompensacao == 'APROVADO'}">
+                <h:graphicImage value="/resources/img/formalizar.png" width="48"
+                                height="48" />
+            </p:column>
+
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null and
+                              transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.situacaoMovimentoCompensacao == 'CANCELADO'}">
+                <h:graphicImage value="/resources/img/cancelar.png" width="48"
+                                height="48" />
+            </p:column>
+
+            <p:column style="width:5%"
+                      rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null and
+                              transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.situacaoMovimentoCompensacao == 'VENCIDO'}">
+                <h:graphicImage value="/resources/img/vencido.png" width="48"
+                                height="48" />
+            </p:column>
+
+
+            <p:column rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null}" style="width:90%">
+                <h:outputText value="A Compensação de " />
+                <p:outputLabel value="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.valor}">
+                    <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                     maxFractionDigits="4" />
+                </p:outputLabel>
+                <h:outputText value=" cotas de TCRAE para o " />
+                <p:outputLabel value="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.carDestino.numero}" />
+                <h:outputText value=" encontra-se na situação #{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.situacaoMovimentoCompensacao.valor}." />
+            </p:column>
+
+            <p:column rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null}">
+                <h:outputLink id="panel2#{repeat.index}"
+                              styleClass="ui-button ui-corner-all ui-button-icon-only linkTCRAE"
+                              value="javascript:void();"
+                              onclick="PF('panelVar#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.id}').toggle();">
+                    <h:outputText
+                            styleClass="ui-button-icon-left ui-icon ui-c ui-icon-plusthick" />
+                </h:outputLink>
+            </p:column>
+        </p:row>
+    </p:panelGrid>
+</ui:composition>

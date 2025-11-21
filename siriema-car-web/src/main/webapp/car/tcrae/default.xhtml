@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:h="http://java.sun.com/jsf/html">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CAR',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="pageHead">
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Novo" icon="icon-inserir" type="push"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,true,'INSERT')}"
+								 action="#{tcraeCarMB.viewNew}"	/>
+
+				<p:commandButton value="Editar" icon="icon-alterar" type="push"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,true,'UPDATE')}"
+								 action="#{tcraeCarMB.viewEdit}"/>
+
+				<p:commandButton value="Excluir" icon="icon-excluir" type="push"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,true,'DELETE')}"
+								 action="#{tcraeCarMB.validaExcluirTcrae}"
+								 oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection
+								 != ''){if (args &amp;&amp; !args.warning) widgetExclusao.show()}else{
+								 facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"/>
+
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+								 action="#{tcraeCarMB.viewDetail}"/>
+
+				<p:commandButton value="Documentação" icon="ui-icon-copy"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT')}"
+								 action="#{tcraeCarMB.verCompensacoes()}"
+								 type="push"/>
+
+				<p:commandButton value="Solicitações de Compensação" icon="ui-icon-print" type="push"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT')}"
+								 action="#{tcraeCarMB.viewPedidosCompensacao}"/>
+
+				<p:commandButton value="Solicitações de Transferência" icon="ui-icon-print" type="push"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT')}"
+								 action="#{tcraeCarMB.viewPedidosTransferencia}"/>
+
+				<p:commandButton value="Boleto" icon="ui-icon-print" type="push"
+								 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){widgetBoleto.toggle();}"
+								 action="#{tcraeCarMB.validaEmitirBoletoTcrae}" update="emitirBoleto" widgetVar="emitir"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao"
+						 header="Confirmar Exclusão" severity="alert">
+			<f:facet name="message">
+				Atenção! Verifique a situação de pagamento do TCRAE antes de excluí-lo, pois não será possível alterar a situação após a exclusão!
+				Deseja realmente excluir o registro selecionado?
+				<p:separator style="visibility:hidden" />#{tcraeCarMB.model.numeroRelatorio}
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+							 action="#{tcraeCarMB.excluirTcrae}"
+							 update=":principal:#{datatable.targetId}"
+							 oncomplete="widgetExclusao.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push"
+							 immediate="true" onclick="widgetExclusao.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+
+	<ui:define name="titulo">Título de Cotas de Reserva Ambiental Estadual</ui:define>
+
+	<ui:define name="corpo">
+		<ui:include src="boletotcrae.xhtml" />
+		<p:outputPanel id="datatableTCRAE">
+			<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{tcraeCarMB.list}" var="tcraecar"
+						 selectionMode="single" selection="#{tcraeCarMB.model}" rowKey="#{tcraecar.id}"
+						 sortBy="#{empty preferenciaMB.sortBy ? 'numeroRelatorio' : preferenciaMB.sortBy}"
+						 sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}" first="#{preferenciaMB.first}"
+						 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+						 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+						 emptyMessage="Nenhum registro encontrado.">
+
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+				<p:column headerText="Número" styleClass="center">
+					<h:outputText value="#{empty tcraecar.numeroRelatorio ? '---' : tcraeCarMB.getNumeroRelatorio(tcraecar.numeroRelatorio)}"/>
+				</p:column>
+
+				<p:column headerText="Número do Car" styleClass="center">
+					<h:outputText value="#{empty tcraecar.car.numero ? '---' : tcraecar.car.numero}"/>
+				</p:column>
+
+				<p:column headerText="Área Total" styleClass="center">
+					<h:outputText value="#{empty tcraecar.area ? '---' : tcraecar.area}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="Temporariedade" styleClass="center">
+					<h:outputText value="#{empty tcraecar.temporariedadeTCRAE.valor ? '---' : tcraecar.temporariedadeTCRAE.valor}"/>
+				</p:column>
+
+				<p:column headerText="Situação" styleClass="center">
+					<h:outputText value="#{empty tcraecar.situacaoTcraeCar.valor ? '---' : tcraecar.situacaoTcraeCar.valor}"/>
+				</p:column>
+
+				<f:facet name="footer">
+					Total de #{tcraeCarMB.list.size()} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+	</ui:define>
+</ui:composition>

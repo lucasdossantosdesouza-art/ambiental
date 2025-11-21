@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui">
+
+    <p:fieldset styleClass="gray-panel" style="padding: 0 12;">
+        <p:panelGrid>
+            <p:row>
+                <p:column style="width:5%">
+                    <h:graphicImage value="/resources/img/conta.png" width="48" height="48" />
+                </p:column>
+                <p:column style="width:90%">
+                    <h:outputText value="Proposta de #{tcraeCarMB.isCompensacoes() ? 'TCRAE' : 'Transferência'}
+                        efetuada. Consulte seu saldo." />
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+        <p:fieldset style="border: none !important; margin: 0; padding: 0 12;">
+            <ui:repeat value="#{tcraeCarMB.listContasCorrenteComSaldoAtualTCRAE}" var="conta">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column style="width:50%; background-color: #DDDDDD !important;">
+                            <h:outputText value="Bioma: " />
+                            <p:outputLabel value="#{conta.bioma.nome}" />
+                        </p:column>
+                        <p:column style="width:50%; background-color: #DDDDDD !important;">
+                            <h:outputText value="Saldo: " />
+                            <p:outputLabel value="#{conta.saldo}">
+                                <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                                 maxFractionDigits="4" />
+                            </p:outputLabel>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </ui:repeat>
+            <p:panelGrid>
+                <p:row>
+                    <p:column>
+                        <h:outputText value="Temporariedade: " />
+                        <h:outputText value="#{tcraeCarMB.model.prazoVigenciaTCRAE != null ?
+                            (tcraeCarMB.model.prazoVigenciaTCRAE.toString()).concat(' anos') :
+                            tcraeCarMB.model.temporariedadeTCRAE.valor}"/>
+                    </p:column>
+                </p:row>
+                <p:row rendered="#{not empty tcraeCarMB.model.dataVencimento}">
+                    <p:column styleClass="detail_label">
+                        <h:outputText value="Data de Vencimento: " />
+                        <h:outputText value="#{tcraeCarMB.model.dataVencimento}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            <p:panelGrid>
+                <p:row rendered="#{not empty tcraeCarMB.model.situacaoTcraeCar.valor}">
+                    <p:column>
+                        <h:outputText value="Situação do TCRAE: " />
+                        <p:outputLabel value="#{tcraeCarMB.model.situacaoTcraeCar.valor}" />
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            <p:panelGrid>
+                <p:row rendered="#{not empty tcraeCarMB.model.regimeDeUso}">
+                    <p:column>
+                        <h:outputText value="Regime Proposto: " />
+                        <p:outputLabel value="#{tcraeCarMB.model.regimeDeUso.valor}" />
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </p:fieldset>
+</ui:composition>

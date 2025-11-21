@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <!-- Espera via ui:param:
+         secId   : String único da seção (ex.: "areaImovel")
+         legend  : Título do fieldset
+         grupo   : br.gov.ms.imasul.siriema.domain.GrupoAreaImovel
+         bean    : imovelCarMB
+    -->
+
+    <h:panelGroup layout="block">
+
+    <p:fieldset id="#{secId}_fs" legend="#{legend}">
+
+        <p:message for="#{secId}_largura" display="icon" />
+
+        <p:panelGrid columns="3" cellpadding="5">
+
+            <p:selectOneMenu id="#{secId}_classe"
+                             value="#{bean.classeSelecionadaPorSecao[secId]}"
+                             converter="tipoClasseAreaImovelConverter"
+                             style="width:300px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <f:selectItems value="#{bean.getClassesPorGrupo(grupo)}"
+                               var="c" itemLabel="#{c.valor}" itemValue="#{c}"/>
+                <p:ajax update="@this #{secId}_fs"/>
+            </p:selectOneMenu>
+
+            <p:row rendered="#{bean.classeSelecionadaPorSecao[secId] != null and bean.classeSelecionadaPorSecao[secId].larguraRequired}">
+                <p:column styleClass="form_label">
+                    <h:outputLabel value="Largura">
+                        <sgi:requiredField />
+                    </h:outputLabel>
+                </p:column>
+
+                <p:column>
+                    <p:inputText id="#{secId}_largura"
+                                 value="#{bean.larguraPorSecao[secId]}"
+                                 required="#{bean.classeSelecionadaPorSecao[secId] != null and bean.classeSelecionadaPorSecao[secId].larguraRequired}"
+                                 requiredMessage="Informe a largura (m)."
+                                 converterMessage="Valor inválido. Use vírgula como decimal (ex.: 9,5)."
+                                 style="width:120px;text-align:right;">
+                        <!-- Converter respeitando vírgula decimal -->
+                        <f:convertNumber type="number" locale="pt_BR" maxFractionDigits="2" minFractionDigits="0"/>
+                        <!-- Regra > 0 -->
+                        <f:validateDoubleRange minimum="0.01"/>
+                    </p:inputText>
+                </p:column>
+            </p:row>
+
+            <p:commandButton id="#{secId}_btnAnexar"
+                             value="Anexar" icon="pi pi-upload"
+                             update="@widgetVar(#{secId}_tbl) @form"
+                             process="@widgetVar(#{secId}_tbl) @form"
+                             actionListener="#{bean.abrirUpload(secId)}"
+                             oncomplete="if(!args.validationFailed &amp;&amp; args.larguraValida) PF('#{secId}_dlg').show();" />
+
+            <p:tooltip for="#{secId}_btnAnexar"
+                       value="Inserir no mínimo as extensões .shp, .shx e .dbf compactadas em ZIP."/>
+        </p:panelGrid>
+
+        <p:dataTable id="#{secId}_tabela"
+                     styleClass="tbl-#{secId}"
+                     widgetVar="#{secId}_tbl"
+                     value="#{bean.getListaShapesPorGrupo(grupo)}"
+                     var="shape" rowKey="shape.id"
+                     emptyMessage="Nenhum shape anexado.">
+
+            <p:column headerText="Tipo de Área">
+                #{shape.classe.valor}
+            </p:column>
+            <p:column headerText="Largura (m)" rendered="#{bean.exibeColunaLargura(grupo)}">
+                <h:outputText value="#{shape.largura}" rendered="#{shape.largura != null and shape.largura > 0}"/>
+            </p:column>
+
+            <p:column headerText="Shapes">
+                <p:commandButton
+                        id="#{secId}_btnDownload"
+                        icon="pi pi-download" value="Baixar"
+                        ajax="false"
+
+                        immediate="true"
+                        actionListener="#{bean.baixarShapeAction}">
+                    <f:attribute name="shapeId" value="#{shape.id}"/>
+                </p:commandButton>
+
+                <p:commandButton id="#{secId}_btnExcluir"
+                                 value="Excluir" icon="pi pi-times"
+                                 styleClass="ui-button-danger"
+                                 process="@this"
+                                 immediate="true"
+                                 ignoreAutoUpdate="true"
+                                 update="@widgetVar(#{secId}_tbl)"
+                                 actionListener="#{bean.excluirShapeListener}">
+                    <f:attribute name="shapeId" value="#{shape.id}"/>
+
+                    <p:confirm header="Confirmação"
+                               message="Deseja realmente excluir o arquivo selecionado?"
+                               icon="pi pi-exclamation-triangle"/>
+                </p:commandButton>
+
+            </p:column>
+        </p:dataTable>
+    </p:fieldset>
+    </h:panelGroup>
+
+    <p:dialog id="#{secId}_dlg" header="Anexar Arquivo Shape"
+              widgetVar="#{secId}_dlg" modal="true" dynamic="true" appendTo="@(body)">
+        <h:form id="#{secId}_formUpload" enctype="multipart/form-data" prependId="false">
+            <h:inputHidden id="#{secId}_sridHidden" value="#{bean.sistemaReferencia}"/>
+            <input type="hidden" name="cid" value="#{imovelCarMB.conversation.id}" />
+            <p:fileUpload widgetVar="#{secId}_uShape"
+                          mode="advanced"
+                          multiple="false"
+                          sizeLimit="10485760"
+                          allowTypes="/(\.|\/)(zip)$/"
+                          fileUploadListener="#{bean.uploadShape}"
+                          update="@all"
+                          label="Escolher"
+                          uploadLabel="Enviar"
+                          cancelLabel="Cancelar"
+                          oncomplete="PF('#{secId}_dlg').hide();" >
+                <f:attribute name="secId" value="#{secId}"/>
+            </p:fileUpload>
+        </h:form>
+    </p:dialog>
+
+
+</ui:composition>

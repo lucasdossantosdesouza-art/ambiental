@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RH_UPG_GRFSub_Proprietario" language="groovy" columnCount="3" printOrder="Horizontal" pageWidth="500" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="166" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="ed9b2721-9507-4505-a17e-11d8e6889945">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pkLicenca" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT  TOP (100) PERCENT CASE WHEN rh.pkbacia <> 1 THEN rh.nome + '/' + upg.nome ELSE upg.nome END AS nome_rh_upg
+FROM     dbo.f_bacia AS rh INNER JOIN
+               dbo.f_bacia AS upg ON rh.pkbacia = upg.fkbacia INNER JOIN
+               dbo.f_empreendimentobacia ON upg.pkbacia = dbo.f_empreendimentobacia.fkBacia INNER JOIN
+               dbo.f_empreendimento ON dbo.f_empreendimentobacia.fkEmpreendimento = dbo.f_empreendimento.pkEmpreendimento INNER JOIN
+               dbo.f_processo ON dbo.f_empreendimento.pkEmpreendimento = dbo.f_processo.fkEmpreendimento INNER JOIN
+               dbo.f_licenca ON dbo.f_processo.pkProcesso = dbo.f_licenca.fkprocesso
+WHERE  (dbo.f_licenca.pkLicenca = $P{pkLicenca})
+ORDER BY nome_rh_upg]]>
+	</queryString>
+	<field name="nome_rh_upg" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="65536f41-2469-4e2b-a0a1-c37b0131f7b6" key="textField-62" x="0" y="0" width="163" height="14"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome_rh_upg}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

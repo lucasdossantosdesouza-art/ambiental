@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:panel id="encerrarPanel" styleClass="localizar_panel" widgetVar="widgetEncerrar" toggleable="true" collapsed="true">
+	<p:fieldset id="fieldSetEncerrar" legend="Encerrar Ofício de Pendência">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Número do Ofício" /></p:column>
+				<p:column>
+					<h:outputText value="#{oficioPendenciaLicenciamentoAmbientalMB.model.numero}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Situação do Ofício de Pendência"/></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+						<p:selectOneRadio id="attr_situacao" value="#{oficioPendenciaLicenciamentoAmbientalMB.situacaoEncerramento}" >
+							<f:selectItem itemLabel="Resolvido" itemValue="RESOLVIDO" />
+							<f:selectItem itemLabel="Não Atendido" itemValue="NAO_ATENDIDO"  />
+							<f:ajax event="change" render="fieldSetEncerrar"></f:ajax>
+						</p:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{oficioPendenciaLicenciamentoAmbientalMB.situacaoEncerramento =='NAO_ATENDIDO'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Observações" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_observacao" value="#{oficioPendenciaLicenciamentoAmbientalMB.observacaoEncerramento}"
+						rows="4" cols="50" maxlength="800"/>
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+				
+			<p:row>
+				<p:column></p:column>
+				<p:column colspan="2">
+					<p:commandButton id="btnConfirmEncerrar" value="Encerrar" action="#{oficioPendenciaLicenciamentoAmbientalMB.encerrarOficio}"
+						oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ widgetEncerrar.toggle();}" update="datatable"
+						rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ENCERRAR_OFICIO_PROCESSO')}"/>
+					<p:commandButton value="Cancelar" type="button" onclick="widgetEncerrar.toggle();"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+
+</ui:composition>

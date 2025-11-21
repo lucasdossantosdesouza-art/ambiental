@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoInscricaoCARMS_subDadosGerais" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="a313aa13-9edd-4aba-b502-79a5ee12be74">
+	<property name="ireport.zoom" value="1.5026296018032779"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="132"/>
+	<subDataset name="dataset1" uuid="6a571306-d24e-41d9-97bc-2d15983c51d2"/>
+	<subDataset name="dataset2" uuid="83b71b35-9b04-4ea7-b6e6-d112a366ac56"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="POSSUI_PRADA" class="java.lang.Boolean"/>
+	<parameter name="POSSUI_AREA_CRAE" class="java.lang.Boolean"/>
+	<parameter name="POSSUI_ALTERNATIVA_COTAS" class="java.lang.Boolean"/>
+	<parameter name="POSSUI_ALTERNATIVA_DOACAO" class="java.lang.Boolean"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\jrsilva\\Desktop\\Certificado Analise Tecnica\\Relatorio\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+       rpa.pendenciaPradaAPP,
+       rpr.pendenciaPradaRL,
+       rpr.pendenciaAlternativaCompensacaoRL,
+       car.situacaoPagamento_id as situacaoPagamento
+
+FROM
+       f_CAR car
+INNER JOIN
+	f_imovel imovel ON imovel.pkimovel = car.imovel_id
+INNER JOIN
+	f_RegularizacaoPassivoApp rpa ON rpa.id = car.regularizacaoPassivoApp_id
+INNER JOIN
+	f_RegularizacaoPassivoRL rpr ON rpr.id = car.regularizacaoPassivoRL_id
+WHERE
+	car.id = $P{id}]]>
+	</queryString>
+	<field name="pendenciaPradaAPP" class="java.lang.Short"/>
+	<field name="pendenciaPradaRL" class="java.lang.Short"/>
+	<field name="pendenciaAlternativaCompensacaoRL" class="java.lang.Short"/>
+	<field name="situacaoPagamento" class="java.lang.Integer"/>
+	<group name="group1">
+		<groupHeader>
+			<band height="78">
+				<staticText>
+					<reportElement uuid="e219a2d5-8ca9-4949-8f08-1ad2264b4f01" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="0" width="554" height="16" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#999999"/>
+						<topPen lineWidth="0.25" lineColor="#999999"/>
+						<leftPen lineWidth="0.25" lineColor="#999999"/>
+						<bottomPen lineWidth="0.25" lineColor="#999999"/>
+						<rightPen lineWidth="0.25" lineColor="#999999"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph leftIndent="5"/>
+					</textElement>
+					<text><![CDATA[OBSERVAÇÕES]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="2ce9e13d-d3bb-430c-8934-75480c228bb8" positionType="Float" x="1" y="16" width="553" height="62" isRemoveLineWhenBlank="true">
+						<printWhenExpression><![CDATA[$P{POSSUI_PRADA}]]></printWhenExpression>
+					</reportElement>
+					<box>
+						<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="9"/>
+						<paragraph leftIndent="20"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Este CAR possui passivos ambientais e optou por sua regularização através de Projeto(s) de Recuperação de Área Degradada ou Alterada - PRADA(s). Seus responsáveis devem entregar relatórios de acompanhamento da execução do(s) PRADA(s) com periodicidade acordada em termo formal de compromisso assumido com ÓRGÃO AMBIENTAL. A falha em apresentar um relatório no prazo assumido, e/ou comprovada ausência da execução do(s) referido(s) PRADA(s), acarretará na suspensão e possível cancelamento deste CAR."]]></textFieldExpression>
+				</textField>
+				<ellipse>
+					<reportElement uuid="cc2b035d-bfc9-4a9c-90ff-5eb253dcefb0" x="12" y="24" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000">
+						<printWhenExpression><![CDATA[$P{POSSUI_PRADA}]]></printWhenExpression>
+					</reportElement>
+				</ellipse>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group2">
+		<groupExpression><![CDATA[$F{pendenciaPradaAPP}]]></groupExpression>
+		<groupHeader>
+			<band height="28">
+				<textField>
+					<reportElement uuid="6cd06ccc-2988-4101-bd1d-2a44839289d3" positionType="Float" x="1" y="2" width="553" height="26" isRemoveLineWhenBlank="true">
+						<printWhenExpression><![CDATA[$P{POSSUI_ALTERNATIVA_DOACAO}]]></printWhenExpression>
+					</reportElement>
+					<box>
+						<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="9"/>
+						<paragraph leftIndent="20"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Este CAR possui passivo de Reserva Legal e optou por compensar sua Reserva Legal através da doação de área em Unidade de Conservação. Seus responsáveis se comprometeram a doar área localizada na(s) Unidade(s) de Conservação:"]]></textFieldExpression>
+				</textField>
+				<ellipse>
+					<reportElement uuid="851103e2-b079-4833-8ba1-0a4b994c0aa7" x="12" y="10" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000">
+						<printWhenExpression><![CDATA[$P{POSSUI_ALTERNATIVA_DOACAO}]]></printWhenExpression>
+					</reportElement>
+				</ellipse>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group3">
+		<groupExpression><![CDATA[$F{pendenciaPradaAPP}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<subreport>
+					<reportElement uuid="2c68ef22-269b-48ef-8c24-f13955a533ff" positionType="Float" x="1" y="0" width="554" height="19" isRemoveLineWhenBlank="true">
+						<printWhenExpression><![CDATA[$P{POSSUI_ALTERNATIVA_DOACAO}]]></printWhenExpression>
+					</reportElement>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoRegularidadeCARMS_subObservacoes_Info_Lista_Doacao.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group4">
+		<groupExpression><![CDATA[$F{pendenciaPradaAPP}]]></groupExpression>
+		<groupHeader>
+			<band height="54">
+				<textField>
+					<reportElement uuid="e6e1071f-89d1-46a2-80c1-5341266f1ccf" positionType="Float" x="1" y="0" width="553" height="53" isRemoveLineWhenBlank="true">
+						<printWhenExpression><![CDATA[$P{POSSUI_ALTERNATIVA_COTAS}]]></printWhenExpression>
+					</reportElement>
+					<box>
+						<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="9"/>
+						<paragraph leftIndent="20"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Este CAR possui passivo de Reserva Legal e optou por compensar sua Reserva Legal através da aquisição de Cotas de Reserva Ambiental. A transferência das cotas foi feita através de contrato eletrônico, de responsabilidade dos responsáveis pelos CARs envolvidos. O IMASUL é isento de qualquer responsabilidade quanto ao contrato firmado entre as partes para execução da referida compensação. As cotas utilizadas na compensação foram adquiridas do(s):"]]></textFieldExpression>
+				</textField>
+				<ellipse>
+					<reportElement uuid="5fc1daa1-f59d-4657-b42a-24dc8cfb6f0c" positionType="Float" x="12" y="6" width="3" height="3" isRemoveLineWhenBlank="true" backcolor="#000000">
+						<printWhenExpression><![CDATA[$P{POSSUI_ALTERNATIVA_COTAS}]]></printWhenExpression>
+					</reportElement>
+				</ellipse>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group5">
+		<groupExpression><![CDATA[$F{pendenciaPradaAPP}]]></groupExpression>
+		<groupHeader>
+			<band height="23">
+				<elementGroup>
+					<subreport>
+						<reportElement uuid="3496f12b-9f28-4ae3-9ce1-f3be6162c043" positionType="Float" x="0" y="1" width="554" height="20" isRemoveLineWhenBlank="true">
+							<printWhenExpression><![CDATA[$P{POSSUI_ALTERNATIVA_COTAS}]]></printWhenExpression>
+						</reportElement>
+						<subreportParameter name="id">
+							<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+						</subreportParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						<subreportExpression><![CDATA["certificadoRegularidadeCARMS_subObservacoes_Info_Lista_Cotas.jasper"]]></subreportExpression>
+					</subreport>
+				</elementGroup>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group6">
+		<groupExpression><![CDATA[$F{pendenciaPradaAPP}]]></groupExpression>
+		<groupHeader>
+			<band height="21">
+				<subreport>
+					<reportElement uuid="c431df1d-d66a-43fd-8d2b-570030bd6c00" positionType="Float" x="0" y="1" width="554" height="20" isRemoveLineWhenBlank="true">
+						<printWhenExpression><![CDATA[$P{POSSUI_AREA_CRAE}]]></printWhenExpression>
+					</reportElement>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoRegularidadeCARMS_subObservacoes_Info_TCRAE.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group7">
+		<groupExpression><![CDATA[$F{pendenciaPradaAPP}]]></groupExpression>
+		<groupHeader>
+			<band height="33">
+				<ellipse>
+					<reportElement uuid="9e188185-c878-4905-9922-1b161572b97c" positionType="Float" x="12" y="10" width="3" height="3" backcolor="#000000"/>
+				</ellipse>
+				<textField>
+					<reportElement uuid="ae47d767-57db-4b4f-8d67-639fb256c386" positionType="Float" x="0" y="3" width="553" height="29"/>
+					<box>
+						<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="9"/>
+						<paragraph leftIndent="20"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Este certificado comprova a regularidade das informações declaradas na inscrição do referido CAR, de acordo com a legislação vigente e com análise, sem vistoria, por parte de técnico devidamente habilitado pelo ÓRGÃO AMBIENTAL."]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group8">
+		<groupExpression><![CDATA[$F{pendenciaPradaAPP}]]></groupExpression>
+		<groupHeader>
+			<band height="36">
+				<textField>
+					<reportElement uuid="73e26cc3-90ea-4352-bd00-a151d94827a0" positionType="Float" x="0" y="0" width="553" height="35"/>
+					<box>
+						<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					</box>
+					<textElement verticalAlignment="Top">
+						<font size="9"/>
+						<paragraph leftIndent="20"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Este Certificado de Regularidade não comprova a existência e/ou validade de Títulos de Cota de Reserva Ambiental Estadual (TCRAE), de Compensação por TCRAE ou de Compensação por Doação de Área Localizada em Unidades de Conservação."]]></textFieldExpression>
+				</textField>
+				<ellipse>
+					<reportElement uuid="5ec33eaf-ff12-4ac7-95ae-b7ebe065f7fd" positionType="Float" x="12" y="9" width="3" height="3" backcolor="#000000"/>
+				</ellipse>
+			</band>
+			<band height="36">
+				<textField>
+					<reportElement uuid="73e26cc3-90ea-4352-bd00-a151d94827a0" positionType="Float" x="0" y="0" width="553" height="35"/>
+					<box>
+						<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+						<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					</box>
+					<textElement verticalAlignment="Top">
+						<font size="9"/>
+						<paragraph leftIndent="20"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Para fins de cálculo de reserva legal, nos imóveis que possuem área de servidão administrativa e/ou utilidade pública, a área total do imóvel é calculada descontando-se o valor dessas áreas."]]></textFieldExpression>
+				</textField>
+				<ellipse>
+					<reportElement uuid="5ec33eaf-ff12-4ac7-95ae-b7ebe065f7fd" positionType="Float" x="12" y="9" width="3" height="3" backcolor="#000000"/>
+				</ellipse>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group9">
+		<groupHeader>
+			<band height="50">
+				<subreport>
+					<reportElement uuid="84449d76-ae2b-4ae3-b69b-ca654cb6d826" x="0" y="22" width="553" height="23" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoRegularidadeCARMS_subObservacoes_Info_beneficiario.jasper"]]></subreportExpression>
+				</subreport>
+				<subreport>
+					<reportElement uuid="bbcbf6c2-adb3-405f-8d08-8eb8d0237eb2" x="0" y="0" width="553" height="22" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoRegularidadeCARMS_subObservacoes_Info_condominio_detentor.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band/>
+		</groupFooter>
+	</group>
+</jasperReport>

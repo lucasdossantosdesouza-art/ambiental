@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar"
+					action="#{autorizacaoAmbientalPescaMB.confirmaSave(false)}"  widgetVar="salvarGeneric" onclick="disableButton(salvarGeneric)" oncomplete="enableButton(salvarGeneric)"/>
+
+				<p:commandButton value="Voltar" icon="icon-cancelar" type="push" immediate="true"
+					action="new?faces-redirect=true" widgetVar="cancelarGeneric" onclick="disableButton(cancelarGeneric)" oncomplete="enableButton(cancelarGeneric)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Confirmação Autorização Ambiental de Pesca Amadora/Desportiva</ui:define>
+
+	<ui:define name="corpo" >
+		<p:panel styleClass="box-panel">
+	
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Requerente" /></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPescaMB.model.requerente.nome}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="CPF" /></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPescaMB.model.requerente.cpf}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value=" Modalidade" /></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPescaMB.model.modalidadePeriodo.modalidade.nome}" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value=" Período" /></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPescaMB.model.modalidadePeriodo.periodoModalidadePesca.valor}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Valor da Autorização" /></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPescaMB.model.valorAutorizacao}" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value=" Data Cadastro Autorização" /></p:column>
+						<p:column>
+							<h:outputText value="#{autorizacaoAmbientalPescaMB.model.dataAutorizacao}" >
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			<p:fieldset legend="Municípios a serem visitados">
+				<p:dataList id="dataList"
+					value="#{autorizacaoAmbientalPescaMB.listaMunicipioAutorizacaoPescas}" var="municipioAutorizacaoPesca"
+					styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+					
+					<p:column headerText="Município">
+						<h:outputText value="#{municipioAutorizacaoPesca.municipio.nome}" />
+					</p:column>
+				</p:dataList>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

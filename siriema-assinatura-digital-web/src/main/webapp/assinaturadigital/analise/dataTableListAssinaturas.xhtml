@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:p="http://primefaces.org/ui">
+
+    <!--id="datatable"-->
+    <p:dataTable widgetVar="datatableWidget"
+                 value="#{assinaturaDigitalMB.list}" var="assinatura"
+                 selection="#{assinaturaDigitalMB.assinaturasSelecionadas}"
+                 rowKey="#{assinatura.idLicencaOuPortaria}"
+                 rowsPerPageTemplate="10,25,50,100" paginator="true" paginatorAlwaysVisible="true"
+                 paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}"
+                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks}
+            {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                 emptyMessage="Nenhum registro encontrado.">
+        <p:ajax event="toggleSelect" update="@this" process="@this" />
+        <p:column selectionMode="multiple" style="width:16px;text-align:center"/>
+
+        <p:column headerText="Número Processo"
+                  style="text-align:center; width:100px">
+            <h:outputText value="#{assinatura.numeroProcesso}" />
+        </p:column>
+
+        <p:column headerText="Tipo de Processo" style="text-align:center; width:100px">
+            <h:outputText value="#{assinatura.assinaturaDigitalLicenca.licenca.processo.tipoProcesso.nome}"
+                          rendered="#{not empty assinatura.assinaturaDigitalLicenca.licenca.processo.tipoProcesso}"/>
+
+            <h:outputText value="#{assinatura.assinaturaDigitalPortariaOutorga.tipoProcessoAdministrativo.nome}"
+                          rendered="#{not empty assinatura.assinaturaDigitalPortariaOutorga.tipoProcessoAdministrativo}"/>
+        </p:column>
+
+        <p:column headerText="Tipo Documento" style="text-align:center; width:100px">
+            <h:outputText value="#{assinatura.tipoDocumentoAssinaturaDigital.valor}" />
+        </p:column>
+
+        <p:column headerText="Número Documento" style="text-align:center; width:80px">
+            <h:outputText value="#{assinatura.numeroDocumento}" />
+        </p:column>
+
+        <p:column headerText="Requerente" style="text-align:center; width:120px">
+            <h:outputText value="#{assinatura.requerente.nomePessoa}"/>
+        </p:column>
+
+        <p:column headerText="Ações" style="width:111px;text-align:center;" >
+            <p:commandButton style="margin-left:20px;" icon="icon-imprimir" styleClass="ui-priority-primary"
+                             title="Download"
+                             update="@this" process="@this" ajax="false" actionListener="#{assinaturaDigitalMB.setModel(assinatura)}"
+                             rendered="#{not empty assinatura.assinaturaDigitalPortariaOutorga}">
+                <p:fileDownload value="#{assinaturaDigitalMB.verPortariaOutorga()}"/>
+            </p:commandButton>
+
+            <p:commandButton style="margin-left:20px;" icon="icon-imprimir" styleClass="ui-priority-primary"
+                             title="Download"
+                             update="@this" process="@this" ajax="false" actionListener="#{assinaturaDigitalMB.setModel(assinatura)}"
+                             rendered="#{not empty assinatura.assinaturaDigitalLicenca}">
+                <p:fileDownload value="#{assinaturaDigitalMB.verLicencaEmitida()}"/>
+            </p:commandButton>
+
+            <p:commandButton ajax="false" icon="icon-visualizar" title="Detalhes"
+                             rendered="#{not empty assinatura.assinaturaDigitalPortariaOutorga}"
+                             onclick="doPopup('/outorga/analise/simpleDetail.xhtml?id=#{assinatura.assinaturaDigitalPortariaOutorga.portariaOutorga.outorga.id}',800,500,1)"/>
+
+            <p:commandButton ajax="false" icon="icon-visualizar" title="Detalhes"
+                             rendered="#{not empty assinatura.assinaturaDigitalLicenca}"
+                             onclick="doPopup('/jsp/servlet/xcontroller?XFWEB_FACADE=FacadeDetalheProcesso&amp;XFWEB_OID='+#{assinatura.pessoaProcessoLicencaId}+'&amp;XFWEB_MOD_ID=1108&amp;XFWEB_MODEL=&amp;XFWEB_DESTINY=florestal/ProcessoAmbiental/View.jsp',800,500,1)"/>
+
+        </p:column >
+
+        <f:facet name="footer">
+            Total de #{assinaturaDigitalMB.list.size()} registros.
+        </f:facet>
+
+    </p:dataTable>
+</ui:composition>

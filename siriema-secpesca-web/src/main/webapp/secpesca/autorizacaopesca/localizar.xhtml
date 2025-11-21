@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:panel id="localizarAutorizacaoPanel" styleClass="localizar_panel" widgetVar="widgetLocalizar" toggleable="true" collapsed="true">
+		<p:fieldset legend="Localizar Autorização Ambiental de Pesca">
+			<p:panelGrid id="painelGridAutorizacaoPesca">
+					
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel
+							value="Buscar por CPF" />
+					</p:column>
+						
+					<p:column>
+						<p:inplace style="font-weight:bold;"
+							label="#{empty autorizacaoAmbientalPescaMB.filters['requerente'] ? 'Clique aqui p/ selecionar uma pessoa ...' : autorizacaoAmbientalPescaMB.filters['requerente'].nomePessoa}"
+							effect="none" editor="true" saveLabel="Modificar"
+							cancelLabel="Cancelar">
+							<h:panelGroup styleClass="form_column">
+								<p:inputText id="attr_cpfPessoa"
+									styleClass="cpf select-pessoaFisica" size="14" maxlength="14"
+									value="#{autorizacaoAmbientalPescaMB.numeroDocumentoPessoa}"/>
+							</h:panelGroup>
+						</p:inplace>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Modalidade" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_modalidadePeriodo" value="#{autorizacaoAmbientalPescaMB.filters['modalidadePeriodo']}" title="Modalidade período"
+							converter="modalidadePeriodoConverter">
+							<f:selectItem itemLabel="Selecione a modalidade..." itemValue="" />
+							<f:selectItems value="#{modalidadePeriodoMB.list}" var="modalidadePeriodo" itemLabel="#{modalidadePeriodo.modalidade.nome} - #{modalidadePeriodo.periodoModalidadePesca.valor}" itemValue="#{modalidadePeriodo}"/>
+						</h:selectOneMenu>					
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Situação Autorização" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_situacao" value="#{autorizacaoAmbientalPescaMB.filters['situacao']}" title="Situação" converter="situacaoAutorizacaoPescaConverter">
+							<f:selectItem itemLabel="Selecione a situação..." itemValue="" />
+							<f:selectItems value="#{situacaoAutorizacaoPescaMB.list}" var="situacao" itemLabel="#{situacao.valor}" itemValue="#{situacao}"/>
+						</h:selectOneMenu>					
+					</p:column>
+				</p:row>
+			
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_municipiolocalizar" value="#{autorizacaoAmbientalPescaMB.filters['municipio']}" title="Município" converter="municipioConverter">
+							<f:selectItem itemLabel="Selecione a município..." itemValue="" />
+							<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+			
+				<p:row>
+					<p:column><h:outputLabel value="Data da Autorização" /></p:column>
+					<p:column>
+						<p:calendar styleClass="mask_calendar" locale="pt" navigator="true"
+							pattern="dd/MM/yyyy" maxlength="10" id="attr_dataAutorizacaoInicio"
+							maxdate="today" yearRange="c-100:c" value="#{autorizacaoAmbientalPescaMB.filters['dataAutorizacaoInicio']}" />
+						a
+						<p:calendar styleClass="mask_calendar" locale="pt" navigator="true"
+							pattern="dd/MM/yyyy" maxlength="10" id="attr_dataAutorizacaoFim"
+							maxdate="today" yearRange="c-100:c" value="#{autorizacaoAmbientalPescaMB.filters['dataAutorizacaoFim']}" />
+					</p:column>
+					
+				</p:row>
+				
+				<p:row>
+					<p:column colspan="2">
+						<p:commandButton value="Localizar" action="#{autorizacaoAmbientalPescaMB.lazySearch}"/>
+						<p:commandButton value="Limpar" actionListener="#{autorizacaoAmbientalPescaMB.clearFilters}" action="#{autorizacaoAmbientalPescaMB.viewDefaultRedirect}" immediate="true" />
+						<p:commandButton value="Relatório" icon="pos-11-7" ajax="false" onclick="$('#principal').prop('target', '_blank');"
+						action="#{autorizacaoAmbientalPescaMB.imprimirRelatorioSinteticoAutorizacao}"/>
+					</p:column>
+				</p:row>
+			
+			</p:panelGrid>
+			
+			<p:remoteCommand name="buscarPessoa"
+				actionListener="#{autorizacaoAmbientalPescaMB.autoCompletePessoa}"
+				process="@this, :principal:painelGridAutorizacaoPesca"
+				update=":principal:painelGridAutorizacaoPesca"/>
+		
+		</p:fieldset>
+		
+	</p:panel>
+
+</ui:composition>

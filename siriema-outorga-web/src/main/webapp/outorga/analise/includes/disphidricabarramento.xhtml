@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:spacer height="8" rendered="#{declaracaoUso.tipoPontoInterferencia == 'BARRAMENTO'}"/>
+	
+	<p:fieldset id="panelDHB#{declaracaoUso.numero}" legend="Disponibilidade Hídrica" rendered="#{declaracaoUso.tipoPontoInterferencia == 'BARRAMENTO'}">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Data envio fila de processamento:" />
+				</p:column>
+				<p:column >
+					<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].dataEnvioFilaFMT}" />
+				</p:column>
+
+			</p:row>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Data retorno fila de processamento:" />
+				</p:column>
+				<p:column >
+					<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].dataRetornoFilaFMT}" />
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="Status na fila:" />
+				</p:column>
+				<p:column >
+					<h:outputLabel value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].statusFilaFMT}" />
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Arquivo Shape da Área de Drenagem" /></p:column>
+				<p:column>
+					<sgi:autoFileUpload id="id-file-barramento-#{declaracaoUso.numero}"
+						prependId="upload-#{declaracaoUso.numero}"
+						listener="#{analiseOutorgaMB.uploadArquivoAreaDrenagem}"
+						value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].arquivoAreaDrenagem}"
+						allowTypes="/\.zip$/i"
+						invalidTypeMessage="O formato do arquivo deve ser ZIP."
+						uploadAttribute="#{declaracaoUso.numero}" required="true" 
+						disabled="#{analiseOutorgaMB.getAnaliseTecnica().getConcluida()}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+				<p:column>
+					<h:selectOneMenu value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].projecaoArquivoAreaDrenagem}" 
+						title="Projeção" converter="projecaoConverter" disabled="#{analiseOutorgaMB.getAnaliseTecnica().getConcluida()}">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{analiseOutorgaMB.projecoes}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+					</h:selectOneMenu>
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column />
+				<p:column>
+					<p:commandButton value="Processar" type="push" styleClass="button_detail"
+						actionListener="#{analiseOutorgaMB.processarDisponibilidadeHidricaBarramento(declaracaoUso)}"
+						update="panelDHB#{declaracaoUso.numero} :principal:attr_concluir" disabled="#{analiseOutorgaMB.getAnaliseTecnica().getConcluida()}"/>
+					
+					<p:spacer width="10"/>	
+					
+					<p:commandButton value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada ? 'Editar Memória de Cálculo' : 'Reprovar'}" 
+						styleClass="button_detail" disabled="#{not analiseOutorgaMB.wasProcessDHBarramento(declaracaoUso) or analiseOutorgaMB.getAnaliseTecnica().getConcluida()}"
+						actionListener="#{analiseOutorgaMB.viewReprovarDHBarramento(declaracaoUso)}" update="panelReprovarBarramento#{declaracaoUso.numero}"
+						oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetReprovarBarramento#{declaracaoUso.numero}').show();}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:spacer height="5"/>
+		
+		<p:outputPanel rendered="#{analiseOutorgaMB.wasProcessDHBarramento(declaracaoUso)}">
+			<p:fieldset style="background-color: #F8F8F8; padding: 0px !important;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Área de Drenagem" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.areaDrenagem 
+								: analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].areaDrenagem}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazão média de longo período no ponto (qMLP)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.vazaoMediaLongoPeriodoPonto 
+								: analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoMediaLongoPeriodoPonto}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s.km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazao média de longo período (QMLP)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.vazaoMediaLongoPeriodo
+								: analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoMediaLongoPeriodo}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" />
+						</p:column>
+					</p:row>
+				
+					<p:row rendered="#{not analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada}">
+						<p:column styleClass="form_label" style="background-color: #F0F0F0">
+							<h:outputLabel value="Vazão do ponto (q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoReferenciaNoPonto}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s.km²" />
+							
+							<p:spacer width="10"/>
+							
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoReferenciaNoPonto*3.6}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" m³/h.km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazão de Referência (Q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.vazaoReferencia 
+								: analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoReferencia}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" L/s" />
+							
+							<p:spacer width="10"/>
+							
+							<h:outputText value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.vazaoReferencia*3.6 
+								: analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoReferencia*3.6}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" m³/h" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazão Defluente" />
+						</p:column>
+						<p:column>
+							<h:outputText styleClass="#{analiseOutorgaMB.styleClassDHBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}" 
+								value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.vazaoDefluenteMedia 
+								: analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoDefluenteMedia}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText styleClass="#{analiseOutorgaMB.styleClassDHBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}"
+								value=" L/s" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{analiseOutorgaMB.isHidreletrica(declaracaoUso)}">
+						<p:column styleClass="form_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Vazão do Trecho Reduzido" />
+						</p:column>
+						<p:column>
+							<h:outputText styleClass="#{analiseOutorgaMB.styleClassDHTrechoReduzidoBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}"
+								value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoReprovada 
+								? analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].memoriaCalculoManual.vazaoTrechoReduzido
+								: analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoTrechoReduzido}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText styleClass="#{analiseOutorgaMB.styleClassDHTrechoReduzidoBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}" 
+								value=" L/s" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{analiseOutorgaMB.isHidreletrica(declaracaoUso)}">
+						<p:column styleClass="form_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="30% do Valor de Referência (Q95)" />
+						</p:column>
+						<p:column>
+							<h:outputText styleClass="#{analiseOutorgaMB.styleClassDHTrechoReduzidoBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}"
+								value="#{analiseOutorgaMB.percentualTrechoReduzidoVazaoReferenciaBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText styleClass="#{analiseOutorgaMB.styleClassDHTrechoReduzidoBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}" 
+								value=" L/s" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{analiseOutorgaMB.possuiJustificativaDeferimento()}">
+						<p:column styleClass="detail_label" style="background-color: #f0f0f0">
+							<h:outputLabel value="Justificativa de Deferimento" />
+						</p:column>
+						<p:column>
+							<h:outputLabel value="#{analiseOutorgaMB.analiseTecnica.justificativaDeferimento}"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+				rendered="#{not analiseOutorgaMB.vazaoSufucienteBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;"/>
+				<p:spacer width="5"/>
+				Vazão insuficiente para esse Barramento.
+			</h:panelGroup>
+			
+			<h:panelGroup layout="block" styleClass="greenbox" style="padding:8px 5px !important;"
+				rendered="#{analiseOutorgaMB.vazaoSufucienteBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}">
+				<p:graphicImage value="/resources/img/icon_ok.png" cache="true" style="opacity: 0.8; width: 16px; height: 16px;"/>
+				<p:spacer width="5"/>
+				Vazão suficiente para esse Barramento.
+			</h:panelGroup>
+			
+			<p:outputPanel rendered="#{analiseOutorgaMB.isHidreletrica(declaracaoUso)}">
+				<h:panelGroup layout="block" styleClass="errorbox" style="padding:8px 5px !important;"
+					rendered="#{not analiseOutorgaMB.vazaoSuficienteTrechoReduzidoBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}">
+					<p:graphicImage value="/resources/img/icon_not.png" cache="true" style="opacity: 0.8; width: 20px; height: 20px;"/>
+					<p:spacer width="5"/>
+					Vazão insuficiente no trecho reduzido para esse Barramento.
+				</h:panelGroup>
+				
+				<h:panelGroup layout="block" styleClass="greenbox" style="padding:8px 5px !important;"
+					rendered="#{analiseOutorgaMB.vazaoSuficienteTrechoReduzidoBarramento(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso]) 
+							and analiseOutorgaMB.vazaoSuficienteTrechoReduzidoBarramentoZeroOuNulo(analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso])}">
+					<p:graphicImage value="/resources/img/icon_ok.png" cache="true" style="opacity: 0.8; width: 16px; height: 16px;"/>
+					<p:spacer width="5"/>
+					Vazão suficiente no trecho reduzido para esse Barramento.
+				</h:panelGroup>
+			</p:outputPanel>
+		</p:outputPanel>
+	</p:fieldset>
+	
+	  <p:dialog widgetVar="widgetReprovarBarramento#{declaracaoUso.numero}" id="reprovar-barramento-#{declaracaoUso.numero}" 
+	  	header="Reprovar" closeOnEscape="true" resizable="false" modal="true" width="60%">
+	 		
+	 		<p:messages for="reprovar-barramento-#{declaracaoUso.numero}" globalOnly="false" autoUpdate="true" closable="true" />
+	 		
+	 		<p:fieldset>
+	 			<p:panelGrid id="panelReprovarBarramento#{declaracaoUso.numero}">
+	 				<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Metodologia de Cálculo" /></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{analiseOutorgaMB.memoriaReprovarBarramento.metodologiaCalculo}" 
+								title="Metodologia de Cálculo" converter="metodologiaCalculoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{metodologiaCalculoMB.metodologiasCalculoAtivas}" var="metodologia" itemLabel="#{metodologia.descricao}" itemValue="#{metodologia}"/>
+							</h:selectOneMenu>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Considerações" /></p:column>
+						<p:column>
+							<p:inputTextarea rows="10" cols="100" value="#{analiseOutorgaMB.memoriaReprovarBarramento.consideracoes}"/>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Planilha de Cálculo" /></p:column>
+						<p:column>
+							<sgi:autoFileUpload id="id-planilha-barramento-#{declaracaoUso.numero}"
+								prependId="upload-planilha-#{declaracaoUso.numero}"
+								listener="#{analiseOutorgaMB.uploadPlanilhaCalculoBarramento}"
+								value="#{analiseOutorgaMB.memoriaReprovarBarramento.planilhaCalculo}"
+								allowTypes="/\.(xls|xlsx)$/i"
+								invalidTypeMessage="O formato do arquivo deve ser XLS ou XLSX."
+								uploadAttribute="#{declaracaoUso.numero}" required="true" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Área de Drenagem (Km2)" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarBarramento.areaDrenagem}"
+								maxlength="50" styleClass="number" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />	
+							</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].areaDrenagem}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText styleClass="label_fade" value=" km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Vazão média de longo período no ponto(qMLP)" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarBarramento.vazaoMediaLongoPeriodoPonto}" 
+								maxlength="50" styleClass="number">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoMediaLongoPeriodoPonto}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText styleClass="label_fade" value=" L/s.km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Vazao média de longo período (QMLP)" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarBarramento.vazaoMediaLongoPeriodo}" 
+								maxlength="50" styleClass="number">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />	
+							</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoMediaLongoPeriodo}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText styleClass="label_fade" value=" L/s" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Valor de referência no ponto (q95)" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarBarramento.vazaoReferenciaNoPonto}"
+								maxlength="50" styleClass="number" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />	
+							</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoReferenciaNoPonto}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText  styleClass="label_fade" value=" L/s.km²" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Vazão de Referência (Q95)" /></p:column>
+						<p:column>
+							<p:inputText value="#{analiseOutorgaMB.memoriaReprovarBarramento.vazaoReferencia}"
+								maxlength="50" styleClass="number" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />	
+							</p:inputText>
+							<sgi:requiredField/>
+							<p:spacer width="9"/>
+							<h:outputText styleClass="label_fade" value="#{analiseOutorgaMB.memoriaCalculoBarramentoMap[declaracaoUso].vazaoReferencia}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText  styleClass="label_fade" value=" L/s" />
+						</p:column>
+					</p:row>
+
+	 				<p:row>
+	 					<p:column >
+	 						<p:commandButton value="Salvar" styleClass="ui-priority-primary" actionListener="#{analiseOutorgaMB.saveReprovarDHBarramento(declaracaoUso)}" 
+	 							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetReprovarBarramento#{declaracaoUso.numero}').hide();}"
+	 							update="panelDHB#{declaracaoUso.numero}" />
+	 						
+	 						<p:spacer width="10px" />
+	 						
+	 						<p:commandButton value="Cancelar" styleClass="ui-priority-primary" type="button" onclick="PF('widgetReprovarBarramento#{declaracaoUso.numero}').hide();"/>
+	 					</p:column>
+	 					<p:column />
+	 				</p:row>
+	 				
+	 			</p:panelGrid>
+	 		</p:fieldset>
+	 	</p:dialog>
+	
+</ui:composition>
+	

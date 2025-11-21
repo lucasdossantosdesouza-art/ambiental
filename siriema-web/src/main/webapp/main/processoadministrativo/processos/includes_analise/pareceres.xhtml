@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:toolbar id="toolbarParecer" style="padding: 5px 10px;margin: 5px 0;">
+		<p:toolbarGroup align="left">
+
+			<p:commandButton value="Novo" icon="icon-inserir" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERIR_PARECER') and bean.podeEditarProcesso()}"
+				widgetVar="novoParecer" onclick="disableButton(novoParecer)"
+				actionListener="#{bean.resetCamposParecer()}"
+				update="panelGridParecer"
+				oncomplete="enableButton(novoParecer);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetParecer.toggle();}" />
+
+			<p:commandButton value="Editar" icon="pos-5-8" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'EDITAR_PARECER') and bean.podeEditarProcesso()}"
+				widgetVar="editarParecer" onclick="disableButton(editarParecer);"
+				oncomplete="enableButton(editarParecer);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetParecer.toggle();}"
+				update="datatable,:principal:panelGridParecer, toolbarParecer"
+				actionListener="#{bean.editarParecer()}" />
+
+			<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+				rendered="true" widgetVar="detalhes"
+				onclick="disableButton(detalhes)"
+				actionListener="#{bean.verDetalhesParecer()}"
+				update="detalhesParecer"
+				oncomplete="enableButton(detalhes);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetDetalhesPendencia.toggle();}" />
+
+			<p:commandButton value="Excluir" icon="icon-cancelar" type="push"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'EXCLUIR_PARECER') and bean.podeEditarProcesso()}"
+				widgetVar="excluir" onclick="disableButton(excluir)"
+				actionListener="#{bean.excluirParecer()}" update="datatable"
+				oncomplete="enableButton(excluir);" />
+
+		</p:toolbarGroup>
+	</p:toolbar>
+	
+	<p:panel widgetVar="widgetParecer" toggleable="true" collapsed="true" toggleOrientation="vertical" styleClass="localizar_panel"> 
+		<p:fieldset legend="#{bean.editar ? 'Editar Parecer' : 'Novo Parecer'}" id="fieldsetParecer">
+			<p:panelGrid id="panelGridParecer">
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo: " /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoParecer"
+							value="#{bean.parecer.tipo}"
+							title="Parecer do Processo Administrativo." 
+							hideNoSelectionOption="true" converter="tipoParecerConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{bean.listTipoPareceres}" var="tipo" 
+							itemLabel="#{tipo.valor}" itemValue="#{tipo}"/>
+					</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Observação: " /></p:column>
+					<p:column>
+						<p:inputTextarea rows="10" cols="100" value="#{bean.parecer.observacao}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Arquivo: " />
+					</p:column>
+					<p:column>
+						<sgi:autoFileUpload 
+							prependId="uploadArquivoParecer"
+						 	value="#{processoAdministrativoMB.parecer.arquivo}"
+						 	allowTypes="/(\.|\/)(pdf|gif|jpe?g|png)$/"
+						 	invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+						 	required="true"
+							listener="#{processoAdministrativoMB.uploadArquivoParecer}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column/>
+					<p:column>
+						<p:commandButton 
+							value="#{bean.editar ? 'Alterar' : 'Salvar'}" 
+							update="datatable, :principal:panelGridParecer, :principal:fieldsetParecer, toolbarParecer"
+							actionListener="#{bean.salvarParecer}"
+							oncomplete="if(args&amp;&amp;!args.error){widgetParecer.toggle();}"
+						/>
+						<p:commandButton
+							rendered="#{bean.editar}" 
+							value="Cancelar" 
+							update=":principal:panelGridParecer,toolbarParecer"
+							actionListener="#{bean.resetCamposParecer()}"
+							process="@this"
+							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetParecer.toggle();}"
+						/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+	
+	<p:panel id="detalhesParecer"  toggleable="true" collapsed="true" toggleOrientation="vertical" styleClass="localizar_panel" widgetVar="widgetDetalhesPendencia">
+			<p:fieldset legend="Detalhes">
+				<p:panelGrid>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Responsável: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.parecerSelected.pessoa.nome}"/>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Tipo: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.parecerSelected.tipo}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Ofício: " />
+						</p:column>
+						<p:column>
+							<p:commandButton icon="pos-11-8"
+								 type="push"
+								 update=":principal:dialogArquivoParecer"
+								 oncomplete="widgetArquivoParecer.show();">
+								<f:setPropertyActionListener target="#{bean.arquivo}" value="#{bean.parecerSelected.arquivo}"/>
+							</p:commandButton>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Data de Criação: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.parecerSelected.data}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label" style="width:400px;">
+							<h:outputLabel value="Observação: " />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.parecerSelected.observacao}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column/>
+						<p:column>
+							<p:commandButton value="Fechar" type="push" ajax="false"
+								onclick="widgetDetalhesPendencia.toggle();" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	
+	<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{bean.listPareceres}" var="parecer" 
+		styleClass="scroll left" 
+		selectionMode="single" selection="#{bean.parecerSelected}" rowKey="#{parecer.id}" 
+		paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+		paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		emptyMessage="Nenhum registro encontrado." >
+
+		 <f:facet name="header">
+			Pareceres do Processo
+		 </f:facet>
+		 
+		 <p:column headerText="Autor">
+			<h:outputText value="#{parecer.pessoa.nome}" />
+		</p:column>
+		
+		<p:column headerText="Tipo">
+			<h:outputText value="#{parecer.tipo}" />
+		</p:column>
+		
+		<p:column headerText="Data de Criação" >
+			<h:outputText value="#{parecer.data}" >
+				<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_br"/>
+			</h:outputText>
+		</p:column>
+		
+		<p:column headerText="Arquivo" style="text-align:center;">
+			<p:commandButton icon="pos-11-8"
+				 type="push"
+				 update=":principal:dialogArquivoParecer"
+				 oncomplete="widgetArquivoParecer.show();">
+				<f:setPropertyActionListener target="#{bean.arquivo}" value="#{parecer.arquivo}"/>
+			</p:commandButton>
+		</p:column>
+		
+		<f:facet name="footer">
+			Total de #{bean.model.parecerProcessoAdministrativos.size()} registros.
+		</f:facet>
+	</p:dataTable>
+	
+	<p:dialog id="dialogArquivoParecer" header="Visualizar Arquivo do Parecer" widgetVar="widgetArquivoParecer" 
+			modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+		<c:choose>
+			<c:when test="#{bean.arquivo.endsWith('.pdf')}">
+				<p:media value="#{bean.arquivo}" height="570" width="760" style="border:0">  
+					O seu navegador não consegue exibir arquivos em formato PDF, 
+					<h:outputLink value="#{bean.arquivo}">clique aqui</h:outputLink>
+					para fazer o download sem visualizá-lo.  
+				</p:media>
+			</c:when>
+			<c:otherwise>
+				<p:graphicImage value="#{bean.arquivo}" />
+			</c:otherwise>
+		</c:choose>
+	</p:dialog>		
+</ui:composition>

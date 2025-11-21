@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_BOLETO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{boletoMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	<ui:define name="titulo">Emitir Boleto</ui:define>
+	<ui:define name="corpo">
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskMoney.js"/>
+		<script type="text/javascript">
+			$(function (){
+				$(".real").on("focus", function(){
+					$(this).unmaskMoney();
+					$(this).maskMoney({showSymbol:false, decimal:",", thousands:"."});
+				});
+			});
+			
+		</script>
+		<p:panel styleClass="box-panel">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><p:outputLabel value="Contribuinte"/></p:column>
+						<p:column>
+							<sgi:searchPessoa prependId="pessoa" tipoIdentificacaoPessoa="CPF,CNPJ"
+								nomeSelectedPessoa="#{boletoMB.model.pessoa.nomePessoa}"
+								setTo="#{boletoMB.model.pessoa}" 
+								/> <sgi:requiredField />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column colspan="2" styleClass="subpanel">
+							<p:panelGrid id="panelGridSPI">
+								<p:row>
+									<p:column styleClass="form_label">
+										<h:outputLabel value="Tipo de Protocolo" />
+									</p:column>
+									<p:column>
+										<h:selectOneRadio id="attr_concluida"
+											value="#{boletoMB.tipoProtocoloSPI}" styleClass="form_radio"
+											title="Define o tipo de protocolo usado">
+											<f:selectItem itemLabel="SPI" itemValue="#{true}" />
+											<f:selectItem itemLabel="S.I.R.I.E.M.A." itemValue="#{false}" />
+											<p:ajax listener="#{boletoMB.changeSPI}" process="panelGridSPI" update="panelGridSPI" />
+										</h:selectOneRadio>
+									</p:column>
+								</p:row>
+								<p:row>
+									<p:column styleClass="form_label">
+										<h:outputLabel value="Número Processo" />
+									</p:column>
+									<p:column>
+										<p:inputText id="attr_numProcesso"
+											value="#{boletoMB.model.numeroProcesso}" size="30"
+											maxlength="20" />
+									</p:column>
+								</p:row>
+								<p:row rendered="#{boletoMB.tipoProtocoloSPI}">
+									<p:column styleClass="form_label">
+										<h:outputLabel value="Empreendimento" />
+									</p:column>
+									<p:column>
+										<p:inputText id="attr_empreendimento"
+											value="#{boletoMB.model.empreendimento}" size="50"
+											maxlength="80" title="Nome do Empreendimento." />
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Data Vencimento" />
+						</p:column>
+						<p:column>
+							<p:calendar styleClass="mask_calendar" locale="pt"
+								navigator="true" pattern="dd/MM/yyyy" maxlength="10"
+								id="attr_dataVencimento" yearRange="c:c+20" 
+								value="#{boletoMB.model.dataVencimento}" required="true"
+								requiredMessage="Data de Vencimento- Preenchimento Obrigatório." />
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column colspan="2" styleClass="subpanel">
+							<p:panelGrid id="panelUferms">
+								<p:row>
+									<p:column styleClass="form_label">
+										<h:outputLabel value="Valor (Uferms)" />
+									</p:column>
+									<p:column>
+										<p:inputText id="attr_valorUferms"
+											value="#{boletoMB.model.valorUferms}"
+											styleClass="real" size="8" title="Valor UFERMS">
+											<f:convertNumber locale="pt_BR" minFractionDigits="2"
+												maxFractionDigits="2"  />
+										</p:inputText>
+							&nbsp;
+							<p:commandButton value="Calcular"
+											actionListener="#{boletoMB.calculaValorReais}"
+											process="panelUferms" update="panelUferms" styleClass="real" />
+											&nbsp;
+										<h:outputLabel value="Valor em R$: " />
+										<h:outputText id="attr_valorReaisCalculado"
+											value="#{boletoMB.valorReaisCalculado}" />
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Valor (R$)"/></p:column>
+						<p:column>
+							<p:inputText id="attr_valorReal" value="#{boletoMB.model.valorReal}"
+								styleClass="real" size="8" title="Valor Real">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</p:inputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Tipo Arrecadação" />
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoArrecadacaoBoleto"
+								value="#{boletoMB.model.tipoArrecadacaoBoleto}"
+								title="Tipo Arrecadação" required="true"
+								requiredMessage="Tipo Arrecadação - Preenchimento obrigatório."
+								converter="tipoArrecadacaoBoletoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue=""
+									noSelectionOption="true" />
+								<f:selectItems
+									value="#{tipoArrecadacaoBoletoMB.listOrderedBy('nome')}"
+									var="tipoArrecadacaoBoleto"
+									itemLabel="#{tipoArrecadacaoBoleto.nome}"
+									itemValue="#{tipoArrecadacaoBoleto}" />
+							</h:selectOneMenu>
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Descrição" />
+						</p:column>
+						<p:column>
+							<p:inputTextarea id="attr_descricao"
+								value="#{boletoMB.model.observacao}" cols="50"
+								title="Descrição do boleto." required="true"
+								requiredMessage="Descrição - Preenchimento obrigatório." />
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

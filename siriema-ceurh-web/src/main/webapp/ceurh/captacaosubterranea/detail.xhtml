@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:include src="/ceurh/pontointerferencia/detail.xhtml">
+	   	<ui:param name="pontoInterferenciaMB" value="#{captacaoSubterraneaMB}" />
+	</ui:include>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Usuário já faz uso da água? " /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.usaAgua ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.possuiLicensaAutorizacao.valor}" />
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Fonte de Captação" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.fonteCaptacaoSubterranea.valor}" />
+		</p:column>
+	</p:row>
+
+	<p:row>
+		<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Aquífero"/></p:column>
+		<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.DHlAfl ? '---' : captacaoSubterraneaMB.model.corpoDagua.DHlAfl}" /></p:column>
+	</p:row>
+	<p:row>
+		<p:column colspan="2" style="padding: 0;">
+			<p:panelGrid style="width: 95%; margin-left: 5%;" styleClass="ui-panelgrid-blank">
+				<p:row>
+					<p:column styleClass="detail_label" style="padding-left: 25px;"><h:outputLabel value="Sigla"/></p:column>
+					<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.siglaUnid ? '---' : captacaoSubterraneaMB.model.corpoDagua.siglaUnid}" /></p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label" style="padding-left: 25px;"><h:outputLabel value="Nome da Unidade Estratigráfica Aflorante"/></p:column>
+					<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.nomUeAfl ? '---' : captacaoSubterraneaMB.model.corpoDagua.nomUeAfl}" /></p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label" style="padding-left: 25px;"><h:outputLabel value="Litotipo da Unidade Estratigráfica Aflorante"/></p:column>
+					<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.litotipo ? '---' : captacaoSubterraneaMB.model.corpoDagua.litotipo}" /></p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label" style="padding-left: 25px;"><h:outputLabel value="Nome da Unidade Hidrográfica"/></p:column>
+					<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.nomeUnida ? '---' : captacaoSubterraneaMB.model.corpoDagua.nomeUnida}" /></p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label" style="padding-left: 25px;"><h:outputLabel value="Unidade Hidroestratigráfica Afluente"/></p:column>
+					<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.UHeAfl ? '---' : captacaoSubterraneaMB.model.corpoDagua.UHeAfl}" /></p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label" style="padding-left: 25px;"><h:outputLabel value="Categoria Visual da Unidade"/></p:column>
+					<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.clsStyle ? '---' : captacaoSubterraneaMB.model.corpoDagua.clsStyle}" /></p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label" style="padding-left: 25px;"><h:outputLabel value="Rótulo"/></p:column>
+					<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.corpoDagua.rotulo ? '---' : captacaoSubterraneaMB.model.corpoDagua.rotulo}" /></p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:column>
+	</p:row>
+
+
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Bacia" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.bacia.nome}" />
+		</p:column>
+	</p:row>
+	<p:row>
+		<p:column styleClass="detail_label" ><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.subBacia.nome}" />
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{not empty captacaoSubterraneaMB.model.pocoPerfurado 
+		and not captacaoSubterraneaMB.model.usaAgua and captacaoSubterraneaMB.model.fonteCaptacaoSubterranea != 'NASCENTE'}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="O Poço está Perfurado? " /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.pocoPerfurado ? 'Sim' : 'Não'}" />
+		</p:column>
+	</p:row>
+
+	<p:row rendered="#{not empty captacaoSubterraneaMB.model.profundidade 
+		and captacaoSubterraneaMB.model.fonteCaptacaoSubterranea != 'NASCENTE' and (captacaoSubterraneaMB.model.usaAgua or captacaoSubterraneaMB.model.pocoPerfurado)}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Profundidade (m)" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.profundidade}">
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+	
+	<p:row rendered="#{not empty captacaoSubterraneaMB.model.diametroPoco 
+		and captacaoSubterraneaMB.model.fonteCaptacaoSubterranea != 'NASCENTE' and (captacaoSubterraneaMB.model.usaAgua or captacaoSubterraneaMB.model.pocoPerfurado)}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Diâmetro do Poço (polegadas)" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.diametroPoco}" >
+				<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+			</h:outputText>
+		</p:column>
+	</p:row>
+		
+	<p:row rendered="#{not empty captacaoSubterraneaMB.model.formaCaptacao}">
+		<p:column styleClass="detail_label" ><h:outputLabel value="Forma de Captação" /></p:column>
+		<p:column>
+			<h:outputText value="#{captacaoSubterraneaMB.model.formaCaptacao.valor}" />
+		</p:column>
+	</p:row>
+	
+	<ui:include src="/ceurh/captacao/detail.xhtml">
+	   	<ui:param name="captacaoMB" value="#{captacaoSubterraneaMB}" />
+	</ui:include>
+	
+</ui:composition>

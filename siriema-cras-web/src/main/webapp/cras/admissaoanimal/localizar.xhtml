@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ADMISSAOANIMAL',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{admissaoAnimalMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{admissaoAnimalMB.clearFilters}" update="localizarAdmissaoAnimalPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{admissaoAnimalMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Admissões de Animais</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" id="localizarAdmissaoAnimalPanel">
+		<p:fieldset>
+			<p:panelGrid>
+			
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número"/></p:column>
+					<p:column>
+						<p:inputText id="attr_numeroAdmissao" value="#{admissaoAnimalMB.filters['id']}" styleClass="mask_int"
+							size="10" maxlength="20" title="Nome da Pessoa que estava em posse dos Animais." />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Procedência"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoProcedencia" value="#{admissaoAnimalMB.filters['tipoProcedencia']}" 
+							title="Tipo de Procedência" converter="tipoProcedenciaAnimalConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{tipoProcedenciaAnimalMB.listOrderedBy('nome')}" var="tipoProcedenciaAnimal" 
+								itemLabel="#{tipoProcedenciaAnimal.nome}" itemValue="#{tipoProcedenciaAnimal}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Órgão de Procedência"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_orgaoProcedencia" value="#{admissaoAnimalMB.filters['orgaoProcedencia']}" title="Órgão de Procedência" 
+							converter="orgaoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Entrada" /></p:column>
+					<p:column>
+						<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{admissaoAnimalMB.filters['dataEntradaInicio']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Entrada - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar id="attr_dataInicio2" styleClass="mask_calendar" value="#{admissaoAnimalMB.filters['dataEntradaFim']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Entrada - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Técnico de Recebimento"/></p:column>
+					<p:column>
+						<h:panelGroup id="attr_tecnicoRecebimento" layout="block" style="float:left;">
+							<p:autoComplete value="#{admissaoAnimalMB.filters['tecnicoRecebimento']}" immediate="false" 
+								completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+								forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+								itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+							</p:autoComplete>
+						</h:panelGroup>
+					</p:column>
+					<p:column><p:message for="attr_tecnicoRecebimento"/></p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Estado de Apreensão"/></p:column>
+					<p:column>
+						<h:panelGroup layout="block">
+							<h:selectOneMenu id="attr_estadoResponsavelApreensao" value="#{admissaoAnimalMB.estadoApreensao}" converter="estadoConverter" 
+								style="width:150px;">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{estadoMB.listByPaisDefault('BRASIL')}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}" />
+								<p:ajax event="change" process="@this" update="attr_municipioResponsavelApreensao" oncomplete="resetMunicipioApreensao()" />
+							</h:selectOneMenu>
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Município de Apreensão"/></p:column>
+					<p:column>	
+						<h:panelGroup layout="block">
+							<h:selectOneMenu id="attr_municipioResponsavelApreensao" value="#{admissaoAnimalMB.filters['municipioApreensao']}" 
+								converter="municipioConverter" hideNoSelectionOption="true" style="width:150px;">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{municipioMB.listByEstado(admissaoAnimalMB.estadoApreensao)}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+							</h:selectOneMenu>
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Espécie"/></p:column>
+					<p:column colspan="3">			
+						<p:autoComplete value="#{admissaoAnimalMB.filters['especieAnimal']}" immediate="false"
+							completeMethod="#{especieAnimalMB.autoCompleteByNomeVulgar}" converter="especieNomeVulgarConverter"
+							forceSelection="true" size="80" minQueryLength="3" var="especieNomeVulgar"
+							itemLabel="#{especieNomeVulgar.nomeCompleto}" itemValue="#{especieNomeVulgar}">
+						</p:autoComplete>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+			
+			<p:remoteCommand name="resetMunicipioApreensao" immediate="true">
+				<c:if test="#{not empty admissaoAnimalMB.model.municipioApreensao}"><f:setPropertyActionListener target="#{admissaoAnimalMB.model.municipioApreensao}" value="#{null}" /></c:if>
+			</p:remoteCommand>
+		</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

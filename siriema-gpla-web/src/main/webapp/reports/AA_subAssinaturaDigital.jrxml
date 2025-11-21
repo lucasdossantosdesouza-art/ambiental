@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="AA_subAssinaturaDigital" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="203094f1-0181-4348-b82f-66e9fe177f9b">
+	<property name="ireport.zoom" value="1.3310000000000015"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pkLicenca" class="java.lang.String"/>
+	<parameter name="assinaturaDigital" class="java.lang.Boolean"/>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT  dbo.f_licenca.codigoSeguranca
+FROM     dbo.f_licenca
+WHERE  (dbo.f_licenca.pkLicenca = $P{pkLicenca})]]>
+	</queryString>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<variable name="stringQrCode" class="java.lang.String">
+		<variableExpression><![CDATA[new String($P{SERVER_NAME}+"/#/validacaolicenca?qrcode="+$F{codigoSeguranca})]]></variableExpression>
+	</variable>
+	<detail>
+		<band height="102" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ffee93d6-ca48-444b-aa50-119e5e720847" positionType="Float" stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" x="419" y="67" width="117" height="20">
+					<printWhenExpression><![CDATA[$P{assinaturaDigital}]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigoSeguranca}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="20760d14-26e3-4c60-9697-0dc4f531bd73" positionType="Float" x="115" y="28" width="255" height="19"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[ANDRÉ BORGES BARROS DE ARAÚJO
+Diretor Presidente do ÓRGÃO AMBIENTAL]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e4a3f850-ccb1-4279-84bf-4be581305b24" x="115" y="17" width="255" height="11"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(!$P{assinaturaDigital}) ? "_____________________________________________"
+: ""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="20760d14-26e3-4c60-9697-0dc4f531bd73" positionType="Float" x="115" y="47" width="255" height="10">
+					<printWhenExpression><![CDATA[$P{assinaturaDigital}]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Assinado Digitalmente]]></text>
+			</staticText>
+			<image>
+				<reportElement uuid="dbcc0617-c31b-44de-a8e5-f4314e425640" x="419" y="5" width="95" height="62"/>
+				<imageExpression><![CDATA[com.google.zxing.client.j2se.MatrixToImageWriter.toBufferedImage(new com.google.zxing.qrcode.QRCodeWriter().encode($V{stringQrCode},
+    com.google.zxing.BarcodeFormat.QR_CODE,400,400))]]></imageExpression>
+			</image>
+		</band>
+		<band/>
+	</detail>
+</jasperReport>

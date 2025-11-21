@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="../analise/default.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'VIEW')}"/>
+	</ui:define>
+
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton id="validarDocumentacaoTransferenciaCotas" value="Validar" icon="icon-tick"
+								 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){dlg_confirma.show()}"/>
+
+				<p:commandButton id="recusarDocumentacaoTCRAE" value="Recusar" icon="icon-anular"
+								 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ widgetRecusa.show();}"/>
+
+				<sgi:saveBar bean="#{analiseCarMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Solicitação de Transferência de Cotas de Reserva Ambiental Estadual
+							- #{analiseCarMB.formataNumeroRelatorioTransferencia()}</ui:define>
+
+	<ui:define name="corpo">
+		<ui:include src="../analise/includes/panel_adquirintecotas.xhtml"/>
+
+		<p:fieldset legend="Solicitação de Transferência de Cotas de Reserva Ambiental Estadual">
+			<ui:include src="../analise/includes/panel_detentorcotas.xhtml"/>
+		</p:fieldset>
+
+		<ui:include src="../analise/includes_detail/dialogviewdocumento.xhtml" >
+			<ui:param name="bean" value="#{analiseCarMB}" />
+		</ui:include>
+
+		<p:confirmDialog id="dlg" widgetVar="dlg_confirma" header="Confirmação Solicitação Transferência Cotas" modal="true" >
+			<f:facet name="message">
+				Confirma a validação documental da Solicitação de Transferência de Cotas de Reserva Ambiental Estadual?
+			</f:facet>
+			<p:commandButton id="buttonSim" value="Sim" immediate="true" action="#{analiseCarMB.validaDocumentoSolicitacaoTransferenciaCotas}"
+							 oncomplete="dlg_confirma.hide()" />
+			<p:commandButton id="buttonNao" value="Não" immediate="true"
+							 oncomplete="dlg_confirma.hide()" />
+		</p:confirmDialog>
+		<p:confirmDialog id="confirmRecusa" widgetVar="widgetRecusa" header="Confirmar Recusa"
+						 severity="alert">
+			<f:facet name="message">
+				Motivo da Recusa <br/>
+				<p:inputTextarea value="#{analiseCarMB.motivoRecusaFormar}" rows="4" cols="50" maxlength="800"/>
+				<sgi:requiredField/>
+			</f:facet>
+			<p:commandButton value="Confirmar" icon="pos-5-10" action="#{analiseCarMB.recusarSolicitacaoTransferenciaCotas}"
+							 oncomplete="widgetRecusa.hide()" />
+			<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+							 onclick="widgetRecusa.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+
+</ui:composition>

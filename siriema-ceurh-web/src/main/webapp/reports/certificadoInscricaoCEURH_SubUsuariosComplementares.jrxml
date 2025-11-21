@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoInscricaoCEURH_SubUsuariosComplementares" language="groovy" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="a10906d7-4d5d-4c05-af96-d790c56c59ae">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[11965]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT pessoa.nomePessoa nomeInteressado, pessoa.cpf,
+       (SELECT value FROM x_sys_cfg AS sys
+         LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+       WHERE name = 'NOME.SECRETARIA') as secretaria,
+      declaracao.numero
+
+FROM f_InteressadoDeclaracaoUso as interessadoDeclaracaoUso INNER JOIN f_pessoa as pessoa ON interessadoDeclaracaoUso.interessado_id = pessoa.pkpessoa
+  INNER JOIN f_DeclaracaoUso declaracao ON interessadoDeclaracaoUso.durh_id = declaracao.id
+WHERE interessadoDeclaracaoUso.durh_id = $P{id}
+order by  nomeInteressado, pessoa.cpf]]>
+	</queryString>
+	<field name="nomeInteressado" class="java.lang.String"/>
+	<field name="cpf" class="java.lang.String"/>
+	<field name="secretaria" class="java.lang.String"/>
+	<field name="numero" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="153" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="9b53bc48-915c-4cf0-941d-305396b6c7c1" x="120" y="60" width="433" height="25"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+					<paragraph rightIndent="10"/>
+				</textElement>
+				<text><![CDATA[ANEXO I - CERTIFICADO DE INSCRIÇÃO DO CADASTRO ESTADUAL DE USUÁRIO DE RECURSOS HÍDRICOS]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="99e602a9-46ad-4ac6-9873-d0d19e85a8d3" x="448" y="109" width="105" height="22"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true" isItalic="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Nº:"+$F{numero}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="ad1bb602-597a-43e1-a1f8-08c461f9e387" x="121" y="14" width="432" height="41" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n" + $F{secretaria} + "\nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="1f24f8b6-1bb6-4a41-9ec4-524fb3d7670a" x="6" y="2" width="114" height="97"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="ac03e5f0-fba3-42a6-8cdb-06986c26cf29" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="0" y="131" width="553" height="22" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<topPen lineWidth="0.25" lineColor="#999999"/>
+					<leftPen lineWidth="0.25" lineColor="#999999"/>
+					<bottomPen lineWidth="0.25" lineColor="#999999"/>
+					<rightPen lineWidth="0.25" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[USUÁRIOS COMPLEMENTARES]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="22" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="9d72413b-29f7-4b35-b477-263f33f6b5b7" isPrintRepeatedValues="false" mode="Opaque" x="0" y="1" width="341" height="20" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[Nome]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4ca69c9e-240d-461b-a77e-0ae437fe126a" isPrintRepeatedValues="false" mode="Opaque" x="341" y="1" width="212" height="20" isPrintInFirstWholeBand="true" backcolor="#EDEDED"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[CPF]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField>
+				<reportElement uuid="2b1f8032-a02d-435b-b109-b95a4477caad" x="0" y="-1" width="341" height="20"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeInteressado}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a90f0ee1-5789-4b76-becd-d6334df14346" x="341" y="-1" width="212" height="20"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.25" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cpf}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="analiseListaVerificacaoCARMS_subAreaPreservacaoPermanente" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="2cccb16b-97da-4ce8-be26-d16ce0e04629">
+	<property name="ireport.zoom" value="1.464100000000005"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+	l.preservacaoAreaTotal AS lv_preservacaoAreaTotal,
+	l.preservacaoAreaUsoConsolidado AS lv_preservacaoAreaUsoConsolidado,
+	l.passivoAPPAreaTotal AS lv_passivoAPPAreaTotal,
+	(CAST(l.appLatGrau AS VARCHAR(20)) + '° ' + CAST(l.appLatMin AS VARCHAR(20)) + ''' ' + CAST(l.appLatSeg AS VARCHAR(20)) + '"') AS lv_latApp,
+	(CAST(l.appLongGrau AS VARCHAR(20)) + '° ' + CAST(l.appLongMin AS VARCHAR(20)) + ''' ' + CAST(l.appLongSeg AS VARCHAR(20)) + '"') AS lv_longApp,
+
+	(CASE l.passivoAPP
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_passivoAPP,
+
+	 (CASE l.conferePassivosAppInformados
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_conferePassivosAppInformados,
+
+	 (CASE l.foramCorrigidos
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_foramCorrigidos,
+
+	 (CASE l.appNaoIdentificado
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_appNaoIdentificado
+
+FROM
+	dbo.f_ListaVerificacoes AS l
+WHERE
+	l.car_id = $P{id}]]>
+	</queryString>
+	<field name="lv_preservacaoAreaTotal" class="java.lang.Double"/>
+	<field name="lv_preservacaoAreaUsoConsolidado" class="java.lang.Double"/>
+	<field name="lv_passivoAPPAreaTotal" class="java.lang.Double"/>
+	<field name="lv_latApp" class="java.lang.String"/>
+	<field name="lv_longApp" class="java.lang.String"/>
+	<field name="lv_passivoAPP" class="java.lang.String"/>
+	<field name="lv_conferePassivosAppInformados" class="java.lang.String"/>
+	<field name="lv_foramCorrigidos" class="java.lang.String"/>
+	<field name="lv_appNaoIdentificado" class="java.lang.String"/>
+	<detail>
+		<band height="194" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="bcd093e2-cb79-4fd2-905f-20f30a168736" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="1" width="554" height="18" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#999999"/>
+					<topPen lineWidth="0.5" lineColor="#999999"/>
+					<leftPen lineWidth="0.5" lineColor="#999999"/>
+					<bottomPen lineWidth="0.5" lineColor="#999999"/>
+					<rightPen lineWidth="0.5" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[ÁREA DE PRESERVAÇÃO PERMANENTE]]></text>
+			</staticText>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="c67fb439-fae9-4625-99b8-fa0244447bb7" isPrintRepeatedValues="false" x="339" y="19" width="216" height="18"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_preservacaoAreaTotal}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0d4cfa7e-dafe-4ac9-869c-cc4cef78134d" x="1" y="19" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Área total]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ecf7ce13-867a-4428-a727-ecbb65a8fa5f" x="1" y="37" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Área de uso consolidado sobreposta à APP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="87d47bb4-d618-400d-b04d-f791075375cd" x="1" y="55" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Possui passivo de APP?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="640cae2f-4e98-46df-afca-e43af2b0a5e9" positionType="Float" x="1" y="73" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_passivoAPP} == "Sim"
+    ? "Área total de passivo"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="0c752fdc-0502-492d-b190-99db1e081f3d" positionType="Float" x="1" y="122" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_passivoAPP} == "Sim" && $F{lv_conferePassivosAppInformados} == "Não"
+    ? "Eles foram corrigidos?"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="a564d1bb-2d96-4a1b-9682-0dcd359660f8" stretchType="RelativeToTallestObject" x="1" y="158" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_appNaoIdentificado} == "Sim"
+    ? "Latitude do passivo de APP não identificado pelo sistema"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000">
+				<reportElement uuid="86871b16-9adc-4f82-bd3e-47f3fb6ee8f8" isPrintRepeatedValues="false" x="339" y="37" width="216" height="18"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_preservacaoAreaUsoConsolidado}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="3ec0bcde-de7d-484a-8612-a0a718011fcf" x="339" y="55" width="216" height="18"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_passivoAPP}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="41768992-f28e-4c4d-8cca-1717f1e2a0b9" positionType="Float" x="339" y="73" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_passivoAPP} == "Sim"
+    ? $F{lv_passivoAPPAreaTotal}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="b4bde31a-212c-4968-8a49-ce25565c5931" positionType="Float" x="339" y="122" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_passivoAPP} == "Sim" && $F{lv_conferePassivosAppInformados} == "Não"
+    ? $F{lv_foramCorrigidos}
+    :null
+)]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="0273e987-7a57-4f29-9ad6-b5983808716e" positionType="Float" x="339" y="140" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_appNaoIdentificado}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="776e7ac2-92d0-4b69-87a1-ccb36e9cc37a" x="339" y="158" width="216" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_appNaoIdentificado} == "Sim"
+    ? $F{lv_latApp}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="30329bc6-0c73-4143-b683-d9b60289af24" stretchType="RelativeToTallestObject" x="1" y="176" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_appNaoIdentificado} == "Sim"
+    ? "Longitude do passivo de APP não identificado pelo sistema"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="3c90563f-e266-40a4-a8dc-a92a97c5c4b2" x="339" y="176" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_appNaoIdentificado} == "Sim"
+    ? $F{lv_longApp}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="a7e30ca2-0eaf-4b76-9169-3ca34145ec32" positionType="Float" x="1" y="140" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Foi encontrado passivo de APP não identificado pelo sistema?]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="0bd40307-67d6-45e4-84c6-063cd9503ccc" stretchType="RelativeToTallestObject" x="339" y="91" width="216" height="31" isRemoveLineWhenBlank="true"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_passivoAPP} == "Sim"
+    ? $F{lv_conferePassivosAppInformados}
+    : null)]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="56573e66-80de-4925-b7e4-141c72d2b148" x="1" y="91" width="338" height="31" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_passivoAPP} == "Sim"
+    ? "Todos os passivos de APP informados pelo declarante confere com os identificados na área analisada?"
+    : null
+)]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

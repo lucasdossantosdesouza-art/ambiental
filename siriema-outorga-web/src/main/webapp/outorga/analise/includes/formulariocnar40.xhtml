@@ -1,0 +1,599 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:of="http://omnifaces.org/functions"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:dialog
+		id="dialogFormulariocnar40" 
+		widgetVar="formulariocnar40"
+		modal="true"
+		closeOnEscape="true"
+		resizable="false"
+		styleClass="dialogFormulariocnar40"
+		style="max-width: 1200; max-height: 600; overflow: scroll;">
+		
+		<f:facet name="header">
+    		  Dados para cumprimento Metas do CNARH40
+   		</f:facet>
+		
+		<p:outputPanel id="panelFormularioCNAR40">
+			
+			<p:toolbar id="toolbarFormulariocnar40" styleClass="toolbar">
+					<p:toolbarGroup align="left">
+						<p:commandButton value="Salvar" icon="icon-gravar"
+							actionListener="#{analiseOutorgaMB.saveFormularioOutorgaCNAR40()}" 
+							process=":principal:panelFormularioCNAR40"/>
+							
+						<p:commandButton value="Fechar" icon="icon-cancelar"
+										type="button"
+										onclick="PF('formulariocnar40').hide();"/>
+					</p:toolbarGroup>
+			</p:toolbar>
+			
+			<p:spacer height="5"/>
+			
+			<p:messages autoUpdate="true" closable="true"/>
+			
+			<p:tabView styleClass="tabView">
+				<p:tab title="Dados Construtivos">
+					<p:fieldset>
+						<p:panelGrid>
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Número Siagas" /></p:column>
+									<p:column>
+										<p:inputText id="numero_siagas" value="#{analiseOutorgaMB.formularioCNAR40.numeroSiagas}" styleClass="mask_number"
+											size="25" maxlength="16" title="Número Siagas"
+											converterMessage="Número Siagas - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Natureza do ponto" /></p:column>
+									<p:column>
+										<p:inputTextarea id="natureza_ponto"
+											value="#{analiseOutorgaMB.formularioCNAR40.naturezaDoPonto}" rows="4" cols="50" maxlength="800"
+											title="Natureza do ponto"/>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Data da Instalação" /></p:column>
+									<p:column>
+										 <p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data da Instalação - A data informada não é válida."
+													pattern="dd/MM/yyyy" maxlength="10" id="attr_dataInstalacao"
+													maxdate="today" yearRange="c-100:c" value="#{analiseOutorgaMB.formularioCNAR40.dataDaInstalacao}" >
+													<f:convertDateTime pattern="dd/MM/yyyy"/>
+										</p:calendar>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Profundidade (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_profundidade" value="#{analiseOutorgaMB.formularioCNAR40.profundidade}" styleClass="mask_number"
+											size="25" maxlength="16" title="Profundidade (m)"
+											converterMessage="Profundidade (m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Altura da boca do tubo (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_alturaBocaTubo" value="#{analiseOutorgaMB.formularioCNAR40.alturaBocaTubo}" styleClass="mask_number"
+											size="25" maxlength="16" title="Altura da boca do tubo (m)"
+											converterMessage="Altura da boca do tubo (m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Cota do Terreno (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_cotaTerreno" value="#{analiseOutorgaMB.formularioCNAR40.cotaTerreno}" styleClass="mask_number"
+											size="25" maxlength="16" title="Cota do Terreno (m)"
+											converterMessage="Cota do Terreno (m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Diâmetro de Perfuração (pol)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_diametroPerfuracao" value="#{analiseOutorgaMB.formularioCNAR40.diametroPerfuracao}" styleClass="mask_number"
+											size="25" maxlength="16" title="Diâmetro de Perfuração (pol)"
+											converterMessage="Diâmetro de Perfuração (pol) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Diâmetro de Filtro (pol)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_diametroFiltro" value="#{analiseOutorgaMB.formularioCNAR40.diametroFiltro}" styleClass="mask_number"
+											size="25" maxlength="16" title="Diâmetro de Filtro (pol)"
+											converterMessage="Diâmetro de Filtro (pol) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:fieldset>
+				</p:tab>
+				
+				<p:tab title="Dados Hidrogeológico">
+					<p:fieldset>
+						<p:panelGrid>
+								<p:row>
+									<p:column styleClass="detail_label">
+										<h:outputLabel value="Aquífero explotado" />
+									</p:column>
+									<p:column style="padding-left:8px;">
+										<h:selectOneMenu id="attr_aquiferoExplotado"
+											disabled="true"
+											value="#{analiseOutorgaMB.formularioCNAR40.aquiferoExplotado}"
+											title="Aquífero"
+											converter="corpoDaguaConverter">
+											<f:selectItem itemLabel="Selecione ..." itemValue=""
+												noSelectionOption="true" />
+											<f:selectItems value="#{corpoDaguaMB.getListAquiferos()}"
+												var="aquifero" itemLabel="#{aquifero.nome}"
+												itemValue="#{aquifero}" />
+										</h:selectOneMenu>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Topo (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_topo" value="#{analiseOutorgaMB.formularioCNAR40.topo}" styleClass="mask_number"
+											size="25" maxlength="16" title="Topo (m)"
+											converterMessage="Topo (m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Base (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_base" value="#{analiseOutorgaMB.formularioCNAR40.base}" styleClass="mask_number"
+											size="25" maxlength="16" title="Base (m)"
+											converterMessage="Base (m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Condição"/></p:column>
+									<p:column  style="padding-left:8px;">
+										<h:selectOneMenu 
+											id="attr_condicao" 
+											disabled="true"
+											value="#{analiseOutorgaMB.formularioCNAR40.tipoOcorrencia}" 
+											title="Condição" 
+											converter="TipoOcorrenciaAquiferoConverter">
+												<f:selectItem itemLabel="Selecione..." itemValue=""/>
+												<f:selectItems value="#{tipoOcorrenciaAquiferoMB.list}" var="tipo" itemLabel="#{tipo.valor}" itemValue="#{tipo}"/>
+											</h:selectOneMenu>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Penetração"/></p:column>
+									<p:column style="padding-left:8px;">
+										<h:selectOneMenu id="attr_penetracao" value="#{analiseOutorgaMB.formularioCNAR40.penetracao}" title="Penetração" converter="tipoPenetracaoConverter">
+												<f:selectItem itemLabel="Selecione..." itemValue=""/>
+												<f:selectItems value="#{tipoPenetracaoMB.list}" var="tipo" itemLabel="#{tipo.valor}" itemValue="#{tipo}"/>
+											</h:selectOneMenu>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:fieldset>	
+				</p:tab>
+				
+				<p:tab title="Dados do teste de Bombeamento">
+					<p:fieldset>
+						<p:panelGrid>
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Tempo de Duração" /></p:column>
+									<p:column>
+										<p:inputText id="attr_tempoDuracao" value="#{analiseOutorgaMB.formularioCNAR40.tempoDuracao}" styleClass="mask_number"
+											size="25" maxlength="16" title="Tempo de Duração"
+											converterMessage="Tempo de Duração - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="2"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Data do Teste" /></p:column>
+									<p:column>
+										 <p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data do Teste - A data informada não é válida."
+													pattern="dd/MM/yyyy" maxlength="10" id="attr_dataTeste"
+													maxdate="today" yearRange="c-100:c" value="#{analiseOutorgaMB.formularioCNAR40.dataTeste}" >
+													<f:convertDateTime pattern="dd/MM/yyyy"/>
+										</p:calendar>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Tipo do Teste"/></p:column>
+									<p:column style="padding-left:8px;">
+										<h:selectOneMenu id="attr_tipoTeste" value="#{analiseOutorgaMB.formularioCNAR40.tipoTeste}" title="Tipo do Teste" converter="tipoTesteConverter">
+												<f:selectItem itemLabel="Selecione..." itemValue=""/>
+												<f:selectItems value="#{tipoTesteMB.list}" var="tipo" itemLabel="#{tipo.valor}" itemValue="#{tipo}"/>
+											</h:selectOneMenu>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Nível Dinâmico (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_nivelDinamico" value="#{analiseOutorgaMB.formularioCNAR40.nivelDinamico}" styleClass="mask_number"
+											size="25" maxlength="16" title="Nível Dinâmico (m)"
+											converterMessage="Nível Dinâmico (m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Nível Estático (m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_nivelEstatico" value="#{analiseOutorgaMB.formularioCNAR40.nivelEstatico}" styleClass="mask_number"
+											size="25" maxlength="16" title="Nível Estático (m)"
+											converterMessage="Nível Estático (m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Rebaixamento (m) " /></p:column>
+									<p:column>
+										<p:inputText id="attr_nivelRebaixamento" value="#{analiseOutorgaMB.formularioCNAR40.rebaixamento}" styleClass="mask_number"
+											size="25" maxlength="16" title="Rebaixamento (m)"
+											converterMessage="Rebaixamento (m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Vazão de estabilização (m³/h) " /></p:column>
+									<p:column>
+										<p:inputText id="attr_nivelEstabilizacao" value="#{analiseOutorgaMB.formularioCNAR40.vazaoEstabilizacao}" styleClass="mask_number"
+											size="25" maxlength="16" title="Vazão de estabilização (m³/h)"
+											converterMessage="Vazão de estabilização (m³/h) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Vazão específica (m³/h/m)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_vazaoEspecifica" value="#{analiseOutorgaMB.formularioCNAR40.vazaoEspecifica}" styleClass="mask_number"
+											size="25" maxlength="16" title="Vazão específica (m³/h/m)"
+											converterMessage="Vazão específica (m³/h/m) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Método de Interpretação"/></p:column>
+									<p:column style="padding-left:8px;">
+										<h:selectOneMenu id="attr_metodoInterpretacao" value="#{analiseOutorgaMB.formularioCNAR40.metodoInterpretacao}" title="Método de Interpretação" converter="metodoInterpretacaoConverter">
+												<f:selectItem itemLabel="Selecione..." itemValue=""/>
+												<f:selectItems value="#{metodoInterpretacaoMB.list}" var="tipo" itemLabel="#{tipo.valor}" itemValue="#{tipo}"/>
+											</h:selectOneMenu>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Coeficiente de armazenamento S" /></p:column>
+									<p:column>
+										<p:inputText id="attr_oeficienteArmazenamentoS" value="#{analiseOutorgaMB.formularioCNAR40.coeficienteArmazenamentoS}" styleClass="mask_number"
+											size="25" maxlength="16" title="Coeficiente de armazenamento S"
+											converterMessage="Coeficiente de armazenamento S - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Permeabilidade (m/s)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_permeabilidade" value="#{analiseOutorgaMB.formularioCNAR40.permeabilidade}" styleClass="mask_number"
+											size="25" maxlength="16" title="Permeabilidade (m/s)"
+											converterMessage="Permeabilidade (m/s) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Transmissividade  (m2/s)-T" /></p:column>
+									<p:column>
+										<p:inputText id="attr_transmissividade" value="#{analiseOutorgaMB.formularioCNAR40.transmissividade}" styleClass="mask_number"
+											size="25" maxlength="16" title="Transmissividade  (m2/s)-T"
+											converterMessage="Transmissividade  (m2/s)-T - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Condutividade Hidráulica (m/s)-K" /></p:column>
+									<p:column>
+										<p:inputText id="attr_condutividadeHidraulica" value="#{analiseOutorgaMB.formularioCNAR40.condutividadeHidraulica}" styleClass="mask_number"
+											size="25" maxlength="16" title="Condutividade Hidráulica (m/s)-K"
+											converterMessage="Condutividade Hidráulica (m/s)-K - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:fieldset>	
+				</p:tab>
+				
+				<p:tab title="Dados de Qualidade de Água">
+					<p:fieldset>
+						<p:panelGrid>
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Data da Coleta" /></p:column>
+									<p:column>
+										 <p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data da Coleta - A data informada não é válida."
+													pattern="dd/MM/yyyy" maxlength="10" id="attr_dataDaColeta"
+													maxdate="today" yearRange="c-100:c" value="#{analiseOutorgaMB.formularioCNAR40.dataColeta}" >
+													<f:convertDateTime pattern="dd/MM/yyyy"/>
+										</p:calendar>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Data da Análise" /></p:column>
+									<p:column>
+										 <p:calendar styleClass="mask_calendar" locale="pt" navigator="true" converterMessage="Data da Análise - A data informada não é válida."
+													pattern="dd/MM/yyyy" maxlength="10" id="attr_dataDaAnalise"
+													maxdate="today" yearRange="c-100:c" value="#{analiseOutorgaMB.formularioCNAR40.dataAnalise}" >
+													<f:convertDateTime pattern="dd/MM/yyyy"/>
+										</p:calendar>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Temperatura (ºC)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_temperatura" value="#{analiseOutorgaMB.formularioCNAR40.temperatura}" styleClass="mask_number"
+											size="25" maxlength="16" title="Temperatura (ºC)"
+											converterMessage="Temperatura (ºC) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Condutividade Elétrica" /></p:column>
+									<p:column>
+										<p:inputText id="attr_condutividadeEletrica" value="#{analiseOutorgaMB.formularioCNAR40.codutividadeEletrica}" styleClass="mask_number"
+											size="25" maxlength="16" title="Condutividade Elétrica"
+											converterMessage="Condutividade Elétrica - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="STD (mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_std" value="#{analiseOutorgaMB.formularioCNAR40.std}" styleClass="mask_number"
+											size="25" maxlength="16" title="STD (mg/L)"
+											converterMessage="STD (mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="PH" /></p:column>
+									<p:column>
+										<p:inputText id="attr_ph" value="#{analiseOutorgaMB.formularioCNAR40.ph}" styleClass="mask_number"
+											size="25" maxlength="16" title="PH"
+											converterMessage="PH - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Coliformes Totais (nº/100 mL)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_coliformesTotais" value="#{analiseOutorgaMB.formularioCNAR40.coliformesTotais}" styleClass="mask_number"
+											size="25" maxlength="16" title="Coliformes Totais (nº/100 mL)"
+											converterMessage="Coliformes Totais (nº/100 mL) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Coliformes Fecais (nº/100 mL)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_coliformesFecais" value="#{analiseOutorgaMB.formularioCNAR40.coliformesFecais}" styleClass="mask_number"
+											size="25" maxlength="16" title="Coliformes Fecais (nº/100 mL)"
+											converterMessage="Coliformes Fecais (nº/100 mL) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Bicarbonato (HCO3 mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_bicarbonato" value="#{analiseOutorgaMB.formularioCNAR40.bicarbonato}" styleClass="mask_number"
+											size="25" maxlength="16" title="Bicarbonato (HCO3 mg/L)"
+											converterMessage="Bicarbonato (HCO3 mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Cálcio (Ca mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_calcio" value="#{analiseOutorgaMB.formularioCNAR40.calcio}" styleClass="mask_number"
+											size="25" maxlength="16" title="Cálcio (Ca mg/L)"
+											converterMessage="Cálcio (Ca mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Carbonato (CO3 -mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_carbonato" value="#{analiseOutorgaMB.formularioCNAR40.carbonato}" styleClass="mask_number"
+											size="25" maxlength="16" title="Carbonato (CO3-mg/L)"
+											converterMessage="Carbonato (CO3 -mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Cloreto (CI mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_cloreto" value="#{analiseOutorgaMB.formularioCNAR40.cloreto}" styleClass="mask_number"
+											size="25" maxlength="16" title="Cloreto (CI mg/L)"
+											converterMessage="Cloreto (CI mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Dureza Total" /></p:column>
+									<p:column>
+										<p:inputText id="attr_durezaTotal" value="#{analiseOutorgaMB.formularioCNAR40.durezaTotal}" styleClass="mask_number"
+											size="25" maxlength="16" title="Dureza Total"
+											converterMessage="Dureza Total - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Ferro Total" /></p:column>
+									<p:column>
+										<p:inputText id="attr_ferroFerro" value="#{analiseOutorgaMB.formularioCNAR40.ferroTotal}" styleClass="mask_number"
+											size="25" maxlength="16" title="Ferro Total"
+											converterMessage="Ferro Total - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Fluoretos  (F mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_fluoretos" value="#{analiseOutorgaMB.formularioCNAR40.fluoretos}" styleClass="mask_number"
+											size="25" maxlength="16" title="Fluoretos  (F mg/L)"
+											converterMessage="Fluoretos  (F mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Nitratos (NO3 - mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_nitratosNO3" value="#{analiseOutorgaMB.formularioCNAR40.nitratosNO3}" styleClass="mask_number"
+											size="25" maxlength="16" title="Nitratos (NO3 - mg/L)"
+											converterMessage="Nitratos (NO3 - mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Nitratos (NO2 - mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_nitratosNO2" value="#{analiseOutorgaMB.formularioCNAR40.nitratosNO2}" styleClass="mask_number"
+											size="25" maxlength="16" title="Nitratos (NO2 - mg/L)"
+											converterMessage="Nitratos (NO2 - mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Potássio (K- mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_potassio" value="#{analiseOutorgaMB.formularioCNAR40.potassio}" styleClass="mask_number"
+											size="25" maxlength="16" title="Potássio (K- mg/L)"
+											converterMessage="Potássio (K- mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Sódio (Na - mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_sodio" value="#{analiseOutorgaMB.formularioCNAR40.sodio}" styleClass="mask_number"
+											size="25" maxlength="16" title="Sódio (Na - mg/L)"
+											converterMessage="Sódio (Na - mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Sulfato (SO4 - mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_sulfato" value="#{analiseOutorgaMB.formularioCNAR40.sulfato}" styleClass="mask_number"
+											size="25" maxlength="16" title="Sulfato (SO4 - mg/L)"
+											converterMessage="Sulfato (SO4 - mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="detail_label"><h:outputLabel value="Magnésio (Mg - mg/L)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_magnesio" value="#{analiseOutorgaMB.formularioCNAR40.magnesio}" styleClass="mask_number"
+											size="25" maxlength="16" title="Magnésio (Mg - mg/L)"
+											converterMessage="Magnésio (Mg - mg/L) - É permitido somente números para o preenchimento desse campo.">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="4"/>
+										</p:inputText>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:fieldset>	
+				</p:tab>
+				
+			</p:tabView>	
+			
+		</p:outputPanel>
+	</p:dialog>
+</ui:composition>

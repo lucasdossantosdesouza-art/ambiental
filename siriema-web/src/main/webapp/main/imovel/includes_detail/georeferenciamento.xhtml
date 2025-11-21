@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:p="http://primefaces.org/ui"
+>
+	<p:fieldset>
+		<h:panelGroup styleClass="warnbox" layout="block" rendered="#{empty imovelMB.model.projecaoGeorreferenciamento}">
+			Ainda não foi processado Shape File para este Imóvel.
+		</h:panelGroup>
+	</p:fieldset>
+
+	<p:fieldset id="fieldsetGeorreferenciamento" rendered="#{not empty imovelMB.model.projecaoGeorreferenciamento}">
+
+		<p:fieldset>
+
+			<p:panelGrid id="painelDadosCar" >
+				<p:row>
+					<p:column>
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Projeção"/>
+								</p:column>
+								<p:column>
+									<h:outputText value="#{imovelMB.model.projecaoGeorreferenciamento.nome}"/>
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Arquivo do Projeto"/>
+								</p:column>
+								<p:column>
+									<h:outputLink value="#{request.contextPath}#{imovelMB.model.arquivoGeorreferenciamento}" target="_blank"
+												  style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+										<h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+										<h:outputText styleClass="ui-button-text" value="Baixar" />
+									</h:outputLink>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+					<p:column>
+						<p:row>
+							<p:column>
+								<p:outputPanel style="margin-bottom:10px;margin-left:4px;">
+									<h:commandLink id="botaoVisualizarMapa"
+												   target="_blank"
+												   ajax="false"
+												   action="#{imovelMB.viewDesenhoImovel}">
+										<h:graphicImage value="/resources/img/icon_map_view.png"
+														title="Mapa do Imóvel"
+														alt="Mapa do Imovel"/>
+									</h:commandLink>
+
+									<br/>
+
+
+
+
+								</p:outputPanel>
+							</p:column>
+						</p:row>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+
+		<p:spacer height="8" />
+
+		<p:dataTable id="datatableListAreaImovel" value="#{imovelMB.getFeicoesListaAreaImovel()}" var="feicao"
+					 emptyMessage="Nenhum registro encontrado." rendered="#{not empty imovelMB.getFeicoesListaAreaImovel()}">
+			<p:column headerText="Áreas do Imóvel" styleClass="detail_label" style="width:80%; text-align: left;">
+				<h:outputLabel value="#{feicao.classe.valor}  (ha)" />
+			</p:column>
+			<p:column headerText=" " styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{feicao.area}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:dataTable>
+
+		<p:dataTable id="datatableListExcetoAreaImovel" value="#{imovelMB.getFeicoesListaExcetoAreaImovel()}" var="feicao"
+					 emptyMessage="Nenhum registro encontrado." rendered="#{not empty imovelMB.getFeicoesListaExcetoAreaImovel()}">
+			<p:column headerText="Áreas do Imóvel" styleClass="detail_label" style="width:80%; text-align: left;">
+				<h:outputLabel value="#{feicao.classe.valor}  (ha)" />
+			</p:column>
+			<p:column headerText=" " styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{feicao.area}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:dataTable>
+
+		<p:panelGrid rendered="#{not empty imovelMB.model.areaTotalApp}">
+			<p:row styleClass="detail_label" >
+				<p:column headerText=" " styleClass="detail_label" style="width:80%; text-align: left; ">
+					<h:outputLabel value="Área de Preservação Permanente Total (ha)"/>
+				</p:column>
+				<p:column headerText=" " styleClass="detail_label right area" style="width:20%;">
+					<h:outputText value="#{imovelMB.model.areaTotalApp}" style="font-weight: bold; font-size: 11;color: #5C5C5C">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputText>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+	</p:fieldset>
+</ui:composition>

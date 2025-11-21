@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_TECNICO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{tecnicoMB}" value="#{tecnicoMB.model.nome}" />
+				
+				<p:separator/>
+				
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+					styleClass="#{tecnicoMB.filters.isEmpty() ? '' : 'activated'}"
+					action="#{tecnicoMB.viewFilter}"/>
+				
+				<p:separator/>
+				
+				<p:commandButton value="Reenviar Senha" icon="pos-6-7"
+					update="confirmReenviaSenha"
+					oncomplete="if(datatableWidget.selection != 'null'){widgetReenviaSenha.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'REENVIARSENHA')}" />
+					
+				<p:confirmDialog id="confirmReenviaSenha" widgetVar="widgetReenviaSenha" header="Confirmar Reenvio de Senha"
+					severity="alert" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'REENVIARSENHA')}" >
+					<f:facet name="message">
+						Deseja realmente gerar uma nova senha para o<br />registro selecionado e reenviá-la por e-mail?
+					</f:facet>
+					<p:commandButton value="Sim" icon="pos-5-10" action="#{tecnicoMB.reenviaSenha}" oncomplete="widgetReenviaSenha.hide()" />
+					<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true" onclick="widgetReenviaSenha.hide()" />
+				</p:confirmDialog>
+				
+				<p:commandButton value="Destituir Técnico" icon="pos-10-7" update="confirmDestituirTecnico"
+					oncomplete="if(datatableWidget.selection != 'null'){widgetDestituirTecnico.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}"
+					rendered="#{securityMB.hasUserPermissionInModule('MOD_PESSOAFISICA',false,'CRIARTECNICO')}" />
+					
+				<p:confirmDialog id="confirmDestituirTecnico" widgetVar="widgetDestituirTecnico" header="Confirmar Destituição de Técnico"
+					severity="alert" rendered="#{securityMB.hasUserPermissionInModule('MOD_PESSOAFISICA',false,'CRIARTECNICO')}" >
+					<f:facet name="message">
+						Deseja realmente destituir o técnico selecionado?
+					</f:facet>
+					<p:commandButton value="Sim" icon="pos-5-10" action="#{tecnicoMB.destituirTecnico}" oncomplete="widgetDestituirTecnico.hide()" update=":principal:datatable" />
+					<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true" onclick="widgetDestituirTecnico.hide()" />
+				</p:confirmDialog>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Técnicos</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{tecnicoMB.lazyList}" var="tecnico" 
+			selectionMode="single" selection="#{tecnicoMB.model}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			lazy="true" first="#{preferenciaMB.first}" 
+ 			sortBy="#{empty preferenciaMB.sortBy ? 'nome' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado.">
+			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+			
+			<p:column styleClass="toggler">
+           		<p:rowToggler />  
+       		</p:column>
+       		
+			<p:column headerText="Nome" sortBy="#{tecnico.nome}">
+				<h:outputText value="#{tecnico.nome}"/>
+			</p:column>
+
+			<p:column headerText="CPF/Nº Passaporte" sortBy="#{tecnico.numeroIdentificacao}">
+				<h:outputText value="#{tecnico.numeroIdentificacao}"/>
+			</p:column>
+			
+			<p:column headerText="Município (UF)" sortBy="#{tecnico.municipio.nome}">
+				<h:outputText rendered="#{not empty tecnico.municipio}" value="#{tecnico.municipio.nome} (#{tecnico.estado.uf})" />
+				<h:outputText rendered="#{empty tecnico.municipio and not empty tecnico.cidade}" value="#{tecnico.cidade}" />
+			</p:column>
+			
+			<p:column headerText="Centro de Informação" sortBy="#{tecnico.propriedadesTecnico.centroInformacao.nome}" >
+				<h:outputText value="#{tecnico.propriedadesTecnico.centroInformacao.nome}" />
+			</p:column>
+			
+			
+			<p:rowExpansion>  
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Nome"/></p:column>
+						<p:column><h:outputText value="#{tecnico.nome}" /></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Telefone(s)"/></p:column>
+						<p:column>
+							<h:outputText value="#{tecnico.telefone}"/>
+							<h:outputText value="&nbsp;&nbsp;&nbsp;#{tecnico.telefoneAlternativo1}"/>
+							<h:outputText value="&nbsp;&nbsp;&nbsp;#{tecnico.telefoneAlternativo2}"/>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="E-mail"/></p:column>
+						<p:column><h:outputText value="#{tecnico.email}"/></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Endereço"/></p:column>
+						<p:column><h:outputText value="#{tecnico.endereco}"/></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Complemento"/></p:column>
+						<p:column><h:outputText value="#{tecnico.complemento}"/></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="CEP"/></p:column>
+						<p:column><h:outputText value="#{tecnico.cep}"/></p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Caixa Postal"/></p:column>
+						<p:column><h:outputText value="#{tecnico.caixaPostal}"/></p:column>
+					</p:row>					
+				</p:panelGrid>
+        	</p:rowExpansion>
+
+			<f:facet name="footer">
+				Total de #{tecnicoMB.lazyList.rowCount} registros.
+			</f:facet>
+
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

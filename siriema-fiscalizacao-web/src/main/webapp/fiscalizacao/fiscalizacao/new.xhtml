@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_FISCALIZACAO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{fiscalizacaoMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Fiscalização</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data/Hora da Fiscalização" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataHoraRealizacao" value="#{fiscalizacaoMB.model.dataHoraRealizacao}" styleClass="mask_calendar"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt" converterMessage="Data/Hora da Fiscalização - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Contato na Ocasião" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_contatoOcasiao" value="#{fiscalizacaoMB.model.contatoOcasiao}"
+								maxlength="250" cols="50" title="Contato na ocasião da Vistoria." />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Cargo do Contato" /></p:column>
+						<p:column>
+							<p:inputText id="attr_cargoOcasiao" value="#{fiscalizacaoMB.model.cargoOcasiao}"
+								size="80" maxlength="80" title="Cargo da Pessoa de contato na ocasião da vistoria." />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Telefone do Contato" /></p:column>
+						<p:column>
+							<p:inputText id="attr_telefoneOcasiao" value="#{fiscalizacaoMB.model.telefoneOcasiao}"
+								size="20" maxlength="20" title="Telefone da Pessoa de contato na ocasião da vistoria." />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descritivo do Local da Fiscalização" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_descritivoLocal" value="#{fiscalizacaoMB.model.descritivoLocal}"
+								maxlength="250" cols="50" title="Descrito do local onde foi realizada a Fiscalização." 
+								required="true" requiredMessage="Descritivo do Local da Fiscalização - Preenchimento obrigatório." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Latitude" /></p:column>
+						<p:column>
+							<p:inputText id="attr_latitude" value="#{fiscalizacaoMB.model.latitude}"
+								size="13" maxlength="13" title="Latitude do Local da Fiscalização." />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Longitude" /></p:column>
+						<p:column>
+							<p:inputText id="attr_longitude" value="#{fiscalizacaoMB.model.longitude}"
+								size="13" maxlength="13" title="Longitude do Local da Fiscalização." />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Centro de Informação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_centroInformacao" value="#{fiscalizacaoMB.model.centroInformacao}" title="Centro de Informação" 
+								converter="centroInformacaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{centroInformacaoMB.listOrderedBy('nome')}" var="centroInformacao" itemLabel="#{centroInformacao.nome}" itemValue="#{centroInformacao}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Empreendimento"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_empreendimentoFiscalizado" value="#{fiscalizacaoMB.model.empreendimentoFiscalizado}" title="Empreendimento" 
+								converter="empreendimentoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{empreendimentoMB.listOrderedBy('nome')}" var="empreendimento" itemLabel="#{empreendimento.nome}" itemValue="#{empreendimento}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Imóvel"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_imovelFiscalizado" value="#{fiscalizacaoMB.model.imovelFiscalizado}" title="Imóvel" 
+								converter="imovelConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{imovelMB.listOrderedBy('nirf')}" var="imovel" itemLabel="#{imovel.nirf}" itemValue="#{imovel}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Imóvel"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_licencaFiscalizada" value="#{fiscalizacaoMB.model.licencaFiscalizada}" title="Imóvel" 
+								converter="licencaConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{licencaMB.listOrderedBy('numero')}" var="licenca" itemLabel="#{licenca.numero}" itemValue="#{licenca}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_municipio" value="#{fiscalizacaoMB.model.municipio}" title="Município" hideNoSelectionOption="true" required="true" requiredMessage="Município - Preenchimento obrigatório." 
+								converter="municipioConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{municipioMB.listOrderedBy('nome')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Órgão Fiscalizador"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_orgaoFiscalizador" value="#{fiscalizacaoMB.model.orgaoFiscalizador}" title="Órgão Fiscalizador" hideNoSelectionOption="true" required="true" requiredMessage="Órgão Fiscalizador - Preenchimento obrigatório." 
+								converter="orgaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Pessoa"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_pessoaFiscalizada" value="#{fiscalizacaoMB.model.pessoaFiscalizada}" title="Pessoa" 
+								converter="pessoaConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{pessoaMB.listOrderedBy('endereco')}" var="pessoa" itemLabel="#{pessoa.endereco}" itemValue="#{pessoa}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Projeção"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_projecao" value="#{fiscalizacaoMB.model.projecao}" title="Projeção" 
+								converter="projecaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{projecaoMB.listOrderedBy('nome')}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_situacao" value="#{fiscalizacaoMB.model.situacao}" title="Situação" hideNoSelectionOption="true" required="true" requiredMessage="Situação - Preenchimento obrigatório." 
+								converter="situacaoFiscalizacaoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoFiscalizacaoMB.list}" var="situacaoFiscalizacao" itemLabel="#{situacaoFiscalizacao.valor}" itemValue="#{situacaoFiscalizacao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tecnicos"/></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{fiscalizacaoMB.tecnicoDualList}" var="tecnico" converter="tecnicoPickConverter" style="margin:0;"
+									itemLabel="#{tecnico.nome}" itemValue="#{tecnico}" filterMatchMode="contains"
+									required="true" requiredMessage="Tecnicos - Preenchimento obrigatório.">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+								</p:pickList><sgi:requiredField/>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+				
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

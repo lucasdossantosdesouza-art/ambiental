@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+>
+
+	<script language="javascript">
+        $(function() {
+            $("a.linkTCRAE .ui-icon").click(function() {
+                $(this).toggleClass("ui-icon-plusthick ui-icon-minusthick");
+            });
+        });
+        $(function() {
+            $("a.contaLinkTCRAE .ui-icon").click(function() {
+                $(this).toggleClass("ui-icon-plusthick ui-icon-minusthick");
+            });
+        });
+	</script>
+
+	<ui:repeat value="#{bean.listTcraeCarByCAR}" var="tcrae">
+		<p:fieldset>
+			<p:fieldset styleClass="gray-panel" style="padding: 0 12;">
+				<p:panelGrid>
+					<p:row>
+						<p:column style="width:5%">
+							<h:graphicImage value="/resources/img/conta.png" width="48"
+											height="48" />
+						</p:column>
+						<p:column style="width:90%">
+							<h:outputText value="Proposta de TCRAE "/>
+							<p:outputLabel value="N° #{bean.getNumeroTituloCotas(tcrae.numeroRelatorio)} "/>
+							<h:outputText value="efetuada. Consulte seu saldo."/>
+						</p:column>
+						<p:column rendered="#{securityMB.hasUserPermissionInModule('MOD_CAR',false,'ANALISAR_PROCESSO')
+											and bean.editable and tcrae.situacaoTcraeCar != 'EXCLUIDO'}">
+							<p:commandButton title="Recusar Proposta de TCRAE" oncomplete="PF('widgetConfirmaRecusaTCRAE').show()"
+											 process="@this" disabled="#{tcrae.situacaoTcraeCar == 'REGULAR' or tcrae.situacaoTcraeCar == 'RECUSADO'}" value="Recusar">
+								<p:confirm header="Recusa de Proposta de TCRAE" message="Deseja realmente recusar esta proposta de TCRAE?" icon="ui-icon-alert"/>
+								<f:setPropertyActionListener value="#{tcrae}" target="#{bean.tcraeCarCompensacao}"/>
+							</p:commandButton>
+							<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+								<p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+								<p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"  />
+							</p:confirmDialog>
+						</p:column>
+						<p:column>
+							<h:outputLink id="panelConta#{repeat.index}"
+										  styleClass="ui-button ui-corner-all ui-button-icon-only contaLinkTCRAE"
+										  value="javascript:void();"
+										  onclick="PF('panelVarContaTCRAE#{tcrae.id}').toggle();">
+								<h:outputText
+										styleClass="ui-button-icon-right ui-icon ui-c ui-icon-plusthick" />
+							</h:outputLink>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+
+				<ui:include src="../includes/dialogrecusatcrae.xhtml">
+					<ui:param name="bean" value="#{analiseCarMB}" />
+				</ui:include>
+
+				<ui:include src="panel_contaTCRAE.xhtml">
+					<ui:param name="tcrae" value="#{tcrae}" />
+				</ui:include>
+			</p:fieldset>
+			<ui:repeat rendered="#{not empty bean.getListTransferenciaWrapperByTcraeCAR(tcrae)}"
+					   value="#{bean.getListTransferenciaWrapperByTcraeCAR(tcrae)}"
+					   var="transacaoTransferenciaCotasTcrae" varStatus="repeat" >
+				<p:fieldset styleClass="gray-panel" style="padding: 0 12;" rendered="#{transacaoTransferenciaCotasTcrae != null}">
+
+					<h:panelGroup rendered="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE != null}">
+						<ui:include src="../includes_detail/transferenciapedido.xhtml"/>
+						<ui:include src="panel_transacoestranferencias.xhtml">
+							<ui:param name="transferencia" value="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE}" />
+							<ui:param name="index" value="#{transacaoTransferenciaCotasTcrae.transferenciaCotasTCRAE.id}" />
+						</ui:include>
+					</h:panelGroup>
+
+					<h:panelGroup rendered="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao != null}">
+						<ui:include src="../includes_detail/movimentacaopedido.xhtml"/>
+						<ui:include src="panel_transacoesmovimentacoes.xhtml">
+							<ui:param name="movimentacao" value="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao}" />
+							<ui:param name="index" value="#{transacaoTransferenciaCotasTcrae.movimentacaoCompensacao.id}" />
+						</ui:include>
+					</h:panelGroup>
+				</p:fieldset>
+			</ui:repeat>
+		</p:fieldset>
+	</ui:repeat>
+</ui:composition>

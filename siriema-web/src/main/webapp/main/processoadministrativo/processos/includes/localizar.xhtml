@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:panelGrid id="panelGridLocalizar">
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação: "/></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_tipoPessoa" value="#{bean.tipoDeIdentificacaoPessoa}"
+					title="Informe o documento é de pessoa Fisica ou Juridica">
+					<f:selectItem itemLabel="CPF" itemValue="cpf"/>
+					<f:selectItem itemLabel="CNPJ" itemValue="cnpj"/>
+					<p:ajax event="change" update="attr_tipoPessoa, tipoDeIdentificacaoPessoa, inplaceParticipe"/>
+				</h:selectOneMenu>&nbsp;
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label">
+				<h:outputLabel id="tipoDeIdentificacaoPessoa"
+					value="Buscar por #{bean.tipoDeIdentificacaoPessoa.toUpperCase()}:" />
+			</p:column>
+				
+			<p:column>
+				<p:inplace id="inplaceParticipe" styleClass="select-pessoa" style="font-weight:bold;"
+					label="#{bean.nomeParticipe == null ? 'Clique aqui p/ selecionar uma pessoa ...' : bean.nomeParticipe}"
+					effect="none" editor="true" saveLabel="Modificar"
+					cancelLabel="Cancelar">
+					<h:panelGroup styleClass="form_column">
+						<p:inputText id="attr_identificacaoPessoaPessoa"
+							styleClass="#{bean.tipoDeIdentificacaoPessoa}" size="18" maxlength="14"
+							value="#{bean.numeroDocumentoPessoa}"/>
+					</h:panelGroup>
+				</p:inplace>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Partícipe do Processo: " /></p:column>
+			<p:column>
+				<p:inputText value="#{bean.filters['nomeParticipe']}" size="60" maxlength="255"/>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Papel do Partícipe: " /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_papel"
+					value="#{bean.filters['papel']}"
+					title="Papel do Partícipe" 
+					hideNoSelectionOption="true" converter="papelConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{papelMB.listOrderedBy('nome')}" var="papel" 
+					itemLabel="#{papel.nome}" itemValue="#{papel}"/>
+			</h:selectOneMenu>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Número do Processo: " /></p:column>
+			<p:column>
+				<p:inputText value="#{bean.filters['numero']}" size="20" maxlength="255"/>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Etapa: " /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_etapas" editable="true"
+					value="#{bean.filters['etapa']}"
+					title="Etapas" 
+					hideNoSelectionOption="true" converter="etapaConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{bean.listEtapa}" var="etapa" 
+					itemLabel="#{etapa.nome}" itemValue="#{etapa}"/>
+			</h:selectOneMenu>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Centro de Informação Atual: " /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_centroInformacao" value="#{bean.filters['centroInformacao']}" title="Centro Informação" 
+					hideNoSelectionOption="true" converter="centroInformacaoConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{centroInformacaoMB.listOrderedBy('nome')}" var="centroInformacao"
+					itemLabel="#{centroInformacao.nome}" itemValue="#{centroInformacao}"/>
+			</h:selectOneMenu>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Responsável Atual: " /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_tecnicos" value="#{bean.filters['tramitacaoTecnico']}" title="Responsável Atual" 
+					hideNoSelectionOption="true" converter="pessoaFisicaConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{tecnicoMB.list}" var="tecnico" 
+					itemLabel="#{tecnico.nome}" itemValue="#{tecnico}"/>
+			</h:selectOneMenu>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Em encaminhamento para: " /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_encaminhadoPara" value="#{bean.filters['encaminhadoTramitacaoTecnico']}" title="Encaminhado Para" 
+					hideNoSelectionOption="true" converter="pessoaFisicaConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{tecnicoMB.list}" var="tecnico" 
+					itemLabel="#{tecnico.nome}" itemValue="#{tecnico}"/>
+			</h:selectOneMenu>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Em encaminhado para CI: " /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_centroInformacaoEncaminhado" value="#{bean.filters['encaminhadoCentroInformacao']}" title="Centro Informação" 
+					hideNoSelectionOption="true" converter="centroInformacaoConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{centroInformacaoMB.listOrderedBy('nome')}" var="centroInformacao" 
+					itemLabel="#{centroInformacao.nome}" itemValue="#{centroInformacao}"/>
+			</h:selectOneMenu>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Número SPI: " /></p:column>
+			<p:column>
+				<p:inputText value="#{bean.filters['numeroSPI']}" size="20" maxlength="255"/>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Situação do Processo: " /></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_statusProcesso" value="#{bean.filters['situacaoProcesso']}" title="Situação do Processo" 
+					hideNoSelectionOption="true" converter="situacaoProcessoConverter" >
+					<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+					<f:selectItems value="#{bean.listSituacaoProcesso}" var="situacaoProcesso" 
+					itemLabel="#{situacaoProcesso.valor}" itemValue="#{situacaoProcesso}"/>
+			</h:selectOneMenu>
+			</p:column>
+		</p:row>	
+	</p:panelGrid>
+	
+		<p:remoteCommand name="buscarPessoa"
+			actionListener="#{bean.autoCompleteParticipe()}"
+			process="@this, inplaceParticipe"
+			update="tipoDeIdentificacaoPessoa, inplaceParticipe"/>		
+</ui:composition>

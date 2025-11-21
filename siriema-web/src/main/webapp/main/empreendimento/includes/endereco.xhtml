@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+	<p:panelGrid id="endereco">
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Endereço" /></p:column>
+			<p:column>
+					<p:inputTextarea id="attr_endereco"
+						value="#{empreendimentoMB.model.endereco}" rows="4" cols="50"
+						title="Endereco - Rua/Av, Número, Bairro." required="true"
+						requiredMessage="Endereço - Preenchimento Obrigatório." />
+					<sgi:requiredField/>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Complemento" /></p:column>
+			<p:column>
+				<p:inputText id="attr_complemento" value="#{empreendimentoMB.model.complemento}"
+					size="50" maxlength="800" title="Complemento do endereço." />
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Estado"/></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_estado" value="#{empreendimentoMB.model.estado}" title="Estado" converter="estadoConverter" valueChangeListener="#{paisMB.ListMunicipios}">
+					<f:selectItem itemLabel="Selecione ..." itemValue="" />
+					<f:selectItems value="#{estadoMB.list}" var="estado" itemLabel="#{estado.nome}" itemValue="#{estado}"/>
+					<f:ajax render="attr_municipio" event="change" execute="@this" />
+				</h:selectOneMenu>
+			</p:column>
+		</p:row>
+
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="Município"/></p:column>
+			<p:column>
+				<h:selectOneMenu id="attr_municipio" value="#{empreendimentoMB.model.municipio}" title="Município" converter="municipioConverter">
+					<f:selectItem itemLabel="Selecione ..." itemValue="" />								
+					<f:selectItems value="#{paisMB.listaMunicipio}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+				</h:selectOneMenu>
+			</p:column>
+		</p:row>
+		
+		<p:row>
+			<p:column styleClass="form_label"><h:outputLabel value="CEP" /></p:column>
+			<p:column>
+				<p:inputText id="attr_cep" styleClass="cep" value="#{empreendimentoMB.model.cep}"
+					size="9" maxlength="9" title="CEP - Código de Endereçamento Postal."/>
+			</p:column>
+		</p:row>
+	
+	</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>

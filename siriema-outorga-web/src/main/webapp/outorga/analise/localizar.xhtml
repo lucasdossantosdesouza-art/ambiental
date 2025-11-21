@@ -1,0 +1,553 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">	
+		
+	<script type="text/javascript" src="#{request.contextPath}/resources/js/jquery.maskedinput.min.js" />	
+	
+	<p:panel id="localizar_panel" styleClass="box-panel">			
+		<p:fieldset rendered="#{not analiseOutorgaMB.isSearch}">
+			<p:panelGrid id="localizarPanel">
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Partícipe" /></p:column>
+					<p:column>
+						<h:panelGroup id="identificacaoPanel" layout="block"
+							styleClass="form_column">
+
+							<h:panelGroup layout="block" styleClass="form_column">
+								<h:outputText value="Documento" styleClass="small" />
+								<br />
+								<h:selectOneMenu id="tipoPessoa"
+									value="#{analiseOutorgaMB.tipoPessoa}"
+									title="Selecione o tipo de Identificação."
+									converter="tipoIdentificacaoPessoaConverter">
+									<f:selectItem id="identCpf" itemLabel="CPF" itemValue="CPF" />
+									<f:selectItem id="identCNPJ" itemLabel="CNPJ" itemValue="CNPJ" />
+									<p:ajax update="identificacaoPanel" process="@this" />
+								</h:selectOneMenu>
+							</h:panelGroup>
+
+							<h:panelGroup layout="block" styleClass="form_column"
+								rendered="#{analiseOutorgaMB.tipoPessoa == 'CPF' || empty analiseOutorgaMB.tipoPessoa}">
+								<h:outputText value="CPF" styleClass="small" />
+								<br />
+								<p:inputText id="identificacaoCliente"
+									value="#{analiseOutorgaMB.filters['pessoa.numeroIdentificacao']}"
+									styleClass="cpf" size="30" />
+							</h:panelGroup>
+
+							<h:panelGroup layout="block" styleClass="form_column"
+								rendered="#{analiseOutorgaMB.tipoPessoa == 'CNPJ'}">
+								<h:outputText value="CNPJ" styleClass="small" />
+								<br />
+								<p:inputText id="identificacaoCliente2"
+									value="#{analiseOutorgaMB.filters['pessoa.numeroIdentificacao']}"
+									styleClass="cnpj" size="30" />
+							</h:panelGroup>
+
+						</h:panelGroup>
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Nome/Razão Social" styleClass="small" /><br/>
+							<p:inputText title="Nome/Razão Social do Proprietário/Posseiro/Concessionário" 
+								value="#{analiseOutorgaMB.filters['pessoa.nomePessoa']}" size="60"/>
+						</h:panelGroup>
+						<h:panelGroup layout="block" styleClass="form_column">
+							<h:outputText value="Papel" styleClass="small" /><br/>
+							<h:selectOneMenu value="#{analiseOutorgaMB.filters['papel']}" title="Papel do Proprietário/Posseiro/Concessionário" 
+								converter="papelConverter" style="width: 150px">
+								<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{papelMB.list}" var="papel" itemLabel="#{papel.nome}" itemValue="#{papel}" />
+							</h:selectOneMenu>
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número do Processo" /></p:column>
+					<p:column>
+						<p:inputText id="attr_numero" title="Número"  value="#{analiseOutorgaMB.filters['numero']}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Processo" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoProcessoOutorga" value="#{analiseOutorgaMB.filters['tipoProcesso']}" title="Tipo Processo" 
+							hideNoSelectionOption="true" converter="tipoProcessoOutorgaConverter">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{tipoProcessoOutorgaMB.listOrderedBy('nome')}" var="tipoProcesso"
+								itemLabel="#{tipoProcesso.nome}" itemValue="#{tipoProcesso}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Etapa Atual" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseOutorgaMB.etapaDualList}" var="etapa" style="margin:0;"
+							converter="etapaPickConverter" itemLabel="#{etapa.nome}" 
+							itemValue="#{etapa}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column colspan="2" styleClass="subpanel">
+						<p:panelGrid id="setorResponsavelPanel">
+							<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Setor Atual" /></p:column>
+								<p:column >
+									<h:panelGroup layout="block" styleClass="form_column">
+										<h:selectOneMenu value="#{analiseOutorgaMB.filters['tramitacaoAtual.centroInformacao']}" title="Papel do Proprietário/Posseiro/Concessionário" 
+											converter="centroInformacaoConverter">
+											<p:ajax update="setorResponsavelPanel" listener="#{analiseOutorgaMB.populaTecnicosCI}" process="setorResponsavelPanel"/>
+											<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+											<f:selectItems value="#{centroInformacaoMB.list}" var="centro" itemLabel="#{centro.nome}" itemValue="#{centro}" />
+										</h:selectOneMenu>
+									</h:panelGroup>
+									<h:panelGroup layout="block" styleClass="form_column">
+										<p:selectBooleanCheckbox value="#{analiseOutorgaMB.filters['incluirTecnicos']}" style="margin-top: 5px;">
+								            <p:ajax update="setorResponsavelPanel" listener="#{analiseOutorgaMB.resetResponsavelAtualPesquisa}" process="setorResponsavelPanel"/>
+								        </p:selectBooleanCheckbox>
+										<p:spacer width="8"/>
+										<h:outputText value="Incluir Técnicos do Setor" styleClass="form_label" />
+									</h:panelGroup>
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{analiseOutorgaMB.mostraResponsavelAtualPesquisa}">
+								<p:column styleClass="form_label"><h:outputLabel value="Responsável Atual" /></p:column>
+								<p:column>
+									<h:selectOneMenu id="responsavelAtual" value="#{analiseOutorgaMB.filters['tramitacaoAtual.tecnico']}" converter="pessoaFisicaConverter">
+										<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+										<f:selectItems value="#{analiseOutorgaMB.listTecnicosCI}" var="tecnico" itemLabel="#{tecnico.nome}" itemValue="#{tecnico}" />
+									</h:selectOneMenu>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número SPI" /></p:column>
+					<p:column>
+						<p:column><p:inputText title="Número"  value="#{analiseOutorgaMB.filters['numeroSPI']}"/></p:column>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Situação do Processo" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseOutorgaMB.situacaoOutorgaDualList}" var="situacao" style="margin:0;"
+							converter="situacaoOutorgaPickConverter" itemLabel="#{situacao.valor}" 
+							itemValue="#{situacao}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número da DURH" /></p:column>
+					<p:column>
+						<p:column><p:inputText title="Número"  value="#{analiseOutorgaMB.filters['declaracaoUso.numero']}"/></p:column>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Número da Portaria" /></p:column>
+					<p:column>
+						<p:inputText id="attr_numero_portaria" title="Número da Portaria" styleClass="mask_int" value="#{analiseOutorgaMB.filters['portaria.numero']}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Possui Portaria Emitida" /></p:column>
+					<p:column>
+						<h:selectOneMenu value="#{analiseOutorgaMB.possuiPortariaEmitidaLocalizar}">
+							<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Possui Portaria Assinada Digitalmente" /></p:column>
+					<p:column>
+						<h:selectOneMenu value="#{analiseOutorgaMB.possuiPortariaAssinadaDigitalmente}" >
+							<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" value="#{null}" />
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Ponto de Interferência" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseOutorgaMB.tipoPontoInterferenciaDualList}" var="tipoPonto" style="margin:0;"
+							converter="tipoPontoInterferenciaPickConverter" itemLabel="#{tipoPonto.valor}" 
+							itemValue="#{tipoPonto}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Finalidade de Uso" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseOutorgaMB.tipoFinalidadeUsoDualList}" var="tipoFinalidade" style="margin:0;"
+							converter="tipoFinalidadeUsoPickConverter" itemLabel="#{tipoFinalidade.valor}" 
+							itemValue="#{tipoFinalidade}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column colspan="2" styleClass="subpanel">
+						<p:panelGrid id="buscarCoordenadasPanel">
+							<p:row>
+								<p:column style="width:200px; border-right:1px solid #E1E1E1;padding-left:0;">
+									<p:panelGrid columns="1">
+										<p:commandButton style="width:180px;" value="Buscar Coordenadas" icon="pos-10-10" type="push"
+											widgetVar="duplicar" onclick="inserirCoordenadasWidget.show();" immediate="true" />
+									</p:panelGrid>
+								</p:column>
+								<p:column>
+									<p:panelGrid styleClass="#{not analiseOutorgaMB.coordenadaPesquisa.isEmpty() and not analiseOutorgaMB.coordenadaPesquisa.isValid() ? 'ui-state-error' : '' }">
+										<p:row>
+											<p:column style="width:10%;"></p:column>
+											<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Latitude" /></p:column>
+											<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Longitude" /></p:column>
+											<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+											<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Margem de Erro (m)" /></p:column>
+										</p:row>
+										<p:row>
+											<p:column style="width:10%;text-align:right;" styleClass="form_label"><h:outputLabel value="" /></p:column>
+											<p:column style="text-align:center;"><h:outputText value="#{empty analiseOutorgaMB.coordenadaPesquisa.latitude ? '---' : analiseOutorgaMB.coordenadaPesquisa.latitude }" /></p:column>
+											<p:column style="text-align:center;"><h:outputText value="#{empty analiseOutorgaMB.coordenadaPesquisa.longitude ? '---' : analiseOutorgaMB.coordenadaPesquisa.longitude }" /></p:column>
+											<p:column style="text-align:center;"><h:outputText value="#{empty analiseOutorgaMB.coordenadaPesquisa.projecao.nome ? '---' : analiseOutorgaMB.coordenadaPesquisa.projecao.nome }" /></p:column>
+											<p:column style="text-align:center;"><h:outputText value="#{empty analiseOutorgaMB.coordenadaPesquisa.margemErro ? '---' : analiseOutorgaMB.coordenadaPesquisa.margemErro }"/></p:column>
+										</p:row>
+									</p:panelGrid>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Município" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseOutorgaMB.municipioDualList}" var="municipio" style="margin:0;"
+							converter="municipioPickConverter" itemLabel="#{municipio.nome}" 
+							itemValue="#{municipio}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Corpo D'água" /></p:column>
+					<p:column>
+						<p:autoComplete id="filtro_corpoDagua" value="#{analiseOutorgaMB.filters['corpoDaguaPonto']}" minQueryLength="4"
+							title="Corpo D'água que o Ponto de Interferência está intervindo." converter="corpoDaguaConverter"  
+	                    	completeMethod="#{corpoDaguaMB.autoComplete}" forceSelection="true" scrollHeight="200"
+	                    	var="corpoDagua" itemLabel="#{corpoDagua.labelAutocomplete}" itemValue="#{corpoDagua}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseOutorgaMB.subBaciaDualList}" var="subBacia" style="margin:0;"
+							converter="corpoDaguaPickConverter" itemLabel="#{subBacia.nome}" 
+							itemValue="#{subBacia}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Sistema Aquífero" /></p:column>
+					<p:column>	
+						<p:pickList value="#{analiseOutorgaMB.sistemaAquiferoDualList}" var="sistemaAquifero" style="margin:0;"
+							converter="corpoDaguaPickConverter" itemLabel="#{sistemaAquifero.dhAflNome}"
+							itemValue="#{sistemaAquifero}" filterMatchMode="contains">
+							<f:facet name="sourceCaption">Disponíveis</f:facet>
+							<f:facet name="targetCaption">Selecionados</f:facet>
+						</p:pickList>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Processo Formalizado" /></p:column>
+					<p:column>
+						<h:selectOneMenu value="#{analiseOutorgaMB.processoFormalizadoLocalizar}">
+							<f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+							<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+							<f:selectItem itemLabel="Não" itemValue="#{false}" />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Formalização do processo" /></p:column>
+					<p:column>
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataInicioFormalizacao']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Início da Formalização - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataFimFormalizacao']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data Final da Formalização - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Cancelamento do Processo" /></p:column>
+					<p:column>
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataInicioCancelamento']}"
+									pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+									converterMessage="Data de Início do Cancelamento - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataFimCancelamento']}"
+									pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+									converterMessage="Data Final do Cancelamento - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Vencimento da Portaria" /></p:column>
+					<p:column>
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataInicioVencimento']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Início do Vencimento - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataFimVencimento']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data Final do Vencimento - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Emissão da Portaria" /></p:column>
+					<p:column>
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataInicioEmissao']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data da Emissão do Vencimento - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataFimEmissao']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data Final da Emissão - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Período de Solicitação de Processo" /></p:column>
+					<p:column>
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataInicioSolicitacao']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data de Início Solicitação - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+						a
+						<p:calendar styleClass="mask_calendar" value="#{analiseOutorgaMB.filters['dataFimSolicitacao']}"
+							pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+							converterMessage="Data Final Solicitação - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:calendar>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+		</p:fieldset>
+		
+        <p:outputPanel id="panelDataTableSearch" rendered="#{analiseOutorgaMB.isSearch}">
+			<p:dataTable id="dataTableSearch" widgetVar="datatableSearchWidget" value="#{analiseOutorgaMB.lazyList}" var="outorga" 
+				selectionMode="single" selection="#{analiseOutorgaMB.model}" rowKey="#{outorga.id}"
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+	 			lazy="true" first="#{preferenciaMB.first}" 
+	 			sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+	 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+	 			emptyMessage="Nenhum registro encontrado.">
+				
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+				
+				<p:column styleClass="toggler tipoDesituacao">
+						<p:rowToggler />
+					</p:column>
+					
+					<p:column headerText="Número" sortBy="#{outorga.numero}" styleClass="center">
+						<p:graphicImage value="${pageContext.request.contextPath}/jsp/florestal/ProcessoAmbiental/imgs/documentoAssinado.png"
+										cache="true" style="opacity: 0.8; width: 20px; height: 20px;" title="Assinado Digitalmente"
+										rendered="#{outorga.temLicencaAssinada}"/>
+						<h:outputText value="#{outorga.numero}" />
+					</p:column>
+
+				<p:column headerText="Requerente" sortBy="#{outorga.requerente.nome}">
+					<h:outputText value="#{analiseOutorgaMB.getRequerenteNome(outorga)}" />
+				</p:column>
+
+				<p:column headerText="Tipo de Processo" sortBy="#{outorga.tipoProcesso.nome}" >
+						<h:outputText value="#{outorga.tipoProcesso.nome}" />
+					</p:column>
+					
+					<p:column headerText="Tipo de Ponto de Interferência" styleClass="center">
+						<h:outputText value="#{analiseOutorgaMB.buscaTiposPontoInterferenciaFormatados(outorga)}" />
+					</p:column>
+					
+					<p:column headerText="Finalidade de Uso" styleClass="center" >
+						<h:outputText value="#{analiseOutorgaMB.buscaTiposFinalidadeUsoFormatados(outorga)}" />
+					</p:column>
+					
+					
+					<p:column headerText="Situação" styleClass="center tipoDesituacao" >
+						<h:outputText value="#{outorga.situacaoOutorga.valor}" styleClass="outorga-situacao#{outorga.situacaoOutorga.id}" />
+					</p:column>
+					
+					<p:column headerText="Etapa" sortBy="#{outorga.tramitacaoAtual.etapa.nome}" styleClass="center" >
+						<h:outputText value="#{outorga.tramitacaoAtual.etapa.nome != null ? outorga.tramitacaoAtual.etapa.nome : '--'}" />
+					</p:column>
+					
+					<p:rowExpansion>  
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Ponto de Interferência:"/></p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.buscaTiposPontoInterferenciaFormatados(outorga)}" />
+								</p:column>
+							</p:row>
+																		
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Finalidade de Uso:"/></p:column>
+								<p:column >
+									<h:outputText value="#{analiseOutorgaMB.buscaTiposFinalidadeUsoFormatados(outorga)}"/>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+		        	</p:rowExpansion>
+				
+				<f:facet name="footer">
+					Total de #{analiseOutorgaMB.lazyList.rowCount} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+		
+		
+		<p:dialog id="inserirCoordenadasDialog" widgetVar="inserirCoordenadasWidget" header="Inserir Coordenadas" >
+			<f:validateBean disabled="true">
+			<p:fieldset>
+				<p:panelGrid id="inserirCoordenadasPanel">
+				
+					<p:row>
+						<p:column><h:outputLabel value="Projeção"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_projecaoLocalizacaoPonto" value="#{analiseOutorgaMB.coordenadaPesquisa.projecao}" title="Projeção" converter="projecaoConverter"
+								requiredMessage="Projeção - Preenchimento obrigatório.">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{projecaoMB.listLatLong}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column><h:outputLabel value="Latitude" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{analiseOutorgaMB.coordenadaPesquisa.latGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Latitude da Coordenada de Entrada." converter="grausNegativosConverter" />&deg;
+							<p:inputText value="#{analiseOutorgaMB.coordenadaPesquisa.latMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Latitude da Coordenada de Entrada."							
+								validatorMessage="Minutos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{analiseOutorgaMB.coordenadaPesquisa.latSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Latitude da Coordenada de Entrada."	validatorMessage="Segundos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column><h:outputLabel value="Longitude" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{analiseOutorgaMB.coordenadaPesquisa.longGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Longitude da Coordenada de Entrada." converter="grausNegativosConverter"
+								requiredMessage="Graus da Latitude da Coordenada - Preenchimento obrigatório." />&deg;
+							<p:inputText value="#{analiseOutorgaMB.coordenadaPesquisa.longMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Longitude da Coordenada de Entrada."							
+								requiredMessage="Minutos da Latitude da Coordenada - Preenchimento obrigatório."							
+								validatorMessage="Minutos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{analiseOutorgaMB.coordenadaPesquisa.longSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Longitude da Coordenada de Entrada."							
+								requiredMessage="Segundos da Latitude da Coordenada - Preenchimento obrigatório."
+								validatorMessage="Segundos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column><h:outputLabel value="Margem de Erro (m)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_margemErro" value="#{analiseOutorgaMB.coordenadaPesquisa.margemErro}" styleClass="mask_int"
+								size="10" maxlength="4" title="Margem de erro para cálculos georreferenciados." />
+						</p:column>
+					</p:row>
+		
+					<p:row>
+						<p:column colspan="2" style="text-align: right;">
+							<p:commandButton value="Ok" icon="pos-5-10"
+								process="inserirCoordenadasPanel"
+								update="buscarCoordenadasPanel"
+								oncomplete="inserirCoordenadasWidget.hide()" />
+							<p:commandButton value="Cancelar" icon="pos-7-9" type="button"
+								immediate="true" onclick="inserirCoordenadasWidget.hide()" />
+						</p:column>
+					</p:row>
+	
+				</p:panelGrid>
+			</p:fieldset>
+			</f:validateBean>
+		</p:dialog>
+		
+	</p:panel>
+</ui:composition>

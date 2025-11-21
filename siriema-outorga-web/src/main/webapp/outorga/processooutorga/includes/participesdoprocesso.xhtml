@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset id="fieldsetParticipes">
+
+		<h:panelGroup styleClass="warnbox" layout="block" rendered="#{processoOutorgaMB.tipoProcessoPossuiPreRequisito() and !processoOutorgaMB.isProcessoRenovacao()}">
+			Caso seja necessário realizar edições na(s) DURH(s) vinculada(s), acessar o módulo 'Outros Cadastros > Cadastro Estadual de Usuário de Recursos Hídricos'
+			e alterar os dados necessários. A alteração deverá ser realizada antes do envio do processo para análise deste órgão.
+		</h:panelGroup>
+
+		<h:panelGroup styleClass="warnbox" layout="block" rendered="#{processoOutorgaMB.tipoProcessoPossuiPreRequisito()}">
+			Os partícipes constantes nesta etapa são os do processo anterior, podendo ser alterados caso necessário.
+		</h:panelGroup>
+
+		<h:panelGroup styleClass="infobox" layout="block">
+			Identifique os Participantes do Processo de Outorga:
+		</h:panelGroup>
+		
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="panelGridParticipes">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação: "/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoPessoa" value="#{processoOutorgaMB.tipoDeIdentificacaoPessoa}"
+							title="Informe o documento é de pessoa Fisica ou Juridica">
+							<f:selectItem itemLabel="CPF" itemValue="cpf"/>
+							<f:selectItem itemLabel="CNPJ" itemValue="cnpj"/>
+							<p:ajax event="change" update="panelGridParticipes, attr_papelParticipe"/>
+						</h:selectOneMenu>&nbsp;
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel
+							value="Buscar por #{processoOutorgaMB.tipoDeIdentificacaoPessoa.toUpperCase()}:" />
+					</p:column>
+						
+					<p:column>
+						<p:inplace style="font-weight:bold;"
+							label="#{processoOutorgaMB.nomeParticipe == null ? 'Clique aqui p/ selecionar uma pessoa ...' : processoOutorgaMB.nomeParticipe}"
+							effect="none" editor="true" saveLabel="Modificar"
+							cancelLabel="Cancelar">
+							<h:panelGroup styleClass="form_column">
+								<p:inputText id="attr_identificacaoPessoaPessoa"
+									styleClass="#{processoOutorgaMB.tipoDeIdentificacaoPessoa} select-pessoa" size="18" maxlength="14"
+									value="#{processoOutorgaMB.numeroDocumentoPessoa}"/>
+							</h:panelGroup>
+						</p:inplace>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Papel do Participante: " />
+					</p:column>
+					
+					<p:column>
+						<p:selectManyCheckbox id="attr_papelParticipe" value="#{processoOutorgaMB.listPapeisSelecionados}" layout="grid" columns="1"
+							converter="papelConverter" title="Papel do participe do processo">
+				            <f:selectItems value="#{papelMB.list}"
+								var="papel"
+								itemLabel="#{papel.nome}"
+								itemValue="#{papel}" />
+				        </p:selectManyCheckbox>&nbsp;&nbsp;&nbsp;
+						
+						<h:outputText style="color:red;margin-left:20px;font-weight:bold;" value="#{processoOutorgaMB.mensagemParaView}"/>
+					</p:column>	
+				</p:row>
+				
+				<p:row >
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar" widgetVar="btnAdicionarParticipe"
+							actionListener="#{processoOutorgaMB.addProcessoAdministrativoParticipe}" styleClass="button_detail" 
+							process=":principal:tabView:panelGridParticipes" 
+							update="panelGridParticipes, :principal:tabView:datatableProcessoOutorga"/>	
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:spacer height="5px"/>
+		
+		<p:outputPanel>
+			<p:dataTable id="datatableProcessoOutorga" widgetVar="datatableWidget" value="#{processoOutorgaMB.listProcessoAdministrativoParticipes}" var="participe" styleClass="scroll left"
+                         paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         emptyMessage="Nenhum registro encontrado.">
+				
+				<p:column headerText="CPF/CNPJ">
+					<h:outputText value="#{participe.pessoa.numeroIdentificacao}"/>	
+				</p:column>
+
+				<p:column headerText="Nome/Razão Social">
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'FISICA'}" style="border: none;">
+						<a onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Link do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'JURIDICA'}" style="border: none;">
+						<a onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Link do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+
+					<p:panel rendered="#{participe.pessoa.tipoPessoa == 'TECNICO'}" style="border: none;">
+						<a onclick="doPopup('/main/tecnico/simpleDetail.xhtml?id=#{participe.pessoa.id}',850,600,1)" title="Link do Partícipe" style="text-decoration: underline; cursor: pointer;">
+							#{participe.pessoa.nomePessoa}
+						</a>
+					</p:panel>
+				</p:column>
+				
+				<p:column headerText="Papel">
+					<h:outputText value="#{participe.papel.nome}"/>
+				</p:column>
+				
+				<p:column headerText="Opções" style="width: 100px;" styleClass="center">
+					<p:commandButton 
+						icon="pos-6-9"
+						title="Remover"
+						process="@this" 
+						update="datatableProcessoOutorga" 
+						actionListener="#{processoOutorgaMB.removeParticipe(participe)}"/>
+				</p:column>
+				
+			</p:dataTable>
+		</p:outputPanel>
+
+		<p:remoteCommand name="buscarPessoa"
+			actionListener="#{processoOutorgaMB.autoCompleteParticipe}"
+			process="@this, :principal:tabView:panelGridParticipes"
+			update=":principal:tabView:panelGridParticipes"/>
+	</p:fieldset>
+</ui:composition>

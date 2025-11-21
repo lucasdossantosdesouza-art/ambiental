@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset id="detailDocumentacao">
+		<p:outputPanel id="detailDocumentacaoTable" >
+			<p:dataTable var="documentoPropriedadeImovel" value="#{imovelCarMB.listDocumentoPropriedadeImovel}"
+				emptyMessage="Nenhum documento adicionado.">  
+				
+				<p:column styleClass="toggler">
+					<p:rowToggler />
+				</p:column>
+				
+				<p:column headerText="Tipo de Relação">
+					<h:outputText value="#{documentoPropriedadeImovel.relacaoPosse.tipo.valor}"/>
+				</p:column>
+				
+				<p:column headerText="Tipo de Documento">
+					<h:outputText value="#{documentoPropriedadeImovel.relacaoPosse.nome}" />
+				</p:column>
+
+				<p:column headerText="Data do Documento">
+					<h:outputText value="#{documentoPropriedadeImovel.data}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="Área Total (ha)">
+					<h:outputText value="#{documentoPropriedadeImovel.areaTotal}" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputText>
+				</p:column>
+				
+				<p:column styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-11-8" title="Visualizar o Documento" update=":principal:dialogViewDocumento"
+						oncomplete="widgetViewDocumento.show();">
+						<f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}" value="#{documentoPropriedadeImovel.arquivo}"/>
+					</p:commandButton>
+				</p:column>
+				
+				<p:rowExpansion>
+					<p:panelGrid>
+						<p:row rendered="#{not empty documentoPropriedadeImovel.tipoCartorio.valor}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Cartório"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.tipoCartorio.valor}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty documentoPropriedadeImovel.nomeCartorio}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Nome do Cartório"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.nomeCartorio}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty documentoPropriedadeImovel.municipioCartorio.nome}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Município do Cartório"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.municipioCartorio.nome}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty documentoPropriedadeImovel.matriculaCartorio}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Matrícula/Registro"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.matriculaCartorio}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty documentoPropriedadeImovel.livroCartorio}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Livro"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.livroCartorio}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty documentoPropriedadeImovel.folhaCartorio}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Folha(s)"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.folhaCartorio}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty documentoPropriedadeImovel.orgao.nome}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Orgão emissor"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.orgao.nome}" />
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="O perímetro do Imóvel é certificado pelo INCRA?"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.perimetroCertificado == null ? '--' : documentoPropriedadeImovel.perimetroCertificado ? 'Sim':'Não' }"/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="CCIR/INCRA"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.numeroCCIR == null ? '--' : documentoPropriedadeImovel.numeroCCIR}"/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Número de Certificação do INCRA"/></p:column>
+							<p:column >
+								<h:outputText value="#{documentoPropriedadeImovel.numeroCertificacao == null ? '--' : documentoPropriedadeImovel.numeroCertificacao}"/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty documentoPropriedadeImovel.documentoPropriedadePessoas}">
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Proprietários / Posseiros / Concessionários"/>
+							</p:column>
+							<p:column >
+								<p:dataList value="#{documentoPropriedadeImovel.documentoPropriedadePessoas}" var="documentoPropriedadePessoa" itemType="square">  
+								    #{documentoPropriedadePessoa.pessoa.numeroIdentificacao} - #{documentoPropriedadePessoa.pessoa.nomePessoa}  
+								</p:dataList>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+        		</p:rowExpansion>
+        		
+        		<p:columnGroup type="footer">
+					<p:row>
+						<p:column colspan="4" style="text-align:right;font-size:0.9em;" footerText="Área Total Documentada (ha)" />
+						<p:column style="text-align:right;font-size:0.9em;"
+							footerText="#{not empty imovelCarMB.model.imovel.areaTotalDocumentada ? imovelCarMB.model.imovel.areaTotalDocumentada : 0.0}" />
+						<p:column footerText="" />
+					</p:row>
+				</p:columnGroup>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+	
+	<p:spacer height="5px"/>
+	
+	<p:fieldset legend="Reserva Legal Aprovada" id="detailReservaLegalAverbada">
+		<p:outputPanel id="detailReservaLegalAverbadaTableImasul">
+			<p:dataTable var="documentosReservaLegalAprovada" value="#{imovelCarMB.documentosReservaLegalAprovada}"
+				emptyMessage="Nenhum documento adicionado.">  
+				
+				<p:column headerText="Órgão Expedidor">
+					<h:outputText value="#{empty documentosReservaLegalAprovada.orgao.nome ? 'Órgão Ambiental': documentosReservaLegalAprovada.orgao.nome}" />
+				</p:column>
+
+				<p:column headerText="Tipo de Documento">
+					<h:outputText value="#{documentosReservaLegalAprovada.tipoDocumentoReservaLegal.valor}" 
+						rendered="#{empty documentosReservaLegalAprovada.tipoDocumentoOrgao}"/>
+					<h:outputText value="#{documentosReservaLegalAprovada.tipoDocumentoOrgao}" 
+						rendered="#{not empty documentosReservaLegalAprovada.tipoDocumentoOrgao}"/>
+				</p:column>
+
+				<p:column headerText="Número do Documento">
+					<h:outputText value="#{documentosReservaLegalAprovada.numero}" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="Área Compensada">
+					<h:outputText value="#{documentosReservaLegalAprovada.areaCompensada}" />
+				</p:column>
+				
+				<p:column styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-11-8" title="Visualizar o Documento" update=":principal:dialogViewDocumento"
+						rendered="#{not empty documentosReservaLegalAprovada.arquivo}" oncomplete="widgetViewDocumento.show();">
+						<f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}" value="#{documentosReservaLegalAprovada.arquivo}"/>
+					</p:commandButton>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+	
+	<p:spacer height="5px"/>
+	
+
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="A Reserva Legal do Imóvel está submetida à legislação de qual período?"/></p:column>
+				<p:column>
+					<h:outputText value="#{imovelCarMB.imovel.periodoReservaLegal.valor}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>		
+	</p:fieldset>
+	
+	<p:spacer height="5px"/>
+	
+	<p:fieldset legend="Comprovante de Imóvel Sem Reserva Legal" rendered="#{not imovelCarMB.listComprovanteDispensaDocumentos.isEmpty()}">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Justificativa Jurídica"/></p:column>
+				<p:column>
+					<h:outputText value="#{imovelCarMB.dispensaDocumento.justificativa}"/>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Documentos anexados"/></p:column>
+				<p:column>
+					<p:dataTable emptyMessage="Nenhum documento anexado." value="#{imovelCarMB.listComprovanteDispensaDocumentos}" var="comprovante">
+						
+						<p:column headerText="Tipo de documento" style="text-align:center;">
+							<h:outputText value="Comprovante de Imóvel Sem Reserva Legal"/>
+						</p:column>
+						
+						<p:column headerText="Arquivo" style="text-align:center;">
+							<p:commandButton icon="pos-11-8" title="Visualizar o Documento" update=":principal:dialogViewDocumento"
+								rendered="#{not empty comprovante.arquivo}" oncomplete="widgetViewDocumento.show();">
+								<f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}" value="#{comprovante.arquivo}"/>
+							</p:commandButton>
+						</p:column>	
+					</p:dataTable>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>

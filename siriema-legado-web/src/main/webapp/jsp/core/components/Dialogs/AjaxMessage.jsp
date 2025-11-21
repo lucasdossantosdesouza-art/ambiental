@@ -1,0 +1,1 @@
+<%@ page language="java" pageEncoding="ISO-8859-1" %><%@ taglib uri="http://java.sun.com/jstl/core_rt" prefix="c"%>{"title":"${sessionScope['XFWEB_MESSAGE'].title }","content":"${sessionScope['XFWEB_MESSAGE'].content }"}<c:set var="XFWEB_MESSAGE" scope="session" value="<%=null%>"></c:set>

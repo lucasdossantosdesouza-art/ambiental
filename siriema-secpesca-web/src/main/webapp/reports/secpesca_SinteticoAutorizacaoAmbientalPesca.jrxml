@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="secpesca_SinteticoAutorizacaoAmbientalPesca" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="341b443e-c59a-49df-abbe-5bb9c8987b6d">
+	<property name="ireport.zoom" value="1.6105100000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="modalidadePeriodo_id" class="java.lang.Integer"/>
+	<parameter name="situacao_id" class="java.lang.Integer"/>
+	<parameter name="municipio_id" class="java.lang.Integer"/>
+	<parameter name="dataAutorizacaoInicio" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="dataAutorizacaoFim" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="requerente_id" class="java.lang.Integer"/>
+	<parameter name="sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["SELECT p.nome as nomepessoa, m.nome, a.valorAutorizacao, pm.valor  FROM f_AutorizacaoAmbientalPesca as a "
++ " JOIN f_ModalidadePeriodo mp ON a.modalidadePeriodo_id = mp.id"
++ " JOIN f_modalidade m ON m.id = mp.modalidade_id"
++ " JOIN f_periodoModalidadePesca pm ON pm.id = mp.periodoModalidadePesca_id"
++ " JOIN f_Pessoa p ON p.pkpessoa = a.requerente_id "
++ " WHERE 1=1 "
++ (($P{modalidadePeriodo_id} == null)  ? "" : (" AND a.modalidadePeriodo_id = " + $P{modalidadePeriodo_id}))
++ (($P{situacao_id} == null) ? "" : (" AND a.situacao_id = " + $P{situacao_id}))
++ (($P{municipio_id} == null) ? "" : (" AND EXISTS ( SELECT * FROM f_MunicipioAutorizacaoPesca map WHERE map.autorizacaoAmbientalPesca_id = a.id AND map.municipio_id = " + $P{municipio_id} + " )"))
++ (($P{dataAutorizacaoInicio} == null) ? "" : (" AND a.dataAutorizacao >= '" + $P{dataAutorizacaoInicio} + "'"))
++ (($P{dataAutorizacaoFim} == null) ? "" : (" AND a.dataAutorizacao <= '" + $P{dataAutorizacaoFim} + "'"))
++ (($P{requerente_id} == null) ? "" : (" AND a.requerente_id = " + $P{requerente_id}))]]></defaultValueExpression>
+	</parameter>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[$P!{sql}]]>
+	</queryString>
+	<field name="nomepessoa" class="java.lang.String"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="valorAutorizacao" class="java.lang.Double"/>
+	<field name="valor" class="java.lang.String"/>
+	<variable name="valorTotaAutorizacao" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{valorAutorizacao}]]></variableExpression>
+	</variable>
+	<title>
+		<band height="90" splitType="Stretch">
+			<line>
+				<reportElement uuid="b129e5a0-a6ac-4631-a896-39196e1f04a6" key="line-2" mode="Opaque" x="3" y="72" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="a042d4df-9801-4cb5-9d18-982b52e9def8" key="line-19" mode="Opaque" x="553" y="2" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="2c60decd-ed29-4e66-bdaf-cfc2a41106ed" key="staticText-1" mode="Transparent" x="80" y="39" width="469" height="33" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="12" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Relatório Autorizações Ambientais de Pesca Amadora/Desportiva]]></text>
+			</staticText>
+			<image scaleImage="FillFrame" hAlign="Center" vAlign="Top" isUsingCache="true" evaluationTime="Report">
+				<reportElement uuid="bb2e938a-0a63-4893-8bfb-3e6bcd650924" key="image-1" mode="Opaque" x="7" y="16" width="66" height="43" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.0" lineStyle="Solid"/>
+				</graphicElement>
+				<imageExpression><![CDATA["../resources/img/logo_imasul.png"]]></imageExpression>
+			</image>
+			<line>
+				<reportElement uuid="01f20e31-03e0-42dc-b587-b68913041b4b" key="line-17" mode="Opaque" x="3" y="2" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField>
+				<reportElement uuid="2bf91989-a981-4618-bc0c-a472bcd95ce2" key="staticText-1" positionType="Float" mode="Transparent" x="80" y="3" width="469" height="36" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Times-Roman" pdfEncoding="CP1252" isPdfEmbedded="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n" + $P{secretaria} + "\n" + "ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="59a1f7c1-3d76-468d-89ce-61ee2938faa0" key="line-18" mode="Opaque" x="3" y="2" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="cbc3cc23-3192-47fe-bb9a-beefa06c0802" key="line-41" mode="Opaque" x="76" y="2" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="19" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="c9857c59-3086-407d-8f98-ff6b23a3f172" positionType="Float" mode="Opaque" x="0" y="1" width="281" height="18" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[REQUERENTE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="8bad6bf7-1e11-475d-8824-ee9c52c4ffb0" positionType="Float" mode="Opaque" x="281" y="1" width="105" height="18" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[MODALIDADE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6e81896b-4ca6-4644-921a-b51177b5f589" positionType="Float" mode="Opaque" x="386" y="1" width="105" height="18" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[PERÍODO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7ec2d501-82d9-4b33-916c-d59dca515296" positionType="Float" mode="Opaque" x="491" y="1" width="62" height="18" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[VALOR (R$)]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<textField>
+				<reportElement uuid="cca56422-741e-442c-a7b7-3c73c434dcc6" x="0" y="0" width="281" height="15"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nomepessoa}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="71686b1a-d8ed-4907-a05e-b7052aec4e5b" x="281" y="0" width="105" height="15"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="4d642c29-834c-4372-858d-d3232b837a66" x="386" y="0" width="105" height="15"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{valor}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00">
+				<reportElement uuid="4d642c29-834c-4372-858d-d3232b837a66" x="491" y="0" width="63" height="15"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{valorAutorizacao}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="b129e5a0-a6ac-4631-a896-39196e1f04a6" key="line-2" mode="Opaque" x="0" y="16" width="555" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</detail>
+	<summary>
+		<band height="38">
+			<staticText>
+				<reportElement uuid="7ec2d501-82d9-4b33-916c-d59dca515296" positionType="Float" mode="Opaque" x="349" y="23" width="115" height="15" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[TOTAL DE AUTORIZAÇÕES]]></text>
+			</staticText>
+			<textField pattern="¤ #,##0.00">
+				<reportElement uuid="2049710f-7fbf-4563-a028-5b7b6eeed1e4" x="464" y="2" width="91" height="15"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$V{valorTotaAutorizacao}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="7ec2d501-82d9-4b33-916c-d59dca515296" positionType="Float" mode="Opaque" x="403" y="2" width="61" height="15" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[VALOR TOTAL]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="fc766fc6-59eb-419d-b5b4-45a718de2c28" x="464" y="23" width="90" height="14"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

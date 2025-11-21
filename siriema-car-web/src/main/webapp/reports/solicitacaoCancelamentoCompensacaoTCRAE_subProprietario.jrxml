@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="solicitacaoCompensacaoTCRAE_subProprietario" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="330be925-011c-4c65-8fb5-fbb386a53ba5">
+	<property name="ireport.zoom" value="1.4641000000000068"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idCarOrigem" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[DECLARE @concatOutros AS INTEGER
+DECLARE @totalProprietario AS INTEGER
+
+SET @totalProprietario = (SELECT
+                            COUNT (pap.pessoa_id)
+                          FROM dbo.f_CAR AS c
+                            LEFT JOIN dbo.f_ProcessoAdministrativoParticipe AS pap ON pap.processoAdministrativo_id = c.id
+                            LEFT JOIN dbo.f_pessoa AS p ON p.pkpessoa = pap.pessoa_id
+                            LEFT JOIN dbo.f_municipio AS m ON m.pkmunicipio = p.fkmunicipio
+                            LEFT JOIN dbo.f_estado AS e ON e.pkestado = p.fkestado
+                          WHERE
+                            pap.papel_id = 1 AND c.id = $P{idCarOrigem})
+
+
+IF @totalProprietario > 1
+  set @concatOutros = 1
+ELSE
+  SET @concatOutros = 0
+
+SELECT TOP 1
+  (CASE @concatOutros
+   WHEN 1 THEN CONCAT(p.nomePessoa, ' E OUTROS.' )
+   WHEN 0 THEN p.nomePessoa END) as nome,
+
+  p.numeroIdentificacao AS cpfCnpj,
+  p.rg AS rg,
+  p.profissao AS profissao,
+  p.endereco AS endereco,
+  p.cep AS cep,
+  m.nome AS municipio,
+  e.uf AS estado,
+  coalesce(p.email, p.emailalternativo) AS enderecoEletronico,
+  coalesce(p.telefone, p.telefonealternativo1, p.telefonealternativo2) AS telefoneContato,
+  p.pkpessoa AS idPessoa
+FROM dbo.f_CAR AS c
+  LEFT JOIN dbo.f_ProcessoAdministrativoParticipe AS pap ON pap.processoAdministrativo_id = c.id
+  LEFT JOIN dbo.f_pessoa AS p ON p.pkpessoa = pap.pessoa_id
+  LEFT JOIN dbo.f_municipio AS m ON m.pkmunicipio = p.fkmunicipio
+  LEFT JOIN dbo.f_estado AS e ON e.pkestado = p.fkestado
+WHERE
+  pap.papel_id = 1 and c.id = $P{idCarOrigem}]]>
+	</queryString>
+	<field name="nome" class="java.lang.String"/>
+	<field name="cpfCnpj" class="java.lang.String"/>
+	<field name="rg" class="java.lang.String"/>
+	<field name="profissao" class="java.lang.String"/>
+	<field name="endereco" class="java.lang.String"/>
+	<field name="cep" class="java.lang.String"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="estado" class="java.lang.String"/>
+	<field name="enderecoEletronico" class="java.lang.String"/>
+	<field name="telefoneContato" class="java.lang.String"/>
+	<field name="idPessoa" class="java.lang.Integer"/>
+	<detail>
+		<band height="140" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="b6692d06-0b62-446e-9bd0-9b7485442e5a" x="0" y="24" width="555" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="7989a00d-4172-48dd-848e-7ffb83edd849" x="0" y="47" width="173" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="a81f0941-5d6b-4aa9-8d70-2b7b2d1069d4" x="173" y="47" width="122" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="2bea7467-45f7-4c40-97b8-f285e07bdfbe" x="295" y="47" width="260" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="c2c40434-5f7b-4c7c-b1a5-4c03deb7eac7" x="0" y="0" width="555" height="24" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="f4f60159-5e52-48af-8ef7-4258823a3999" x="0" y="70" width="555" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="bd6ff7c3-6200-4d37-b3d8-ad60b0072b0c" x="0" y="93" width="295" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="261a3d51-f97f-4379-b659-4e314f5e244a" x="295" y="93" width="260" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="bd6ff7c3-6200-4d37-b3d8-ad60b0072b0c" x="0" y="116" width="295" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="261a3d51-f97f-4379-b659-4e314f5e244a" x="295" y="116" width="260" height="23"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" x="0" y="0" width="555" height="24"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true" isItalic="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DO PROPRIETÁRIO DAS COTAS DE RESERVA AMBIENTAL ESTADUAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4ee717ff-26cf-4b75-a8a7-545bb47b6d10" x="0" y="24" width="134" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.1 Nome ou Razão Social:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="5f170bc2-4b5a-42d2-a673-c08ae1c580c2" x="134" y="24" width="421" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f3f4aca0-5857-41b3-8432-00df4e3f7bae" x="71" y="47" width="102" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cpfCnpj}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="32e82759-f0e2-41d2-9366-19cdeb599a6c" x="0" y="47" width="72" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.2 CPF/CNPJ:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="1f2c03df-cfa7-40b0-9b5e-2c6c0fd07cdb" x="211" y="47" width="84" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{rg} == null ? "" : $F{rg}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="38ef3c0a-f876-4a3a-a54e-373b1f84d0af" x="173" y="47" width="39" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.3 RG:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="465640a6-4d8c-46af-9b91-ce29bfcc05a8" x="429" y="47" width="126" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{profissao} == null ? "" : $F{profissao}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4484384b-5e63-41cb-bbe0-aea8d31825a5" x="294" y="47" width="135" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.4 Profissão ou Atividade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a4c480eb-0427-4ecf-aa5f-876db2fef65a" x="0" y="70" width="134" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.5 Endereço/Logradouro:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="0f826b25-ab4b-42a7-b558-3ab4fb0f6b01" x="134" y="70" width="421" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{endereco}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="09472909-e886-42e2-961a-53216001d263" x="0" y="93" width="134" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.6 Cidade/Estado:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="e482cacd-53b4-4a7c-9ceb-677f6aafc858" x="134" y="93" width="161" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{municipio} +"/"+$F{estado}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="45cd2e4b-24f6-4a24-a036-f79a36f4a8c2" x="295" y="93" width="134" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.7 CEP:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="01e3b12c-59b4-4fbc-af5d-63071680bc22" x="429" y="93" width="126" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cep} == null ? "-" : $F{cep}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="09472909-e886-42e2-961a-53216001d263" x="1" y="116" width="133" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.8 Endereço eletrônico:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="e482cacd-53b4-4a7c-9ceb-677f6aafc858" x="134" y="116" width="161" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{enderecoEletronico}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="45cd2e4b-24f6-4a24-a036-f79a36f4a8c2" x="295" y="116" width="134" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.9 Telefone para contato:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="01e3b12c-59b4-4fbc-af5d-63071680bc22" x="429" y="116" width="126" height="23"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{telefoneContato}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

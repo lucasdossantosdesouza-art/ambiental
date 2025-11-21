@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CEURH_DECLARACAOUSO',false,'INSERT')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Fechar" icon="icon-cancelar"  immediate="true"
+					action="#{declaracaoUsoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>					
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo" >
+		<p:outputPanel autoUpdate="true">
+			Nova Declaração de Uso de Recursos Hídricos<h:outputText rendered="#{not empty declaracaoUsoMB.model.numero}" value=": #{declaracaoUsoMB.model.numero}" />
+		</p:outputPanel>
+	</ui:define>	
+
+	<ui:define name="corpo">
+		<h:outputScript library="js" name="pontointerferencia.js" />
+
+		<p:panel styleClass="box-panel">
+			<p:wizard id="wizard01" showNavBar="true" showStepStatus="true" flowListener="#{declaracaoUsoMB.onFlowProcess}" 
+				backLabel="Voltar" nextLabel="Avançar" widgetVar="wizardeclaracao" >
+
+				<p:tab id="stepPontoInterferencia" title="Ponto de Interferência">
+					<p:fieldset>
+						<p:panelGrid styleClass="panel-clear">
+							<h:messages errorClass="mensagem"/>
+
+							<p:row>
+								<p:column><h:outputLabel value="Tipo de Ponto de Interferência" style="margin-right:8px;"/>
+									<h:selectOneMenu id="attr_tipopontointerferencia" value="#{declaracaoUsoMB.model.tipoPontoInterferencia}" hideNoSelectionOption="true" 
+										title="Tipo de Ponto de Interferência" required="true" requiredMessage="Tipo ponto interferência - Preenchimento obrigatório">
+										<f:selectItem itemLabel="Selecione..." noSelectionOption="true" />
+										<f:selectItems value="#{tipoPontoInterferenciaMB.list}" var="tipoPontoInterferencia" itemLabel="#{tipoPontoInterferencia.valor}" itemValue="#{tipoPontoInterferencia}"/>
+										<p:ajax event="change"
+											listener="#{declaracaoUsoMB.changeSourcePage}"
+											process="@this"
+											update="outPutPanelPontoInterferencia"/>
+									</h:selectOneMenu><sgi:requiredField/>
+								</p:column>
+							</p:row>
+
+						</p:panelGrid>
+					</p:fieldset>
+					<p:outputPanel id="outPutPanelPontoInterferencia">					
+						<ui:include src="#{declaracaoUsoMB.sourcePage}"/>
+					</p:outputPanel>
+				</p:tab>
+
+				<p:tab id="stepFinalidadeUso" title="Finalidade de Uso">
+					<p:fieldset>
+						<p:panelGrid styleClass="panel-clear">
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="#{declaracaoUsoMB.model.tipoPontoInterferencia eq 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+										? 'Origem do Efluente' : 'Tipo de Finalidade de Uso'}" />
+								</p:column>
+								
+								<p:column rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+									<h:selectOneMenu value="#{declaracaoUsoMB.model.tipoFinalidadeUso}" hideNoSelectionOption="true" 
+										title="Tipo de Finalidade de Uso" required="true" requiredMessage="Tipo de Finalidade de Uso - Preenchimento obrigatório">
+										<f:selectItem itemLabel="Selecione..." noSelectionOption="true" />
+										<f:selectItems value="#{tipoFinalidadeUsoMB.tiposFinalidadeUsoToLancamento}" var="tipoFinalidadeUso" itemValue="#{tipoFinalidadeUso}"
+											itemLabel="#{tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUsoMB.model.tipoPontoInterferencia)}" />
+										<p:ajax event="change" listener="#{declaracaoUsoMB.changeSourcePageFinalidadeUso}"
+											process="@this" update="outPutPanelFinalidadeUso" />
+									</h:selectOneMenu><sgi:requiredField />
+								</p:column>
+								
+								<p:column rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+									<h:selectOneMenu value="#{declaracaoUsoMB.model.tipoFinalidadeUso}" hideNoSelectionOption="true" 
+										title="Tipo de Finalidade de Uso" required="true" requiredMessage="Tipo de Finalidade de Uso - Preenchimento obrigatório">
+										<f:selectItem itemLabel="Selecione..." noSelectionOption="true" />
+										<f:selectItems value="#{tipoFinalidadeUsoMB.list}" var="tipoFinalidadeUso" itemValue="#{tipoFinalidadeUso}"
+											itemLabel="#{tipoFinalidadeUso.getValorByPontoInterferencia(declaracaoUsoMB.model.tipoPontoInterferencia)}" />
+										<p:ajax event="change" listener="#{declaracaoUsoMB.changeSourcePageFinalidadeUso}"
+											process="@this" update="outPutPanelFinalidadeUso" />
+									</h:selectOneMenu><sgi:requiredField />
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+					<p:outputPanel id="outPutPanelFinalidadeUso">
+						<ui:include src="#{declaracaoUsoMB.sourcePageFinalidadeUso}"/>
+					</p:outputPanel>
+				</p:tab>
+
+				<p:tab id="stepEmpreendimento" title="Empreendimento">
+					<ui:include src="/ceurh/declaracaouso/selectempreendimento.xhtml"/>
+				</p:tab>
+
+				<p:tab id="stepResponsavel" title="Responsável Técnico" >
+					<ui:include src="/ceurh/declaracaouso/pessoa/select.xhtml" />
+				</p:tab>
+
+				<p:tab id="stepResumoDeclaracaoUso" title="Resumo">
+					<ui:include src="detailcomposite.xhtml"/>
+				</p:tab>
+
+			</p:wizard>
+		</p:panel>
+	</ui:define>
+
+</ui:composition>

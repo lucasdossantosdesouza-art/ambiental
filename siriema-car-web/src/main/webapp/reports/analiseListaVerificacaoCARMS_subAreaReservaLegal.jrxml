@@ -1,0 +1,697 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="analiseListaVerificacaoCARMS_subAreaReservaLegal" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="84efe421-98ab-4ef4-a842-8c140216c0b2">
+	<property name="ireport.zoom" value="1.610510000000001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[DECLARE @modulos FLOAT
+DECLARE @imprimeAreaProposta INT
+SET @modulos = (
+	SELECT i.quantidadeModuloFiscal
+	FROM
+	dbo.f_ListaVerificacoes AS l
+	INNER JOIN dbo.f_CAR AS c ON c.id = l.car_id
+	INNER JOIN dbo.f_imovel AS i ON i.pkimovel = c.imovel_id
+	WHERE l.car_id = $P{id}
+)
+IF(@modulos <= 4.00)
+	SET @imprimeAreaProposta = 1;
+ELSE
+	SET @imprimeAreaProposta = 0;
+
+SELECT
+	l.numeroDocumentoReservaLegal AS lv_numeroDocumentoReservaLegal,
+	CAST(l.qtdAreaRLAprovada AS NUMERIC(15,4)) AS lv_qtdAreaRLAprovada,
+	CAST(l.areaCerrado AS NUMERIC(15,4)) AS lv_areaCerrado,
+	CAST(l.areaMataAtlantica AS NUMERIC(15,4)) AS lv_areaMataAtlantica,
+	CAST(l.areaPantanal AS NUMERIC(15,4)) AS lv_areaPantanal,
+	CAST(l.areaRLSobrepostaAPP AS NUMERIC(15,4)) AS lv_areaRLSobrepostaAPP,
+	CAST(l.areaConsolidadaSobrepostaRL AS NUMERIC(15,4)) AS lv_areaConsolidadaSobrepostaRL,
+	CAST(l.areaRlComputadaComoApp AS NUMERIC(15,4)) AS lv_areaRlComputadaComoApp,
+	CAST(l.passivoRLAreaTotal AS NUMERIC(15,4)) AS lv_passivoRLAreaTotal,
+
+	(CASE @imprimeAreaProposta
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_imprimeAreaProposta,
+
+	(CASE l.areaRLaprovada
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_areaRLaprovada,
+
+	 (CASE l.possuiAreaPropostaTCRAE
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_possuiAreaPropostaTCRAE,
+
+	 (CASE l.areaRLcontempla
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_areaRLcontempla,
+
+	 (CASE l.blocosConfrontantesComApp
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_blocosConfrontantesComApp,
+
+	 (CASE l.areaUsoRestritoSobrepostaRL
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_areaUsoRestritoSobrepostaRL,
+
+	 (CASE l.areaRlFoiComputadaComoApp
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_areaRlFoiComputadaComoApp,
+
+	 (CASE l.sobrepoeAreaUmida
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_sobrepoeAreaUmida,
+
+	 (CASE l.possuiPassivoRL
+		WHEN 1 THEN 'Sim'
+		WHEN 0 THEN 'Não'
+	 END) AS lv_possuiPassivoRL,
+
+	 (CASE l.rlAlternativaRegeneracao
+		WHEN 1 THEN 'Regeneração; '
+		WHEN 0 THEN ''
+	 END) AS lv_rlAlternativaRegeneracao,
+
+	 (CASE l.rlAlternativaRecomposicao
+		WHEN 1 THEN 'Recomposição; '
+		WHEN 0 THEN ''
+	 END) AS lv_rlAlternativaRecomposicao,
+
+	 (CASE l.rlAlternativaCompensacao
+		WHEN 1 THEN 'Compensação; '
+		WHEN 0 THEN ''
+	 END) AS lv_rlAlternativaCompensacao
+
+FROM
+	dbo.f_ListaVerificacoes AS l
+WHERE car_id =  $P{id}]]>
+	</queryString>
+	<field name="lv_numeroDocumentoReservaLegal" class="java.lang.String"/>
+	<field name="lv_qtdAreaRLAprovada" class="java.math.BigDecimal"/>
+	<field name="lv_areaCerrado" class="java.math.BigDecimal"/>
+	<field name="lv_areaMataAtlantica" class="java.math.BigDecimal"/>
+	<field name="lv_areaPantanal" class="java.math.BigDecimal"/>
+	<field name="lv_areaRLSobrepostaAPP" class="java.math.BigDecimal"/>
+	<field name="lv_areaConsolidadaSobrepostaRL" class="java.math.BigDecimal"/>
+	<field name="lv_areaRlComputadaComoApp" class="java.math.BigDecimal"/>
+	<field name="lv_passivoRLAreaTotal" class="java.math.BigDecimal"/>
+	<field name="lv_imprimeAreaProposta" class="java.lang.String"/>
+	<field name="lv_areaRLaprovada" class="java.lang.String"/>
+	<field name="lv_possuiAreaPropostaTCRAE" class="java.lang.String"/>
+	<field name="lv_areaRLcontempla" class="java.lang.String"/>
+	<field name="lv_blocosConfrontantesComApp" class="java.lang.String"/>
+	<field name="lv_areaUsoRestritoSobrepostaRL" class="java.lang.String"/>
+	<field name="lv_areaRlFoiComputadaComoApp" class="java.lang.String"/>
+	<field name="lv_sobrepoeAreaUmida" class="java.lang.String"/>
+	<field name="lv_possuiPassivoRL" class="java.lang.String"/>
+	<field name="lv_rlAlternativaRegeneracao" class="java.lang.String"/>
+	<field name="lv_rlAlternativaRecomposicao" class="java.lang.String"/>
+	<field name="lv_rlAlternativaCompensacao" class="java.lang.String"/>
+	<detail>
+		<band height="342" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="d47f2c1a-62cc-4231-a755-0923167ffce6" positionType="Float" isPrintRepeatedValues="false" mode="Opaque" x="1" y="0" width="554" height="18" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" backcolor="#DFDEDE"/>
+				<box>
+					<pen lineWidth="0.25" lineColor="#999999"/>
+					<topPen lineWidth="0.5" lineColor="#999999"/>
+					<leftPen lineWidth="0.5" lineColor="#999999"/>
+					<bottomPen lineWidth="0.5" lineColor="#999999"/>
+					<rightPen lineWidth="0.5" lineColor="#999999"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="5"/>
+				</textElement>
+				<text><![CDATA[ÁREA DE RESERVA LEGAL]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="d20512b6-2be7-4af6-b4e8-42dd0134cd56" isPrintRepeatedValues="false" x="339" y="18" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_areaRLaprovada}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="5ece8035-6702-4e95-bc85-e48b2dd2a317" x="1" y="18" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Possui área de reserva legal aprovada pelo IBAMA ou IMASUL?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="0021da4f-76e7-4155-86da-549bef532e13" positionType="Float" x="1" y="36" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaRLaprovada} == "Sim"
+? "Informe o número do documento"
+: null
+)]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="4c26dd5d-b36b-41e9-9641-17e34c39acc0" positionType="Float" x="1" y="54" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaRLaprovada} == "Sim"
+? "Área de reserva legal aprovada"
+: null
+)]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="fda9b428-eda9-48c3-86ad-2a7089d1c860" positionType="Float" x="1" y="90" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiAreaPropostaTCRAE} == "Sim"
+    ? "Área no bioma Cerrado"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="6c629c9e-f5cc-4985-8390-68a46d1c8733" positionType="Float" x="1" y="216" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaUsoRestritoSobrepostaRL}== "Sim"
+    ? "Informe a área"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="53353378-789e-45ec-a875-0286e08fcf51" positionType="Float" x="339" y="36" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaRLaprovada} == "Sim"
+? $F{lv_numeroDocumentoReservaLegal}
+: null
+)]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="be8febdd-4410-45fa-b571-1796f19a551a" positionType="Float" x="339" y="54" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaRLaprovada} == "Sim"
+? $F{lv_qtdAreaRLAprovada}
+: null
+)]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="7386aa89-06b8-4c9b-a0c6-fccc84d34531" positionType="Float" x="339" y="90" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiAreaPropostaTCRAE} == "Sim"
+    ? $F{lv_areaCerrado}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000" isBlankWhenNull="false">
+				<reportElement uuid="170e6cee-14d7-472c-be25-eec3b6a09705" positionType="Float" x="339" y="162" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_areaRLSobrepostaAPP}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="003eb895-74f1-4d59-b458-975a336e4cb4" positionType="Float" x="339" y="216" width="216" height="18" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaUsoRestritoSobrepostaRL} == "Sim"
+    ? $F{lv_areaConsolidadaSobrepostaRL}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="11bb6b12-35c4-46b6-9200-a98c176f4f65" positionType="Float" stretchType="RelativeToTallestObject" x="1" y="252" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaRlFoiComputadaComoApp} == "Sim"
+    ? "Informar a área de APP"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="cb3927b1-314e-4933-ba3d-969ae9d18205" positionType="Float" x="339" y="252" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_areaRlFoiComputadaComoApp} == "Sim"
+    ? $F{lv_areaRlComputadaComoApp}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="6a8d7476-7223-4cb3-8fd4-9b0d22285b97" positionType="Float" x="1" y="162" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Área de reserva legal sobreposta à APP]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="552c6be1-313e-42c8-90a2-4489aad7a5ae" positionType="Float" x="339" y="72" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_possuiAreaPropostaTCRAE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="42d93d33-7f4c-4582-81d1-f04293b43bea" x="1" y="72" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Possui área proposta para TCRAE?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="10d1e74e-b80a-4964-a9cc-4ad715450123" positionType="Float" x="1" y="108" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiAreaPropostaTCRAE} == "Sim"
+    ? "Área no bioma Mata Atlântica"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="e9702b77-5700-4193-befa-3fd29c5c017e" positionType="Float" x="339" y="108" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiAreaPropostaTCRAE} == "Sim"
+    ? $F{lv_areaMataAtlantica}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="94da53e5-ff3b-4df6-ab46-ad8550585432" positionType="Float" x="339" y="126" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiAreaPropostaTCRAE} == "Sim"
+    ? $F{lv_areaPantanal}
+    :null
+)]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e577a9c3-f9d1-40d4-aead-50021913a227" positionType="Float" x="1" y="126" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiAreaPropostaTCRAE} == "Sim"
+    ? "Área no bioma Pantanal"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8e52c01e-b575-4bbf-aee5-c8228b350364" positionType="Float" x="1" y="144" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_imprimeAreaProposta} == "Sim"
+    ? "A área proposta para reserva legal contempla 20% da área total do imóvel?"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="7bd89e33-afcf-4013-9488-d17ac877da79" positionType="Float" x="339" y="144" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_imprimeAreaProposta} == "Sim"
+    ? $F{lv_areaRLcontempla}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="a320cd1c-72da-4371-851f-e62af5cc88f4" positionType="Float" x="339" y="180" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_blocosConfrontantesComApp}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="dbcb63a5-8e2d-4877-8908-d99b50a7d60a" positionType="Float" x="1" y="180" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[A área de Reserva Legal possui blocos confrontantes com APP?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="68354acf-0fb3-4e97-9a01-b2d65085266c" positionType="Float" x="339" y="198" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_areaUsoRestritoSobrepostaRL}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="448011dd-e4d8-4310-800b-01a3c9a851d3" positionType="Float" x="1" y="198" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[A área de uso restrito sobrepõe a reserva legal?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="b87e35f5-4994-4467-ace2-6cba8262d86a" positionType="Float" x="339" y="234" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_areaRlFoiComputadaComoApp}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="bfb48fd3-80eb-4fa5-95c6-91ccbe8e1707" positionType="Float" x="1" y="234" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[A área de RL aprovada foi computada como área de APP?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="d1df9f8f-df56-48dc-94f5-b6b5d4a08055" positionType="Float" x="339" y="270" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_sobrepoeAreaUmida}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="e8d86426-a81b-4f36-8530-47bd96bc420c" positionType="Float" x="1" y="270" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[A área de reserva legal sobrepõe área úmida?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement uuid="afdc4619-8d4b-4f80-bb19-6036133cc1c7" positionType="Float" x="339" y="288" width="216" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lv_possuiPassivoRL}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="b52dd269-2293-4c7a-a9fd-33720c07952c" positionType="Float" x="1" y="288" width="338" height="18"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<text><![CDATA[Possui passivo de reserva legal?]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="a5c30231-a82c-4b1c-93de-286514bad113" positionType="Float" stretchType="RelativeToTallestObject" x="1" y="306" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiPassivoRL} == "Sim"
+    ? " Área total de passivo"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement uuid="cc0748d8-415a-4460-afe3-7c3dc42bea67" positionType="Float" x="339" y="306" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiPassivoRL} == "Sim"
+    ? $F{lv_passivoRLAreaTotal}
+    : null
+ )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="b3124809-7677-49ff-a84b-ee8da2f0ba17" positionType="Float" x="339" y="324" width="216" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+					<paragraph leftIndent="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiPassivoRL} == "Sim"
+    ? $F{lv_rlAlternativaRegeneracao} != ""
+        ? $F{lv_rlAlternativaRecomposicao} != ""
+            ? $F{lv_rlAlternativaCompensacao} != ""
+                ? "Regeneração, Recomposição e Compensação."
+                : "Regeneração e Recomposição."
+            : "Regeneração"
+        : $F{lv_rlAlternativaRecomposicao} != ""
+            ? $F{lv_rlAlternativaCompensacao} != ""
+                ? "Recomposição e Compensação."
+                : "Recomposição."
+            : $F{lv_rlAlternativaCompensacao} != ""
+                ? "Recomposição."
+                : null
+    :null)]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="59375919-a5ca-4c37-a4ed-90c60b3a5525" positionType="Float" stretchType="RelativeToTallestObject" x="1" y="324" width="338" height="18" isRemoveLineWhenBlank="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<leftPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<bottomPen lineWidth="0.5" lineColor="#CCCCCC"/>
+					<rightPen lineWidth="0.5" lineColor="#CCCCCC"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<paragraph leftIndent="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lv_possuiPassivoRL} == "Sim"
+    ? " Alternativas para regularização"
+    : null
+ )]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

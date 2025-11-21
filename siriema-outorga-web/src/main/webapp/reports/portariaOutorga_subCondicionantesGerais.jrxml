@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoRegularidadeCARMS_subCondicionantesEspecificas" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="a49dcfb3-862f-4b18-a2fc-77e11a7ad65d">
+	<property name="ireport.zoom" value="1.2100000000000013"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT * FROM dbo.f_TipoProcessoCondicionanteGeralOutorga
+INNER JOIN f_CondicionanteGeralOutorga ON
+ f_CondicionanteGeralOutorga.id = f_TipoProcessoCondicionanteGeralOutorga.condicionanteGeralOutorga_id
+ WHERE tipoProcessoOutorga_id = (SELECT tipoProcessoOutorga_id FROM dbo.f_ProcessoAdministrativo WHERE id =
+ $P{id})]]>
+	</queryString>
+	<field name="descricao" class="java.lang.String"/>
+	<detail>
+		<band height="13" splitType="Stretch">
+			<textField>
+				<reportElement uuid="4eb25f3e-2f0c-42df-bbab-8673216db2c8" x="31" y="0" width="524" height="13"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT} + ".   " + $F{descricao}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

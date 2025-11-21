@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset id="fieldSetEmpreendimento">
+		<p:panelGrid id="detalheDadosEmpreendimento">
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText id="attr_nome" value="#{empreendimentoMB.model.nome}" style="width: 100%; max-width: 90%"
+								 size="80" maxlength="80" title="Nome para identificação do Empreendimento. Por exemplo: Exemplo: SUPRESSAO VEGETAL NA FAZENDA SANTA RITA."
+								 required="true" requiredMessage="Nome - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Valor do Investimento" /></p:column>
+				<p:column>
+					<p:inputText id="attr_investimento" value="#{empreendimentoMB.model.investimento}" styleClass="mask_number"
+								 size="15" maxlength="20" title="Valor do investimento realizado no Empreendimento."
+								 required="true" requiredMessage="Valor do Investimento - Preenchimento obrigatório." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Tipo de Empreendimento/Atividade"/></p:column>
+                <p:column>
+                    <p:commandButton onclick="widgetTipoEmpreendimento.show();" type="button" icon="pos-11-8"/>
+                    <p:inputText id="attr_tipoEmpreendimentoNomeHidden" styleClass="hidden" value="#{empreendimentoMB.model.tipoEmpreendimento.id}" required="true" requiredMessage="Tipo de Empreendimento/Atividade - Campo obrigatório"/>
+                    <h:outputText id="attr_tipoEmpreendimentoNome" value="#{empreendimentoMB.model.tipoEmpreendimento.item}" styleClass="form_output" /><sgi:requiredField/>
+                </p:column>
+            </p:row>
+		</p:panelGrid>
+
+		<p:panelGrid id="panelAreaTotalDinamica">
+			<p:row rendered="#{empreendimentoMB.necessitaShapeFile eq false and empreendimentoMB.shapeFoiProcessado eq false}" id="teste">
+				<p:column styleClass="form_label"><h:outputLabel value="Área Total do Empreendimento (ha)" /></p:column>
+				<p:column >
+					<p:inputText  id="attr_areaInformada" value="#{empreendimentoMB.model.areaInformada}" styleClass="mask_number"
+								 size="14" maxlength="16" title="Área total do Empreendimento/Atividade em hectare (ha). Para as Atividades Florestais representa a Área do Projeto."
+								 required="true" requiredMessage="Área Total do Empreendimento (ha) - Preenchimento obrigatório." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</p:inputText>
+					<h:outputLabel id="dicaAreaTotalEmpreendimento">
+						<p:graphicImage value="/resources/img/icon_question.svg" style="margin:0 4px;"/>
+					</h:outputLabel>
+					<p:tooltip for="dicaAreaTotalEmpreendimento" value="Campo automaticamente preenchido ao ser processado o shape. O Campo deve ser preenchido somente em
+                                                                        tipos de empreendimento que não necessitam a inserção se shape." showEffect="fade" hideEffect="fade"
+							   style="width:300px; background-color : #FFFFCC" />
+				</p:column>
+			</p:row>
+			<p:row rendered="#{empreendimentoMB.necessitaShapeFile eq true or empreendimentoMB.shapeFoiProcessado eq true}" id="teste2">
+				<p:column styleClass="form_label"><h:outputLabel value="Área Total do Empreendimento (ha)" /></p:column>
+				<p:column>
+					<h:outputText value="#{empreendimentoMB.model.areaInformada}"
+								  id="attr_areaInformada2">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+
+					</h:outputText>
+					<h:outputLabel id="dicaAreaTotalEmpreendimento2">
+						<p:graphicImage value="/resources/img/icon_question.svg" style="margin:0 4px;"/>
+					</h:outputLabel>
+					<p:tooltip for="dicaAreaTotalEmpreendimento" value="Campo automaticamente preenchido ao ser processado o shape. O Campo deve ser preenchido somente em
+                                                                        tipos de empreendimento que não necessitam a inserção se shape." showEffect="fade" hideEffect="fade"
+							   style="width:300px; background-color : #FFFFCC" />
+				</p:column>
+			</p:row>
+
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Situação"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_situacaoEmpreendimento" value="#{empreendimentoMB.model.situacaoEmpreendimento}" title="Situação" required="true" requiredMessage="Situação - Preenchimento obrigatório." converter="situacaoEmpreendimentoConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{situacaoEmpreendimentoMB.listOrderedBy('nome')}" var="situacaoEmpreendimento" itemLabel="#{situacaoEmpreendimento.nome}" itemValue="#{situacaoEmpreendimento}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Georreferenciamento">
+		<p:panelGrid id="detalheShapeFilePanel">
+			<p:row>
+				<p:column
+						style="width:200px; border-right:1px solid #E1E1E1;padding-left:0%;margin-left: 10%;">
+					<p:panelGrid columns="1">
+						<ui:remove>
+							<p:commandButton style="width:180px;font-size: 0.9em;padding:4px"
+											 value="Carregar arquivo Shape" icon="pos-10-10" type="push"
+											 widgetVar="duplicar" onclick="inserirShapeFileWidget.show();"
+											 immediate="true" />
+						</ui:remove>
+						<p:lightBox iframe="true" widgetVar="iframeUploadwdg" var="wdg" id="iframeUpload" onHide="atualizaShapePanel()" width="600px" height="400px">
+							<h:outputLink value="/main/empreendimento/simpleUpload.xhtml?cid=#{empreendimentoMB.conversation.id}" title="Carregar Arquivos Shape">
+								<p:commandButton icon="pos-10-10" value="Carregar Arquivos Shape" process="@this" style="padding:8px; font-size:0.9em" ajax="false"/>
+							</h:outputLink>
+						</p:lightBox>
+					</p:panelGrid>
+				</p:column>
+
+				<p:column>
+					<h:panelGroup styleClass="infobox" layout="block">
+                        O mapa do empreendimento necessita apenas do atributo CLASSE, consulte a lista de classes no Manual do Licenciamento Ambiental do ÓRGÃO AMBIENTAL.
+					</h:panelGroup>
+					<p:dataTable id="arquivosShape" value="#{empreendimentoMB.model}" var="arquivo" emptyMessage="Nenhum registro encontrado." >
+						<p:column headerText="SHP">
+							<h:outputLink value="#{request.contextPath}#{empreendimentoMB.model.shapeFileSHP}" target="_blank"
+										  style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+								<c:if test="#{empreendimentoMB.urlShapeFileSHP != null}">
+									<h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+									<h:outputText styleClass="ui-button-text" value="Baixar" />
+								</c:if>
+								<c:if test="#{empreendimentoMB.urlShapeFileSHP == null}">
+									<h:outputText value="Sem arquivo"/>
+								</c:if>
+							</h:outputLink>
+						</p:column>
+
+						<p:column headerText="SHX">
+							<h:outputLink value="#{request.contextPath}#{empreendimentoMB.model.shapeFileSHX}" target="_blank"
+										  style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+								<c:if test="#{empreendimentoMB.urlShapeFileSHX != null}">
+									<h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+									<h:outputText styleClass="ui-button-text" value="Baixar" />
+								</c:if>
+								<c:if test="#{empreendimentoMB.urlShapeFileSHX == null}">
+									<h:outputText value="Sem arquivo"/>
+								</c:if>
+							</h:outputLink>
+						</p:column>
+
+						<p:column headerText="DBF">
+							<h:outputLink value="#{request.contextPath}#{empreendimentoMB.model.shapeFileDBF}" target="_blank"
+										  style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+								<c:if test="#{empreendimentoMB.urlShapeFileDBF != null}">
+									<h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+									<h:outputText styleClass="ui-button-text" value="Baixar" />
+								</c:if>
+								<c:if test="#{empreendimentoMB.urlShapeFileDBF == null}">
+									<h:outputText value="Sem arquivo"/>
+								</c:if>
+							</h:outputLink>
+						</p:column>
+
+						<p:column headerText="Projeção">
+							<c:if test="#{empreendimentoMB.projecao != null}">
+								<h:outputText value="#{empreendimentoMB.projecao.nome}"/>
+							</c:if>
+							<c:if test="#{empreendimentoMB.projecao == null}">
+								<h:outputText value="Não informada"/>
+							</c:if>
+						</p:column>
+
+					</p:dataTable>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="Validações" rendered="#{securityMB.hasUserPermissionInModule('MOD_EMPREENDIMENTO',false,'RESTRICAO_TERRA_INDIGENA')}">
+		<h:panelGrid columns="2" style="margin-bottom:10px" cellpadding="5">
+			<p:selectBooleanCheckbox value="#{empreendimentoMB.naoValidarEmpreendimentoRestricaoTerraIndigena}"/>
+			<h:outputText value="Não validar empreendimento em terra indígena" />
+		</h:panelGrid>
+	</p:fieldset>
+
+	<p:remoteCommand name="atualizaShapePanel"
+					 update="detalheShapeFilePanel municipioFieldset tabEmpreendimento:fieldSetEmpreendimento"
+					 immediate="true" />
+
+	
+</ui:composition>

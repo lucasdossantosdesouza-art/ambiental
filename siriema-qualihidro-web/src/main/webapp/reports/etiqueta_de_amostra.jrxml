@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="etiqueta_de_amostra" language="groovy" pageWidth="284" pageHeight="115" columnWidth="284" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="4bcf5865-cb05-4b35-a710-7b7a5c82ba00">
+	<property name="ireport.zoom" value="2.415765000000002"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="planoMonitoramentoId" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="unidadeColetadora" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[WITH etiquetas AS (
+	SELECT id, numero, quantidadeReplicas, numero+'-'+char(64+quantidadeReplicas+1) AS label
+	FROM f_Amostra where quantidadeReplicas > 0
+UNION ALL
+	SELECT id, numero, quantidadeReplicas-1, numero+'-'+char(64+quantidadeReplicas) AS label
+	FROM etiquetas WHERE quantidadeReplicas > 0
+)
+
+SELECT et.label as numero, a.quantidadeReplicas, m.nome AS nomeMatriz, tpa.nome AS nomePreservacao, dbo.getListParametrosByAmostra(a.id) amostraParametros
+FROM f_Amostra a
+INNER JOIN (
+SELECT *
+FROM etiquetas
+UNION ALL
+	SELECT id, '', '', numero as label
+	FROM f_Amostra WHERE quantidadeReplicas is null
+) AS et ON et.id = a.id
+INNER JOIN f_Matriz m on a.matriz_id = m.id
+INNER JOIN f_TipoPreservacaoAmostra tpa on a.tipoPreservacao_id = tpa.id
+	WHERE a.coleta_id IN (SELECT id from f_Coleta c
+						WHERE c.planoMonitoramento_id = $P{planoMonitoramentoId})
+ORDER BY et.label;]]>
+	</queryString>
+	<field name="numero" class="java.lang.String"/>
+	<field name="quantidadeReplicas" class="java.lang.Integer"/>
+	<field name="nomeMatriz" class="java.lang.String"/>
+	<field name="nomePreservacao" class="java.lang.String"/>
+	<field name="amostraParametros" class="java.lang.String"/>
+	<group name="amostra">
+		<groupExpression><![CDATA[$F{numero}]]></groupExpression>
+	</group>
+	<detail>
+		<band height="113" splitType="Stretch">
+			<rectangle radius="5">
+				<reportElement x="2" y="5" width="280" height="107" uuid="15a125fe-d100-4abd-b0c6-ada8ad330a72"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement x="10" y="30" width="19" height="76" uuid="b95aa3e4-d735-4c01-8df6-29d09369ee85"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="Left">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{unidadeColetadora}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="154" y="8" width="120" height="16" uuid="defc057a-23b0-42d4-9355-5b4c0e9db4fd"/>
+				<textElement textAlignment="Center" verticalAlignment="Top" rotation="None">
+					<font size="11" isBold="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numero}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="39" y="24" width="235" height="13" uuid="1de27795-6d43-4e22-8566-06215b4e3dc3"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Data:     _______/_______/______________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="39" y="36" width="30" height="13" uuid="73a4c1f8-5227-4a00-a84c-737aef5a3d3b"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Matriz:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="39" y="48" width="42" height="13" uuid="ac983fbc-5c5b-432b-8959-c848f653b4d0"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Preservação:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="39" y="79" width="42" height="13" uuid="25855f97-4c17-4872-894c-89859cd7c0f3"/>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Parâmetros:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="69" y="36" width="205" height="13" uuid="8f13384a-570d-449c-ac31-1d3a8c68cae0"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Top">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeMatriz}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="81" y="48" width="193" height="32" uuid="0986e448-079b-445e-8f67-75d1bab76d89"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Top" markup="none">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomePreservacao}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="81" y="79" width="193" height="32" uuid="53ed7cb2-24c7-4502-8ca2-67b8bd250d5b"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Top" markup="html">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{amostraParametros}]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement x="10" y="8" width="144" height="18" uuid="0adcba66-387c-4138-9a14-69dd6a4a1981"/>
+				<jr:Code128 xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" evaluationTime="Group" evaluationGroup="amostra" moduleWidth="1.1" textPosition="none" quietZone="0.0" verticalQuietZone="0.0">
+					<jr:codeExpression><![CDATA[$F{numero}]]></jr:codeExpression>
+				</jr:Code128>
+			</componentElement>
+		</band>
+	</detail>
+</jasperReport>

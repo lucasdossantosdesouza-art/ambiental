@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:h="http://java.sun.com/jsf/html">
+
+    <p:dataTable id="datatableTCRAE" widgetVar="datatableWidget" value="#{tcraeCarMB.lazyList}" var="tcrae"
+                 selectionMode="single" selection="#{tcraeCarMB.model}"
+                 paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                 lazy="true" first="#{preferenciaMB.first}" sortBy="#{empty preferenciaMB.sortBy ? 'numeroRelatorio' : preferenciaMB.sortBy}"
+                 sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}"
+                 emptyMessage="Nenhum registro encontrado.">
+
+        <p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+        <p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+        <p:column headerText="Número" sortBy="#{tcrae.numeroRelatorio}" styleClass="center">
+            <h:outputText value="#{empty tcrae.numeroRelatorio ? '---' : tcraeCarMB.getNumeroRelatorio(tcrae.numeroRelatorio)}"/>
+        </p:column>
+
+        <p:column headerText="Número do CAR" sortBy="#{tcrae.numeroRelatorio}" styleClass="center">
+            <h:outputText value="#{empty tcrae.car.numero ? '---' : tcrae.car.numero}"/>
+        </p:column>
+
+        <p:column headerText="Área Total" sortBy="#{tcrae.numeroRelatorio}" styleClass="center">
+            <h:outputText value="#{empty tcrae.area ? '---' : tcrae.area}">
+                <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+            </h:outputText>
+        </p:column>
+
+        <p:column headerText="Temporariedade" sortBy="#{tcrae.numeroRelatorio}" styleClass="center">
+            <h:outputText value="#{empty tcrae.temporariedadeTCRAE.valor ? '---' : tcrae.temporariedadeTCRAE.valor}"/>
+        </p:column>
+
+        <p:column headerText="Situação" sortBy="#{tcrae.numeroRelatorio}" styleClass="center">
+            <h:outputText value="#{empty tcrae.situacaoTcraeCar.valor ? '---' : tcrae.situacaoTcraeCar.valor}"/>
+        </p:column>
+
+        <f:facet name="footer">
+            Total de #{tcraeCarMB.lazyList.rowCount} registros.
+        </f:facet>
+    </p:dataTable>
+</ui:composition>

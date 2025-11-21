@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report_termoTCRAE" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ce7a44c8-bdb2-4c95-a3fb-3f88569b5680">
+	<property name="ireport.zoom" value="1.8150000000000117"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="135"/>
+	<parameter name="idCar" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="idMovimentacao" class="java.lang.Integer"/>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\SIRIEMA\\siriema\\siriema-car-web\\src\\main\\webapp\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<parameter name="idCarDoador" class="java.lang.Integer"/>
+	<parameter name="numeroTransferenciaOrigem" class="java.lang.Integer"/>
+	<parameter name="idTransferencia" class="java.lang.Integer"/>
+	<parameter name="numeroTransferenciaAnterior" class="java.lang.Integer"/>
+	<parameter name="numeroTCRAEDoador" class="java.lang.Integer"/>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select t.numeroRelatorio as numeroTermo
+from f_MovimentacaoCompensacao m join f_TransacaoMovimentacaoCompensacao t
+    on m.transacaoMovimentacaoCompensacao_id = t.id where m.id = $P{idMovimentacao}]]>
+	</queryString>
+	<field name="numeroTermo" class="java.lang.Integer"/>
+	<detail>
+		<band height="208" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="1dd0a565-308d-43e2-86f2-cb1ba6f00c2c" x="1" y="91" width="555" height="22" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement uuid="d4d17dea-0a02-47e2-b3fa-4b25cdd5250e" x="102" y="6" width="349" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n"
++ $P{secretaria} +
+" \nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="2" y="-2" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="456" y="-1" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="21bc9264-d0af-4eac-ba98-26c751ea0163" x="1" y="90" width="555" height="23" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+					<font fontName="SansSerif" size="12" isBold="false" isItalic="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TERMO DE COMPENSAÇÃO DE RESERVA LEGAL Nº:\t" + String.format("%07d", $F{numeroTermo})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="76483a18-d09a-48a1-98dd-effb5d566e60" mode="Opaque" x="1" y="113" width="555" height="95" backcolor="#CCCCCC"/>
+				<box topPadding="8" leftPadding="8" bottomPadding="0" rightPadding="8">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Top" markup="none">
+					<font size="9" isBold="true"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA["O ÓRGÃO AMBIENTAL entidade vinculada à " + $P{secretaria} + ", no uso das atribuições que lhe confere a Lei Nº 90/1980, e de acordo com a Lei Federal Nº 12.651 DE 25 DE MAIO DE 2012, o Decreto Estadual 13.977 DE 05 DE JUNHO DE 2014 suas alterações e a Resolução SEMAC Nº 11 DE 15 DE JULHO DE 2014 e suas alterações, APROVA a compensação de reserva legal e EXPEDE o presente TERMO DE COMPENSAÇÃO DE RESERVA LEGAL, conforme as condições abaixo: "]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="21">
+			<subreport>
+				<reportElement uuid="0cc1f347-e8f9-4e63-a441-a571b1d24ea4" stretchType="RelativeToTallestObject" x="1" y="-1" width="553" height="22" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="idMovimentacao">
+					<subreportParameterExpression><![CDATA[$P{idMovimentacao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idCar">
+					<subreportParameterExpression><![CDATA[$P{idCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroTransferenciaOrigem">
+					<subreportParameterExpression><![CDATA[$P{numeroTransferenciaOrigem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroTransferenciaAnterior">
+					<subreportParameterExpression><![CDATA[$P{numeroTransferenciaAnterior}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="numeroTCRAEDoador">
+					<subreportParameterExpression><![CDATA[$P{numeroTCRAEDoador}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subDadosGerais.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="19">
+			<subreport>
+				<reportElement uuid="0cc60120-c648-448e-b417-2b02c545e81c" stretchType="RelativeToTallestObject" x="1" y="-1" width="553" height="20"/>
+				<subreportParameter name="idCarDoador">
+					<subreportParameterExpression><![CDATA[$P{idCarDoador}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subDadosImovel.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="23">
+			<subreport isUsingCache="false">
+				<reportElement uuid="5b04abd9-de7b-4497-bb22-5671066bd72f" x="0" y="0" width="554" height="22">
+					<printWhenExpression><![CDATA[$P{idTransferencia} == null]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="idCarDoador">
+					<subreportParameterExpression><![CDATA[$P{idCarDoador}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idCar">
+					<subreportParameterExpression><![CDATA[$P{idCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subProprietario.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="4735edee-bb18-4e8c-8fc5-3fa4bdc5be4c" x="1" y="1" width="554" height="22">
+					<printWhenExpression><![CDATA[$P{idTransferencia} != null]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="idTransferencia">
+					<subreportParameterExpression><![CDATA[$P{idTransferencia}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subProprietario_transferencia.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="19">
+			<subreport>
+				<reportElement uuid="58484edf-03e8-4e0a-9f1c-5ad8941ffa06" x="1" y="-1" width="553" height="20"/>
+				<subreportParameter name="idMovimentacao">
+					<subreportParameterExpression><![CDATA[$P{idMovimentacao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idCar">
+					<subreportParameterExpression><![CDATA[$P{idCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subBeneficiario.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="22">
+			<subreport>
+				<reportElement uuid="126a6770-0e09-48cc-a328-920280b59819" stretchType="RelativeToTallestObject" x="1" y="0" width="553" height="20"/>
+				<subreportParameter name="idMovimentacao">
+					<subreportParameterExpression><![CDATA[$P{idMovimentacao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idCar">
+					<subreportParameterExpression><![CDATA[$P{idCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subDadosImovelBeneficiado.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="18">
+			<subreport>
+				<reportElement uuid="ba8b38a0-21b6-4706-abbb-5168d06e5683" stretchType="RelativeToTallestObject" x="1" y="-3" width="553" height="21"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subObservacao.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="19">
+			<subreport>
+				<reportElement uuid="1621fbea-f6b9-46db-b557-d32b38ebe290" x="1" y="0" width="553" height="19" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="idMovimentacao">
+					<subreportParameterExpression><![CDATA[$P{idMovimentacao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="usuarioImpressao">
+					<subreportParameterExpression><![CDATA[$P{usuarioImpressao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SERVER_NAME">
+					<subreportParameterExpression><![CDATA[$P{SERVER_NAME}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoTCRAE_subAssinatura.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="21">
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="251" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="267" y="0" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

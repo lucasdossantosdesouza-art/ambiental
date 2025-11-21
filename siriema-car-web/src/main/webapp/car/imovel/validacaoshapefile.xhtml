@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton icon="icon-cancelar" value="Cancelar" id="fecharButton" immediate="true"
+					type="push" action="#{imovelCarMB.fecharValidacaoGeorreferenciamento}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Validação de arquivo do projeto</ui:define>
+		
+	<ui:define name="corpo">
+		<p:fieldset id="fieldAreasImovel">
+			<h:panelGroup styleClass="warnbox" layout="block">
+				Apresentar arquivo comprimido em formato ZIP, contendo os arquivos shape do projeto do imóvel.
+			</h:panelGroup>
+			<p:fieldset styleClass="gray-panel">
+				<p:panelGrid id="detalheShapeFilePanel">
+				   <p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Arquivo do Projeto (.zip)" /></p:column>
+						<p:column>
+							<sgi:autoFileUpload
+								prependId="uploadArquivoGeorreferenciamento"
+								listener="#{imovelCarMB.uploadArquivoGeorreferenciamento}"
+								value="#{imovelCarMB.model.arquivoGeorreferenciamento}"
+								allowTypes="/\.zip$/i"
+								invalidTypeMessage="O formato do arquivo deve ser ZIP."
+								onStart="disableButton(btnProcessarGeorreferenciamento)" onComplete="enableButton(btnProcessarGeorreferenciamento)"
+								required="true" />
+						</p:column>
+					</p:row>
+							
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_projecao" value="#{imovelCarMB.model.projecaoGeorreferenciamento}" title="Projeção" converter="projecaoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{imovelCarMB.projecoes}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+							</h:selectOneMenu>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Zona de Localização"/></p:column>
+						<p:column>
+							<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+								<p:selectOneRadio id="attr_tipoImovel" value="#{imovelCarMB.validaTipoImovel}" title="Zona de Localização do Imóvel" converter="tipoImovelConverter" 
+									required="true" requiredMessage="Zona de Localização - Preenchimento obrigatório.">
+									<f:selectItems value="#{tipoImovelMB.list}" var="tipoImovel" itemLabel="#{tipoImovel.valor}" itemValue="#{tipoImovel}" />
+								</p:selectOneRadio><sgi:requiredField/>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2">
+							<p:commandButton value="Processar" type="push" styleClass="button_detail" widgetVar="btnProcessarGeorreferenciamento"
+								actionListener="#{imovelCarMB.validaGeorreferenciamento}"
+								process=":principal:fieldAreasImovel,"
+								update=":principal:fieldAreasImovel" />
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:spacer height="8"/>
+			
+			<ui:include src="includes/georreferenciamento_areasimovel.xhtml"/>
+			
+		</p:fieldset>
+	</ui:define>
+	
+</ui:composition>
+	

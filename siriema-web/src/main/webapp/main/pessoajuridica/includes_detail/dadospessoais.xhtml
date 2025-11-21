@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+		
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Razão Social" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.razaoSocial}" title="Razão social da Empresa." />
+				</p:column>
+			</p:row>					
+			
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Nome Fantasia" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.nomeFantasia}" title="Nome fantasia da Empresa." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="#{pessoaJuridicaMB.tipoIdentificacaoPessoa.valor}" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.numeroIdentificacao}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="UF da Inscrição Estadual"/></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.ufInscricaoEstadual.uf}" title="UF da Inscrição Estadual." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Inscrição Estadual" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.inscricaoEstadual}" title="Inscrição Estadual da Empresa." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Inscrição Municipal" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.inscricaoMunicipal}" title="Inscrição Municipal da Empresa." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Optante do Simples Nacional" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.simplesNacional == 1 ? 'Sim' : 'Não'}" title="Identifica se a Empresa é optante do programa Simples Nacional." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Natureza Jurídica"/></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.naturezaJuridica.nome}" title="Natureza Jurídica." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{(pessoaJuridicaMB.tipoIdentificacaoPessoa eq 'CNPJ') 
+				and (pessoaJuridicaMB.model.naturezaJuridica.sigla eq 'DIPU') 
+				and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'PERMITIR_VER_CAR')}">
+				<p:column styleClass="detail_label"><h:outputLabel 
+					value="Permitir que meus representantes legais/procuradores visualizem as inscrições de CAR em que eles são os cadastrantes"/>
+				</p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.permitirVerCarsCadastrante ? 'Sim' : 'Não'}" />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Situação"/></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.situacaoPessoaJuridica.valor}" title="Situação." />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Porte"/></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.porteEmpresa.valor}" title="Porte." />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{pessoaJuridicaMB.tipoIdentificacaoPessoa == 'IDENTIFICACAO_ESTRANGEIRA'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Identificação Estrangeira" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.tipoIdentificacaoEstrangeira}" title="Tipo da identificação estrangeira da Empresa." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Nacionalidade" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.nacionalidade}" title="Nacionalidade da Empresa." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Data de Início das Atividades" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaJuridicaMB.model.dataInicioAtividade}" title="Data de Início das Atividades da Empresa.">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	
+	</p:fieldset>
+	
+</ui:composition>

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_APROXIMACAO',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{aproximacaoMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes da Aproximação</ui:define>
+
+	<ui:define name="corpo" >
+		<p:tabView styleClass="box-panel" id="tabAproximacao"  >
+		
+			<p:tab title="Dados Gerais">
+				<p:fieldset>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Número" /></p:column>
+							<p:column>
+								<h:outputText id="attr_numero" value="#{aproximacaoMB.model.numero}"/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Mês/Ano de Início" /></p:column>
+							<p:column>
+								<h:outputText id="attr_mesAnoInicio" value="#{aproximacaoMB.model.mesAnoInicio}"/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Mês/Ano de Término" /></p:column>
+							<p:column>
+								<h:outputText id="attr_mesAnoTermino" value="#{aproximacaoMB.model.mesAnoTermino}"/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Data da Publicação" /></p:column>
+							<p:column>
+								<h:outputText id="attr_dataPublicacao" value="#{aproximacaoMB.model.dataPublicacao}">
+									<f:convertDateTime type="date" pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Número do Diário Oficial" /></p:column>
+							<p:column>
+								<h:outputText id="attr_numeroDiarioOficial" value="#{aproximacaoMB.model.numeroDiarioOficial}"/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Descrição da Legislação Publicada" /></p:column>
+							<p:column>
+								 <h:outputText value="#{fn:replace(aproximacaoMB.model.descricaoLegislacao,'\\n','&lt;br/&gt;')}" escape="false"/>
+							</p:column>
+						</p:row>
+				
+					</p:panelGrid>
+				</p:fieldset>
+			</p:tab>
+			
+			<p:tab title="Materiais/Embasamentos">
+				<p:fieldset>
+					<p:outputPanel id="materiaisDataTable">
+						<p:dataTable value="#{aproximacaoMB.aproximacaoMateriais}" var="aproximacaoMaterial" styleClass="scroll left" 
+							emptyMessage="Nenhum registro encontrado." >
+			
+							<p:column headerText="Material Utilizado">
+								<h:outputLink target="_blank"  value="#{request.contextPath}#{aproximacaoMaterial.material}">#{aproximacaoMaterial.material}</h:outputLink>
+							</p:column>
+							
+							<p:column headerText="Data de Inclusão">
+								<h:outputText value="#{aproximacaoMaterial.dataInclusao}">
+									<f:convertDateTime type="date" pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+							
+							<p:column headerText="Opções" styleClass="center">
+               					<p:commandButton update=":principal:tabAproximacao:dialogMaterial" oncomplete="dialogMaterialWidget.show()" icon="ui-icon-search" title="Visualizar">  
+               						<f:setPropertyActionListener value="#{aproximacaoMaterial}" target="#{aproximacaoMB.selectedMaterial}" />  
+           						</p:commandButton>  
+							</p:column>
+							
+						</p:dataTable>
+					</p:outputPanel>
+				</p:fieldset>
+				
+				<p:dialog id="dialogMaterial" widgetVar="dialogMaterialWidget" header="Detalhes do Material" width="700" height="450" modal="true" position="center">
+					<p:fieldset>
+						<p:panelGrid>						
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Material utilizado" /></p:column>
+								<p:column>
+									<h:outputLink target="_blank"  value="#{request.contextPath}#{aproximacaoMB.selectedMaterial.material}">#{aproximacaoMB.selectedMaterial.material}</h:outputLink>
+								</p:column>
+							</p:row>					
+					
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Data de Inclusão" /></p:column>
+								<p:column>
+									<h:outputText value="#{aproximacaoMB.selectedMaterial.dataInclusao}">
+										<f:convertDateTime type="date" pattern="dd/MM/yyyy"/>
+									</h:outputText>
+								</p:column>
+							</p:row>
+					
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Técnico Responsável pela Inclusão" /></p:column>
+								<p:column>
+									<h:outputText value="#{aproximacaoMB.selectedMaterial.tecnicoInclusao.nomeCompleto}" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Descritivo" /></p:column>
+								<p:column>
+									<h:outputText value="#{fn:replace(aproximacaoMB.selectedMaterial.descritivo,'\\n','&lt;br/&gt;')}" escape="false"/>
+								</p:column>
+							</p:row>
+					
+						</p:panelGrid>
+					</p:fieldset>
+				</p:dialog>					
+			</p:tab>
+			
+			<p:tab title="Produtos">
+			
+				<p:fieldset>
+					<p:outputPanel id="produtosDataTable">
+						<p:dataTable value="#{aproximacaoMB.aproximacaoProdutos}" var="aproximacaoProduto" styleClass="scroll left" 
+							emptyMessage="Nenhum registro encontrado." >
+							
+							<p:column headerText="Tipo de Produto">
+								<h:outputText value="#{aproximacaoProduto.tipoProdutoAproximacao.valor}" />
+							</p:column>
+							
+							<p:column headerText="Opções" styleClass="center">
+               					<p:commandButton update=":principal:tabAproximacao:dialogProduto" oncomplete="dialogProdutoWidget.show()" icon="ui-icon-search" title="Visualizar">  
+               						<f:setPropertyActionListener value="#{aproximacaoProduto}" target="#{aproximacaoMB.selectedProduto}" />  
+           						</p:commandButton>  
+							</p:column>
+							
+						</p:dataTable>
+					</p:outputPanel>
+				</p:fieldset>
+				
+				<p:dialog id="dialogProduto" widgetVar="dialogProdutoWidget" header="Detalhes do Produto" width="700" height="450" modal="true">
+					<p:fieldset>
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Tipo de Produto" /></p:column>
+								<p:column>
+									<h:outputText value="#{aproximacaoMB.selectedProduto.tipoProdutoAproximacao.valor}" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label" ><h:outputLabel value="Descritivo" /></p:column>
+								<p:column>
+									<h:outputText value="#{fn:replace(aproximacaoMB.selectedProduto.descritivo,'\\n','&lt;br/&gt;')}" escape="false"/>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				
+				</p:dialog>
+
+			</p:tab>
+		
+		</p:tabView>
+	</ui:define>
+			
+</ui:composition>
+	

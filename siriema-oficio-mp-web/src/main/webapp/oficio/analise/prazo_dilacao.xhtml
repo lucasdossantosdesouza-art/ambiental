@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+        <ui:define name="security">
+            <f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP',false,'ANALISAR_OFICIO_MP')}"/>
+        </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbarMenuOficio">
+            <p:toolbarGroup align="left">
+
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Salvar" update="painelDadosOficio" type="push" action="#{oficioMinisterioPublicoInternoMB.dilacaoDePrazo}"/>
+                </p:toolbarGroup>
+
+            </p:toolbarGroup>
+
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar"
+                                 immediate="true" action="#{oficioMinisterioPublicoInternoMB.getUrlResultadoLocalizar}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        </ui:define>
+        <ui:define name="titulo">Prazo de Dilação para o Ofício - #{oficioMinisterioPublicoInternoMB.model.numero}</ui:define>
+
+        <ui:define name="corpo">
+            <p:fieldset>
+                <p:panelGrid id="painelDadosOficio">
+                    <p:row>
+                        <p:column>
+                            <p:panelGrid>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label">
+                                        <h:outputLabel value="Resumo" />
+                                    </p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.descricao}"/>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label">
+                                        <h:outputLabel value="Situação do Ofício" />
+                                    </p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.situacaoOficio.valor}" />
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label">
+                                        <h:outputLabel value="Data da Solicitação" />
+                                    </p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.dataCriacao}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                                        </h:outputText>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label">
+                                        <h:outputLabel value="Dias Corridos" />
+                                    </p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.calculaTempoDecorridoCriacao()}">
+                                        </h:outputText>
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="detail_label">
+                                        <h:outputLabel value="Responsável pela Dilação" />
+                                    </p:column>
+                                    <p:column>
+                                        <h:outputText value="#{oficioMinisterioPublicoInternoMB.responsavelPelaDilacao()}" />
+                                    </p:column>
+                                </p:row>
+
+                                <p:row>
+                                    <p:column styleClass="form_label"><h:outputLabel value="Prazo Dilação" /></p:column>
+                                    <p:column>
+                                        <p:inputText id="attr_numeroOficio" title="Prazo Dilação" styleClass="mask_number" value="#{oficioMinisterioPublicoInternoMB.oficioMinisterioPublicoPrazoDilacaoWrapper.diasDilacao}" maxlength="2"/>
+                                    </p:column>
+                                </p:row>
+
+                                </p:panelGrid>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+
+        </ui:define>
+    </ui:composition>

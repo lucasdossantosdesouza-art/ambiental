@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report_tituloCotas" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ce7a44c8-bdb2-4c95-a3fb-3f88569b5680">
+	<property name="ireport.zoom" value="1.4641000000000823"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idCar" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\SIRIEMA\\siriema\\siriema-car-web\\src\\main\\webapp\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="numeroTitulo" class="java.lang.Integer"/>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<parameter name="IdTcraeCar" class="java.lang.Integer"/>
+	<parameter name="POSSUI_COMPENSACAO_UC" class="java.lang.Boolean"/>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select tc.numeroRelatorio as numeroRelatorioDoador
+from f_TcraeCar tc
+  where tc.id = $P{IdTcraeCar}]]>
+	</queryString>
+	<field name="numeroRelatorioDoador" class="java.lang.Integer"/>
+	<detail>
+		<band height="132" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="1dd0a565-308d-43e2-86f2-cb1ba6f00c2c" x="0" y="93" width="555" height="38" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="2" y="4" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="456" y="4" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="fb2e1aa2-4d36-4438-9456-edd50460f4ca" x="12" y="93" width="532" height="38" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="12" isBold="true" isItalic="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[TERMO DE COMPROMISSO DE INSTITUIÇÃO DE COTAS DE RESERVA AMBIENTAL ESTADUAL Nº]]></text>
+			</staticText>
+			<textField pattern="0000000">
+				<reportElement uuid="2d3cad1c-5567-40e5-9326-b73ce561376d" x="327" y="108" width="103" height="22"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="12" isBold="true" isItalic="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroRelatorioDoador} != null ? $F{numeroRelatorioDoador} : " "]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b792d6fa-5728-4ff0-a293-c03fd8085981" x="102" y="4" width="349" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA["\n"
++$P{secretaria}+
+"\nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="090a4041-91ea-46b0-943b-eb75e5e1a1be" x="0" y="0" width="555" height="20"/>
+				<subreportParameter name="idCar">
+					<subreportParameterExpression><![CDATA[$P{idCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoInstituicaoCotas_subDadosProprietario_subDadosImovel.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="37749546-3775-41fa-bd02-2529c759c935" x="0" y="0" width="555" height="20"/>
+				<subreportParameter name="idCar">
+					<subreportParameterExpression><![CDATA[$P{idCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="IdTcraeCar">
+					<subreportParameterExpression><![CDATA[$P{IdTcraeCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoCompromissoInstituicaoCotas_subIdentificacaoCotas.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="19">
+			<subreport>
+				<reportElement uuid="31689a68-9d8c-421d-bbc7-2d0b633a44ca" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="-1" width="555" height="20"/>
+				<subreportParameter name="POSSUI_COMPENSACAO_UC">
+					<subreportParameterExpression><![CDATA[$P{POSSUI_COMPENSACAO_UC}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoCompromissoInstituicaoCotas_subObservacao.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="0f028b85-c981-4208-b8b8-289689e2033c" positionType="Float" x="0" y="0" width="555" height="20"/>
+				<subreportParameter name="idCar">
+					<subreportParameterExpression><![CDATA[$P{idCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="usuarioImpressao">
+					<subreportParameterExpression><![CDATA[$P{usuarioImpressao}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idTcraeCar">
+					<subreportParameterExpression><![CDATA[$P{IdTcraeCar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SERVER_NAME">
+					<subreportParameterExpression><![CDATA[$P{SERVER_NAME}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoCompromissoInstituicaoCotas_subAssinatura.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="19">
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="266" y="0" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="250" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

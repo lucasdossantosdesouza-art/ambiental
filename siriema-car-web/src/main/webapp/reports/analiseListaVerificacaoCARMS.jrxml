@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="analiseListaVerificacaoCARMS" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="65e296c5-dd78-4599-810b-17e6df8613b3">
+	<property name="ireport.zoom" value="1.4641000000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\SIRIEMA\\siriema\\siriema-car-web\\src\\main\\webapp\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT pa.numero as numero,
+(SELECT value FROM x_sys_cfg AS sys
+  LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+  WHERE name = 'NOME.SECRETARIA') as secretaria
+FROM f_ProcessoAdministrativo pa
+INNER JOIN f_car car
+        ON car.id = pa.id
+INNER JOIN f_imovel imovel
+        ON imovel.pkImovel = car.imovel_id
+WHERE pa.id = $P{id}]]>
+	</queryString>
+	<field name="numero" class="java.lang.String"/>
+	<field name="secretaria" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="142">
+			<textField>
+				<reportElement uuid="179627e4-dff2-4832-be38-10e3dd68a1ca" x="1" y="115" width="553" height="22" isRemoveLineWhenBlank="true"/>
+				<box>
+					<bottomPen lineWidth="0.75" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="12" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Lista de Verificação: "+$F{numero}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="845c3452-c8cb-46da-9c4b-5a2fcb738549" x="456" y="4" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="20fc0fe7-3597-4c47-827a-edb50831c82b" x="1" y="93" width="553" height="22"/>
+				<box>
+					<pen lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.75" lineColor="#CCCCCC"/>
+					<leftPen lineColor="#CCCCCC"/>
+					<bottomPen lineColor="#CCCCCC"/>
+					<rightPen lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="false" isItalic="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[CADASTRO AMBIENTAL RURAL]]></text>
+			</staticText>
+			<image>
+				<reportElement uuid="b1cc8bd6-9e42-4617-96a1-cbec2ffe8c05" x="2" y="5" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="dab67ea9-0202-4ca1-b7e2-900b173cb50c" x="102" y="5" width="344" height="86"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[" \n"
++$F{secretaria}+
+"\n ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="3c83e1e4-e79b-4130-b80f-6a1d6b4bca3e" isPrintRepeatedValues="false" x="1" y="0" width="553" height="20"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subDadosGerais.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="daf13343-0397-445e-9870-6f9b7018f63a" positionType="Float" isPrintRepeatedValues="false" x="1" y="0" width="553" height="20"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subDocumentos.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="3c042a12-dc3b-4e52-9903-884cd6b31ff9" positionType="Float" isPrintRepeatedValues="false" x="1" y="0" width="553" height="20"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subAreaImovel.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="2ba1501c-d721-4f09-874e-cf26f9472dd6" positionType="Float" isPrintRepeatedValues="false" x="1" y="0" width="553" height="21"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subAreaPreservacaoPermanente.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="5846abe5-1041-4d24-9d51-2a72bc5c33c9" positionType="Float" isPrintRepeatedValues="false" x="1" y="0" width="553" height="21"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subAreaReservaLegal.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="91c60cb4-0fe3-432f-8dd8-ff3d8016757d" positionType="Float" isPrintRepeatedValues="false" x="1" y="0" width="553" height="21"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subRecuperacaoAreaDegradadaAlterada.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="f603af80-0a53-4906-b7a6-c1af3f954958" positionType="Float" isPrintRepeatedValues="false" x="1" y="0" width="553" height="21"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subAreaUsoRestrito.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="bde599d0-6378-4658-af7b-87ed5e5d07f9" positionType="Float" isPrintRepeatedValues="false" x="1" y="0" width="553" height="21"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subMultasTacs.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="0d5d8261-b0b6-49dc-9173-e2026d42647a" positionType="Float" isPrintRepeatedValues="false" x="1" y="0" width="553" height="21"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["analiseListaVerificacaoCARMS_subConclusao.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="51" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="04750c5d-3704-4d3b-9523-eba67a8fd6db" stretchType="RelativeToTallestObject" x="0" y="2" width="552" height="25" isPrintWhenDetailOverflows="true"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</rectangle>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b87cdcbe-2258-434c-96c8-d0510165ed61" x="3" y="4" width="550" height="20" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="8" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[String.format("Lista de Verificação impressa em %s às %s h, com base nas informações prestadas ao ÓRGÃO AMBIENTAL sob responsabilidade do Registrado.", new SimpleDateFormat("dd/MM/yyyy").format(new Date()),new SimpleDateFormat("HH:mm").format(new Date()))]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="d28d99bc-23a3-4dcf-b346-a6d7012e6f11" x="242" y="31" width="26" height="20" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" evaluationTime="Report">
+				<reportElement uuid="1bf143b1-df38-4d56-99d6-5e037706dbf6" x="268" y="31" width="14" height="20" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

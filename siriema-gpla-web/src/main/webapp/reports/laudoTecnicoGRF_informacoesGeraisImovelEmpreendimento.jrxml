@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laudoTecnicoGRF_informacoesGeraisImovelEmpreendimento" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="93ff8536-8a02-4a77-b981-b759e3949032">
+	<property name="ireport.zoom" value="1.2100000000000017"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="biomasCAR" class="java.lang.String"/>
+	<parameter name="biomasImovel" class="java.lang.String"/>
+	<parameter name="baciasHidrograficas" class="java.lang.String"/>
+	<parameter name="unidadesConservacaoCAR" class="java.lang.String"/>
+	<parameter name="unidadesConservacaoImovel" class="java.lang.String"/>
+	<parameter name="zonasAmortecimento" class="java.lang.String"/>
+	<parameter name="entornoRioTaquari" class="java.lang.String"/>
+	<parameter name="baciaFormosoRioPrata" class="java.lang.String"/>
+	<parameter name="fitofisonomia" class="java.lang.String"/>
+	<parameter name="volumetriaMaterialLenhoso" class="java.lang.String"/>
+	<parameter name="idLaudo" class="java.lang.Integer"/>
+	<parameter name="terraIndigena" class="java.lang.String"/>
+	<parameter name="possuiPassivoApp" class="java.lang.String"/>
+	<parameter name="pAPP" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT  pa.numero as numeroCAR, (
+    case when sc.id = 0 then 'Incompleto'
+         when sc.id = 1 then 'Inscrito para Análise'
+         when sc.id  = 2 then 'Regular'
+         when sc.id  = 3 then 'Retificado'
+         when sc.id  = 4 then 'Em Processamento'
+         when sc.id  = 5 then 'Pendente'
+         when sc.id  = 6 then 'Cancelado'
+         when sc.id  = 7 then 'Em Retificação'
+         when sc.id  = 8 then 'Em Processamento'
+         when sc.id  = 9 then 'Irregular'
+         else 'Suspenso' END )
+
+                  as situacaoCAR, lt.manejo_conservacao as manejoConservacao, lt.folhas as folhasLaudo, i.terrasIndigenas as terrasIndigenasCAR, lt.especie_protegida as especieProtegidaLaudo, lt.especies as especies, lt.especie_preservada as especiePreservada, lt.termo_compromisso as termoLaudo, lt.projeto_manejo as manejoLaudo, lt.dados_oficio as dadosOficio
+FROM f_LaudoTecnicoGRF lt
+       join f_processo p on lt.processo_id = p.pkProcesso
+       join f_empreendimento e on p.fkEmpreendimento = e.pkEmpreendimento
+       left join f_CAR c on e.car_id = c.id
+       left join f_ProcessoAdministrativo pa on pa.id = c.id
+       left join f_imovel i on c.imovel_id = i.pkimovel
+       left join f_SituacaoCar sc on c.situacaoCar_id = sc.id
+where lt.id =  $P{idLaudo};]]>
+	</queryString>
+	<field name="numeroCAR" class="java.lang.String"/>
+	<field name="situacaoCAR" class="java.lang.String"/>
+	<field name="manejoConservacao" class="java.lang.Short"/>
+	<field name="folhasLaudo" class="java.lang.String"/>
+	<field name="terrasIndigenasCAR" class="java.lang.String"/>
+	<field name="especieProtegidaLaudo" class="java.lang.Short"/>
+	<field name="especies" class="java.lang.String"/>
+	<field name="especiePreservada" class="java.lang.Short"/>
+	<field name="termoLaudo" class="java.lang.Short"/>
+	<field name="manejoLaudo" class="java.lang.Short"/>
+	<field name="dadosOficio" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="184" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" mode="Opaque" x="0" y="2" width="555" height="24" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[ANÁLISE DO IMÓVEL/EMPREENDIMENTO]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="57" y="26" width="198" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroCAR} != null ? $F{numeroCAR} : "---"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="26" width="57" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.1 CARMS:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="46" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.3 Biomas: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="255" y="26" width="128" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.2 Situação no CARMS:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="383" y="26" width="172" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{situacaoCAR} != null ? $F{situacaoCAR} :"---"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="46" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{biomasCAR} != null ? $P{biomasCAR} : $P{biomasImovel}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="66" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.4 Bacias Hidrográficas:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="66" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{baciasHidrograficas} != null ? $P{baciasHidrograficas} : "---"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="86" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.5 Unidades de Conservação:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="86" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{unidadesConservacaoCAR} != null ? $P{unidadesConservacaoCAR}: $P{unidadesConservacaoImovel}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="125" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.7 Zonas de Amortecimento:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="164" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.9 Área do Entorno do Rio Taquari 0-3km:]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="08fe7a7b-7870-435f-9b66-82e7e66014b5" mode="Transparent" x="255" y="164" width="300" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{entornoRioTaquari}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="125" width="300" height="19"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{zonasAmortecimento} != null ? $P{zonasAmortecimento} : "---"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="144" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.8 Terras Indígenas:]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" mode="Transparent" x="254" y="145" width="301" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{terraIndigena} != null ? $P{terraIndigena} : "Não"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="106" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.6 Dados do ofício enviado ao Órgão Gestor da UC:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="106" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{dadosOficio} != null ? $F{dadosOficio} : "---"]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="160">
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="339" y="20" width="216" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{manejoConservacao} != null && $F{manejoConservacao} != 0 ? "Sim" : "Não"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="258" y="140" width="297" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{manejoLaudo} != null && $F{manejoLaudo} != 0 ? "Sim" : "Não"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="60" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{fitofisonomia} != null ? $P{fitofisonomia} : "---"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="128" y="100" width="127" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{especieProtegidaLaudo} != null && $F{especieProtegidaLaudo} != 0 ? "Sim" : "Não"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="40" width="255" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.12 Folhas:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="80" width="255" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.14 Volumetria do Material Lenhoso (m³):]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="258" y="120" width="297" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{especies} != null ? $F{especies} :"---"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="60" width="255" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.13 Fitofisionomia Informada:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="100" width="128" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.15 Espécies Protegidas:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="0" width="372" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.10 Área de Uso Restrito – Decreto Normativo 15.661 de 04 de maio de 2021:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="80" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{volumetriaMaterialLenhoso} != null ? $P{volumetriaMaterialLenhoso} : "---"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="20" width="339" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.11 Plano de Manejo e Conservação do Solo e Água/Câmara Técnica:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="255" y="100" width="182" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.16 As Espécies serão Preservadas]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="40" width="300" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{folhasLaudo} != null ? $F{folhasLaudo} : "---"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="140" width="258" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.18 Projeto de Manejo e Conservação do Solo e Água:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="372" y="0" width="183" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{baciaFormosoRioPrata}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="437" y="100" width="118" height="20"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{especiePreservada} != null && $F{especiePreservada} != 0 ? "Sim" : "Não"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="120" width="258" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[3.17 Espécies:]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

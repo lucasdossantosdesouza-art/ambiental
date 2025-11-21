@@ -1,0 +1,40 @@
+package br.com.nexen.florestal.facade.delete;
+
+import javax.persistence.Query;
+
+import br.com.nexen.florestal.bo.ProcessoBO;
+import br.com.nexen.florestal.model.detalhe.ExploracaoVegetal;
+import br.com.nexen.xfweb.exception.FacadeErrorException;
+import br.com.nexen.xfweb.exception.FacadeException;
+import br.com.nexen.xfweb.exception.FacadeInfoException;
+import br.com.nexen.xfweb.exception.FacadeWarnException;
+import br.com.nexen.xfweb.facade.EmptyFacade;
+import br.com.nexen.xfweb.facade.XFacadeContext;
+
+public class DeleteExploracaoVegetal extends EmptyFacade {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	@Override
+	public void execute( XFacadeContext facadeContext ) throws FacadeException, FacadeErrorException, FacadeWarnException, FacadeInfoException {
+
+		ExploracaoVegetal exploracaoVegetal =
+				(ExploracaoVegetal) facadeContext.getAttribute( ProcessoBO.PERSISTED_MODEL );
+
+		if ( exploracaoVegetal != null && exploracaoVegetal.getPkExploracaoVegetal() != null ) {
+
+			/**
+			 * Exclui as Essências
+			 */
+			String qryString =
+					"Delete From ExploracaoVegetalDestinoMaterial evdm Where evdm.exploracaoVegetal.pkExploracaoVegetal = :pkExploracaoVegetal";
+			Query query = facadeContext.getEntityManager().createQuery( qryString );
+			query.setParameter( "pkExploracaoVegetal", exploracaoVegetal.getPkExploracaoVegetal() );
+			query.executeUpdate();
+		}
+	}
+
+}

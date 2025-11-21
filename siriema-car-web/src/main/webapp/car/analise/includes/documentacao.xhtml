@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:carousel id="docCarousel"  headerText="Documentos" value="#{analiseCarMB.listDocumentoPropriedadeImovel}"
+			var="documentoPropriedadeImovel" numVisible="1" itemStyle="border:none; max-width:700px;width:80%;"  >
+			<p:spacer height="8px"/>
+			<p:panelGrid id="detailDocumentacao" style="border:none;width:100%;">
+				<p:row>	
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Relação" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.relacaoPosse.tipo.valor}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Documento" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.relacaoPosse.nome}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Documento Digitalizado" /></p:column>
+					<p:column>
+						<p:commandButton icon="pos-11-8" title="Visualizar o Documento" update=":principal:dialogViewDocumento"
+							oncomplete="widgetViewDocumento.show();">
+							<f:setPropertyActionListener target="#{analiseCarMB.caminhoArquivoVisualizador}" value="#{documentoPropriedadeImovel.arquivo}"/>
+						</p:commandButton>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Data do Documento" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.data}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Cartório" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.tipoCartorio.valor}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Nome do Cartório" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.nomeCartorio}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Comarca" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.municipioCartorio.nome}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Matrícula / Registro" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.matriculaCartorio}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Livro" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.livroCartorio}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Folha(s)" /></p:column>
+					<p:column>
+						<h:outputText value="#{documentoPropriedadeImovel.folhaCartorio}" />
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{not empty documentoPropriedadeImovel.orgao.nome}">
+					<p:column styleClass="detail_label"><h:outputLabel value="Orgão emissor"/></p:column>
+					<p:column >
+						<h:outputText value="#{documentoPropriedadeImovel.orgao.nome}" />
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+					<p:column styleClass="detail_label"><h:outputLabel value="O perímetro do Imóvel é certificado pelo INCRA?"/></p:column>
+					<p:column >
+						<h:outputText value="#{documentoPropriedadeImovel.perimetroCertificado == null ? '--' : documentoPropriedadeImovel.perimetroCertificado ? 'Sim':'Não' }"/>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+					<p:column styleClass="detail_label"><h:outputLabel value="CCIR/INCRA"/></p:column>
+					<p:column >
+						<h:outputText value="#{documentoPropriedadeImovel.numeroCCIR == null ? '--' : documentoPropriedadeImovel.numeroCCIR}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo eq 'PROPRIEDADE'}">
+					<p:column styleClass="detail_label"><h:outputLabel value="Número de Certificação do INCRA"/></p:column>
+					<p:column >
+						<h:outputText value="#{documentoPropriedadeImovel.numeroCertificacao == null ? '--' : documentoPropriedadeImovel.numeroCertificacao}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{not empty documentoPropriedadeImovel.documentoPropriedadePessoas}">
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Proprietários" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'PROPRIEDADE'}"/>
+				    	<h:outputLabel value="Posseiros" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'POSSE'}"/>
+				    	<h:outputLabel value="Concessionários" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'CONCESSAO'}"/>
+					</p:column>
+					<p:column >
+						<h:outputText value="#{analiseCarMB.getNomesFromDocumentoPropriedadePessoas(documentoPropriedadeImovel.documentoPropriedadePessoas)}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{not empty documentoPropriedadeImovel.documentoPropriedadePessoas}">
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Área Total Matriculada" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'PROPRIEDADE'}"/>
+				    	<h:outputLabel value="Área Total da Posse" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'POSSE'}"/>
+				    	<h:outputLabel value="Área Total de Concessão" rendered="#{documentoPropriedadeImovel.relacaoPosse.tipo == 'CONCESSAO'}"/>
+					</p:column>
+					<p:column >
+						<h:outputText value="#{documentoPropriedadeImovel.areaTotal}"/>
+					</p:column>
+				</p:row>
+						
+			</p:panelGrid>
+		</p:carousel>
+
+	</p:fieldset>
+	
+	<p:spacer height="5px"/>
+
+	<p:fieldset legend="Reserva Legal">
+		<p:fieldset legend="Reserva Legal Aprovada e Averbada" id="detailReservaLegalAverbada">
+			<p:outputPanel id="detailReservaLegalAverbadaTableImasul">
+				<p:dataTable var="documentosReservaLegalAprovada" value="#{analiseCarMB.documentosReservaLegalAprovada}"
+					emptyMessage="Nenhum documento adicionado.">
+
+					<p:column headerText="Órgão Expedidor">
+						<h:outputText value="#{empty documentosReservaLegalAprovada.orgao.nome ? 'Órgão Ambiental': documentosReservaLegalAprovada.orgao.nome}" />
+					</p:column>
+
+					<p:column headerText="Tipo de Documento">
+						<h:outputText value="#{documentosReservaLegalAprovada.tipoDocumentoReservaLegal.valor}"
+							rendered="#{empty documentosReservaLegalAprovada.tipoDocumentoOrgao}"/>
+						<h:outputText value="#{documentosReservaLegalAprovada.tipoDocumentoOrgao}"
+							rendered="#{not empty documentosReservaLegalAprovada.tipoDocumentoOrgao}"/>
+					</p:column>
+
+					<p:column headerText="Número do Documento">
+						<h:outputText value="#{documentosReservaLegalAprovada.numero}" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+						</h:outputText>
+					</p:column>
+
+					<p:column headerText="Área Compensada">
+						<h:outputText value="#{documentosReservaLegalAprovada.areaCompensada}" />
+					</p:column>
+
+					<p:column styleClass="center" style="width:90px;">
+						<p:commandButton icon="pos-11-8" title="Visualizar o Documento" update=":principal:dialogViewDocumento"
+							rendered="#{not empty documentosReservaLegalAprovada.arquivo}" oncomplete="widgetViewDocumento.show();">
+							<f:setPropertyActionListener target="#{analiseCarMB.caminhoArquivoVisualizador}" value="#{documentosReservaLegalAprovada.arquivo}"/>
+						</p:commandButton>
+					</p:column>
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+
+		<p:spacer height="5px"/>
+
+
+	</p:fieldset>
+
+	<p:spacer height="5px"/>
+
+
+
+
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="A Reserva Legal do Imóvel está submetida à legislação de qual período?"/></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.periodoReservaLegal.valor}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>		
+	</p:fieldset>
+
+	<style>
+		/* Aplica só no carousel desta tela, mesmo com prefixos do JSF */
+		[id$="docCarousel"] .ui-carousel-header{
+			height: 50px !important;
+			line-height: 50px !important;
+			padding: 0 12px !important;
+			display: flex !important;
+			align-items: center !important;
+		}
+		[id$="docCarousel"] .ui-carousel-header .ui-carousel-button{
+			position: relative !important;
+			top: 0 !important;
+			transform: none !important;
+			height: 32px !important;
+			width: 32px !important;
+			display: inline-flex !important;
+			align-items: center !important;
+			justify-content: center !important;
+		}
+		[id$="panelDadosProcesso"] .ui-sticky-ghost{ height: 50px !important; }
+	</style>
+</ui:composition>

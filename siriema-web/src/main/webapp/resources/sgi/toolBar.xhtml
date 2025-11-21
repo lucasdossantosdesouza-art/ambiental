@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	xmlns:composite="http://java.sun.com/jsf/composite" >
+
+<composite:interface>
+	<composite:attribute name="method" method-signature="java.lang.String refreshDefault()" default="#{baseMB.refreshDefault()}"/>
+	<composite:attribute name="target" default=":principal:datatable"/>
+	<composite:attribute name="table" default=":principal:datatable"/>
+</composite:interface>
+
+<composite:implementation>
+	<p:commandButton type="button" icon="icon-excel" title="Exportar para Excel" onclick="widgetExcel.show()"/>
+	<p:commandButton title="Atualizar" icon="icon-atualizar" action="#{cc.attrs.method}"/>
+	<ui:remove>
+	<p:commandButton title="Pesquisar" type="push" icon="icon-localizar" />
+	<p:commandButton title="Imprimir" type="push" icon="icon-imprimir" />
+	<p:commandButton title="Ajuda" type="push" icon="icon-ajuda" />
+	</ui:remove>
+	
+	<p:confirmDialog id="dialogConfirmExcel" widgetVar="widgetExcel" header="Confirmar Exportação">
+		<f:facet name="message">
+			Este processo de exportação pode demorar alguns minutos para ser concluido
+			<p:separator style="visibility:hidden" />
+			Deseja continuar?
+		</f:facet>
+
+		<p:commandButton value="Exportar" ajax="false" title="Confirmar" onclick="widgetExcel.hide()">
+			<pe:exporter target="#{cc.attrs.table}" type="xlsx" fileName="exportacao_siriema"/>
+		</p:commandButton>
+
+		<p:commandButton type="button" value="Cancelar" title="Cancelar" onclick="widgetExcel.hide()"/>
+			
+	</p:confirmDialog>
+	
+</composite:implementation>
+
+</html>

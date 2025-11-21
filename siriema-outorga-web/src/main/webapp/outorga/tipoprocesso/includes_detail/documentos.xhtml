@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:outputPanel>
+			<p:dataTable id="datatableDocumentoTipoProcessoDetail"
+				value="#{tipoProcessoOutorgaMB.listTipoProcessoOutorgaDocumento}"
+				var="documentoTipoProcesso"
+				emptyMessage="Nenhum registro encontrado.">
+				
+				<p:column styleClass="option" style="width: 14px;">
+					<p:commandLink title="Visualizar" styleClass="ui-icon ui-icon-search"
+						action="#{tipoProcessoOutorgaMB.setTipoProcessoOutorgaDocumentoToView(documentoTipoProcesso)}"
+						oncomplete="PF('widgetViewDocumento').show();"
+						update=":principal:tabView:dialogDetailDocumento" />
+				</p:column>
+				
+				<p:column headerText="Documento - Tipos de Processo" styleClass="center">
+					<h:outputText value="#{documentoTipoProcesso.documento.nome}" />
+				</p:column>
+
+				<p:column headerText="Obrigatório"
+						  style="width: 100px; text-align: center;">
+					<h:outputText value="#{documentoTipoProcesso.obrigatorio ? 'Sim' : 'Não'} "
+								  style="font-weight: bold; color: #{documentoTipoProcesso.obrigatorio ? 'green' : 'red'};" />
+
+				</p:column>
+
+			</p:dataTable>
+		</p:outputPanel>
+		
+		<p:spacer height="10px" />
+		
+		<p:outputPanel>
+
+
+			<p:dataTable id="datatableDocumentoPontoDeInterferencia"
+				value="#{tipoProcessoOutorgaMB.listDetailOutorgaPontoDocumento}"
+				var="outorgaPonto" emptyMessage="Nenhum registro encontrado.">
+
+				<p:column styleClass="option" style="width: 14px;">
+					<p:commandLink title="Visualizar" styleClass="ui-icon ui-icon-search"
+						actionListener="#{tipoProcessoOutorgaMB.setOutorgaPontoDocumentoToView(outorgaPonto)}"
+						oncomplete="PF('widgetViewDocumento').show();"
+						update=":principal:tabView:dialogDetailDocumento" />
+				</p:column>
+				
+				<p:column headerText="Documento por Ponto de Interferência">
+					<h:outputText value="#{outorgaPonto.documento.nome}" />
+				</p:column>
+
+				<p:column headerText="Ponto de Interferência"
+						  style="width: 200px; text-align: center">
+					<h:outputText value="#{outorgaPonto.configuracaoOutorgaPonto.tipoPontoInterferencia.valor}" style="font-weight: bold"/>
+				</p:column>
+
+				<p:column headerText="Obrigatório"
+						  style="width: 100px; text-align: center">
+					<h:outputText value="#{outorgaPonto.obrigatorio ? 'Sim' : 'Não'}"
+								  style="font-weight: bold; color: #{outorgaPonto.obrigatorio ? 'green' : 'red'}"/>
+				</p:column>
+
+			</p:dataTable>
+		</p:outputPanel>
+
+		<p:spacer height="10px" />
+
+		<p:outputPanel>
+			<p:dataTable id="datatableDocumentoFinalidadeDeUso"
+				value="#{tipoProcessoOutorgaMB.listFinalidadeDocumentos}"
+				var="finalidadeDocumento" emptyMessage="Nenhum registro encontrado.">
+				
+				<p:column styleClass="option" style="width: 14px;">
+					<p:commandLink title="Visualizar" styleClass="ui-icon ui-icon-search"
+						actionListener="#{tipoProcessoOutorgaMB.setPontoFinalidadeDocumentoToView(finalidadeDocumento)}"
+						oncomplete="widgetViewDocumento.show();"
+						update=":principal:tabView:dialogDetailDocumento" />
+				</p:column>
+				
+				<p:column headerText="Documento por Ponto de Interferência e Finalidade de Uso">
+					<h:outputText value="#{finalidadeDocumento.documento.nome}" />
+				</p:column>
+
+				<p:column headerText="Ponto de Interferência"
+						  style="width: 200px; text-align: center">
+					<h:outputText value="#{finalidadeDocumento.configuracaoPontoFinalidade.configuracaoOutorgaPonto.tipoPontoInterferencia.valor}" style="font-weight: bold"/>
+				</p:column>
+
+				<p:column headerText="Finalidade de Uso"
+						  style="width: 200px; text-align: center">
+					<h:outputText value="#{finalidadeDocumento.configuracaoPontoFinalidade.tipoFinalidadeUso.valor}" style="font-weight: bold"/>
+				</p:column>
+
+				<p:column headerText="Obrigatório"
+						  style="width: 100px; text-align: center">
+					<h:outputText value="#{finalidadeDocumento.obrigatorio ? 'Sim' : 'Não'}"
+								  style="font-weight: bold; color: #{finalidadeDocumento.obrigatorio ? 'green' : 'red'};"/>
+				</p:column>
+
+			</p:dataTable>
+			<ui:include src="dialogdetaildocumento.xhtml" />
+		</p:outputPanel>
+	</p:fieldset>
+</ui:composition>

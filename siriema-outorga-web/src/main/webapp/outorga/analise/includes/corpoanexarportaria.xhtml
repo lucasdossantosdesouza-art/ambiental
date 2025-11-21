@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition  
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:spacer width="8"/>
+
+	<p:fieldset id="fieldsetProcesso">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Informe o número do processo"/>
+				</p:column>
+				<p:column>
+					<p:inputText id="inputOutorga" value="#{analiseOutorgaMB.numeroProcessoAAnexarPortaria}" required="true"
+								 size="30" maxlength="12" requiredMessage="Favor informar o número do Processo que deseja anexar a Portaria."/>
+					<sgi:requiredField />
+					<p:spacer width="8"/>
+					<p:commandButton value="Confirmar" type="push" process="inputOutorga @this" update="fieldsetProcesso panelGroupAnexarPortaria"
+									 actionListener="#{analiseOutorgaMB.searchProcessoAnexarPortaria}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<h:panelGroup id="panelGroupAnexarPortaria">
+
+		<p:fieldset legend="Dados do Processo" rendered="#{analiseOutorgaMB.isProcessoEPortariaAAnexarEncontratos()}">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Número do Processo" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.getBean().outorgaAAnexarPortaria.numero}" styleClass="form_output"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Tipo do Processo" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.getBean().outorgaAAnexarPortaria.tipoProcesso.nome}" />
+					</p:column>
+				</p:row>
+
+				<p:row rendered="#{analiseOutorgaMB.getBean().outorgaAAnexarPortaria.tipoProcesso != null and analiseOutorgaMB.getBean().outorgaAAnexarPortaria.tipoProcesso.tipoRelatorio eq 'AUTORIZACAOPARADESATIVACAODEPOCOTUBULAR'}">
+					<p:column styleClass="detail_label"><h:outputLabel value="Tipo da Desativação do Poço"/></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.getBean().outorgaAAnexarPortaria.tipoDesativacaoPoco.valor}"/>
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="detail_label">
+						<h:outputLabel value="Requerente" />
+					</p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.getBean().outorgaAAnexarPortaria.requerente.nomePessoa}"
+									  style="color: #008000; font-size:0.9em" styleClass="form_output" />
+					</p:column>
+				</p:row>
+
+			</p:panelGrid>
+		</p:fieldset>
+		<p:fieldset legend="Portaria de Outorga" rendered="#{analiseOutorgaMB.getBean().isProcessoEPortariaAAnexarEncontratos()}">
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Número Portaria" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.getBean().portariaAAnexarArquivo.numero}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Data Emissão" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseOutorgaMB.getBean().portariaAAnexarArquivo.dataEmissao}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Portaria Assinada"/>
+					</p:column>
+					<p:column style="width:900px">
+						<div style="display:inline;float:left;">
+							<sgi:autoFileUpload
+									prependId="uploadPortariaDigitalizada"
+									listener="#{analiseOutorgaMB.uploadAnexarPortariaAssinadaDigitalizada}"
+									allowTypes="/\.(pdf|gif|jpe?g|png)$/i" required="true"
+									invalidTypeMessage="O formato do arquivo não é válido."
+									value="#{analiseOutorgaMB.getArquivoPortariaDigitalizadaAnexada()}"
+							/>
+						</div>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+
+	</h:panelGroup>
+
+</ui:composition>

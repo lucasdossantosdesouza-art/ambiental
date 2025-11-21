@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoTCRAE_subDadosImovelBeneficiado_DadosCartorio" language="groovy" pageWidth="555" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="988d5c78-5d6a-44f1-85ac-f46561551d3c">
+	<property name="ireport.zoom" value="1.610510000000001"/>
+	<property name="ireport.x" value="13"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idMovimentacao" class="java.lang.String"/>
+	<parameter name="idCar" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT dpi.matriculaCartorio AS numeroMatricula,
+       dpi.livroCartorio AS livroCartorio,
+       dpi.folhaCartorio AS folhaCartorio,
+       dpi.nomeCartorio AS nomeCartorio
+FROM  f_MovimentacaoCompensacao as mc
+  LEFT JOIN f_CAR as carDestino on carDestino.id = mc.carDestino_id
+  LEFT JOIN f_ProcessoAdministrativo AS pa ON pa.id = carDestino.id
+  RIGHT JOIN f_DocumentoPropriedadeImovel AS dpi ON dpi.cAR_id = carDestino.id
+WHERE mc.id = $P{idMovimentacao}]]>
+	</queryString>
+	<field name="numeroMatricula" class="java.lang.String"/>
+	<field name="livroCartorio" class="java.lang.String"/>
+	<field name="folhaCartorio" class="java.lang.String"/>
+	<field name="nomeCartorio" class="java.lang.String"/>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="e328a5df-d12b-4c3e-90ce-e694a097273e" isPrintRepeatedValues="false" x="0" y="0" width="96" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroMatricula} != null ? "5.6 Nº da Matrícula:" : " "]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="cdb803b6-87fb-47af-aec7-f6ad2638a1b7" isPrintRepeatedValues="false" x="96" y="0" width="109" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroMatricula} != null ? "5.7 Nº Livro Reg./Fls:": " "]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="6417da15-5e9a-47cb-bc85-a34d1fa36be9" isPrintRepeatedValues="false" x="205" y="0" width="350" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroMatricula} != null ? "5.8 Cartório/Comarca:": " "]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="20">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="a8909d02-c903-4dc6-af5c-ce4d511aa127" stretchType="RelativeToTallestObject" x="205" y="0" width="350" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nomeCartorio}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="12181cc2-de2d-4d5a-bf4f-4f26010cd2af" stretchType="RelativeToTallestObject" x="96" y="0" width="109" height="20" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroMatricula} != null ? $F{livroCartorio}+"/"+$F{folhaCartorio}: ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="d41a370a-a75a-4927-8af4-6b5add44e6b9" stretchType="RelativeToTallestObject" x="0" y="0" width="96" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroMatricula}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_EXT_DECLARACAOTFRM',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar" action="#{declaracaoTFRMMB.saveDeclaracaoSemMovimento}"/>
+				<sgi:saveBar bean="#{declaracaoTFRMMB}" showSave="false"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Declaração sem Movimento</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Ano / Mês de Referência"/></p:column>
+						<p:column style="width:100px;">
+							<h:selectOneMenu id="attr_anoReferencia" value="#{declaracaoTFRMMB.model.anoReferencia}" title="Ano de Referência" hideNoSelectionOption="true" 
+								required="true" requiredMessage="Ano de Referência - Preenchimento obrigatório.">
+								<f:selectItems value="#{declaracaoTFRMMB.listAnoReferencia}" var="ano" itemLabel="#{ano}" itemValue="#{ano}"/>
+							</h:selectOneMenu>
+						</p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_mesReferencia" value="#{declaracaoTFRMMB.model.mesReferencia}" title="Mês de Referência" hideNoSelectionOption="true" 
+								required="true" requiredMessage="Mês de Referência - Preenchimento obrigatório." 
+								converter="mesesAnoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{mesesAnoMB.list}" var="mesesAno" itemLabel="#{mesesAno.valor}" itemValue="#{mesesAno}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

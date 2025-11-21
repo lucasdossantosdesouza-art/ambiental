@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Tipos de Usuário">
+		<h:panelGroup layout="block" styleClass="infobox">
+			Selecione abaixo o(s) Tipo(s) de Usuário para o Processo de Outorga: 
+		</h:panelGroup>
+
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="panelConfiguracaoUso">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Usuário já faz uso de água?" /></p:column>
+					<p:column>
+						<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+							<p:selectOneRadio id="attr_usaAgua" value="#{tipoProcessoOutorgaMB.configuracaoUsoOutorga.usaAgua}" styleClass="form_radio"
+								title="Identifica se o Usuário já faz uso de água." >
+								<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+								<f:selectItem itemLabel="Não" itemValue="#{false}" />
+							</p:selectOneRadio><sgi:requiredField/>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Usuário possui Licença/Autorização para o uso de água?"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_possuiLicencaAutorizacaoParaUsoDeAgua" value="#{tipoProcessoOutorgaMB.configuracaoUsoOutorga.possuiLicencaAutorizacaoParaUsoDeAgua}" 
+							title="Usuário possui Licença/Autorização para o uso de água?" hideNoSelectionOption="true" converter="possuiLicensaAutorizacaoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{possuiLicensaAutorizacaoMB.list}" var="possuiLicensaAutorizacao" itemLabel="#{possuiLicensaAutorizacao.valor}" itemValue="#{possuiLicensaAutorizacao}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarConfiguracaoUso" widgetVar="btnConfiguracaoUso"
+							actionListener="#{tipoProcessoOutorgaMB.addConfiguracaoUso}" styleClass="button_detail" 
+							process=":principal:tabView:panelConfiguracaoUso" update=":principal:tabView:panelConfiguracaoUso, :principal:tabView:dataTableConfiguracaoUso"/>	
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:spacer height="5px" />
+		
+		<p:outputPanel id="dataTableConfiguracaoUso">
+			<p:dataTable value="#{tipoProcessoOutorgaMB.listConfiguracaoUsoOutorga}" var="configuracaoUsoOutorga" 
+				styleClass="scroll left" emptyMessage="Não existem registros associados.">
+	     				
+				<p:column headerText="Faz Uso de Água" >
+					<h:outputText value="#{configuracaoUsoOutorga.usaAgua ? 'Sim' : 'Não'}" />
+				</p:column>
+	     		
+				<p:column headerText="Possui Licença/Autorização" >
+					<h:outputText value="#{configuracaoUsoOutorga.possuiLicencaAutorizacaoParaUsoDeAgua.valor}"/>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="remover" immediate="true" update=":principal:tabView:dataTableConfiguracaoUso"
+							 actionListener="#{tipoProcessoOutorgaMB.deleteConfiguracaoUso(configuracaoUsoOutorga)}"/>
+					</p:column>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+	
+	<p:spacer height="8px" />
+	
+	<p:fieldset legend="Dependências">
+		<h:panelGroup layout="block" styleClass="infobox">
+			Selecione abaixo o(s) Tipo(s) de Processo(s) que são Pré-requisito(s) para esse Tipo de Processo de Outorga:  
+		</h:panelGroup>
+
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="panelDependencia">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Processo de Outorga" /></p:column>
+					<p:column>
+						<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+							<h:selectOneMenu value="#{tipoProcessoOutorgaMB.dependenciaTipoProcessoOutorga.tipoProcessoOutorgaDependente}" 
+								title="Tipo de Processo Outorga de que esse Tipo de Processo Outorga é Dependente."  
+								converter="tipoProcessoOutorgaConverter" hideNoSelectionOption="true" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoProcessoOutorgaMB.listTipoProcessoOutorga}" var="tipoProcessoOutorga" 
+									itemLabel="#{tipoProcessoOutorga.nome}" itemValue="#{tipoProcessoOutorga}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarDependencia" widgetVar="btnDependencia"
+							actionListener="#{tipoProcessoOutorgaMB.addDependencia}" styleClass="button_detail" 
+							process=":principal:tabView:panelDependencia" 
+							update=":principal:tabView:panelDependencia, :principal:tabView:dataTableDependencia"/>	
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:spacer height="5px" />
+		
+		<p:outputPanel id="dataTableDependencia">
+			<p:dataTable value="#{tipoProcessoOutorgaMB.listDependenciaTipoProcessoOutorga}" var="dependencia" 
+				styleClass="scroll left" emptyMessage="Não existem registros associados.">
+	     		
+				<p:column headerText="Tipo de Processo de Outorga" >
+					<h:outputText value="#{dependencia.tipoProcessoOutorgaDependente.nome}"/>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="remover" immediate="true" update=":principal:tabView:dataTableDependencia"
+							 actionListener="#{tipoProcessoOutorgaMB.deleteDependencia(dependencia)}"/>
+					</p:column>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+</ui:composition>

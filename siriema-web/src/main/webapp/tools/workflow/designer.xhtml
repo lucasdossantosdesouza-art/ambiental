@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:v="urn:schemas-microsoft-com:vml">
+	
+	<f:metadata>
+   		 <f:viewParam name="OId" value="#{fluxoMB.pkFluxo}"/>
+   		<f:event type="preRenderView" listener="#{fluxoMB.initialize}"/>
+	</f:metadata>
+	
+	<h:head>
+		<h:outputScript library="js">
+			var GlobalContext = "/jsp/";
+			var instance = "";
+		</h:outputScript>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/jquery-1.9.0-min.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/jquery-ui.min.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/jquery.ui.touch-punch.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/util.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/browser-util.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/dom-adapter.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/jsPlumb.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/jquery.jsPlumb.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/endpoint.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/connection.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/anchors.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/defaults.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/jsBezier-0.6-min.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/biltong-0.2.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/connectors-statemachine.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/renderers-svg.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/jsplumb/renderers-vml.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/jsp/core/js/xFWebValidation1.0.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/jsp/core/js/xFWebDisableBrowser.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/jsp/core/js/xFWebInterface1.0.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/jsp/core/js/xFWebInterfaceModule1.0.js"/>
+		<link href="/rfRes/tree.ecss.xhtml?ln=org.richfaces" rel="stylesheet" type="text/css"/>
+		<script src="/javax.faces.resource/jsf.js.xhtml?ln=javax.faces&amp;stage=#{initParam['javax.faces.PROJECT_STAGE']}" type="text/javascript"></script>
+		<script src="/javax.faces.resource/richfaces.js.xhtml" type="text/javascript"></script>
+		<script src="/javax.faces.resource/richfaces-queue.js.xhtml" type="text/javascript"></script>
+		<script src="/javax.faces.resource/richfaces-base-component.js.xhtml" type="text/javascript"></script>
+		<script src="/javax.faces.resource/richfaces-event.js.xhtml" type="text/javascript"></script>
+		<script src="/javax.faces.resource/tree.js.xhtml?ln=org.richfaces" type="text/javascript"></script>
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/960gs/master.css" />
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/crud.css" />
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/workflow.js"/>
+		<link href="#{request.contextPath}/resources/css/workflow.css" rel="stylesheet"/>
+		
+		<style type="text/css">
+			#printable { display: none; }
+
+		    @media print
+		    {
+		    	#non-printable { display: none; }
+		    	#printable { display: block; }
+		    }
+		</style>
+	</h:head>
+	
+	<body data-demo-id="statemachine" data-library="jquery" style="margin: 0;">
+		<div id="non-printable" style="position: fixed;height: auto;width: 99.1%;margin: 5px; top: 0; left: 0;z-index:100001;" >
+			<div>
+				<h:form> 
+					<p:growl id="messages"/>
+				 
+				    <p:menubar>
+				    	 <p:menuitem value="Nova Etapa" onclick="salvarConfiguracaoDasEtapas();xFWeb.openWindow(550,350,'/jsp/florestal/Etapa/New.jsp?fluxoOId='+request.QueryString('OId'));" icon="ui-icon-plus" />
+				    	 <p:menuitem value="Salvar Fluxo" icon="ui-icon-disk" onclick="salvarConfiguracaoDasEtapas();location.reload();"/>
+				    	 <p:menuitem value="Imprimir Fluxo" icon="ui-icon-print" onclick="window.print();"/>
+				    	 <p:menuitem value="Atualizar" icon="ui-icon-refresh" actionListener="#{cacheMB.clearCache}" oncomplete="location.reload();" process="@this"/>
+				    	  <p:menuitem value="Fechar" icon="ui-icon-power" onclick="window.close();" process="@this" ajax="false"/>
+				    </p:menubar>
+				</h:form>
+			</div>
+		</div>
+		
+		<div style="position: relative;padding: 0px;height: 80%;">
+			<div id="main">
+				<div style="position: fixed;height: auto;top: 60; width: 99.1%; left: 0;z-index:100001; text-align: center;"><h3>#{fluxoMB.model.nome}</h3></div>
+				<div id="loading" style="display: none;position: fixed;height: auto;margin: 5px; top: 45px; left: 97%;z-index:100001;"><img src="#{request.contextPath}/resources/img/load.gif"/></div>
+				<div class="demo statemachine-demo" id="statemachine-demo">
+	                <ui:repeat value="#{fluxoMB.listEtapas}" var="etapa">
+	              		<div class="w" id="id_#{etapa.id}" title="Tipo: #{etapa.tipo.valor}">#{etapa.nome}
+			                	<div class="ep">
+			                		<span onclick="xFWeb.openWindow(500,300,'/jsp/florestal/Etapa/Edit.jsp?OId='+#{etapa.id});" title="Clique aqui para editar essa etapa" style="left: -2px;position: absolute;top: -37px;" class="ui-icon ui-icon-pencil">
+			                		</span>
+			                		
+			                		<span onclick="if(confirm('Deseja excluir a etapa: #{etapa.nome}?')){deleteEtapa(#{etapa.id});location.reload();}" title="Clique aqui para excluir essa etapa" style="left: -2px;position: absolute;top: 31px;" class="ui-icon ui-icon-circle-close">
+			                		</span>
+			                	</div>
+		                </div>
+	              		<script>
+	              			document.getElementById("id_#{etapa.id}").style.left = "#{etapa.posx}px";
+	              			document.getElementById("id_#{etapa.id}").style.top = "#{etapa.posy}px";
+	              		</script>
+	                </ui:repeat>
+	            </div>
+			</div>
+		</div>
+	</body>
+</html>

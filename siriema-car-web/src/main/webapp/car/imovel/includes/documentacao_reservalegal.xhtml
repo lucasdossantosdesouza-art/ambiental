@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Reserva Legal">
+		<p:fieldset legend="Reserva Legal Aprovada">
+		
+			<h:panelGroup styleClass="warnbox" layout="block">
+				Caso o Imóvel possua Reserva Legal aprovada e averbada em matrícula, adicione o(s) Documento(s) de Aprovação de Reserva Legal.
+			</h:panelGroup>
+		
+			<p:fieldset styleClass="gray-panel">
+				<p:panelGrid id="panelReservaLegal">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Documento expedido por" /></p:column>
+						<p:column>
+							<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+							<p:selectOneRadio id="attr_expedidoPor" value="#{imovelCarMB.orgaoExpeditor}" 
+								title="Especifica qual orgão expediu o documento." >
+								<f:selectItem itemLabel="SEDAM" itemValue="#{imovelCarMB.IMASUL}" />
+								<f:selectItem itemLabel="Outro Órgão" itemValue="#{imovelCarMB.OUTRO}" />
+								<p:ajax process="@this"
+										listener="#{imovelCarMB.changeDocumentoReservaLegalAprovada}"
+										update="tabView:panelReservaLegal, tabView:dataTableImasul, tabView:dataTableOutroOrgao" />
+							</p:selectOneRadio><sgi:requiredField/>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{imovelCarMB.orgaoExpeditor eq imovelCarMB.IMASUL}">
+						<p:column colspan="2" styleClass="panel-wrapper">
+							<p:panelGrid>
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Tipo de Documento Expedido pelo ÓRGÃO AMBIENTAL"/></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_tipoDocumento" value="#{imovelCarMB.documentoReservaLegalAprovada.tipoDocumentoReservaLegal}" 
+											title="Tipo de Documento" converter="tipoDocumentoReservaLegalConverter" onchange="onChangeTipoDocumento(this)">
+											<f:selectItem itemLabel="Selecione ..." itemValue="" />
+											<f:selectItems value="#{tipoDocumentoReservaLegalMB.list}" var="tipoDocumento" itemLabel="#{tipoDocumento.valor}" itemValue="#{tipoDocumento}"/>
+										</h:selectOneMenu><sgi:requiredField/>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Número do Documento Expedido pelo ÓRGÃO AMBIENTAL" /></p:column>
+									<p:column>
+										<p:inputText id="attr_numeroDocumento" value="#{imovelCarMB.documentoReservaLegalAprovada.numero}"
+											size="50" maxlength="200" title="Número do documento da reserva legal aprovada."/><sgi:requiredField/>
+									</p:column>
+								</p:row>
+								
+								<p:row id="docTC">
+									<p:column styleClass="form_label"><h:outputLabel value="Área Compensada (ha)" /></p:column>
+									<p:column>
+										<p:inputText id="attr_areaCompensada" value="#{imovelCarMB.documentoReservaLegalAprovada.areaCompensada}" styleClass="mask_number"
+											size="14" maxlength="16" title="Área compensada em hectare (ha).">
+											<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+										</p:inputText><sgi:requiredField/>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column></p:column>
+									<p:column >
+										<p:commandButton value="Adicionar" id="adicionarDocumento" actionListener="#{imovelCarMB.addDocumentoImasul}" styleClass="button_detail"
+											process=":principal:tabView:panelReservaLegal" update=":principal:tabView:panelReservaLegal, :principal:tabView:dataTableImasul"/>	
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{imovelCarMB.orgaoExpeditor eq imovelCarMB.OUTRO}">
+						<p:column colspan="2" styleClass="panel-wrapper">
+							<p:panelGrid >
+								<p:row >
+									<p:column styleClass="form_label"><h:outputLabel value="Órgão Expedidor"/></p:column>
+									<p:column>
+										<h:selectOneMenu id="attr_orgaoExpeditor" value="#{imovelCarMB.documentoReservaLegalAprovada.orgao}" 
+											title="Órgão expedidor do documento" converter="orgaoConverter" >
+											<f:selectItem itemLabel="Selecione ..." itemValue="" />
+											<f:selectItems value="#{orgaoMB.listOrderedBy('nome')}" var="orgao" itemLabel="#{orgao.nome}" itemValue="#{orgao}"/>
+										</h:selectOneMenu><sgi:requiredField/>
+									</p:column>
+								</p:row>
+								
+								<p:row >
+									<p:column styleClass="form_label"><h:outputLabel value="Tipo do Documento" /></p:column>
+									<p:column>
+										<p:inputText id="attr_TipoDocumentoOutro" value="#{imovelCarMB.documentoReservaLegalAprovada.tipoDocumentoOrgao}"
+											size="50" maxlength="200" title="Tipo do documento expedido." /><sgi:requiredField/>
+									</p:column><sgi:requiredField/>
+								</p:row>
+								
+								<p:row >
+									<p:column styleClass="form_label"><h:outputLabel value="Número do Documento" /></p:column>
+									<p:column>
+										<p:inputText id="attr_numeroDocumentoOutro" value="#{imovelCarMB.documentoReservaLegalAprovada.numero}"
+											size="50" maxlength="200" title="Número do documento da reserva legal aprovada." styleClass="mask_number"/>
+									</p:column>
+								</p:row>
+								
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Documento que Comprova a Aprovação" /></p:column>
+									<p:column>
+										<sgi:autoFileUpload
+											prependId="uploadDocumentoReservaLegalAprovada"
+											listener="#{imovelCarMB.uploadDocumentoReservaLegalAprovada}"
+											value="#{imovelCarMB.documentoReservaLegalAprovada.arquivo}"
+											allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+											invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+											onStart="disableButton(btnDocumentoOutroOrgao)" onComplete="enableButton(btnDocumentoOutroOrgao)"
+											required="true" />
+									</p:column>
+								</p:row>
+								
+								<p:row >
+									<p:column></p:column>
+									<p:column>
+										<p:commandButton value="Adicionar" id="adicionarDocumentoOutro" widgetVar="btnDocumentoOutroOrgao"
+											actionListener="#{imovelCarMB.addDocumentoOutroOrgao}" styleClass="button_detail"
+											process=":principal:tabView:panelReservaLegal" update=":principal:tabView:panelReservaLegal, :principal:tabView:dataTableOutroOrgao"/>	
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:outputPanel id="dataTableImasul">
+			<p:dataTable value="#{imovelCarMB.documentosReservaLegalAprovada}" var="documentoReservaLegal" styleClass="scroll left" 
+				rendered="#{imovelCarMB.orgaoExpeditor eq imovelCarMB.IMASUL}" emptyMessage="Nenhum registro encontrado.">
+				
+				<p:column styleClass="toggler" >  
+	  				<p:rowToggler rendered="#{documentoReservaLegal.isTermoCompensacao()}"/>  
+	  			</p:column>
+	     				
+				<p:column headerText="Tipo de Documento" sortBy="#{documentoReservaLegal.tipoDocumentoReservaLegal.valor}" >
+					<h:outputText value="#{documentoReservaLegal.tipoDocumentoReservaLegal}" />
+				</p:column>
+	     		
+				<p:column headerText="Número do Documento" sortBy="#{documentoReservaLegal.numero}" >
+					<h:outputText value="#{documentoReservaLegal.numero}"/>
+				</p:column>
+				
+				<p:column headerText="Georreferenciamento">
+					<h:outputText rendered="#{not documentoReservaLegal.isTermoCompensacao()}" 
+						value="#{empty documentoReservaLegal.processoTermo ? 'Informar no arquivo shape' : 'Recuperado automaticamente'}"
+						styleClass="#{empty documentoReservaLegal.processoTermo ? 'car-situacao3' : 'car-situacao1'}"/>
+					<h:outputText rendered="#{documentoReservaLegal.isTermoCompensacao()}"
+						value="Não necessário"/>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="remover" update=":principal:tabView:dataTableImasul"
+										immediate="true" actionListener="#{imovelCarMB.deleteDocumentoImasul(documentoReservaLegal)}"/>
+					</p:column>
+				</p:column>
+				
+				<p:rowExpansion styleClass="panel-wrapper">
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Área Compensada (ha)" /></p:column>
+							<p:column>
+								<h:outputText value="#{documentoReservaLegal.areaCompensada}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:rowExpansion>
+			</p:dataTable>
+			</p:outputPanel>
+			
+			<p:outputPanel id="dataTableOutroOrgao">
+			<p:dataTable value="#{imovelCarMB.documentosReservaLegalAprovada}" var="documentoReservaLegal" styleClass="scroll left" 
+				rendered="#{imovelCarMB.orgaoExpeditor eq imovelCarMB.OUTRO}" emptyMessage="Nenhum registro encontrado.">
+	     				
+				<p:column headerText="Órgão Expedidor" sortBy="#{documentoReservaLegal.orgao.nome}" >
+					<h:outputText value="#{documentoReservaLegal.orgao.nome}" />
+				</p:column>
+	     		
+				<p:column headerText="Tipo de Documento" sortBy="#{documentoReservaLegal.tipoDocumentoOrgao}" >
+					<h:outputText value="#{documentoReservaLegal.tipoDocumentoOrgao}"/>
+				</p:column>
+				
+				<p:column headerText="Número do Documento" sortBy="#{documentoReservaLegal.numero}" >
+					<h:outputText value="#{documentoReservaLegal.numero}"/>
+				</p:column>
+				
+				<p:column headerText="Georreferenciamento">
+					<h:outputText value="Informar no arquivo shape"
+						styleClass="#{empty documentoReservaLegal.processoTermo ? 'car-situacao3' : 'car-situacao1'}"/>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-11-8" title="Visualizar o Documento"
+						oncomplete="widgetViewDocumento.show();" update=":principal:dialogViewDocumento">
+						<f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}" value="#{documentoReservaLegal.arquivo}"/>
+					</p:commandButton>
+					<p:spacer width="8" />
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="Remover" update=":principal:tabView:dataTableOutroOrgao"
+										immediate="true" actionListener="#{imovelCarMB.deleteDocumentoOutroOrgao(documentoReservaLegal)}"/>
+					</p:column>
+				</p:column>
+			</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+
+		<ui:remove>
+		<!--<p:spacer height="5px"/>-->
+		<!---->
+		<!--<p:fieldset legend="Processos em Andamento nÓRGÃO AMBIENTAL">-->
+			<!--<h:panelGroup styleClass="warnbox" layout="block">-->
+				<!--Caso o Imóvel possua Processos de Regularização de Reserva Legal em andamento nÓRGÃO AMBIENTAL, adicione-o(s) abaixo.-->
+			<!--</h:panelGroup>-->
+		<!---->
+			<!--<p:fieldset styleClass="gray-panel">-->
+				<!--<p:panelGrid id="panelProcessoEmAndamento">-->
+						<!--<p:row>-->
+							<!--<p:column styleClass="form_label"><h:outputLabel value="Tipo de Processo"/></p:column>-->
+							<!--<p:column>-->
+								<!--<h:selectOneMenu id="attr_tipoProcesso" value="#{imovelCarMB.processoReservaLegalAndamento.tipoProcesso}" -->
+									<!--title="Tipo de Documento" converter="tipoDocumentoReservaLegalConverter" onchange="onChangetipoProcesso(this)">-->
+									<!--<f:selectItem itemLabel="Selecione ..." itemValue="" />-->
+									<!--<f:selectItems value="#{tipoDocumentoReservaLegalMB.getListTipoDocumentoReservaLegalExcluding('OUTRO')}" var="tipoProcesso" itemLabel="#{tipoProcesso.valor}" itemValue="#{tipoProcesso}"/>-->
+								<!--</h:selectOneMenu><sgi:requiredField/>-->
+							<!--</p:column>-->
+						<!--</p:row>-->
+						<!---->
+						<!--<p:row>-->
+							<!--<p:column styleClass="form_label"><h:outputLabel value="Número do Processo" /></p:column>-->
+							<!--<p:column>-->
+								<!--<p:inputText id="attr_numeroProcesso" value="#{imovelCarMB.processoReservaLegalAndamento.numero}"-->
+									<!--size="50" maxlength="200" title="Número do documento da reserva legal aprovada." /><sgi:requiredField/>-->
+							<!--</p:column>-->
+						<!--</p:row>-->
+						<!---->
+						<!--<p:row>-->
+							<!--<p:column></p:column>-->
+							<!--<p:column >-->
+								<!--<p:commandButton value="Adicionar" id="adicionarProcesso" styleClass="button_detail"-->
+									<!--actionListener="#{imovelCarMB.addProcessoReservaLegalAndamento}"-->
+									<!--process=":principal:tabView:panelProcessoEmAndamento" update=":principal:tabView:panelProcessoEmAndamento, :principal:tabView:dataTableProcessoImasul"/>	-->
+							<!--</p:column>-->
+						<!--</p:row>-->
+				<!--</p:panelGrid>-->
+			<!--</p:fieldset>-->
+			<!---->
+			<!--<p:outputPanel id="dataTableProcessoImasul">-->
+			<!--<p:dataTable value="#{imovelCarMB.listProcessoReservaLegalAndamento}" var="processoReservaLegal" styleClass="scroll left" -->
+								<!--emptyMessage="Nenhum registro encontrado.">-->
+				<!---->
+				<!--<p:column headerText="Tipo de Processo" sortBy="#{processoReservaLegal.tipoProcesso}">-->
+					<!--<h:outputText value="#{processoReservaLegal.tipoProcesso}" />-->
+				<!--</p:column>-->
+	     		<!---->
+				<!--<p:column headerText="Número do Processo" sortBy="#{processoReservaLegal.numero}">-->
+					<!--<h:outputText value="#{processoReservaLegal.numero}"/>-->
+				<!--</p:column>-->
+				<!---->
+				<!--<p:column headerText="Opções" styleClass="center" style="width:90px;">-->
+					<!--<p:column styleClass="remover">-->
+						<!--<p:commandButton icon="pos-6-9" title="remover" update=":principal:tabView:dataTableProcessoImasul"-->
+										<!--immediate="true" actionListener="#{imovelCarMB.deleteProcessoReservaLegal(processoReservaLegal)}"/>-->
+					<!--</p:column>-->
+				<!--</p:column>-->
+			<!--</p:dataTable>-->
+			<!--</p:outputPanel>-->
+		<!--</p:fieldset>-->
+		</ui:remove>
+		
+	 </p:fieldset>
+</ui:composition>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tituloCotas_subAssinatura" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="1d19745e-086d-4eb8-ae1e-a2518a058bd7">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idCar" class="java.lang.String"/>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<parameter name="idTcraeCar" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[DECLARE @data AS DATETIME;
+SET @data = GETDATE();
+SET LANGUAGE Português
+SELECT TOP 1 CONCAT('Campo Grande, ',CAST(DAY(@data) AS INTEGER),' de ', DATENAME(MONTH, @data), ' de ', CAST(YEAR(@data) AS INTEGER), '.') AS local_data, tc.codigoSeguranca as codigoSeguranca
+
+FROM dbo.f_CAR AS c
+  join f_TcraeCar tc ON c.id = tc.car_id
+WHERE
+  tc.id = $P{idTcraeCar}]]>
+	</queryString>
+	<field name="local_data" class="java.lang.String"/>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<variable name="stringQrCode" class="java.lang.String">
+		<variableExpression><![CDATA[new String($P{SERVER_NAME}+"/#/validacaotcrae?qrcode="+$F{codigoSeguranca})]]></variableExpression>
+		<initialValueExpression><![CDATA[]]></initialValueExpression>
+	</variable>
+	<detail>
+		<band height="159" splitType="Stretch">
+			<textField>
+				<reportElement uuid="64d1a8e9-e873-47cf-8209-ff4e0b262d80" x="37" y="5" width="501" height="15" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="5"/>
+				<textElement>
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{local_data}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1d414b97-cf9d-41a8-9a0a-e55294321ecd" x="156" y="48" width="235" height="15" isPrintInFirstWholeBand="true"/>
+				<textElement textAlignment="Center">
+					<font size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA["____________________________________________"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0eca2e13-9d03-4de0-91ac-94d64baa9580" x="156" y="63" width="235" height="18" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none"/>
+				<text><![CDATA[Assinatura do Proprietário do Imóvel do Título]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="8942e22d-33a1-426c-b4e3-b1a39561dc6b" mode="Transparent" x="18" y="101" width="449" height="35" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box leftPadding="5" rightPadding="5"/>
+				<textElement textAlignment="Justified" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" isPdfEmbedded="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Certificado impresso por " + ($P{usuarioImpressao}== null ? ("USUÁRIO NÃO IDENTIFICADO") : $P{usuarioImpressao}.toUpperCase()) + " em " + new SimpleDateFormat("dd/MM/yyyy").format(new Date()) + ", às " + new SimpleDateFormat("HH:mm:ss").format(new Date())  +" h, com base nas informações prestadas ao ÓRGÃO AMBIENTAL sob responsabilidade do Registrado."]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2ee3dd06-453f-455f-913a-3aebd02f4848" x="454" y="130" width="101" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigoSeguranca}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="dbcc0617-c31b-44de-a8e5-f4314e425640" x="466" y="58" width="71" height="73"/>
+				<imageExpression><![CDATA[com.google.zxing.client.j2se.MatrixToImageWriter.toBufferedImage(new com.google.zxing.qrcode.QRCodeWriter().encode($V{stringQrCode},
+    com.google.zxing.BarcodeFormat.QR_CODE,400,400))]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+</jasperReport>

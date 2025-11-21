@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_ITEM_CAD_PF',false,'VIEW')}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+	<script type="text/javascript">
+    	$(document).ready(function(){
+			$(".cpf").livequery(function(){
+				addNormalCase($(this));
+				$(this).mask("999.999.999-99",{placeholder: ""});
+			});
+			$(".select-pessoa").livequery(function(){
+				$(this).keypress(function(event){
+					var value = $(this).val();
+					if (value.length == 14) {
+						buscarConjuge();
+					}
+				});
+			});
+			$(".ui-inplace-editor > button.ui-inplace-save").livequery(function(){
+				$(this).css("margin-top", "16px");
+				$(this).click(function(event){
+					buscarConjuge();
+				});
+			});
+			$(".ui-inplace-editor > button.ui-inplace-cancel").livequery(function(){
+				$(this).css( "margin-top", "16px");
+			});
+    	});
+	</script>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar" action="#{pessoaFisicaMB.saveExterno}" widgetVar="salvarGeneric" onclick="disableButton(salvarGeneric)" oncomplete="enableButton(salvarGeneric)"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" action="#{pessoaFisicaMB.cancelExterno}" widgetVar="cancelarGeneric" onclick="disableButton(cancelarGeneric)" oncomplete="enableButton(cancelarGeneric)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Editar Pessoa Física</ui:define>
+
+	<ui:define name="corpo">
+		<p:tabView id="tabviewpessoafisica">
+			<p:tab id="tabdadospessoais" title="Dados Pessoais">
+				<ui:include src="includes/dadospessoais.xhtml" />
+			</p:tab>
+			<p:tab id="tabcontatos" title="Contatos">
+				<ui:include src="/main/pessoafisica/includes/contatos.xhtml" />
+			</p:tab>
+			<p:tab id="tabendereco" title="Endereço">
+				<ui:include src="/main/pessoafisica/includes/endereco.xhtml" />
+			</p:tab>
+			<p:tab id="tabDocumentacao" title="Documentação ">
+				<ui:include src="/outside/pessoafisica/includes/documentacao.xhtml"/>
+			</p:tab>
+		</p:tabView>
+		
+		CÓDIGO PENAL BRASILEIRO - "Crime de Falsidade Ideológica: Art. 299 - Omitir, em documento público ou particular, declaração que dele devia constar, ou nele inserir ou fazer 
+		inserir declaração falsa ou diversa da que devia ser escrita, com o fim de prejudicar direito, criar obrigação ou alterar a verdade sobre fato juridicamente relevante."
+		
+	</ui:define>
+</ui:composition>
+	

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<p:dataTable id="dataTableAmostra" value="#{coletaMB.model.amostras}" var="amostra"
+			styleClass="scroll left" emptyMessage="Esta coleta não possui amostras.">
+			
+			<p:column headerText="Número da Amostra" style="text-align:center">
+				<h:outputText value="#{amostra.numero}" />
+			</p:column>
+			
+			<p:column headerText="Réplicas Recebidas" style="text-align:center">
+				<h:outputText value="#{amostra.quantidadeReplicasRecebidas}" rendered="#{amostra.quantidadeReplicasRecebidas != null}" />
+				<h:outputText value="--" rendered="#{amostra.quantidadeReplicasRecebidas == null}" />
+			</p:column>			
+			
+			<p:column headerText="Situação" style="text-align:center">
+				<h:outputText value="#{amostra.situacao.valor}" />
+			</p:column>
+			
+			<p:column headerText="Justificativa">
+				<h:outputText value="#{amostra.justificativa}" rendered="#{amostra.justificativa != null}" />
+				<h:outputText value="--" rendered="#{amostra.justificativa == null}" />
+			</p:column>
+
+			<p:column headerText="Opções" style="text-align:center">
+				<p:commandButton icon="ui-icon-pencil" type="push" action="#{coletaMB.viewEditAmostra}"
+					oncomplete="dialogAmostra.show();" update=":principal:tabView:editAmostraPanel"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE')}"
+					title="Retificar amostra">
+					<f:setPropertyActionListener target="#{coletaMB.amostra}" value="#{amostra}"/>
+				</p:commandButton>	
+			</p:column>
+		</p:dataTable>
+		
+	</p:fieldset>
+	
+	
+	<p:dialog id="modalDialogAmostra" header="Editar Amostra" widgetVar="dialogAmostra"
+		resizable="false" modal="true" height="260" width="450">
+			<p:toolbar>
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Salvar" icon="icon-gravar" oncomplete="dialogAmostra.hide();" process="@form" actionListener="#{coletaMB.saveEditAmostra}"
+						update=":principal:tabView:dataTableAmostra" type="push"/>
+					<p:commandButton value="Cancelar" icon="icon-cancelar" onclick="dialogAmostra.hide();" type="button"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+	
+			<p:fieldset>
+				<p:panelGrid id="editAmostraPanel">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Amostra #{amostra.numero}:" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_situacaoAmostra" value="#{coletaMB.amostra.situacao}" converter="situacaoAmostraConverter" disabled="#{coletaMB.amostra.disable}"
+								title="Situação da Amostra." required="false" requiredMessage="Situação da Amostra. - Preenchimento obrigatório." >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoAmostraMB.listSituacoesSelecionaveis}" var="situacaoAmostra" itemLabel="#{situacaoAmostra.valor}" itemValue="#{situacaoAmostra}"/>
+								<p:ajax event="change" update="editAmostraPanel outputEditAmostra" process="@this" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+				
+					<p:outputPanel id="outputEditAmostra">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Amostra #{amostra.numero}:" /></p:column>
+						<p:column>
+							<h:outputLabel value="#{amostra.situacao}"/>
+						</p:column>
+					</p:row>
+					</p:outputPanel>
+
+					<p:row rendered="#{coletaMB.amostra.situacao == 'JUSTIFICADA'}">
+						<p:column styleClass="form_label"><h:outputLabel value="Justificativa" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_justificativaEditAmostra" value="#{coletaMB.amostra.justificativa}"
+								cols="50" title="Justificativa para caso a Amostra não tenha sido coletada." />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{coletaMB.amostra.situacao == 'RECEBIDA' and amostra.quantidadeReplicas != null and amostra.quantidadeReplicas gt 0}">
+						<p:column styleClass="form_label"><h:outputLabel value="Quantidade de Réplicas Recebidas" /></p:column>
+						<p:column>
+							<p:inputText id="attr_quantidadeReplicasRecebidasEditAmostra" value="#{coletaMB.amostra.quantidadeReplicasRecebidas}" styleClass="mask_number"
+								size="20" maxlength="20" title="Quantidade de réplicas da Amostra que foram recebidas." />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+		
+	</p:dialog>	
+	
+	
+</ui:composition>

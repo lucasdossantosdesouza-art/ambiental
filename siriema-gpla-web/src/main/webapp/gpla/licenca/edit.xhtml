@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{licencaMB.preRenderViewEdit}" />
+	</ui:define>
+	
+	<ui:define name="viewParam">
+		<f:metadata>
+	        <f:viewParam name="OId" value="#{licencaMB.licencaID}" />
+	    </f:metadata>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript">
+			function fechar() {
+				var undefined;
+				if (opener != undefined) {
+					opener.reloadAbaLicenca();
+				}
+				window.close();
+			}
+		</script>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar"
+					widgetVar="salvarGeneric" onclick="disableButton(salvarGeneric)"
+					action="#{licencaMB.save}"
+					oncomplete="if(args &amp;&amp; args.anoModificado){confirmAnoModificado.show();} else if(validRequest(xhr, status, args)){fechar();} enableButton(salvarGeneric);" />
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="button" immediate="true" onclick="window.close();"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Editar Licença</ui:define>
+
+	<ui:define name="corpo">
+		<p:tabView id="tabView" styleClass="box-panel">
+			<p:tab title="Dados Gerais">
+				<ui:include src="includes/dadosgerais.xhtml" />
+			</p:tab>
+
+			<p:tab title="Condicionantes Específicas" rendered="#{licencaMB.model.situacao ne 'RASCUNHO'}">
+				<ui:include src="includes/condicionantes.xhtml" />
+			</p:tab>
+		</p:tabView>
+
+		<p:confirmDialog widgetVar="confirmAnoModificado" severity="alert" header="Confirmar Alteração de Numeração">
+			<f:facet name="message">
+				A alteração do ano da expedição modificará o número da licença<br />de acordo com a sequência do ano informado.<br />
+				<p style="font-weight:bold;">Deseja prosseguir com a edição?</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+				action="#{licencaMB.emitir}"
+				oncomplete="if(validRequest(xhr, status, args)){fechar();}else{confirmAnoModificado.hide();}" />
+			<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="confirmAnoModificado.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+
+</ui:composition>
+	

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="termoExecucaoPradaCARMS_subProprietario" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="40742d73-7c49-4f00-aed0-49ec4ebcaba6">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[DECLARE @qtdProprietario AS INTEGER
+DECLARE @concatOutros AS INTEGER
+SET @qtdProprietario = (SELECT COUNT(pap.id) from dbo.f_ProcessoAdministrativo as pro
+            LEFT JOIN dbo.f_ProcessoAdministrativoParticipe as pap on pap.processoAdministrativo_id = pro.id
+            LEFT JOIN dbo.f_pessoa as p ON pap.pessoa_id = p.pkpessoa
+        WHERE pro.id =$P{id} GROUP BY pap.processoAdministrativo_id  )
+IF @qtdProprietario > 1
+    SET @concatOutros = 1
+ELSE
+    SET @concatOutros = 0
+select  TOP 1
+        (CASE @concatOutros
+          WHEN 1 THEN CONCAT(p.nome, ' e Outros.' )
+          WHEN 0 THEN p.nome
+        END) as nome,
+        p.cpf,
+        p.cep,
+        p.email,
+        p.telefone,
+        p.telefone,
+        p.profissao,
+        p.endereco,
+        pa.numero
+from f_pessoa     p
+        join dbo.f_ProcessoAdministrativoParticipe pap on pap.pessoa_id = p.pkpessoa
+        join dbo.f_ProcessoAdministrativo pa on pa.id = pap.processoAdministrativo_id
+where pa.id = $P{id}]]>
+	</queryString>
+	<field name="nome" class="java.lang.String"/>
+	<field name="cpf" class="java.lang.String"/>
+	<field name="cep" class="java.lang.String"/>
+	<field name="email" class="java.lang.String"/>
+	<field name="telefone" class="java.lang.String"/>
+	<field name="profissao" class="java.lang.String"/>
+	<field name="endereco" class="java.lang.String"/>
+	<field name="numero" class="java.lang.String"/>
+	<detail>
+		<band height="101" splitType="Stretch">
+			<staticText>
+				<reportElement isPrintRepeatedValues="false" mode="Opaque" x="1" y="1" width="554" height="20" backcolor="#C0C0C0" uuid="d073f9ce-9acc-4b8a-9ac0-7cc0a5f970f1"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DO PROPRIETÁRIO OU POSSUIDOR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="1" y="21" width="100" height="20" uuid="1e3ebdfd-7beb-4847-b5ca-116ee80cbdea"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[01.Proprietário(a)/Possuidor:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="1" y="41" width="100" height="20" uuid="6bfa446d-40cb-430d-9d36-4e6c50c9cadc"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Profissão:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="1" y="61" width="100" height="20" uuid="e646dce3-b716-40f5-8fa9-c263dc1838b3"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Endereço:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="1" y="81" width="100" height="20" uuid="f07e1aa1-b760-446c-8bb8-17f6206da9e6"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EMAIL:]]></text>
+			</staticText>
+			<textField pattern="">
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="101" y="21" width="149" height="20" uuid="0617dbb3-6860-4033-8724-30fd040bb2a4"/>
+				<box leftPadding="4">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="101" y="41" width="149" height="20" uuid="dece240d-7b81-413d-b36f-4c0627b8b381"/>
+				<box leftPadding="4">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{profissao}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="101" y="61" width="149" height="20" uuid="de5cca7a-2c78-416b-ac43-0a54cb035bad"/>
+				<box leftPadding="4">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{endereco}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="101" y="81" width="149" height="20" uuid="125beeb0-c95e-404d-a3cd-a3cd1dbb8db8"/>
+				<box leftPadding="4">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{email}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="250" y="21" width="79" height="20" uuid="c7e3bde6-4a18-42b6-8e12-6cd625565400"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[N º CARMS:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="250" y="41" width="79" height="20" uuid="ff85f228-506f-4c65-9412-27dd9b381a13"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CNPJ/CPF:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="250" y="61" width="79" height="20" uuid="26913be0-b7e7-4ec9-a955-b13cc91b2651"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CEP:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="250" y="81" width="79" height="20" uuid="bd75082c-4fce-452b-a375-4034e08d244e"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TELEFONE:]]></text>
+			</staticText>
+			<textField>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="329" y="21" width="226" height="20" uuid="4fa9edcf-1f62-4eb8-b689-dc4d1e65ccea"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numero}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="329" y="41" width="226" height="20" uuid="2897d7be-b41f-4810-80c0-9972a4e41f89"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cpf}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="329" y="61" width="226" height="20" uuid="02106e8f-0565-497b-b3a9-e59bc8d35b41"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cep} == null ? "" : $F{cep}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="Float" isPrintRepeatedValues="false" x="329" y="81" width="226" height="20" uuid="38916a72-4d2b-4a95-b6eb-62ca21b3fa68"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{telefone}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

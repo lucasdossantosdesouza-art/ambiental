@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset >
+		<h:panelGroup layout="block" style="margin-left: 10px;margin-bottom: 2px; color: #616161;">
+			<b>Selecione abaixo os Documentos que deverão ser anexados na solicitação de um processo deste tipo:</b>   
+		</h:panelGroup>
+		
+		<hr style="margin: 5px;"/>
+		
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="panelDocumentoTipoProcesso">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Documento"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_documento" value="#{tipoProcessoAdministrativoMB.tipoProcessoAdministrativoDocumento.documento}" title="Documento" 
+							hideNoSelectionOption="true" converter="documentoConverter" style="width: 400px;">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{documentoMB.listOrderedBy('nome')}" var="documento" itemLabel="#{documento.nome}" itemValue="#{documento}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column />
+					<p:column style="vertical-align: center;">
+						<p:panelGrid>
+							<p:row >
+								<p:column style="vertical-align: center;width: 10px;">
+									<p:selectBooleanCheckbox value="#{tipoProcessoAdministrativoMB.tipoProcessoAdministrativoDocumento.obrigatorio}" />
+								</p:column>
+								<p:column style="vertical-align: center;">
+									<h:outputLabel value=" Documento obrigatório." style="margin-right: 3px"/>
+									<sgi:requiredField/>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarDocumentoTipoProcesso" widgetVar="btnDocumentoTipoProcesso"
+							actionListener="#{tipoProcessoAdministrativoMB.addDocumentoTipoProcessoAdministrativo}" styleClass="button_detail" 
+							process=":principal:tabView:panelDocumentoTipoProcesso" 
+							update=":principal:tabView:panelDocumentoTipoProcesso, :principal:tabView:dataTableDocumentoTipoProcesso"/>	
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>		
+		
+		<p:spacer height="5px"/>
+		
+		<p:outputPanel id="dataTableDocumentoTipoProcesso">
+			<p:dataTable value="#{tipoProcessoAdministrativoMB.listTipoProcessoAdministrativoDocumento}" var="documentoTipoProcesso" 
+				styleClass="scroll left" emptyMessage="Nenhum documento adicionado.">
+	     				
+				<p:column headerText="Documentos" >
+					<h:outputText value="#{documentoTipoProcesso.documento.nome}" />
+				</p:column>
+	     		
+				<p:column headerText="Obrigatório" >
+					<h:outputText value="#{documentoTipoProcesso.obrigatorio ? 'Sim' : 'Não'}"/>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="remover" update=":principal:tabView:dataTableDocumentoTipoProcesso"
+							 actionListener="#{tipoProcessoAdministrativoMB.deleteDocumentoTipoProcessoAdministrativo(documentoTipoProcesso)}"/>
+					</p:column>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+</ui:composition>

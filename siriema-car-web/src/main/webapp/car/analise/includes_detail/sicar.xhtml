@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:fieldset>
+        <h:panelGroup styleClass="infobox" layout="block">
+            Este CAR foi Integrado ao CAR Nacional, para mais informações consulte os dados no site do SICAR.
+        </h:panelGroup>
+        <p:panelGrid>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Código do Imovel no SICAR"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{imovelCarMB.retornoSicar.codigoImovelComMascara}"/>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Situação do Imóvel no SICAR"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{imovelCarMB.retornoSicar.statusImovelSicar.valor}"/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{imovelCarMB.model.situacaoCar != 'CANCELADO'}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data última atualização do Imóvel no SICAR"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{imovelCarMB.model.dataRetornoSicar}">
+                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{imovelCarMB.model.situacaoCar == 'CANCELADO'}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Data Cancelamento do Imóvel no SICAR"/>
+                </p:column>
+                <p:column>
+                    <h:outputText value="#{imovelCarMB.retornoSicar.dataCancelamento}">
+                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{imovelCarMB.model.situacaoCar != 'CANCELADO'}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Baixar Recibo do SICAR"/>
+                </p:column>
+                <p:column>
+                    <h:commandLink
+                            id="baixarBtn"
+                            target="_blank"
+                            action="#{imovelCarMB.geraUrlReciboSicar}"
+                            style="font-size:0.9em"
+                            styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+                        <h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4"/>
+                        <h:outputText styleClass="ui-button-text" value="Baixar"/>
+                        <p:ajax event="keyup" update="baixarBtn"/>
+                    </h:commandLink>
+
+                </p:column>
+            </p:row>
+            <p:row rendered="#{imovelCarMB.model.situacaoCar != 'CANCELADO'}">
+                <p:column styleClass="detail_label">
+                    <h:outputLabel value="Retificar informações do Imóvel no SICAR"/>
+                </p:column>
+                <p:column>
+                    <h:commandLink
+                            id="retificarBtn"
+                            action="#{imovelCarMB.retificarCar}"
+                            style="font-size:0.9em"
+                            styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+
+                        <h:outputText styleClass="ui-button-text" value="Enviar Retificação"/>
+
+                    </h:commandLink>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+    </p:fieldset>
+</ui:composition>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset legend="Responsável Técnico" styleClass="inner_fieldset">
+	<p:panelGrid>
+	
+	<p:row>
+		<p:column styleClass="form_label" colspan="3">
+			<h:outputLabel value="Se desejar, identifique o Responsável Técnico da sua Declaração de Uso:" style="margin-right:8px;"/>
+		</p:column>
+	</p:row>
+	
+	<p:row>
+		<p:column styleClass="form_label">
+			<h:outputLabel value="CPF:" style="margin-right:8px;"/>
+		</p:column>
+
+		<p:column styleClass="form_label">
+			<p:autoComplete id="attr_numeroIdentificacao" value="#{declaracaoUsoMB.responsavelTecnico}" immediate="false"
+			styleClass="cpfAutocomplete"
+			completeMethod="#{pessoaFisicaMB.autoComplete}" converter="pessoaFisicaConverter"
+			forceSelection="true" size="14" minQueryLength="14" maxlength="14" 
+			var="pessoaFisica" itemLabel="#{pessoaFisica.cpf}-#{pessoaFisica.nome}" itemValue="#{pessoaFisica}">
+			 
+				<p:ajax event="itemSelect" listener="#{declaracaoUsoMB.handleSelectPessoaFisica}" update="attr_numeroIdentificacao attr_nomeResponsavelTecnico"
+					immediate="true" process="@this"/>
+					
+			</p:autoComplete>
+		</p:column>
+		
+		<p:column>
+			<h:outputLabel id="attr_nomeResponsavelTecnico" value="#{declaracaoUsoMB.model.responsavelTecnico.nome}" style="margin-right:8px;"/>
+		</p:column>
+	</p:row>
+
+	
+	</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>

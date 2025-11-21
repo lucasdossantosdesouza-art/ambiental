@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:panel styleClass="box-panel">
+
+		<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label" ><h:outputLabel value="Tipo da Destinação" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoBemApreendidoMB.model.tipoDestinacao.valor}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" ><h:outputLabel value="Número do Bem Apreendido" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoBemApreendidoMB.model.bemApreendido.id}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" ><h:outputLabel value="Descrição do Bem Apreendido" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoBemApreendidoMB.model.bemApreendido.descricao}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" ><h:outputLabel value="Tipo do Bem Apreendido" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoBemApreendidoMB.model.bemApreendido.tipoBemApreendido.valor}" />
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{destinacaoBemApreendidoMB.model.tipoDestinacao == 'DOACAO'}">
+					<p:column styleClass="detail_label" ><h:outputLabel value="Quantidade doada" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoBemApreendidoMB.model.quantidade}" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{destinacaoBemApreendidoMB.model.tipoDestinacao == 'DOACAO'}">
+					<p:column styleClass="detail_label" ><h:outputLabel value="Donatário" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoBemApreendidoMB.model.donatario.nomePessoa}" />
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" ><h:outputLabel value="Data da Destinação" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoBemApreendidoMB.model.data}" >
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label" ><h:outputLabel value="Situação" /></p:column>
+					<p:column>
+						<h:outputText value="#{destinacaoBemApreendidoMB.model.valida ? 'Válida' : 'Cancelada'}" />
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+		</p:fieldset>
+	
+	</p:panel>
+
+</ui:composition>

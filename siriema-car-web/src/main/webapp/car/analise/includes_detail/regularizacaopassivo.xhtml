@@ -1,0 +1,580 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:of="http://omnifaces.org/functions"
+>
+
+	<p:fieldset legend="Passivo de APP">
+		<p:panelGrid rendered="#{imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp}">
+			<p:row>
+				<p:column>
+					<p:panel id="panelPassivoAPP" style="margin-left:5%;" >
+						<p:panelGrid>
+							<p:row>
+								<p:column>
+									<h:outputText value="Área de Recomposição de APP sobreposta a Área de Uso Consolidada (ha):"/>
+								</p:column>
+								<p:column style="padding-right:12px; text-align:right; width:10%">
+									<h:outputText value="#{imovelCarMB.model.sobreposicaoAreaImovel.areaRecomposicaoAUCSobreApp}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column>
+									<h:outputText value="Área de Recomposição de APP (ha):"/>
+								</p:column>
+								<p:column style="padding-right:12px; text-align:right; width:10%">
+									<h:outputText value="#{imovelCarMB.model.sobreposicaoAreaImovel.areaRecomposicaoAPPDegradada}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="label_detail_total">
+									<h:outputText value="Total da Área a ser recomposta (ha):" style="font-weight:bold;"/>
+								</p:column>
+								<p:column styleClass="label_detail_total" style="padding-right:12px; text-align:right; width:10%">
+									<h:outputText value="#{imovelCarMB.model.sobreposicaoAreaImovel.areaRecomposicaoAPPDegradada + imovelCarMB.model.sobreposicaoAreaImovel.areaRecomposicaoAUCSobreApp}" style="font-weight:bold;">
+										<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="label_detail_total">
+									<h:outputText value="Área Total exigida para recomposição(ha):" style="color:#008000; font-weight:bold;"/>
+								</p:column>
+								<p:column styleClass="label_detail_total" style="padding-right:12px; text-align:right; width:10%">
+									<h:outputText value="#{imovelCarMB.getAreaDeRecomposicaoDeApp()}" style="color:#008000; font-weight:bold;">
+										<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+
+						</p:panelGrid>
+					</p:panel>
+				</p:column>
+
+				<p:column rendered="#{imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp}">
+					<p:outputPanel style="margin-bottom:10px;margin-left:4px;">
+						<h:commandLink id="botaoVisualizarMapa"
+											   target="_blank"
+											   ajax="false"
+											   actionListener="#{imovelCarMB.viewDesenhoCar}">
+									<h:graphicImage value="/resources/img/icon_map_view.png"
+													title="Mapa do Imóvel"
+													alt="Mapa do Imovel"/>
+						</h:commandLink>
+						<br/>
+						<!--p:commandLink id="botaoVisualizarMapaPassivoApp" rendered="#{not empty imovelCarMB.model.arquivoGeorreferenciamento}"
+									   onclick="dysplayMapaAreaRecomposicao('#{imovelCarMB.model.id}', '#{initParam['sisla.properties.URL']}')" >
+							<h:outputText value="ou se preferir acesse o SISLA"/>
+						</p:commandLink!-->
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+		<h:panelGroup styleClass="greenbox" layout="block" rendered="#{imovelCarMB.isShapeProcessado() and not imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp}">
+			O Imóvel não possui passivo de Área de Preservação Permanente (APP)
+		</h:panelGroup>
+	</p:fieldset>
+
+	<p:spacer height="2px"/>
+
+	<p:fieldset legend="Passivo de Reserva Legal" >
+		<p:outputPanel id="panelVerificaDeficit" rendered="#{imovelCarMB.isShapeProcessado() and imovelCarMB.deveCalcularDeficitReservaLegal}">
+			<p:panel id="panelPassivoReservaLegal">
+				<p:panelGrid>
+					<p:row>
+						<p:column>
+							<h:outputText value="Área de Reserva Legal exigida por lei (ha):" style="color:#008000; font-weight:bold;" />
+						</p:column>
+						<p:column style="padding-right:12px; text-align:right; width:10%">
+							<h:outputText value="#{imovelCarMB.areaReservaLegalExigidaLei}" style="color:#008000; font-weight:bold;">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column>
+							<h:outputText value="Área de Reserva Legal aprovada e averbada em matrícula (ha):" />
+						</p:column>
+						<p:column style="padding-right:12px; text-align:right; width:10%">
+							<h:outputText value="#{imovelCarMB.totalAreaReservaLegalAprovada}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column>
+							<h:outputText value="Área proposta para constituição de Reserva Legal (ha):" />
+						</p:column>
+						<p:column style="padding-right:12px; text-align:right; width:10%">
+							<h:outputText value="#{imovelCarMB.totalAreaReservaLegalPosposta}" >
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="label_detail_total">
+							<h:outputText value="Déficit de Reserva Legal (ha):" style="font-weight:bold;"/>
+						</p:column>
+						<p:column styleClass="label_detail_total" style="padding-right:12px; text-align:right; width:10%">
+							<h:outputText value="#{imovelCarMB.deficitReservaLegal}" style="font-weight:bold;">
+								<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:panel>
+		</p:outputPanel>
+		<h:panelGroup styleClass="greenbox" layout="block" rendered="#{imovelCarMB.isShapeProcessado() and not imovelCarMB.model.regularizacaoPassivoRL.possuiPassivoRL}">
+				O Imóvel não possui passivo de Reserva Legal.
+			</h:panelGroup>
+	</p:fieldset>
+
+	<p:spacer height="5px"/>
+
+	<p:fieldset id="painelOutrosPassivos" legend="Outros Passivos">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label" style="width:30%;"><h:outputLabel value="O Imóvel possui multas em aberto relativas a supressão irregular de APP, Reserva Legal ou Área de Uso Restrito?"/></p:column>
+				<p:column>
+					<h:outputText value = "#{imovelCarMB.model.possuiMultasEmAberto ? 'Sim':'Não'}" rendered="#{imovelCarMB.model.possuiMultasEmAberto != null}"/>
+					<h:outputText value = "---" rendered="#{imovelCarMB.model.possuiMultasEmAberto == null}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+		<p:fieldset rendered="#{imovelCarMB.model.possuiMultasEmAberto}" styleClass="gray-panel">
+			<p:outputPanel id="infracaoCarTable">
+				<p:dataTable value="#{imovelCarMB.listPassivoInfracaoCar}" var="passivoInfracaoCar"
+				styleClass="scroll left" emptyMessage="Não há infrações adicionadas">
+
+					<p:column headerText="Órgão Emissor">
+						<h:outputText value="#{passivoInfracaoCar.orgao.nome}" />
+					</p:column>
+
+					<p:column headerText="Número do Auto de Infração">
+						<h:outputText value="#{passivoInfracaoCar.numero}" />
+					</p:column>
+
+					<p:column headerText="Ano de Emissão">
+						<h:outputText value="#{passivoInfracaoCar.anoEmissao}" />
+					</p:column>
+
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+
+		<hr class="separator" style="margin:0;border-top-color:#E1E1E1;"/>
+
+		<p:panelGrid id="panelTermoAjuste">
+			<p:row>
+				<p:column styleClass="detail_label" style="width:30%;"><h:outputLabel value="Existe algum Termo de Ajuste de Conduta (TAC) aprovado referente a passivos do Imóvel?"/></p:column>
+				<p:column>
+					<h:outputText value="#{imovelCarMB.model.existeTermoAjusteConduta ? 'Sim':'Não'}" rendered="#{imovelCarMB.model.existeTermoAjusteConduta != null}"/>
+					<h:outputText value = "---" rendered="#{imovelCarMB.model.existeTermoAjusteConduta == null}"/>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.model.existeTermoAjusteConduta}">
+				<p:column colspan="2" styleClass="panel-wrapper">
+					<p:panelGrid >
+						<p:row>
+							<p:column styleClass="detail_label" style="width:30%;"><h:outputLabel value="Órgão Emissor"/></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.termoAjusteConduta.orgao.nome}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Data de Assintatura" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.termoAjusteConduta.dataAssinatura}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Data de Encerramento" /></p:column>
+							<p:column>
+								<h:outputText value="#{imovelCarMB.model.termoAjusteConduta.dataEncerramento}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:spacer height="5px"/>
+
+	<p:fieldset legend="Regularização de Passivo">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label" style="width:30%;"><h:outputLabel value="Possui interesse em aderir Programa de Regularização Ambiental (PRA)?"/></p:column>
+				<p:column>
+					<h:outputText value="#{imovelCarMB.model.aderirPrograma ? 'Sim':'Não'}" rendered="#{imovelCarMB.model.aderirPrograma != null}"/>
+					<h:outputText value = "---" rendered="#{imovelCarMB.model.aderirPrograma == null}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+		<p:spacer height="8"/>
+
+		<p:outputPanel rendered="#{imovelCarMB.model.aderirPrograma != null}">
+			<p:fieldset id="panelRegularizacaoAPP" legend="Regularização de APP" styleClass="gray-panel" rendered="#{imovelCarMB.model.regularizacaoPassivoApp.possuiPassivoApp or imovelCarMB.model.hasRegularizacaoPassivoAPPSelecionada()}">
+				<p:panelGrid style="margin-top:0px !important;">
+					<p:row>
+						<p:column styleClass="form_label" style="width: 30%; font-size: 11px">
+							<p:outputLabel value="Alternativas pretendidas para regularização do Passivo de APP"/>
+						</p:column>
+						<p:column>
+							<ol style="margin-bottom: 0px;">
+								<h:panelGroup rendered="#{imovelCarMB.model.regularizacaoPassivoApp.regeracaoVegetacaoNativa}">
+									<li style="list-style: square; margin-left: 15px">Regeneração da vegetação nativa</li>
+								</h:panelGroup>
+
+								<h:panelGroup rendered="#{imovelCarMB.model.regularizacaoPassivoApp.recomposicao}">
+									<p:spacer height="10px"/>
+									<li style="list-style: square; margin-left: 15px">Recomposição</li>
+								</h:panelGroup>
+							</ol>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+
+			<p:spacer height="8"/>
+
+			<p:fieldset id="panelRegularizacaoRL" legend="Regularização de Reserva Legal" styleClass="gray-panel"
+						rendered="#{imovelCarMB.model.regularizacaoPassivoRL.possuiPassivoRL or imovelCarMB.imovelPossuiRLEmOutroImovelCondominio() or imovelCarMB.model.hasRegularizacaoPassivoRLSelecionada()}">
+				<p:panelGrid style="margin-top:0px !important;">
+					<p:row>
+						<p:column styleClass="form_label" style="width: 30%; font-size: 11px">
+							<p:outputLabel value="Alternativas pretendidas para regularização do Passivo de Reserva Legal"/>
+						</p:column>
+						<p:column>
+							<ol style="margin-bottom: 0px;">
+								<h:panelGroup rendered="#{imovelCarMB.model.regularizacaoPassivoRL.regeracaoVegetacaoNativa}">
+									<li style="list-style: square; margin-left: 15px">Regeneração da vegetação nativa</li>
+								</h:panelGroup>
+
+								<h:panelGroup rendered="#{imovelCarMB.model.regularizacaoPassivoRL.recomposicao}">
+									<p:spacer height="10px"/>
+									<li style="list-style: square; margin-left: 15px">Recomposição</li>
+								</h:panelGroup>
+
+								<h:panelGroup rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao and not imovelCarMB.imovelPossuiRLEmOutroImovelCondominio()}">
+									<p:spacer height="10px"/>
+									<li style="list-style: square; margin-left: 15px">Compensação</li>
+								</h:panelGroup>
+
+								<h:panelGroup rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao and imovelCarMB.imovelPossuiRLEmOutroImovelCondominio()}">
+									<p:spacer height="10px"/>
+									<li style="list-style: square; margin-left: 15px">Compensação ou Reserva Legal em Condomínio</li>
+								</h:panelGroup>
+							</ol>
+						</p:column>
+					</p:row>
+
+
+				</p:panelGrid>
+
+				<p:fieldset id="painelAlternativaCompensacao" style="background: #F7F7F7; border-color: #E1E1E1;" rendered="#{imovelCarMB.model.regularizacaoPassivoRL.compensacao}">
+					<p:dataTable id="alternativaCompensacaoDataTable" value="#{imovelCarMB.alternativasCompensacaoCar}" var="alternativaCompensacaoCar" styleClass="scroll left"
+							emptyMessage="Nenhum registro encontrado.">
+						<p:column styleClass="toggler">
+			  				<p:rowToggler />
+			  			</p:column>
+
+						<p:column headerText="Alternativa de Compensação ou Condomínio" sortBy="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar.valor}" >
+							<h:outputText value="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar.valor}" />
+						</p:column>
+
+						<p:rowExpansion>
+							<p:panelGrid>
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Bioma" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.bioma.nome}"/>
+									</p:column>
+								</p:row>
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Quantidade de Cotas a ser utilizada na compensação" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.quantidadeCotas == null ? '---' : alternativaCompensacaoCar.quantidadeCotas}" >
+											<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+										</h:outputText>
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+									<p:column styleClass="form_label">
+										<h:outputLabel value="CAR detentor"/>
+									</p:column>
+									<p:column rendered="#{not empty alternativaCompensacaoCar.carCompensacao.numero}">
+										<h:outputText value="#{alternativaCompensacaoCar.carCompensacao.numero}" />
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+									<p:column styleClass="form_label" >
+										<h:outputLabel value="Número do Termo/Título" /></p:column>
+									<p:column rendered="#{not empty imovelCarMB.getNumeroTituloCotasByTransacao(alternativaCompensacaoCar.transacaoMovimentacaoCompensacao)}">
+										<h:outputText value="#{imovelCarMB.getNumeroTituloCotasByTransacao(alternativaCompensacaoCar.transacaoMovimentacaoCompensacao)}" />
+									</p:column>
+									<p:column rendered="#{not empty imovelCarMB.getNumeroTransferencia(alternativaCompensacaoCar.transacaoMovimentacaoCompensacao)}">
+										<h:outputText value="#{imovelCarMB.getNumeroTransferencia(alternativaCompensacaoCar.transacaoMovimentacaoCompensacao)}" />
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Duração" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.duracao == null ? 'Perpétua' : alternativaCompensacaoCar.duracao}"/>
+										<h:outputLabel value=" anos" rendered="#{alternativaCompensacaoCar.duracao != null}"/>
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'AQUISICAO_DE_COTA_DE_RESERVA_AMBIENTAL_ESTADUAL_CRAE'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Situação" /></p:column>
+									<p:column>
+										<h:outputText value="#{imovelCarMB.getSituacaoMovimentacaoByAlternativaCompensacao(alternativaCompensacaoCar)}" />
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{not empty alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}">
+									<p:column styleClass="detail_label">
+										<h:outputLabel value="Visualizar Documentos "/>
+									</p:column>
+									<p:column>
+
+										<p:commandButton rendered="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao != null}"
+														 title="Imprimir Solicitação de Compensação de Reserva Legal"
+														 action="#{imovelCarMB.visualizarSolicitacaoCompensacaoBeneficiarioByAlternativaCompensacaoCar(alternativaCompensacaoCar)}"
+														 icon="icon-imprimir" ajax="false"
+														 onclick="$('#principal').prop('target','_blank');"/>
+										<p:commandButton oncomplete="solicitacaoCompensacaoViewer.show()"
+														 rendered="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao != null}"
+														 icon="icon-assumir" update="dialogSolicitacaoCompensacaoViewer"
+														 actionListener="#{imovelCarMB.populaMovimentacoesTCRAEByAlternativaCompensacaoCar(alternativaCompensacaoCar)}"
+														 title="Imprimir Solicitação de Compensação de Reserva Legal Assinada">
+										</p:commandButton>
+
+										<p:dialog id="dialogSolicitacaoCompensacaoViewer" header="Visualizar Documento de Solicitação de Compensação" widgetVar="solicitacaoCompensacaoViewer"
+												  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+											<c:choose>
+												<c:when test="#{of:matches(imovelCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao, '(?i).*\\.pdf$')}">
+													<p:media value="#{imovelCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}" height="570" width="760" style="border:0">
+														O seu navegador não consegue exibir arquivos em formato PDF,
+														<h:outputLink value="#{imovelCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}">clique aqui</h:outputLink>
+														para fazer o download sem visualizá-lo.
+													</p:media>
+												</c:when>
+												<c:otherwise>
+													<p:graphicImage value="#{imovelCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioSolicitacaoCompensacao}" />
+												</c:otherwise>
+											</c:choose>
+										</p:dialog>
+
+										<p:commandButton rendered="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao != null}"
+														 title="Imprimir Termo de Compensação de Reserva Legal"
+														 action="#{imovelCarMB.imprimeRelatorioTransacaoTCRAEByAlternativaCompensacaoCar(alternativaCompensacaoCar)}"
+														 icon="icon-imprimir" ajax="false"
+														 onclick="$('#principal').prop('target','_blank');"/>
+										<p:commandButton oncomplete="termoCompensacaoViewer.show()"
+														 rendered="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao != null}"
+														 update="dialogTermoCompensacaoViewer"
+														 icon="icon-assumir"
+														 actionListener="#{imovelCarMB.populaMovimentacoesTCRAEByAlternativaCompensacaoCar(alternativaCompensacaoCar)}"
+														 title="Imprimir Termo de Compensação de Reserva Legal Assinado" >
+										</p:commandButton>
+
+										<p:dialog id="dialogTermoCompensacaoViewer" header="Visualizar Termo de Compensação de Reserva Legal Assinado" widgetVar="termoCompensacaoViewer"
+												  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+											<c:choose>
+												<c:when test="#{of:matches(imovelCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao, '(?i).*\\.pdf$')}">
+													<p:media value="#{imovelCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}" height="570" width="760" style="border:0">
+														O seu navegador não consegue exibir arquivos em formato PDF,
+														<h:outputLink value="#{imovelCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}">clique aqui</h:outputLink>
+														para fazer o download sem visualizá-lo.
+													</p:media>
+												</c:when>
+												<c:otherwise>
+													<p:graphicImage value="#{imovelCarMB.transacaoMovimentacaoCompensacao.caminhoRelatorioTermoCompensacao}" />
+												</c:otherwise>
+											</c:choose>
+										</p:dialog>
+
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{not empty alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}">
+									<p:column styleClass="detail_label">
+										<h:outputLabel value="Visualizar Documentos de Cancelamento de Compensação"/>
+									</p:column>
+									<p:column>
+
+										<p:commandButton rendered="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento != null}"
+														 title="Imprimir Solicitação de Cancelamento de Reserva Legal"
+														 action="#{imovelCarMB.visualizarSolicitacaoCancelamentoCompensacaoByAlternativaCompensacaoCar(alternativaCompensacaoCar)}"
+														 icon="icon-imprimir" ajax="false"
+														 onclick="$('#principal').prop('target','_blank');"/>
+										<p:commandButton oncomplete="solicitacaoCancelamentoViewer.show()"
+														 rendered="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento != null}"
+														 icon="icon-assumir" update="dialogSolicitacaoCancelamentoViewer"
+														 actionListener="#{imovelCarMB.populaMovimentacoesTCRAEByAlternativaCompensacaoCar(alternativaCompensacaoCar)}"
+														 title="Imprimir Solicitação de Cancelamento de Reserva Legal Assinada">
+										</p:commandButton>
+
+										<p:dialog id="dialogSolicitacaoCancelamentoViewer" header="Visualizar Documento de Solicitação de Cancelamento" widgetVar="solicitacaoCancelamentoViewer"
+												   modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+											<c:choose>
+												<c:when test="#{of:matches(imovelCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento, '(?i).*\\.pdf$')}">
+													<p:media value="#{imovelCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}" height="570" width="760" style="border:0">
+														O seu navegador não consegue exibir arquivos em formato PDF,
+														<h:outputLink value="#{imovelCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}">clique aqui</h:outputLink>
+														para fazer o download sem visualizá-lo.
+													</p:media>
+												</c:when>
+												<c:otherwise>
+													<p:graphicImage value="#{imovelCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}" />
+												</c:otherwise>
+											</c:choose>
+										</p:dialog>
+
+										<p:commandButton rendered="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento != null}"
+														 title="Termo de Cancelamento de Reserva Legal"
+														 action="#{imovelCarMB.visualizarTermoCancelamentoCompensacaoByAlternativaCompensacaoCar(alternativaCompensacaoCar)}"
+														 icon="icon-imprimir" ajax="false"
+														 onclick="$('#principal').prop('target','_blank');"/>
+										<p:commandButton oncomplete="termoCancelamentoViewer.show()"
+														 rendered="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento != null}"
+														 update="dialogTermoCancelamentoViewer"
+														 icon="icon-assumir"
+														 actionListener="#{imovelCarMB.populaMovimentacoesTCRAEByAlternativaCompensacaoCar(alternativaCompensacaoCar)}"
+														 title="Termo de Cancelamento de Reserva Legal Assinado" >
+										</p:commandButton>
+
+
+										<p:dialog id="dialogTermoCancelamentoViewer" header="Visualizar Documento do Termo de Cancelamento" widgetVar="termoCancelamentoViewer"
+												  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+											<c:choose>
+												<c:when test="#{of:matches(imovelCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento, '(?i).*\\.pdf$')}">
+													<p:media value="#{imovelCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}" height="570" width="760" style="border:0">
+														O seu navegador não consegue exibir arquivos em formato PDF,
+														<h:outputLink value="#{imovelCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}">clique aqui</h:outputLink>
+														para fazer o download sem visualizá-lo.
+													</p:media>
+												</c:when>
+												<c:otherwise>
+													<p:graphicImage value="#{imovelCarMB.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}" />
+												</c:otherwise>
+											</c:choose>
+										</p:dialog>
+
+
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{not empty alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.motivoRecusa}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Motivo da Recusa" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.transacaoMovimentacaoCompensacao.motivoRecusa}" />
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.razaoCancelamentoCompensacao != null}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Razão Cancelamento" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.razaoCancelamentoCompensacao.valor}" />
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'DOACAO_DE_AREA_LOCALIZADA_EM_UNIDADE_DE_CONSERVACAO'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Unidade de Conservação" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.unidadeConservacao == null ? '---' : alternativaCompensacaoCar.unidadeConservacao.nome}" />
+									</p:column>
+								</p:row>
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'DOACAO_DE_AREA_LOCALIZADA_EM_UNIDADE_DE_CONSERVACAO'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Tamanho da Área(ha)" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.tamanhoArea == null ? '---' : alternativaCompensacaoCar.tamanhoArea}" >
+											<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+										</h:outputText>
+									</p:column>
+								</p:row>
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'DOACAO_DE_AREA_LOCALIZADA_EM_UNIDADE_DE_CONSERVACAO'
+																							and alternativaCompensacaoCar.certidaoHabilitacao != null}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Certidão de Habilitação de Imóvel para Compensação de Reserva Legal" /></p:column>
+									<p:column>
+										<p:commandButton value="Visualizar" icon="pos-11-8" update=":principal:dialogViewDocumento"
+											style="font-size:0.9em" oncomplete="widgetViewDocumento.show();">
+											<f:setPropertyActionListener
+												target="#{imovelCarMB.caminhoArquivoVisualizador}"
+												value="#{alternativaCompensacaoCar.certidaoHabilitacao}" />
+										</p:commandButton>
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'TITULO_DE_RESERVA_LEGAL_EM_CONDOMINIO_OU_COLETIVO'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="CAR detentor" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.carCompensacao == null ? '---' : alternativaCompensacaoCar.carCompensacao.numero}" />
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'TITULO_DE_RESERVA_LEGAL_EM_CONDOMINIO_OU_COLETIVO'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Quantidade de hectares"/></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.quantidadeCotas == null ? '---' : alternativaCompensacaoCar.quantidadeCotas}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+										</h:outputText>
+									</p:column>
+								</p:row>
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'TITULO_DE_RESERVA_LEGAL_EM_CONDOMINIO_OU_COLETIVO'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Alternativa de Compensação ou Condomínio" /></p:column>
+									<p:column>
+										<h:outputText value="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar.valorName}"/>
+									</p:column>
+								</p:row>
+
+
+								<p:row rendered="#{alternativaCompensacaoCar.tipoAlternativaCompensacaoCar == 'TITULO_DE_RESERVA_LEGAL_EM_CONDOMINIO_OU_COLETIVO'}">
+									<p:column styleClass="form_label" ><h:outputLabel value="Situação" /></p:column>
+									<p:column>
+										<h:outputText value="#{imovelCarMB.getSituacaoMovimentacaoByAlternativaCompensacao(alternativaCompensacaoCar)}" />
+									</p:column>
+								</p:row>
+
+							</p:panelGrid>
+						</p:rowExpansion>
+					</p:dataTable>
+				</p:fieldset>
+
+
+			</p:fieldset>
+
+
+		</p:outputPanel>
+	</p:fieldset>
+</ui:composition>

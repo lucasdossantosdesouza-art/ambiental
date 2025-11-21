@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" 
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_OFICIO_MP',false,'INSERT')}"/>
+	</ui:define>
+	
+		<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{oficioMinisterioPublicoMB}" ajax="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	 <ui:define name="titulo">Ofício Ministério Público</ui:define>
+	 
+	 <ui:define name="corpo">
+	 <p:fieldset id="panelDocumentos">
+	 	<p:panelGrid>
+	 		<p:row>
+		 		<p:column styleClass="form_label">
+					<h:outputLabel value="Número Ofício" />
+				</p:column>
+				<p:column>
+					<p:inputText id="attr_numero" required="true" label="Número do ofício" requiredMessage="O campo Número do Ofício não pode ser vazio."
+						size="20" maxlength="15" value="#{oficioMinisterioPublicoMB.model.numeroOficio}"/><sgi:requiredField/>
+				</p:column>
+			</p:row>
+				
+			<p:row>
+				<p:column styleClass="form_label">
+					<h:outputLabel value="Resumo"/>
+				</p:column>
+				<p:column>
+					<p:inputTextarea id="attr_descricao"
+					 value="#{oficioMinisterioPublicoMB.model.descricao}" rows="10" style="margin:0px;
+					  width:423px;"
+					   cols="50"/>
+
+				</p:column>	
+			</p:row>
+			</p:panelGrid>
+			
+			<p:fieldset legend="Anexar Documentos" style="margin:0px;">
+			<p:panelGrid>
+				<p:row>
+				<p:column colspan="2" style="padding:0 0 6px;">
+								<h:panelGroup styleClass="infobox" layout="block">
+									Anexar aqui o Ofício e os demais documentos necessários
+								</h:panelGroup>
+				</p:column>
+				</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Documento" /></p:column>
+				<p:column>
+					<p:inputText id="attr_nome_doc" value="#{oficioMinisterioPublicoMB.documento.descricao}"
+						size="50" maxlength="100" title="Nome do documento."/><sgi:requiredField/>
+				</p:column>
+			
+			</p:row>
+
+				<p:row>
+					<p:column></p:column>
+					<p:column>
+						<h:panelGroup id="panelUpload" >
+							<sgi:autoFileUpload prependId="uploadArquivoDocumento"
+												listener="#{oficioMinisterioPublicoMB.uploadArquivoDocumento}"
+												value="#{oficioMinisterioPublicoMB.documento.arquivo}"
+												allowTypes="/\.(doc?x|xls?x|pdf|gif|jpe?g|png)$/i"
+												invalidTypeMessage="O formato do arquivo deve ser DOC, DOCX, XLS, XLSX, PDF, GIF, JPEG ou PNG." />
+						</h:panelGroup>
+					</p:column>
+
+				</p:row>
+				
+			<p:row >
+				<p:column />
+				<p:column>
+					<p:commandButton value="Adicionar" id="adicionarDocumento" widgetVar="btnAddDocumento"
+						actionListener="#{oficioMinisterioPublicoMB.addDocumento}" styleClass="button_detail" 
+						process="@this :principal:panelUpload :principal:attr_nome_doc" 
+						update="@this :principal:panelTableDocumentos :principal:panelUpload :principal:attr_nome_doc"/>	
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:outputPanel id="panelTableDocumentos">
+			<p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+				value="#{oficioMinisterioPublicoMB.model.documentos}" var="documento">
+
+		        <p:columnGroup type="header">
+		            <p:row>
+		                <p:column />
+		                <p:column style="text-align:center;width: 111px;">
+		                	<f:facet name="header">
+		                	 	<p:commandButton value="Galeria" style="width: 111px; font-size: 0.9em;" update=":principal:dialogGaleriaDocumento"
+									oncomplete="widgetGaleriaDocumento.show();" process="@this"/>
+		                	 </f:facet>
+		                </p:column>
+		            </p:row>
+
+					<p:row>
+						<p:column headerText="Descrição" />
+						<p:column headerText="Opções" style="width: 111px;" />
+					</p:row>
+				</p:columnGroup>
+				
+				<p:column headerText="Descrição">
+					<h:outputText value="#{documento.descricao}" />
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center">
+					<p:commandButton icon="pos-11-8" title="visualizar" update=":principal:viewDialogViewdocumento"
+					 	oncomplete="widgetViewDocumento.show();" process="@this">
+					 	<f:setPropertyActionListener target="#{oficioMinisterioPublicoMB.caminhoArquivoVisualizador}" value="#{documento.arquivo}" />
+					</p:commandButton>
+					
+					<p:spacer width="5" />
+						
+					<p:commandButton icon="pos-6-9" title="remover" update=":principal:panelTableDocumentos"
+						actionListener="#{oficioMinisterioPublicoMB.removerDocumento(documento)}" process="tableDocumentos"/>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+	 </p:fieldset>
+
+	 <h:panelGroup id="viewDialogViewdocumento">
+		 <ui:include src="/oficio/externo/includes/dialogviewdocumento.xhtml" >
+			 <ui:param name="bean" value="#{oficioMinisterioPublicoMB}" />
+		 </ui:include>
+	 </h:panelGroup>
+	 <h:panelGroup id="viewDialogGaleriaDocumento">
+		 <ui:include src="/oficio/externo/includes/dialoggaleriadocumento.xhtml" >
+			 <ui:param name="bean" value="#{oficioMinisterioPublicoMB}" />
+		 </ui:include>
+	 </h:panelGroup>
+	 
+	</ui:define>
+	</ui:composition>

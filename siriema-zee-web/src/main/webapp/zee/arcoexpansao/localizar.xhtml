@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ZONAECOLOGICAECONOMICA',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{arcoExpansaoLocalizarMB.viewFilter}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{arcoExpansaoLocalizarMB.clearFilters}" update="panelLocalizarArco" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{arcoExpansaoLocalizarMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Arco de Expansão</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel id="panelLocalizarArco">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Aproximação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_aproximacao" converter="aproximacaoConverter" value="#{arcoExpansaoLocalizarMB.filters['aproximacao']}" title="Aproximação">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{aproximacaoMB.listOrderedBy('numero')}" var="aproximacao" itemLabel="#{aproximacao.numero}" itemValue="#{aproximacao}"/>
+								<p:ajax event="change" listener="#{arcoExpansaoLocalizarMB.changeAproximacao}" update=":principal:zonaPickList,:principal:potenciaisCorredoresPickList" immediate="false"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+						<p:column>
+							<p:inputText id="attr_sigla" value="#{arcoExpansaoLocalizarMB.filters['sigla']}"
+								size="10" maxlength="10" title="Sigla da Zona Ecológica Econômica." />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+						<p:column>
+							<p:inputText id="attr_nome" value="#{arcoExpansaoLocalizarMB.filters['nome']}"
+								size="80" maxlength="80" title="Nome extenso da Zona Ecológica Econômica." />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_descricao" value="#{arcoExpansaoLocalizarMB.filters['descricao']}"
+								cols="90" title="Descrição da Zona Ecológica Econômica." styleClass="normalCase" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Atividade Econômica" /></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{arcoExpansaoLocalizarMB.atividadeDualList}" style="margin:0;" var="atividade" showSourceFilter="true"
+									itemLabel="#{atividade.nome}" showTargetFilter="true" filterMatchMode="contains"
+									itemValue="#{atividade}" converter="ramoAtividadePickConverter">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+								</p:pickList>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Ação Governamental"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoAcaoGovernamental" value="#{arcoExpansaoLocalizarMB.filters['tipoAcaoGovernamental']}" title="Tipo de Ação Governamental" 
+								converter="tipoAcaoGovernamentalConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoAcaoGovernamentalMB.list}" var="tipoAcaoGovernamental" itemLabel="#{tipoAcaoGovernamental.valor}" itemValue="#{tipoAcaoGovernamental}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descrição da Ação Governamental" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_descricao_acao" value="#{arcoExpansaoLocalizarMB.filters['descricaoAcaoGovernamental']}"
+								cols="80" title="Descrição da Ação Governamental proposta." styleClass="normalCase" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Municípios" /></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{arcoExpansaoLocalizarMB.municipioDualList}" style="margin:0;" var="municipio" showSourceFilter="true"
+									itemLabel="#{municipio.nome}" showTargetFilter="true" filterMatchMode="contains"
+									itemValue="#{municipio}" converter="municipioPickConverter">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+								</p:pickList>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Zonas Ecológicas Econômicas"/></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList id="zonaPickList" value="#{arcoExpansaoLocalizarMB.zonaEcologicaEconomicaDualList}" var="zonaEcologicaEconomica" converter="zonaEcologicaEconomicaPickConverter" style="margin:0;" showSourceFilter="true"
+									itemLabel="#{zonaEcologicaEconomica.nomeAndNumero}" itemValue="#{zonaEcologicaEconomica}" filterMatchMode="contains">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+								</p:pickList>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Potenciais Corredores de Biodiversidade"/></p:column>
+						<p:column>
+							<p:pickList id="potenciaisCorredoresPickList" value="#{arcoExpansaoLocalizarMB.potencialCorredorBiodiversidadeDualList}" var="potencialCorredorBiodiversidade" converter="potencialCorredorBiodiversidadePickConverter" style="margin:0;" showSourceFilter="true"
+								itemLabel="#{potencialCorredorBiodiversidade.nomeAndNumero}" itemValue="#{potencialCorredorBiodiversidade}" filterMatchMode="contains">
+								<f:facet name="sourceCaption">Disponíveis</f:facet>
+								<f:facet name="targetCaption">Selecionados</f:facet>
+							</p:pickList>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

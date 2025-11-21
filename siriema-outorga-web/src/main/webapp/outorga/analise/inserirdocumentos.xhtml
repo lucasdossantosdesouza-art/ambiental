@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE_OUTORGA',false,'VIEW')}"/>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Fechar" icon="icon-cancelar" type="push"
+					immediate="true" action="#{analiseOutorgaMB.cancel}"
+					widgetVar="cancelarGeneric"
+					onclick="disableButton(cancelarGeneric)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir documentos no Processo de Outorga - #{analiseOutorgaMB.model.numero}</ui:define>
+
+	<ui:define name="corpo">
+
+		<p:fieldset id="painelContainerDadosOutorga">
+			<p:panelGrid id="painelDadosOutorga">
+				<p:row>
+					<p:column>
+						<p:panelGrid>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Número do Processo" />
+								</p:column>
+								<p:column>
+									<h:outputText
+										value="#{empty analiseOutorgaMB.model.numero ? '---' : analiseOutorgaMB.model.numero}"
+										styleClass="form_output" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Tipo do Processo" />
+								</p:column>
+								<p:column>
+									<h:outputText
+										value="#{analiseOutorgaMB.model.tipoProcesso.nome}" />
+								</p:column>
+							</p:row>
+
+							<p:row
+								rendered="#{analiseOutorgaMB.model.tramitacaoAtual != null}">
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Etapa Atual" />
+								</p:column>
+								<p:column>
+									<h:outputText
+										value="#{analiseOutorgaMB.model.tramitacaoAtual.etapa == null ? '---' : analiseOutorgaMB.model.tramitacaoAtual.etapa.nome}" />
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Requerente" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.requerente.nomePessoa}"
+										style="color: #008000;"
+										styleClass="form_output" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Data de Formalização do Processo" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.dataFormacao}">
+										<f:convertDateTime pattern="dd/MM/yyyy" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Situação de Pagamento" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.situacaoPagamentoProcesso.valor}" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Responsável Atual" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.tramitacaoAtual.tecnico.nomeCompleto}" />
+								</p:column>
+							</p:row>
+							
+							<p:row>
+								<p:column styleClass="detail_label">
+									<h:outputLabel value="Etapa Atual" />
+								</p:column>
+								<p:column>
+									<h:outputText value="#{analiseOutorgaMB.model.tramitacaoAtual.etapa.nome}" />
+								</p:column>
+							</p:row>
+
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:fieldset id="panelAdicionarDocumentosComplementares">
+			<p:fieldset styleClass="gray-panel">
+				<p:panelGrid id="panelAdicionarDocumentos">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Documento"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_documento" value="#{analiseOutorgaMB.modeloDocumentoComplementar}"
+								title="Documento" converter="documentoConverter" style="width: 400px;">
+								
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{documentoMB.buscaDocumentosDeProcessos()}" var="documento" itemLabel="#{documento.nome}" itemValue="#{documento}" />
+
+							</h:selectOneMenu>
+							
+							<p:spacer width="10"/>
+							
+							<p:commandButton icon="ui-icon-plusthick" title="Adicionar Modelo de Documento" 
+									actionListener="#{analiseOutorgaMB.addModeloDocumentoComplementar}" 
+									update="panelUploadDocumentos panelAdicionarDocumentos" process="panelAdicionarDocumentos" />
+						</p:column>
+					</p:row>	
+				</p:panelGrid>
+				
+				<p:panelGrid id="panelUploadDocumentos" style="background-color: #E4E4E4">
+					<c:forEach items="#{analiseOutorgaMB.listModelosDocumentosComplementares}" var="modeloDocumento" varStatus="status">
+						<p:row>
+							<p:column styleClass="form_label">
+								<h:outputLabel>
+									#{modeloDocumento.documento.nome}.
+									<h:outputLink rendered="#{modeloDocumento.documento.arquivoModelo != null}" 
+										target="_blank" value="#{request.contextPath}#{modeloDocumento.documento.arquivoModelo}" 
+										style="color: #3C667C">Baixe aqui o modelo.
+									</h:outputLink>
+								</h:outputLabel>
+							</p:column>
+							<p:column style="width: 200px">
+								<sgi:autoFileUpload
+									id="idDocumento-#{modeloDocumento.documento.id}-#{status.index}"
+									prependId="upload#{modeloDocumento.documento.id}"
+									listener="#{analiseOutorgaMB.uploadArquivoDocumentoComplementar}"
+									value="#{modeloDocumento.arquivo}"
+									allowTypes="#{modeloDocumento.documento.erAllowTypes}"
+									invalidTypeMessage="#{modeloDocumento.documento.messageAllowTypes}" 
+									required="true">
+								</sgi:autoFileUpload>
+							</p:column>
+							<p:column>
+								<p:commandButton icon="ui-icon-closethick" title="Remover Modelo de Documento" 
+									actionListener="#{analiseOutorgaMB.removeModeloDocumento(modeloDocumento)}" 
+									update="panelUploadDocumentos" process="panelUploadDocumentos" />
+							</p:column>
+						</p:row>
+					</c:forEach>
+				</p:panelGrid>
+				
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label" />
+						<p:column>
+							<p:commandButton value="Adicionar"
+								title="Adicionar Documentos"
+								actionListener="#{analiseOutorgaMB.addDocumentosComplementares}"
+								update="datatableDocumentosOutorga panelUploadDocumentos"
+								process="panelAdicionarDocumentosComplementares" 
+								styleClass="button_detail" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:spacer height="5px"/>
+			
+			<p:outputPanel id="panelListDocumentos">
+				<p:dataTable id="datatableDocumentosOutorga"
+					value="#{analiseOutorgaMB.listProcessoOutorgaDocumentos}"
+					var="processoDocumento" styleClass="scroll left" paginator="true"
+					paginatorPosition="bottom" pageLinks="5" rows="10"
+					rowsPerPageTemplate="10,25,50,100"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					emptyMessage="Nenhum registro encontrado.">
+					
+					<p:column styleClass="toggler">
+						<p:rowToggler />
+					</p:column>
+					
+					<p:column headerText="Tipo de Documento">
+						<h:outputText value="#{processoDocumento.documento.nome}" />
+					</p:column>
+					
+					<p:column headerText="Responsável">
+						<h:outputText value="#{processoDocumento.pessoa.nomeCompleto}" />
+					</p:column>
+					
+					<p:column headerText="Data de Inserção" style="width: 111px;">
+						<h:outputText value="#{processoDocumento.dataAnalise}" >
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+	
+					<p:column headerText="Detalhes" styleClass="center" style="width: 111px;">
+						<p:commandButton icon="pos-11-8"
+							oncomplete="widgetViewDocumento.show();"
+							title="Visualizar Documento"
+							update=":principal:dialogViewDocumento" >
+							<f:setPropertyActionListener
+								target="#{analiseOutorgaMB.caminhoArquivoVisualizador}"
+								value="#{processoDocumento.arquivo}" />
+						</p:commandButton>
+						
+						<p:spacer width="5"/>
+						
+						<p:commandButton icon="ui-icon-closethick" title="Remover Documento" rendered="#{analiseOutorgaMB.isAutorDocumentoComplementar(processoDocumento)}"
+										actionListener="#{analiseOutorgaMB.removeDocumentoComplementar(processoDocumento)}" 
+										update=":principal:panelListDocumentos" process=":principal:panelListDocumentos" />
+					</p:column>
+					
+					<p:rowExpansion styleClass="gray-panel">
+						<h:outputText value="#{processoDocumento.documento.descricao}" />
+		        	</p:rowExpansion>
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+		
+		<ui:include src="includes_detail/dialogviewdocumento.xhtml">
+			<ui:param name="bean" value="#{analiseOutorgaMB}"></ui:param>
+		</ui:include>
+	</ui:define>
+</ui:composition>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:dialog header="Selecione um Tipo de Empreendimento/Atividade" widgetVar="widgetTipoEmpreendimento"
+	 		modal="true" height="370" width="500">
+
+ 		<p:outputPanel id="searchTipoEmpreendimentoDataTable">
+			<p:dataTable value="#{empreendimentoMB.tiposEmpreendimentoList}" var="tipoEmpreendimento" emptyMessage="Nenhum registro encontrado" selectionMode="single" selection="#{empreendimentoMB.model.tipoEmpreendimento}" rowKey="#{tipoEmpreendimento.id}"
+			paginator="false" paginatorPosition="bottom"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+				<p:column headerText="Item" width="30">
+					<h:outputText value="#{tipoEmpreendimento.item}" />
+				</p:column>
+
+				<p:column headerText="Tipo de Empreendimento/Atividade">
+					<h:outputText value="#{tipoEmpreendimento.nome}" />
+				</p:column>
+
+				<p:column headerText="Ativo" style="width: 15%;">
+					<h:outputText value="#{tipoEmpreendimento.ativo == null ? '---' : tipoEmpreendimento.ativo? 'SIM' : 'NÃO'}" />
+				</p:column>
+
+				<p:ajax event="rowSelect" listener="#{empreendimentoMB.verificaNecessidadeShapeByTipoEmpreendimento}"
+						update=":principal:tabEmpreendimento:attr_tipoEmpreendimentoNome
+								:principal:tabEmpreendimento:attr_tipoEmpreendimentoNomeHidden
+								:principal:tabEmpreendimento:panelAreaTotalDinamica
+								:principal:tabEmpreendimento:arquivosShape"
+						oncomplete="widgetTipoEmpreendimento.hide()"  />
+			</p:dataTable>
+		</p:outputPanel>
+ 		
+ 	</p:dialog>
+	
+</ui:composition>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset id="panelConclusaoAnalise">
+		
+		<p:fieldset legend="Etapas da análise">
+			<h:panelGroup styleClass="bluebox" layout="block">
+				<p:dataTable value="#{analiseOutorgaMB.listaEtapasProcessoOutorga()}" var="etapa">
+					<row>
+						<p:column headerText="Nome">
+							<h:outputText value="#{etapa.etapa.valor}"></h:outputText>
+						</p:column>
+						<p:column headerText="Situação">
+							<h:outputText value="#{etapa.situacao.valor}"></h:outputText>
+						</p:column>
+					</row>
+				</p:dataTable>
+				<p:panelGrid>
+					<p:row>
+						<p:column>
+							<h:panelGroup styleClass="greenbox" layout="block" rendered="#{analiseOutorgaMB.validaDeferimento()}">
+								Uma vez analisado, considerando-se verdadeiras as informações declaradas no processo, somos favoráveis ao deferimento da Outorga solicitada
+							</h:panelGroup>
+							<h:panelGroup styleClass="greenbox" layout="block" rendered="#{!analiseOutorgaMB.validaDeferimento()}">
+								Uma vez analisado, considerando-se verdadeiras as informações declaradas no Processo, sugerimos o indeferimento da mesma pelas razões técnicas constantes no corpo do Processo
+							</h:panelGroup>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</h:panelGroup>
+		</p:fieldset>
+		
+		<p:outputPanel style="margin-top: 15">
+			<h:outputLabel value="#{analiseOutorgaMB.model.tipoProcesso.tipoRelatorio == 'PORTARIADEOUTORGA' ?  'Informar dados para gerar ': 'Gerar '}#{analiseOutorgaMB.model.tipoProcesso.tipoRelatorio.valor}" style="color:#333; font-size:11px;"/>
+			<hr style="margin-bottom: 7; "/>
+		</p:outputPanel>
+		
+		<p:panelGrid id="panelPortaria" rendered="#{analiseOutorgaMB.model.tipoProcesso.tipoRelatorio == 'PORTARIADEOUTORGA'}">
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Prazo de validade para a Portaria de Outorga (anos)"/></p:column>
+				<p:column style="width: 10px;">
+					<p:inputText id="attr_prazoVigencia" value="#{analiseOutorgaMB.prazoVigencia}" rendered="#{analiseOutorgaMB.isEditPrazoVigencia}"
+						size="21" maxlength="10" styleClass="mask_number" title="Prazo de vigência para a Outorga." />
+					
+					<h:outputText value="#{analiseOutorgaMB.prazoVigencia}" rendered="#{not analiseOutorgaMB.isEditPrazoVigencia}"/>
+				</p:column>
+				<p:column>
+					<p:commandButton icon="pos-5-8" styleClass="ui-priority-primary" rendered="#{not analiseOutorgaMB.isEditPrazoVigencia}"
+	  								update="panelConclusaoAnalise" process="panelPortaria" action="#{analiseOutorgaMB.editPrazoVigenciaPortaria}">
+  					</p:commandButton>
+  					
+  					<p:commandButton icon="ui-icon-disk" styleClass="ui-priority-primary" rendered="#{analiseOutorgaMB.isEditPrazoVigencia}"
+	  								update="panelConclusaoAnalise" process="panelPortaria" action="#{analiseOutorgaMB.savePrazoVigenciaPortaria}">
+  					</p:commandButton>
+  					
+  					<p:spacer width="5" rendered="#{not analiseOutorgaMB.isEditPrazoVigencia}"/>
+  					
+  					<p:commandButton icon="pos-11-8" styleClass="ui-priority-primary" rendered="#{not analiseOutorgaMB.isEditPrazoVigencia}"
+	  								update="panelDadosProcesso, breadcrumb, toolbar" process="panelPortaria" ajax="false">
+	  								<p:fileDownload value="#{analiseOutorgaMB.verPortariaOutorga()}"/>
+  					</p:commandButton>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:panelGrid id="panelRelatorioDesativacaoDePoco" rendered="#{analiseOutorgaMB.model.tipoProcesso.tipoRelatorio == 'AUTORIZACAOPARADESATIVACAODEPOCOTUBULAR'}">
+			<p:row>
+				<p:column>
+					<p:commandButton style="margin-left:20px;" icon="pos-11-8" styleClass="ui-priority-primary"
+	  								update="panelDadosProcesso, breadcrumb, toolbar" process="panelPortaria" ajax="false">
+	  								<p:fileDownload value="#{analiseOutorgaMB.verPortariaOutorga()}"/>
+  					</p:commandButton>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	
+		<p:outputPanel style="margin-top: 15">
+			<h:outputLabel value="Ao concluir o Processo de Outorga, tramitá-lo para:" style="color:#333; font-size:11px;"/>
+			<hr style="margin-bottom: 7; "/>
+		</p:outputPanel>
+		
+		<p:panelGrid>
+			<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Próxima Etapa"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_proximaEtapa" value="#{analiseOutorgaMB.tramitacao.etapa}" converter="etapaConverter" hideNoSelectionOption="true">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{etapaMB.getProximaEtapas(analiseOutorgaMB.model.tramitacaoAtual.etapa)}" var="etapa" itemLabel="#{etapa.nome}" itemValue="#{etapa}" />
+							<p:ajax event="change" update="panelDados" />
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+			<p:row>
+				<p:column styleClass="subpanel" colspan="2" >
+					<p:panelGrid id="panelDados">
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Próximo Setor"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_proximoSetor" value="#{analiseOutorgaMB.tramitacao.centroInformacao}" converter="centroInformacaoConverter" hideNoSelectionOption="true">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{etapaMB.getCentrosInformacaoByEtapa(analiseOutorgaMB.tramitacao.etapa)}" var="ci" itemLabel="#{ci.nome}" itemValue="#{ci}" />
+									<p:ajax event="change" update="attr_proximoResponsavel" />
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{analiseOutorgaMB.tramitacao.etapa.tipoEncaminhamento != 'ENCAMINHAMENTO_CENTRO_INFORMACAO'}">
+							<p:column styleClass="form_label"><h:outputLabel value="Próximo Responsável"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_proximoResponsavel" value="#{analiseOutorgaMB.tramitacao.tecnico}" 
+									title="Próximo técnico responsável pelo processo" converter="pessoaFisicaConverter">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{tecnicoMB.getAllByCentroInformacao(analiseOutorgaMB.tramitacao.centroInformacao)}" 
+										var="tecnico" itemLabel="#{tecnico.nome}" itemValue="#{tecnico}"/>
+								</h:selectOneMenu><sgi:requiredField display="#{analiseOutorgaMB.tramitacao.etapa.tipoEncaminhamento == 'ENCAMINHAMENTO_OBRIGATORIO'}"/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:commandButton style="width:211px; height: 59px;border-radius:10px;font-size:0.9em;float:right;"
+		        disabled="#{!analiseOutorgaMB.podeConcluirAnalise() or analiseOutorgaMB.isEditPrazoVigencia}"
+				value="Concluir Análise de Outorga" 
+				title="Concluir Análise do Outorga" 
+				id="btnConcluirAnalise"
+				styleClass="botao"
+				icon="icon-sure"
+				action="#{analiseOutorgaMB.concluirAnaliseDeOutorga}"
+				widgetVar="btDadosGerais"
+				rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CONCLUIR_ANALISE_PROCESSO')}"/>
+		
+	</p:fieldset>
+	
+</ui:composition>
+	

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:outputPanel id="municipioPanel">
+		<p:fieldset>			
+			<p:outputPanel id="municipiosDataTable">
+				<p:dataTable value="#{zonaEcologicaEconomicaMB.zonaMunicipios}" var="municipio" styleClass="scroll left" emptyMessage="Nenhum registro encontrado." >
+					<p:column styleClass="toggler">
+		           		<p:rowToggler />  
+		       		</p:column>		       		
+					<p:column headerText="Município">
+						<h:outputText value="#{municipio.municipio.nome}" />
+					</p:column>
+					<p:column headerText="Representatividade Populacional">
+						<h:outputText value="#{municipio.representatividadePopulacional.valor}" />
+					</p:column>
+					<p:column headerText="Porção na Composição ">
+						<h:outputText value="#{municipio.porcaoComposicao.valor}" />
+					</p:column>
+					<p:rowExpansion>  
+						<p:panelGrid>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="População"/></p:column>
+								<p:column>
+									<h:outputText value="#{municipio.populacao}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Descrição da Base Populacional Utilizada"/></p:column>
+								<p:column>
+									<h:outputText value="#{municipio.descricaoBasePopulacional}"/>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="PIB Per Capita"/></p:column>
+								<p:column>
+									<h:outputText value="#{municipio.PIBPerCapita}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="detail_label"><h:outputLabel value="Descrição da Base de PIB Per Capita Utilizada"/></p:column>
+								<p:column><h:outputText value="#{municipio.descricaoBasePIB}"/></p:column>
+							</p:row>					
+						</p:panelGrid>
+		        	</p:rowExpansion>			
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+	</p:outputPanel>
+
+</ui:composition>

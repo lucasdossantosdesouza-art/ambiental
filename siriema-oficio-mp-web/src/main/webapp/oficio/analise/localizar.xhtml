@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP',false,'VIEW')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Localizar" action="#{oficioMinisterioPublicoInternoMB.findFilters()}" icon="icon-localizar"/>
+                <p:separator />
+                <p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+                                 action="#{oficioMinisterioPublicoInternoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+
+                <p:commandButton id="btn_limpar" value="Limpar filtro" icon="icon-excluir"  immediate="true"
+                                 actionListener="#{oficioMinisterioPublicoInternoMB.clearFilters()}" process="@this"
+                                 update="@form" widgetVar="fechar" onclick="disableButton(fechar)"/>
+
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="Localizar Oficio"></ui:define>
+
+    <ui:define name="corpo">
+        <p:panel styleClass="box-panel">
+            <p:fieldset >
+                <p:panelGrid id="idLocalizar">
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Número do Oficio" /></p:column>
+                        <p:column><p:inputText id="attr_numeroOficio" title="Número do Oficio"  value="#{oficioMinisterioPublicoInternoMB.filters['numeroOficio']}"/></p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Número da Solicitação" /></p:column>
+                        <p:column><p:inputText id="attr_numeroSol" title="Número da Solicitaçao" value="#{oficioMinisterioPublicoInternoMB.filters['numeroSolicitacao']}"/></p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Nome do Requerente" /></p:column>
+                        <p:column><p:inputText id="attr_nomeRequerente" title="Nome do Requerente"  value="#{oficioMinisterioPublicoInternoMB.filters['requerente']}"/></p:column>
+                    </p:row>
+
+                    <p:row>
+                       <p:column styleClass="form_label"><h:outputLabel value="Situação Oficio" /></p:column>
+                        <p:column>
+                            <p:pickList id="idListSituacao" value="#{oficioMinisterioPublicoInternoMB.situacaoDualList}"
+                                       converter="situacaoOficioMPConverter" var="situacaoOficio" style="margin:0;" itemLabel="#{situacaoOficio.valor}" itemValue="#{situacaoOficio}">
+                                <f:facet name="sourceCaption">Disponíveis</f:facet>
+                                <f:facet name="targetCaption">Selecionados</f:facet>
+                            </p:pickList>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Etapas" /></p:column>
+                        <p:column>
+                            <p:pickList id="idEtapas" value="#{oficioMinisterioPublicoInternoMB.etapasDualList}" converter="keyValueWrapperPickListConverter"
+                                        var="etapa" style="margin:0;" itemLabel="#{etapa.value}" itemValue="#{etapa}">
+                                <f:facet name="sourceCaption">Disponíveis</f:facet>
+                                <f:facet name="targetCaption">Selecionados</f:facet>
+                            </p:pickList>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Setor Atual" /></p:column>
+                        <p:column>
+                            <h:selectOneMenu id="attr_setor" value="#{oficioMinisterioPublicoInternoMB.idSetorSelected}"
+                                              title="Setor Atual" hideNoSelectionOption="true" styleClass="selecioneAdd">
+                                <f:selectItem itemLabel="Selecione..." itemValue="" noSelectionOption="true" />
+                                <f:selectItems value="#{oficioMinisterioPublicoInternoMB.populaCentroInformacao()}"
+                                               var="centro" itemLabel="#{centro.value}" itemValue="#{centro.id}" />
+                                <p:ajax event="change" process="@this"/>
+                            </h:selectOneMenu>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label"><h:outputLabel value="Data de Criação" /></p:column>
+                        <p:column>
+                            <p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{oficioMinisterioPublicoInternoMB.datafiltro[0]}"
+                                        pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+                                        converterMessage="Data de Início - A data informada não é válida.">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </p:calendar>
+                            a
+                            <p:calendar id="attr_dataFim" styleClass="mask_calendar" value="#{oficioMinisterioPublicoInternoMB.datafiltro[1]}"
+                                        pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+                                        converterMessage="Data Final - A data informada não é válida.">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </p:calendar>
+                        </p:column>
+                    </p:row>
+
+
+                </p:panelGrid>
+
+            </p:fieldset>
+
+        </p:panel>
+
+    </ui:define>
+
+</ui:composition>

@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:of="http://omnifaces.org/functions"
+        xmlns:f="http://java.sun.com/jsf/core"
+>
+
+    <p:dialog id="dialogViewCancelamentoTransacoesTCRAE" header="Cancelamento de Compensação" widgetVar="widgetViewCancelamentoTransacoesTCRAE" closable="false"
+              dynamic="true" modal="true"  width="50%" appendTo="@(body)" resizable="false" global="true" showEffect="fade" hideEffect="fade">
+        <p:toolbar id="toolbarDialogCancelamento">
+            <p:toolbarGroup align="left">
+
+                <p:commandButton rendered="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.situacaoSolicitacaoCancelamentoTCRAE == 'RECUSADA' or
+                                             empty bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.situacaoSolicitacaoCancelamentoTCRAE}"
+                                 id="btnCancelaDialog"
+                                 value="Salvar" icon="icon-gravar"
+                                 update="dlg_cancelamento"
+                                 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetCancelamento.show()}"/>
+
+                <p:commandButton rendered="#{bean.movimentacaoCompensacaoTcrae.transacaoMovimentacaoCompensacao.solicitacaoCancelamentoTCRAE.situacaoSolicitacaoCancelamentoTCRAE == 'AGUARDANDO_DOCUMENTACAO'}"
+                                 id="btnTermoCancelaDialog"
+                                 value="Salvar" icon="icon-gravar"
+                                 oncomplete="salvarTermoCancelamento()"/>
+
+                <p:commandButton value="Fechar" icon="icon-cancelar" immediate="true" widgetVar="fechar" onclick="widgetViewCancelamentoTransacoesTCRAE.hide();"
+                                 process="@this" update="@all"/>
+
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        <h:form prependId="false" enctype="multipart/form-data">
+
+        <p:fieldset legend="Solicitação de Cancelamento de Compensação">
+            <p:panelGrid>
+                <p:row>
+                    <p:column>
+                        <span>
+                            <h:outputLabel value="Baixar Solicitação de Cancelamento de Compensação"/>
+                        </span>
+                        <h:outputLabel id="baixarCancelamento" >
+                            <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                        </h:outputLabel>
+                        </p:column>
+                        <p:column id="tooltipecancelamento">
+                            <p:tooltip for="baixarCancelamento" value="Faça o download da Solicitação de Cancelamento de Compensação,
+                                          recolha as assinaturas (com reconhecimento em cartório) e anexe o documento
+                                          digitalizado no campo &quot;Solicitação de Cancelamento de Compensação Assinada.&quot;"
+                                   showEffect="fade" hideEffect="fade"
+                                   style="width:300px; background-color : #FFFFCC" />
+
+                    </p:column>
+                    <p:column>
+                        <p:commandButton value="Baixar" type="push" disabled="#{bean.solicitacaoCancelamentoTCRAE.situacaoSolicitacaoCancelamentoTCRAE == 'APROVADA'}"
+                                         oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').
+                                         prop('target','_blank');$('#imprimirSolicitacaoCancelamentoTCRAE')[0].onclick();}"/>
+
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label" colspan="2">
+                        <span>
+                            <h:outputLabel value="Solicitação de Cancelamento de Compensação Assinada"/>
+                            <h:outputLabel id="solicitacaoCancelametoUpload" >
+                                <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                            </h:outputLabel>
+                        </span>
+                        <p:tooltip for="solicitacaoCancelametoUpload" value="Anexe aqui a Solicitação de Cancelamento de
+                                    Compensação Assinada. O documento digitalizado deve estar em formato PDF ou Imagem."
+                                   showEffect="fade" hideEffect="fade"
+                                   style="width:300px; background-color : #FFFFCC" />
+
+                    </p:column>
+                    <p:column styleClass="form_label">
+                        <h:panelGrid id="solicitacaoPanelteste" columns="3" columnClasses="no-padding">
+                            <c:set var="podeFazerUploadSolicitacaoCancelamento" value="#{bean.solicitacaoCancelamentoTCRAE.situacaoSolicitacaoCancelamentoTCRAE == 'RECUSADA'
+                                                                                      or bean.solicitacaoCancelamentoTCRAE.situacaoSolicitacaoCancelamentoTCRAE == null}"/>
+                            <c:set var="viewPatternSolicitacaoCancelamento" value="#{of:matches(bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento, '(?i).*\\.(pdf|gif|jpe?g|png)$')}"/>
+
+
+                            <h:panelGroup rendered="#{not empty bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}">
+                                <p:commandButton id="commandAddcancelamentoSolicitacao" rendered="#{viewPatternSolicitacaoCancelamento}" value="Visualizar" icon="pos-11-8" style="font-size:0.9em"
+                                                 type="button" onclick="solicitacaoViewer.show()" />
+                                <h:outputLink rendered="#{not viewPatternSolicitacaoCancelamento}" value="#{bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}" target="_blank"
+                                              style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+                                    <h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+                                    <h:outputText styleClass="ui-button-text" value="Baixar" />
+                                </h:outputLink>
+                            </h:panelGroup>
+                            <p:fileUpload styleClass="auto-upload"
+                                          id="fileCancelar"
+                                          label="Anexar" auto="true" multiple="false" showButtons="false"
+                                          allowTypes="/\.(pdf|gif|jpe?g|png)$/i" invalidFileMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+                                          fileUploadListener="#{bean.uploadSolicitacaoCancelamentoCompensacao}"
+                                          disabled="#{!podeFazerUploadSolicitacaoCancelamento}"
+                                          update="solicitacaoPanelteste, solicitacaoDialogCancelamento">
+                            </p:fileUpload>
+                        </h:panelGrid>
+
+                        <p:dialog id="solicitacaoDialogCancelamento" header="Visualizar Documento" widgetVar="solicitacaoViewer"
+                                  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                            <c:choose>
+                                <c:when test="#{of:matches(bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento, '(?i).*\\.pdf$')}">
+                                    <p:media value="#{bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}" height="570" width="760" style="border:0">
+                                        O seu navegador não consegue exibir arquivos em formato PDF,
+                                        <h:outputLink value="#{bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}">clique aqui</h:outputLink>
+                                        para fazer o download sem visualizá-lo.
+                                    </p:media>
+                                </c:when>
+                                <c:otherwise>
+                                    <p:graphicImage value="#{bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioSolicitacaoCancelamento}" />
+                                </c:otherwise>
+                            </c:choose>
+                        </p:dialog>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+
+        <p:fieldset legend="Termo de Cancelamento de Compensação">
+            <h:panelGroup styleClass="infobox" layout="block">
+                Atenção! O Termo de Cancelamento de Compensação de Reserva Legal só será disponibilizado
+                após a validação da Solicitação acima por parte do Órgão Ambiental.
+            </h:panelGroup>
+
+            <p:panelGrid>
+                <!--bean.possuiPendenciaAbertaTransacaoMovimentacaoCompensacao()and-->
+                <c:set var="podeBaixarTermoCancelamentoCompensacao" value="#{
+                            bean.solicitacaoCancelamentoTCRAE.situacaoSolicitacaoCancelamentoTCRAE == 'AGUARDANDO_DOCUMENTACAO'}" />
+
+                <p:row rendered="#{podeBaixarTermoCancelamentoCompensacao}">
+                    <p:column>
+                        <span>
+                            <h:outputLabel value="Baixar Termo de Cancelamento de Compensação"/>
+                            <h:outputLabel id="baixarTermoCancelamento">
+                                <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                            </h:outputLabel>
+                        </span>
+                        </p:column>
+                        <p:column id="tooltipecancelamento1">
+                            <p:tooltip for="baixarTermoCancelamento" value="Faça o download do Termo de Cancelamento de Compensação,
+                            recolha as assinaturas (com reconhecimento em cartório) e anexe o documento digitalizado no campo
+                            &quot;Termo de Cancelamento de Compensação Assinado&quot;. Você tem o prazo de 90 dias para anexar o documento"
+                                       showEffect="fade" hideEffect="fade"
+                                       style="width:300px; background-color : #FFFFCC" />
+
+                    </p:column>
+                    <p:column>
+                        <p:commandButton value="Baixar" type="push" disabled="#{!podeBaixarTermoCancelamentoCompensacao}"
+                                         oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').
+                                         prop('target','_blank');$('#imprimirTermoCancelamentoTCRAE')[0].onclick();}"/>
+
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="form_label" colspan="2">
+                        <span>
+                            <h:outputLabel value="Termo de Cancelamento de Compensação Assinado"/>
+                            <h:outputLabel id="termoCancelametoUpload" >
+                                <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                            </h:outputLabel>
+                        </span>
+                        <p:tooltip for="termoCancelametoUpload" value="Anexe aqui o Termo de Cancelamento de
+                                    Compensação Assinado. O documento digitalizado deve estar em formato PDF ou Imagem."
+                                   showEffect="fade" hideEffect="fade"
+                                   style="width:300px; background-color : #FFFFCC" />
+
+                    </p:column>
+                    <p:column styleClass="form_label">
+                        <h:panelGrid id="panelTermo" columns="3" columnClasses="no-padding">
+                            <c:set var="visibleTermoCancelamento" value="#{true}"/>
+                            <c:set var="viewPatternTermoCancelamento" value="#{of:matches(bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento, '(?i).*\\.(pdf|gif|jpe?g|png)$')}"/>
+
+
+                            <h:panelGroup rendered="#{not empty bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}">
+                                <p:commandButton id="commandAddcancelamentoTermo" rendered="#{viewPatternTermoCancelamento and visibleTermoCancelamento}" value="Visualizar" icon="pos-11-8" style="font-size:0.9em"
+                                                 type="button" onclick="solicitacaoTermoViewer.show()" />
+                                <h:outputLink rendered="#{not viewPatternTermoCancelamento}" value="#{bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}" target="_blank"
+                                              style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left" >
+                                    <h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+                                    <h:outputText styleClass="ui-button-text" value="Baixar" />
+                                </h:outputLink>
+                            </h:panelGroup>
+                            <p:fileUpload styleClass="auto-upload"
+                                          id="fileCancelar1"
+                                          label="Anexar" auto="true" multiple="false" showButtons="false"
+                                          allowTypes="/\.(pdf|gif|jpe?g|png)$/i" invalidFileMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+                                          fileUploadListener="#{bean.uploadTermoCancelamentoCompensacao}"
+                                          disabled="#{!podeBaixarTermoCancelamentoCompensacao}"
+                                          rendered="#{visibleTermoCancelamento}"
+                                          update="panelTermo, termoDialogCancelamento">
+                            </p:fileUpload>
+                        </h:panelGrid>
+
+                        <p:dialog id="termoDialogCancelamento" header="Visualizar Documento" widgetVar="solicitacaoTermoViewer"
+                                  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                            <c:choose>
+                                <c:when test="#{of:matches(bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento, '(?i).*\\.pdf$')}">
+                                    <p:media value="#{bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}" height="570" width="760" style="border:0">
+                                        O seu navegador não consegue exibir arquivos em formato PDF,
+                                        <h:outputLink value="#{bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}">clique aqui</h:outputLink>
+                                        para fazer o download sem visualizá-lo.
+                                    </p:media>
+                                </c:when>
+                                <c:otherwise>
+                                    <p:graphicImage value="#{bean.solicitacaoCancelamentoTCRAE.caminhoRelatorioTermoCancelamento}" />
+                                </c:otherwise>
+                            </c:choose>
+                        </p:dialog>
+                    </p:column>
+                </p:row>
+
+            </p:panelGrid>
+        </p:fieldset>
+
+        </h:form>
+    </p:dialog>
+</ui:composition>

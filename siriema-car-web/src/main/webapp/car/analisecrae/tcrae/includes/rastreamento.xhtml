@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:ui="http://java.sun.com/jsf/facelets">
+
+    <p:fieldset>
+        <p:panel style="text-align: center" rendered="#{tcraeCarMB.tcraePai.children.size() eq 0}">
+            <p:outputLabel value="Nenhum registro encontrado."/>
+        </p:panel>
+        <p:tree value="#{tcraeCarMB.tcraePai}" var="data" rendered="#{tcraeCarMB.tcraePai.children.size() > 0}">
+            <p:treeNode>
+                <p:fieldset styleClass="gray-panel" style="padding: 0 12px; width: 720px;">
+                    <p:panelGrid rendered="#{data.transferenciaCotasTCRAE != null}">
+                        <p:row>
+                            <p:column style="width:2%;">
+                                <h:outputText rendered="#{data.tcraeCar != null}" styleClass="ui-icon ui-icon-bullet"/>
+                                <h:outputText rendered="#{data.transferenciaCotasTCRAE != null}" styleClass="ui-icon ui-icon-radio-off"/>
+                            </p:column>
+                            <p:column rendered="#{data != null}" style="width:auto">
+                                <h:outputLabel rendered="#{data.tcraeCar != null}" value="TCRAE Nº #{tcraeCarMB.getNumeroRelatorio(data.tcraeCar.numeroRelatorio)}"
+                                               styleClass="detail_label_rastreamento"/>
+                                <h:outputLabel rendered="#{data.transferenciaCotasTCRAE != null}" value="TRANSFERÊNCIA Nº #{tcraeCarMB.getNumeroRelatorio(data.transferenciaCotasTCRAE.numero)} DE "
+                                               styleClass="detail_label_rastreamento"/>
+                                <h:outputLabel rendered="#{data.transferenciaCotasTCRAE != null}" value="#{data.transferenciaCotasTCRAE.saldo}" styleClass="detail_label_rastreamento">
+                                    <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                                     maxFractionDigits="4" />
+                                </h:outputLabel>
+                                <h:outputLabel rendered="#{data.transferenciaCotasTCRAE != null}" styleClass="detail_label_rastreamento" value=" COTAS NO #{data.transferenciaCotasTCRAE.contaCorrentePessoaDestino.bioma.nome} PARA
+                                    #{(data.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                                    data.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.cpf : data.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.cnpj)
+                                    .concat(' - ').concat(data.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.tipo == 'FISICA' ?
+                                    data.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.nomePessoa : data.transferenciaCotasTCRAE.contaCorrentePessoaDestino.pessoa.razaoSocial)}. "/>
+                            </p:column>
+                        </p:row>
+                    </p:panelGrid>
+                </p:fieldset>
+            </p:treeNode>
+        </p:tree>
+    </p:fieldset>
+</ui:composition>

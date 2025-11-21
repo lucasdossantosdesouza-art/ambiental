@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<h:outputStylesheet library="css" name="processoadministrativo.css"/>
+
+	<p:fieldset styleClass="analise-processo">
+			<p:panel styleClass="analise-processo-panel">
+				<p:panelGrid id="panelDetailProcesso" style="border: 1px solid #ccc;">
+					<p:row>
+						<p:column styleClass="form-label">
+							<h:outputLabel value="Número do Processo: "/>
+						</p:column>
+						<p:column styleClass="coluna-inferior">
+							<h:outputText value="#{bean.model.numero}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form-label">
+							<h:outputLabel value="Situação do Processo: "/>
+						</p:column>
+						<p:column styleClass="coluna-inferior">
+							<h:outputText value="#{bean.model.situacaoProcesso.valor}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form-label">
+							<h:outputLabel value="Requerente: "/>
+						</p:column>
+						<p:column styleClass="coluna-inferior">
+							<h:outputText value="#{bean.nomeCompletoDoRequerente}"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form-label">
+							<h:outputLabel value="Data de Inscrição: "/>
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.dataCriacao}">
+								<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form-label">
+							<h:outputLabel value="Situação de Pagamento: "/>
+						</p:column>
+						<p:column styleClass="coluna-inferior">
+							<h:outputText value="Restrito SPC"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:panel>
+			
+			<!--p:panel style="width:18%;float:right;position:relative;top:-200px;left:-61px;border:none;" >
+				<sgi:mapaButton title="Visualizar Mapa" onclick="dysplayMapaAreaRecomposicao('2002', '#{initParam['sisla.properties.URL']}');"/>
+			</p:panel!-->
+			
+		</p:fieldset>
+		
+		<p:fieldset styleClass="analise-processo-botoes">
+		
+			<p:panelGrid columns="4" styleClass="panelGrid-botoes">
+				
+				<p:commandButton value="Dados Gerais" 
+					type="push" immediate="true" styleClass="button-green botao"
+					widgetVar="button0" onclick="disableButton(button0)" oncomplete="enableButton(button0)"/>
+
+				<p:commandButton value="Documentação" rendered="#{securityMB.hasUserPermissionInModule('MOD_PROCESSOADMINISTRATIVOGERAL',false,'VIEW_DOCUMENTO')}"
+					type="push" immediate="true" styleClass="button-green botao" action="#{processoAdministrativoMB.viewTelaAnaliseDocumentos}"
+					widgetVar="button1" onclick="disableButton(button1)"  oncomplete="enableButton(button1)"/>
+					
+					<p:commandButton value="Tramitações" action="#{processoAdministrativoMB.viewTelaAnaliseTramitacao}"
+					type="push" immediate="true" styleClass="button-green botao"
+					widgetVar="button2" onclick="disableButton(button2)"  oncomplete="enableButton(button2)"/>
+
+				<p:commandButton value="Pessoas" action="#{processoAdministrativoMB.viewTelaAnalisePessoas}"
+					type="push" immediate="true" styleClass="button-green botao"
+					widgetVar="button3" onclick="disableButton(button3)"  oncomplete="enableButton(button3)"/>
+					
+					<p:commandButton value="Pendências" rendered="#{securityMB.hasUserPermissionInModule('MOD_PROCESSOADMINISTRATIVOGERAL',false,'VIEW_PENDENCIA')}" 
+					action="#{processoAdministrativoMB.viewTelaPendencias}"
+					type="push" immediate="true" styleClass="button-green botao"
+					widgetVar="button4" onclick="disableButton(button4)"  oncomplete="enableButton(button4)"/>
+
+				<p:commandButton value="Pareceres" action="#{processoAdministrativoMB.viewTelaPareceres}"
+					type="push" immediate="true" styleClass="button-green botao"
+					widgetVar="button5" onclick="disableButton(button5)"  oncomplete="enableButton(button5)"/>
+					
+					<p:commandButton value="Resumo Administrativo"
+					type="push" immediate="true" styleClass="button-green botao"
+					widgetVar="button6" onclick="disableButton(button6)"  oncomplete="enableButton(button6)"/>
+						
+			</p:panelGrid>
+		</p:fieldset>		
+</ui:composition>

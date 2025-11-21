@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:outputPanel id="datatableLaudoConstatacao">
+		<p:dataTable id="datatableLaudo" widgetVar="datatableWidget" value="#{laudoConstatacaoList}" var="pautaLaudo"
+					  rowKey="#{pautaLaudo.laudoConstatacao != null ? pautaLaudo.laudoConstatacao :  ''}"
+					  paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+					  paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					  lazy="true" first="#{preferenciaMB.first}"
+					  sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+					  sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+					  emptyMessage="Nenhum registro encontrado.">
+
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+			<p:column headerText="Número"  styleClass="center">
+				<h:commandLink
+						immediate="true"
+						value="#{pautaLaudo.laudoConstatacao.numero}"
+						onclick="doPopup('/fiscalizacao/laudoconstatacao/popupDetail.xhtml?id=#{pautaLaudo.laudoConstatacao.id}',800,600,1)"
+						title="Ver detalhes">
+				</h:commandLink>
+			</p:column>
+
+			<p:column headerText="Data de Emissão"  styleClass="center">
+				<h:outputText value="#{pautaLaudo.laudoConstatacao.dataHoraEmissao}">
+				<f:convertDateTime pattern="dd/MM/yyyy"/>
+				</h:outputText>
+			</p:column>
+
+			<p:column headerText="CPF/CNPJ"  styleClass="center">
+				<h:outputText value="#{pautaLaudo.laudoConstatacao.fiscalizacao.pessoaFiscalizada.numeroIdentificacao}"/>
+			</p:column>
+
+			<p:column headerText="Pessoa Fiscalizada"  styleClass="center">
+				<h:outputText value="#{pautaLaudo.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomeCompleto}" />
+			</p:column>
+
+			<p:column headerText="Orgão/Centro de Informação"  styleClass="center">
+				<h:outputText value="#{pautaLaudo.laudoConstatacao.orgaoEmissor.nome}" />
+			</p:column>
+
+			<p:column headerText="Situação"  styleClass="center">
+				<h:outputText value="#{pautaLaudo.laudoConstatacao.situacao.valor}" />
+			</p:column>
+
+			<f:facet name="footer">
+				Total de #{laudoConstatacaoList.size()} registros.
+			</f:facet>
+		</p:dataTable>
+	</p:outputPanel>
+
+</ui:composition>

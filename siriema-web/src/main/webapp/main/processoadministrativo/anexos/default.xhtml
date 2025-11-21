@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'VIEW_DOCUMENTO')}" />
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Novo" icon="icon-inserir" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_DOCUMENTO')}"
+					action="#{processoAdministrativoDocumentoMB.viewNew}" />
+
+				<p:commandButton value="Editar" icon="icon-alterar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE_DOCUMENTO')}"
+					action="#{processoAdministrativoDocumentoMB.viewEdit}" />
+			
+				<p:commandButton value="Excluir" id="excluirButton" icon="icon-excluir" update="confirmExclusao"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE_DOCUMENTO')}" 
+					actionListener="#{processoAdministrativoDocumentoMB.validaExclusao}"
+					oncomplete="if(args &amp;&amp; !args.validationFailed &amp;&amp; !args.warning){widgetExclusao.show()}" />
+			
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push" action="#{processoAdministrativoDocumentoMB.viewDetail}" />
+				
+				<p:commandButton value="Galeria" icon="icon-galeria" update=":principal:dialogGaleriaDocumento" oncomplete="widgetGaleriaDocumento.show();"/>
+			
+				<p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao" header="Confirmar Exclusão"
+					severity="alert">
+					<f:facet name="message">
+						Deseja realmente excluir o registro selecionado? <br/>
+						<p style="margin:10px 0 0" >#{processoAdministrativoDocumentoMB.model.documento.nome}</p>
+					</f:facet>
+					<p:commandButton value="Sim" icon="pos-5-10" update=":principal:datatable"
+						action="#{processoAdministrativoDocumentoMB.delete}"
+						oncomplete="widgetExclusao.hide()" />
+					<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetExclusao').hide()" />
+				</p:confirmDialog>
+				
+				<p:separator/>
+				
+				<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" 
+					action="#{analiseCarMB.viewAnaliseDetail}"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar method="#{processoAdministrativoDocumentoMB.refreshDefault()}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Análise de Processo - #{analiseCarMB.model.numero}</ui:define>
+
+	<ui:define name="corpo">
+		<p:breadCrumb styleClass="breadcrumb" style="font-size:11px">
+	   		<p:menuitem value="Análise de Processo - CAR" title="Análise de Processo - CAR" action="#{processoAdministrativoDocumentoMB.viewAnalise}" style="opacity: 0.6;"/>
+	   		<p:menuitem value="Anexos" disabled="true" style="opacity: 10;" />
+	   	</p:breadCrumb>
+		
+		<p:outputPanel id="datatablePanel" >
+			<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{processoAdministrativoDocumentoMB.lazyList}" var="processoAdministrativoDocumento" styleClass="scroll left" 
+				selectionMode="single" selection="#{processoAdministrativoDocumentoMB.model}" rowKey="#{processoAdministrativoDocumento.id}" 
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+				lazy="true" first="#{preferenciaMB.first}" sortBy="#{empty preferenciaMB.sortBy ? 'descricao' : preferenciaMB.sortBy}"
+			 	sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}" emptyMessage="Nenhum registro encontrado." >
+				
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+				
+				<p:column headerText="Modelo de Documento" sortBy="#{processoAdministrativoDocumento.documento.nome}" >
+					<h:outputText value="#{processoAdministrativoDocumento.documento.nome}"/>
+				</p:column>
+				
+				<p:column headerText="Data de Anexo" sortBy="#{processoAdministrativoDocumento.dataAnalise}" >
+					<h:outputText value="#{processoAdministrativoDocumento.dataAnalise}">
+						<f:convertDateTime locale="pt,BR" pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Técnico Responsável pela Aprovação" sortBy="#{processoAdministrativoDocumento.tecnicoResponsavelAnalise.nomePessoa}" >
+					<h:outputText value="#{processoAdministrativoDocumento.tecnicoResponsavelAnalise.nomePessoa}"/>
+				</p:column>
+				
+				<f:facet name="footer">
+					Total de #{processoAdministrativoDocumentoMB.lazyList.rowCount} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+		
+		<ui:include src="includes/dialoggaleriadocumento.xhtml" >
+			<ui:param name="bean" value="#{processoAdministrativoDocumentoMB}" />
+		</ui:include>
+	</ui:define>
+			
+</ui:composition>
+	

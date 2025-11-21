@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+<composite:interface>
+	<composite:attribute name="bean" required="true" />
+	<composite:attribute name="value" required="true" />
+	<composite:attribute name="uploadTo" required="true" />
+	<composite:attribute name="attrName" required="true" />
+	<composite:attribute name="required" required="false"
+		default="#{false}" />
+	<composite:attribute name="entity" required="false" default="#{null}" />
+</composite:interface>
+<composite:implementation>
+	<p:fileUpload mode="simple" id="upload#{cc.attrs.attrName}"
+		value="#{cc.attrs.uploadTo}" rendered="#{empty cc.attrs.value}" />
+	<sgi:requiredField display="#{empty cc.attrs.value and cc.attrs.required == true}" />
+	<h:panelGrid columns="#{cc.attrs.required == true ? '3' : '2'}" cellpadding="5" rendered="#{not empty cc.attrs.value}">
+		<h:outputLink value="#{request.contextPath}#{cc.attrs.value}">#{cc.attrs.value}</h:outputLink>
+		<p:commandButton value="Remover" widgetVar="removerFileUpload"
+			onclick="disableButton(removerFileUpload)" oncomplete="enableButton(removerFileUpload)"
+			action="#{uploadMB.removeFile(cc.attrs.entity, cc.attrs.bean, cc.attrs.attrName)}" ajax="false" immediate="true" />
+		<sgi:requiredField display="#{cc.attrs.required}" />
+	</h:panelGrid>
+</composite:implementation>
+
+</html>

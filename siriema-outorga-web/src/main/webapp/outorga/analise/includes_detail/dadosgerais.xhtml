@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	
+<p:fieldset>
+	<p:panelGrid id="painelDadosOutorga">
+		<p:row>
+			<p:column>
+				<p:panelGrid>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Número do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{empty bean.model.numero ? '---' : bean.model.numero}"
+								styleClass="form_output" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Tipo do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.tipoProcesso.nome}" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{bean.model.tipoProcesso != null and bean.model.tipoProcesso.tipoRelatorio eq 'AUTORIZACAOPARADESATIVACAODEPOCOTUBULAR'}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Tipo da Desativação do Poço"/></p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.tipoDesativacaoPoco.valor}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Requerente" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.requerente.nomePessoa}"
+								style="color: #008000; font-size:0.9em" styleClass="form_output" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Situação" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.situacaoOutorga.valor}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data de Formalização do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.dataFormacao}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty bean.model.processoOutorgaRenovacao}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Número do Processo a ser Renovado" />
+						</p:column>
+						<p:column>
+							<h:outputText
+									value="#{bean.model.processoOutorgaRenovacao.numero}"
+									styleClass="form_output" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty bean.model.dataCancelamento}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data de Cancelamento do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.dataCancelamento}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty bean.model.justificativaCancelamento}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Motivo do Cancelamento do Processo" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.justificativaCancelamento}"/>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Número de processo no SPI" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.possuiProtocoloSPI != null and bean.model.possuiProtocoloSPI ? bean.model.numeroProtocoloSPI : '---'}" styleClass="form_output" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{bean.model.processoOutorgaPreventiva != null and bean.model.processoOutorgaPreventiva.numero != null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Número do processo deferido anteriormente" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.processoOutorgaPreventiva.numero}" styleClass="form_output" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{bean.model.dataCumprimento != null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Data para cumprimento do Prazo de Outorga" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.dataCumprimento}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Situação de Pagamento" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{bean.model.situacaoPagamentoProcesso.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not empty bean.model.situacaoRelatorioOutorga}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Situação de Relatório de Outorga"/></p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.situacaoRelatorioOutorga.valor}"/>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{bean.model.tramitacaoAtual != null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Responsável Atual" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{bean.model.tramitacaoAtual.tecnico == null ? '---' : bean.model.tramitacaoAtual.tecnico.nome}" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{bean.model.tramitacaoAtual != null}">
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Etapa Atual" />
+						</p:column>
+						<p:column>
+							<h:outputText
+								value="#{bean.model.tramitacaoAtual.etapa == null ? '---' : bean.model.tramitacaoAtual.etapa.nome}" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty bean.model.tecnicoLiberacaoRetificacao}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Responsável pela Liberação de Retificação" /></p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.tecnicoLiberacaoRetificacao.nomePessoa}" />
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty bean.model.dataLiberacaoRetificacao}">
+						<p:column styleClass="detail_label"><h:outputLabel value="Data da Liberação de Retificação" /></p:column>
+						<p:column>
+							<h:outputText value="#{bean.model.dataLiberacaoRetificacao}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:column>
+
+			<p:column >
+				<p:row>
+					<p:column>
+						<!--p:outputPanel style="margin-bottom:10px;margin-left:4px;">
+							<h:commandLink id="botaoVisualizarMapa"
+								onclick="displayMapaPontoInterferencia('#{bean.model.id}', '#{initParam['sisla.properties.URL']}', '#{bean.serverUrl}','#{bean.sessionId}')">
+								<h:graphicImage value="/resources/img/icon_map.png" />
+							</h:commandLink>
+
+						</p:outputPanel!-->
+					</p:column>
+				</p:row>
+			</p:column>
+
+		</p:row>
+	</p:panelGrid>
+</p:fieldset>
+</ui:composition>

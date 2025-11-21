@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificadoDeclaracaoUso" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryNewPage="true" isSummaryWithPageHeaderAndFooter="true" uuid="a29c555f-dd98-442a-8454-a97a4744a845">
+	<property name="ireport.zoom" value="1.2396694214876032"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="110"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\jrcsilva\\Desktop\\Report\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="hashblockchain" class="java.lang.String"/>
+	<parameter name="urlqrcode" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT
+  declaracao.numero,
+  declaracao.pontoInterferencia_id,
+  tipoPonto.valor as "tipoPontoInterferencia",
+  sitDec.valor as "situacao",
+  codigoSeguranca,
+  (SELECT value FROM x_sys_cfg AS sys
+    LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+  WHERE name = 'NOME.SECRETARIA') as secretaria,
+  count(interessadoDeclaracaoUso.id) as qtdUsuariosComplementares
+FROM f_DeclaracaoUso declaracao
+  INNER JOIN f_TipoPontoInterferencia tipoPonto ON declaracao.tipoPontoInterferencia_id = tipoPonto.id
+  INNER JOIN f_SituacaoDeclaracaoUso sitDec ON sitDec.id = declaracao.situacao_id
+  LEFT JOIN f_InteressadoDeclaracaoUso as interessadoDeclaracaoUso
+    ON interessadoDeclaracaoUso.durh_id = declaracao.id
+WHERE declaracao.id = $P{id}
+group by
+  declaracao.numero,
+  declaracao.pontoInterferencia_id,
+  tipoPonto.valor,
+  sitDec.valor,
+  codigoSeguranca]]>
+	</queryString>
+	<field name="numero" class="java.lang.String"/>
+	<field name="pontoInterferencia_id" class="java.lang.Integer"/>
+	<field name="tipoPontoInterferencia" class="java.lang.String"/>
+	<field name="situacao" class="java.lang.String"/>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<field name="secretaria" class="java.lang.String"/>
+	<field name="qtdUsuariosComplementares" class="java.lang.Integer"/>
+	<columnHeader>
+		<band height="122" splitType="Stretch">
+			<image>
+				<reportElement uuid="cfc7fc7d-284f-40d8-96c3-33a629c15986" x="2" y="0" width="70" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="f217a6bf-13b4-49ee-8896-cba39412d82c" x="451" y="100" width="105" height="22"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true" isItalic="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Nº:"+$F{numero}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="c80de1ec-d357-474f-a71a-ecf3701885e2" x="102" y="11" width="450" height="41" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n" + $F{secretaria} + "\nÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="7d961091-987f-4a3d-838f-50ea9507147e" x="72" y="57" width="484" height="30"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+					<paragraph rightIndent="10"/>
+				</textElement>
+				<text><![CDATA[SOLICITAÇÃO DE ANÁLISE DE CADASTRO ESTADUAL DE USUÁRIO DE RECURSOS HÍDRICOS]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="105" splitType="Stretch">
+			<subreport>
+				<reportElement uuid="d51bdadd-f079-4f5e-8f82-43b597f98073" positionType="Float" isPrintRepeatedValues="false" x="0" y="4" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCEURH_DadosPessoais.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="198df2b1-a896-4c0b-b710-bc02a7ee9d9a" positionType="Float" isPrintRepeatedValues="false" x="0" y="24" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="tipoPonto">
+					<subreportParameterExpression><![CDATA[$F{tipoPontoInterferencia}.equals("Captação Subterrânea")
+? "CaptacaoSubterranea"
+: $F{tipoPontoInterferencia}.equals("Captação Superficial")
+? "CaptacaoSuperficial"
+: $F{tipoPontoInterferencia}.equals("Barramento")
+? "Barramento"
+: $F{tipoPontoInterferencia}.equals("Lançamento, Transporte e Disposição Final de Efluentes")
+? "Lancamento"
+: "OutrosUsos"]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idPonto">
+					<subreportParameterExpression><![CDATA[$F{pontoInterferencia_id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCEURH_PontoInterferencia.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="5bd2a907-5758-4052-9d1b-384b8c21d6d0" positionType="Float" isPrintRepeatedValues="false" x="0" y="44" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCEURH_Empreendimento.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="d2d03740-2065-40e1-98c9-cc7df6044ed4" positionType="Float" isPrintRepeatedValues="false" x="0" y="64" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCEURH_ResponsavelTecnico.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="f2018a86-9619-4f60-a695-f80cba4b7b05" positionType="Float" isPrintRepeatedValues="false" x="0" y="84" width="555" height="20" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCEURH_Observacoes.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="160">
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="267" y="137" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="283" y="137" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<image hAlign="Right">
+				<reportElement uuid="7e3aae57-d785-447f-b5f9-b8566819365b" x="458" y="5" width="100" height="95"/>
+				<imageExpression><![CDATA[com.google.zxing.client.j2se.MatrixToImageWriter.toBufferedImage(new com.google.zxing.qrcode.QRCodeWriter().encode($P{urlqrcode}+$P{hashblockchain},
+    com.google.zxing.BarcodeFormat.QR_CODE,400,400))]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="b190f783-cd65-4945-872c-4f3e1c1719f1" x="10" y="96" width="538" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Top"/>
+				<textFieldExpression><![CDATA[$P{hashblockchain}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="30" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="bc1654d3-d8c5-4771-8f0c-fc6b5899f35b" x="1" y="4" width="553" height="25"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement uuid="de235d24-2bc9-4445-b810-7a01fe08e5de" x="2" y="6" width="550" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[String.format("Certificado impresso em %s às %s h, com base nas informações prestadas ao ÓRGÃO AMBIENTAL sob responsabilidade do Registrado.", new SimpleDateFormat("dd/MM/yyyy").format(new Date()),new SimpleDateFormat("HH:mm").format(new Date()))]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="30">
+			<printWhenExpression><![CDATA[$F{qtdUsuariosComplementares} > 0]]></printWhenExpression>
+			<subreport>
+				<reportElement uuid="4f8a20ee-ac6a-4732-85c4-ec9619cbff71" isPrintRepeatedValues="false" x="1" y="10" width="555" height="20"/>
+				<subreportParameter name="IMAGE_DIR">
+					<subreportParameterExpression><![CDATA[$P{IMAGE_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCEURH_SubUsuariosComplementares.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</summary>
+</jasperReport>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_MANEJOANIMAL',false,'INSERT_PESAGEMANIMAL')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{pesagemAnimalMB}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Manejo de Pesagem</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data do Manejo" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataManejo" value="#{pesagemAnimalMB.model.dataManejo}" styleClass="mask_calendar"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								required="true" requiredMessage="Data do Manejo - Preenchimento obrigatório." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+					
+						<p:column styleClass="form_label"><h:outputLabel value="Técnico responsável"/></p:column>
+						<p:column>
+							<h:panelGroup id="tecnicoWrap2" layout="block" style="float:left;">
+								<p:autoComplete value="#{pesagemAnimalMB.model.tecnicoResponsavel}" immediate="false" 
+											completeMethod="#{manejoAnimalMB.autoCompleteByNomeAndCentroInformacaoIsCRAS}" converter="pessoaFisicaConverter"
+											forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+											itemLabel="#{tecnico.nome}" itemValue="#{tecnico}" 
+											required="true" requiredMessage="Técnico responsável - Campo obrigatório.">
+								</p:autoComplete>
+							</h:panelGroup><sgi:requiredField/>
+						</p:column>
+							
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Peso (kg)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_peso" value="#{pesagemAnimalMB.model.peso}" styleClass="mask_number"
+								size="20" maxlength="20" title="Peso do Animal." 
+								required="true" requiredMessage="Peso (kg) - Preenchimento obrigatório." >
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Observações" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_observacoes" value="#{pesagemAnimalMB.model.observacoes}"
+								cols="80" title="Observações do Manejo."/>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+				
+				<ui:include src="../includes/select.xhtml">
+					<ui:param name="bean" value="#{pesagemAnimalMB}" />
+				</ui:include>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

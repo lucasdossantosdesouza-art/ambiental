@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report_certificadoInscricaoCARMS" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ce7a44c8-bdb2-4c95-a3fb-3f88569b5680">
+	<property name="ireport.zoom" value="1.7715610000000874"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="444"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="MSG_PENDENCIA_PRADA_APP" class="java.lang.String">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<parameter name="MSG_PENDENCIA_PRADA_RL" class="java.lang.String"/>
+	<parameter name="MSG_PENDENCIA_COMPENSACAO" class="java.lang.String"/>
+	<parameter name="MSG_EXCEDENTE_VEGETACAO_NATIVA" class="java.lang.String"/>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT pa.numero, car.aderirPrograma, imovel.loteReformaAgraria
+FROM f_ProcessoAdministrativo pa
+INNER JOIN f_car car
+   ON car.id = pa.id
+INNER JOIN f_imovel imovel
+   ON imovel.pkImovel = car.imovel_id
+WHERE pa.id = $P{id}]]>
+	</queryString>
+	<field name="numero" class="java.lang.String"/>
+	<field name="aderirPrograma" class="java.lang.Integer"/>
+	<field name="loteReformaAgraria" class="java.lang.Boolean"/>
+	<group name="group1">
+		<groupHeader>
+			<band height="20">
+				<subreport>
+					<reportElement uuid="ebb37d9a-4c61-4f3a-a117-3d455fdb5453" positionType="Float" isPrintRepeatedValues="false" x="0" y="0" width="555" height="20"/>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoInscricaoCARMS_subDadosGerais.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group2">
+		<groupHeader>
+			<band height="20">
+				<subreport>
+					<reportElement uuid="a1119125-9db9-421e-8ffc-54166e55c81b" isPrintRepeatedValues="false" x="0" y="0" width="555" height="20"/>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoInscricaoCARMS_subAreas.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group3">
+		<groupHeader>
+			<band height="21">
+				<subreport>
+					<reportElement uuid="295dd42c-4a36-42fa-bfb0-870946ef2c70" isPrintRepeatedValues="false" x="0" y="0" width="555" height="20">
+						<printWhenExpression><![CDATA[!$F{loteReformaAgraria}]]></printWhenExpression>
+					</reportElement>
+					<subreportParameter name="loteReformaAgraria">
+						<subreportParameterExpression><![CDATA[$F{loteReformaAgraria}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoInscricaoCARMS_subResponsaveis.jasper"]]></subreportExpression>
+				</subreport>
+				<line>
+					<reportElement uuid="6a0b7f6d-5b54-4416-a0ed-fe35d7f0dff2" positionType="Float" x="0" y="20" width="555" height="1" forecolor="#CCCCCC"/>
+				</line>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Group7 Group Header 1">
+		<groupExpression><![CDATA[$F{numero}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<subreport>
+					<reportElement uuid="693d6195-2a8d-4599-88b5-0787b7ea27b7" x="0" y="0" width="553" height="20"/>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoInscricaoCARMS_cadastrante.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="group4">
+		<groupHeader>
+			<band height="20">
+				<subreport>
+					<reportElement uuid="301047c1-baec-47a3-bf8d-a31efa69994f" isPrintRepeatedValues="false" x="0" y="0" width="555" height="20" isRemoveLineWhenBlank="true">
+						<printWhenExpression><![CDATA[$F{loteReformaAgraria}]]></printWhenExpression>
+					</reportElement>
+					<subreportParameter name="id">
+						<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA["certificadoInscricaoCARMS_subPossuidores.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+	<pageHeader>
+		<band height="142">
+			<textField>
+				<reportElement uuid="0a6d1fae-e3c7-44ae-8cb4-0f16d6cc9719" x="1" y="115" width="553" height="22" isRemoveLineWhenBlank="true"/>
+				<box>
+					<bottomPen lineWidth="0.75" lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="12" isBold="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Certificado de Inscrição Número: "+$F{numero}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="2" y="4" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="456" y="4" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="e6b6ddd1-9147-4876-ac80-94042913bc2d" x="1" y="93" width="553" height="22"/>
+				<box>
+					<pen lineColor="#CCCCCC"/>
+					<topPen lineWidth="0.75" lineColor="#CCCCCC"/>
+					<leftPen lineColor="#CCCCCC"/>
+					<bottomPen lineColor="#CCCCCC"/>
+					<rightPen lineColor="#CCCCCC"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="false" isItalic="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[CADASTRO AMBIENTAL RURAL]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="03d931ad-3adf-417c-bab4-707f09089b99" x="103" y="4" width="348" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[" \n"
++$P{secretaria}+
+"\n ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="f8e9e866-7cb5-4be4-90db-ac82713f1a79" isPrintRepeatedValues="false" x="0" y="0" width="553" height="20" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="MSG_PENDENCIA_PRADA_APP">
+					<subreportParameterExpression><![CDATA[$P{MSG_PENDENCIA_PRADA_APP}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="MSG_PENDENCIA_PRADA_RL">
+					<subreportParameterExpression><![CDATA[$P{MSG_PENDENCIA_PRADA_RL}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="MSG_PENDENCIA_COMPENSACAO">
+					<subreportParameterExpression><![CDATA[$P{MSG_PENDENCIA_COMPENSACAO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="MSG_EXCEDENTE_VEGETACAO_NATIVA">
+					<subreportParameterExpression><![CDATA[$P{MSG_EXCEDENTE_VEGETACAO_NATIVA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCARMS_subObservacoes.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="54dc1ae1-fcbd-461b-9891-859eb868c202" positionType="Float" isPrintRepeatedValues="false" x="0" y="0" width="553" height="20">
+					<printWhenExpression><![CDATA[$F{aderirPrograma}.intValue() == 1]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="IMAGE_DIR">
+					<subreportParameterExpression><![CDATA[$P{IMAGE_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCARMS_subAderiuPrograma.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45">
+			<subreport>
+				<reportElement uuid="4a1d6e4a-b31e-4643-b1f9-4a62a1ad2bd1" x="0" y="0" width="553" height="45"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SERVER_NAME">
+					<subreportParameterExpression><![CDATA[$P{SERVER_NAME}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["certificadoInscricaoCARMS_subAutenticidade.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="16">
+			<elementGroup>
+				<elementGroup>
+					<staticText>
+						<reportElement uuid="399cf4da-1082-40e8-b017-a7d59958d0bf" x="2" y="1" width="96" height="9"/>
+						<textElement verticalAlignment="Middle">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						</textElement>
+						<text><![CDATA[Certificado impresso em]]></text>
+					</staticText>
+					<textField pattern="HH:mm:ss">
+						<reportElement uuid="8191e019-285e-429d-b401-a2d1c19b58cb" x="167" y="1" width="37" height="10"/>
+						<textElement verticalAlignment="Middle">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+					</textField>
+					<textField pattern="dd/MM/yyyy">
+						<reportElement uuid="a8b5c850-c9a9-4cd0-be77-6b8e94c5fa14" x="97" y="1" width="50" height="10"/>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement uuid="5c6473b9-d382-42a7-9077-22e84a8cc24b" x="147" y="1" width="19" height="10"/>
+						<textElement verticalAlignment="Middle">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						</textElement>
+						<text><![CDATA[, às]]></text>
+					</staticText>
+				</elementGroup>
+			</elementGroup>
+			<staticText>
+				<reportElement uuid="c78ef1ce-4a95-4289-beee-a9968977faaf" x="204" y="1" width="345" height="9"/>
+				<textElement verticalAlignment="Middle">
+					<font size="6" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[h, com base nas informações prestadas ao ÓRGÃO AMBIENTAL sob responsabilidade do Registrado.]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

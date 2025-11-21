@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('#1108',false,'INSERTCOMENTARIO')}" />
+	</ui:define>
+	<ui:define name="viewParam"/>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{notificacaoMB}"
+					securityNew="INSERTCOMENTARIO" 
+					securityEdit="UPDATECOMENTARIO"
+					securityDelete="DELETECOMENTARIO" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Despacho</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column colspan="2" styleClass="no-padding">
+							<p:panelGrid>
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Número Processo" /></p:column>
+									<p:column><h:outputText id="attr_numero"
+										value="#{notificacaoMB.model.processo.numero}" size="50"
+										maxlength="200" title="Número de Processo."
+										style="font-weight:bold;" /></p:column>
+									<p:column styleClass="form_label"><h:outputLabel value="Etapa Atual" /></p:column>
+									<p:column><h:outputText id="attr_etapa"
+										value="#{notificacaoMB.model.processo.caminho.etapa.nome}"
+										size="50" maxlength="200" title="Etapa Atual."
+										style="font-weight:bold;" /></p:column>
+								</p:row>
+								<p:row>
+									<p:column styleClass="form_label"><h:outputLabel value="Responsável Atual" /></p:column>
+									<p:column colspan="3">
+										<h:outputText id="attr_responsavel" value="#{notificacaoMB.model.processo.caminho.tecnico.nomePessoa}"
+											size="50" maxlength="200" title="Nome do Responsável." style="font-weight:bold;"/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+
+
+
+				<ui:remove>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Etapa Atual" /></p:column>
+						<p:column>
+							<h:outputText id="attr_etapa" value="#{notificacaoMB.model.processo.caminho.etapa.nome}"
+								size="50" maxlength="200" title="Etapa Atual." style="font-weight:bold;" />
+						</p:column>
+					</p:row>
+				</ui:remove>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Público" /></p:column>
+						<p:column>
+							 <p:selectBooleanCheckbox id="attr_publico" value="#{notificacaoMB.model.publico}"
+							 title="Identifica se a visibilidade de uma Notificação de Processo é pública." 
+								required="true" requiredMessage="Público - Preenchimento obrigatório." />
+							<sgi:requiredField style="vertical-align:top" />
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Título" /></p:column>
+						<p:column>
+							<p:inputText id="attr_titulo" value="#{notificacaoMB.model.titulo}"
+								size="110" maxlength="200" title="Título da Notificação de Processo." 
+								required="true" styleClass="normalCase" requiredMessage="Título - Preenchimento obrigatório." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+						<p:column>
+							<p:editor id="attr_editor" value="#{notificacaoMB.model.observacao}" width="600" styleClass="normalCase" 
+								title="Texto descritivo da Notificação" required="true" 
+								requiredMessage="Descrição - Preenchimento obrigatório." /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+				</p:panelGrid>
+			</p:fieldset>
+		
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

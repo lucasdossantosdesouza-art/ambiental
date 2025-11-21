@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tituloCotas_subDadosImovel" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e0478d15-3717-48f0-8dec-d21ebcda495a">
+	<property name="ireport.zoom" value="1.9487171000000025"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idCarDestino" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\SIRIEMA\\siriema\\siriema-car-web\\src\\main\\webapp\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT top 1
+	i.nome AS nome_imovel,
+	i.areatotal AS area_total,
+	m.nome AS municipio,
+	c.centroide AS centroide,
+	dit.livroFolha AS livroFolha,
+	dit.nomeCartorio AS nomeCartorio,
+	mu.nome AS municipioCartorio,
+	dit.matricula AS matricula,
+	p.numero as numeroProcesso,
+
+	(SELECT dbo.getBiomasImovelByCar($P{idCarDestino})) AS bioma
+
+FROM
+	dbo.getDadosImovelTCRAEByCarId($P{idCarDestino}) dit,
+	dbo.f_CAR AS c
+	LEFT JOIN dbo.f_imovel AS i ON i.pkimovel = c.imovel_id
+	LEFT JOIN dbo.f_municipio AS m ON m.pkmunicipio = i.fkmunicipio
+	LEFT JOIN dbo.f_DocumentoPropriedadeImovel AS dp ON dp.cAR_id = c.id
+	LEFT JOIN dbo.f_municipio AS mu ON mu.pkmunicipio = dp.municipioCartorio_id
+	LEFT JOIN dbo.f_ProcessoAdministrativo AS p ON p.id = c.id
+WHERE
+	c.id = $P{idCarDestino}]]>
+	</queryString>
+	<field name="nome_imovel" class="java.lang.String"/>
+	<field name="area_total" class="java.lang.Double"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="centroide" class="java.lang.String"/>
+	<field name="livroFolha" class="java.lang.String"/>
+	<field name="nomeCartorio" class="java.lang.String"/>
+	<field name="municipioCartorio" class="java.lang.String"/>
+	<field name="matricula" class="java.lang.String"/>
+	<field name="numeroProcesso" class="java.lang.String"/>
+	<field name="bioma" class="java.lang.String"/>
+	<detail>
+		<band height="117" splitType="Stretch">
+			<rectangle>
+				<reportElement uuid="e5d9513e-b40c-497b-8bf5-9f3502499984" x="0" y="0" width="555" height="24" backcolor="#CCCCCC"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="a6ed1ad5-7c04-4990-b501-96845d36dd71" x="0" y="0" width="555" height="24"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[IDENTIFICAÇÃO DO IMÓVEL BENEFICIADO PELA COMPENSAÇÃO]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="72f8588e-f35e-42af-b8c2-e0dcb7e2f277" x="126" y="24" width="429" height="23" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="0">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome_imovel}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="074ec718-e604-4819-96f6-866ef6a24fa5" x="0" y="24" width="126" height="23"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.1 Nome da Propriedade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b6d53440-f36b-4adf-8958-13d1c2e6cbf3" x="147" y="47" width="164" height="23"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.3 Área Total da Propriedade(ha):]]></text>
+			</staticText>
+			<textField pattern="###0.0000">
+				<reportElement uuid="24345082-a0cf-4572-abfb-17c5d744ea9c" x="311" y="47" width="244" height="23" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="0">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{area_total}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="f9f3f296-7715-43e2-bc97-754e58e6e903" x="0" y="70" width="68" height="23"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.4 Município:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="a3442571-ca73-46d8-bbdb-fa344d06d19c" x="68" y="70" width="258" height="23" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{municipio}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="badec3c7-c5bc-4ab5-97f4-54ba466d806a" positionType="Float" stretchType="RelativeToTallestObject" x="208" y="93" width="347" height="23" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="0">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{centroide}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="56ec229c-e97b-43e1-a579-af03b358b319" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="93" width="208" height="23" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.6 Coordenadas do Centro da propriedade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="8a0ce6b4-086f-49b3-9565-d9f198988bad" positionType="Float" stretchType="RelativeToTallestObject" x="326" y="70" width="65" height="23"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.5 Bioma(s):]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="f88284fd-ae0e-4dbb-863d-15e5c2019b0e" positionType="Float" x="391" y="70" width="164" height="23" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="3">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bioma}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="074ec718-e604-4819-96f6-866ef6a24fa5" x="0" y="47" width="65" height="23"/>
+				<box leftPadding="3">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[4.2 CAR:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="72f8588e-f35e-42af-b8c2-e0dcb7e2f277" x="65" y="47" width="82" height="23" isPrintInFirstWholeBand="true"/>
+				<box leftPadding="0">
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numeroProcesso}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="23">
+			<subreport>
+				<reportElement uuid="4095412a-439c-463d-9317-94c35d095565" stretchType="RelativeToBandHeight" x="0" y="-1" width="555" height="23"/>
+				<subreportParameter name="idCarDestino">
+					<subreportParameterExpression><![CDATA[$P{idCarDestino}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["solicitacaoCancelamentoCompensacao_subDadosImovel_subMatriculaVinculadoTcrae.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

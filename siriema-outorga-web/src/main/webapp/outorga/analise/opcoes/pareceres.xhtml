@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE_OUTORGA',false,'VIEW')}"/>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/processoadministrativo.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/outorga.js"/>
+	</ui:define>
+	
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:spacer height="10"/>
+			<p:toolbarGroup align="left">
+	
+				<p:commandButton value="Novo" icon="icon-inserir" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo, false,'INSERIR_PARECER') and analiseOutorgaMB.podeEditarProcesso()}"
+					widgetVar="novoParecer" onclick="disableButton(novoParecer)"
+					actionListener="#{analiseOutorgaMB.resetCamposParecer()}"
+					update="panelGridParecer"
+					process="@this"
+					oncomplete="enableButton(novoParecer);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetParecer.toggle();}" />
+	
+				<p:commandButton value="Editar" icon="pos-5-8" type="push" process="@this, datatable"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo, false,'EDITAR_PARECER') and analiseOutorgaMB.podeEditarProcesso()}"
+					widgetVar="editarParecer" onclick="disableButton(editarParecer);"
+					oncomplete="enableButton(editarParecer);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetDetalhesParecer').close(); widgetParecer.toggle();}"
+					update="datatable,principal:panelGridParecer, novoParecer"
+					actionListener="#{analiseOutorgaMB.editarParecer()}" />
+	
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push" process="@this, datatable"
+					rendered="true" widgetVar="detalhes"
+					onclick="disableButton(detalhes)"
+					actionListener="#{analiseOutorgaMB.isValidParecer()}"
+					update="detalhesParecer"
+					oncomplete="enableButton(detalhes);if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetParecer').close(); widgetDetalhesParecer.toggle();}" />
+	
+				<p:commandButton value="Excluir" icon="icon-excluir" process="@this" type="push, datatable"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo, false,'EXCLUIR_PARECER') and analiseOutorgaMB.podeEditarProcesso()}"
+					widgetVar="excluir" actionListener="#{analiseOutorgaMB.isValidParecer()}" oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetExclusaoParecer').show();}"/>
+				
+				<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" 
+						immediate="true" action="#{analiseOutorgaMB.getBean().viewAnaliseDetail}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+		<p:sticky target="toolbar"/>
+	</ui:define>
+	
+	<ui:define name="titulo">Análise de Processo - #{analiseOutorgaMB.model.numero}</ui:define>
+			
+	<ui:define name="corpo">
+		<p:breadCrumb styleClass="breadcrumb" style="font-size:11px">
+	   		<p:menuitem value="Análise de Processo de Outorga" title="Análise de Processo de Outorga" action="#{analiseOutorgaMB.viewAnaliseDetail}" process="@this"/>
+	   		<p:menuitem value="Pareceres" disabled="true" style="opacity: 1.0;" />
+	   	</p:breadCrumb>
+		
+		<ui:include src="/outorga/analise/pareceres.xhtml">
+			<ui:param name="analiseOutorgaMB" value="#{analiseOutorgaMB}"/>
+		</ui:include>
+		
+		<p:confirmDialog id="confirmExclusaoParecer" widgetVar="widgetExclusaoParecer" 
+				header="Confirmar Exclusão"
+				severity="alert" >
+				<f:facet name="message">
+					Deseja realmente excluir o parecer selecionado?
+				</f:facet>
+				<p:commandButton value="Sim" icon="pos-5-10" update="datatable"
+					action="#{analiseOutorgaMB.excluirParecer()}"
+					oncomplete="widgetExclusaoParecer.hide()" process="@this" />
+				<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+					onclick="widgetExclusaoParecer.hide()" />
+			</p:confirmDialog>
+	</ui:define>
+	
+</ui:composition>
+	

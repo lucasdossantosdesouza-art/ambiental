@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:dialog id="dialogAlterarProcurador" widgetVar="alteraProcurador" header="Alterar Procurador/Designado/Representante Legal"
+			modal="true" width="800" closeOnEscape="true" style="min-height: 300px;">
+		
+		<p:outputPanel id="panelAlterarProcurador">
+		<p:messages/>	
+			<p:toolbar>
+				<p:toolbarGroup align="left">
+					<p:commandButton 
+						value="Salvar" 
+						icon="icon-gravar"
+						process="datatableParticipes, panelAlterarProcurador"
+						update="confirmAlteracaoParticipe"
+						oncomplete="if (args&amp;&amp;!args.error&amp;&amp;!args.warning){widgetAlteracaoParticipe.show()}"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+			
+			<p:spacer height="5"/>
+			
+			<p:dataTable id="datatableParticipes" value="#{imovelCarMB.representatesDisponiveis}" 
+							var="pessoa" 
+							selectionMode="single" 
+							rowKey="#{pessoa.id}" 
+							selection="#{imovelCarMB.pessoa}" 
+							emptyMessage="Nenhum registro encontrado.">
+				
+				<p:column headerText="CPF">
+			        <h:outputText value="#{pessoa.numeroIdentificacao}" />
+			    </p:column>
+			 
+			    <p:column headerText="Nome">
+			        <h:outputText value="#{pessoa.nomePessoa}" />
+			    </p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	 </p:dialog>
+	 
+	 <p:confirmDialog id="confirmAlteracaoParticipe" widgetVar="widgetAlteracaoParticipe" header="Confirmar Alteração"
+				severity="alert" style="max-width: 400px;">
+				<f:facet name="message">
+					Deseja realmente trocar o #{imovelCarMB.procuradorParaRemover.nomePessoa} por #{imovelCarMB.pessoa.nomePessoa} como o Procurador/Designado/Representante Legal do seu CAR?
+				</f:facet>
+				<p:commandButton value="Sim" icon="pos-5-10"
+					actionListener="#{imovelCarMB.salvarNovoProcurador}"
+					oncomplete="widgetAlteracaoParticipe.hide();updatePanelParticipes();PF('alteraProcurador').hide();" />
+				<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetAlteracaoParticipe').hide()" />
+			</p:confirmDialog>
+</ui:composition>

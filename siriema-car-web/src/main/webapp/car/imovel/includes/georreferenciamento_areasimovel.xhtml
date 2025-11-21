@@ -1,0 +1,955 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:p="http://primefaces.org/ui"
+>
+	
+	<p:outputPanel rendered="#{imovelCarMB.isShapeProcessado()}">
+	<p:panelGrid id="geoAreasImovel" styleClass="panel-with-header">
+	  	<f:facet name="header">  
+			<p:row><p:column colspan="2">Áreas do Imóvel</p:column></p:row>  
+	    </f:facet>
+
+  		<p:row rendered="#{imovelCarMB.imovel.areaTotalCalculada>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="Área Total do Imóvel calculada (ha)"/>
+				<p style="margin: 1px 0 0 10px; padding: 0px; font-size: 11px;color: rgb(255, 124, 124);">*Para fins de cálculo de reserva legal, nos imóveis que possuem área de servidão administrativa e/ou utilidade pública, a área total do imóvel é calculada descontando-se o valor dessas áreas.</p>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.imovel.areaTotalCalculada}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+
+        <p:row rendered="#{not empty imovelCarMB.imovel.areaTotalAnteriorMarco}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="Área total do Imóvel em 22 de julho de 2008"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.imovel.areaTotalAnteriorMarco}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+  		
+  		<p:row rendered="#{imovelCarMB.imovel.quantidadeModuloFiscal > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="Quantidade de Módulos Fiscais do Imóvel"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.imovel.quantidadeModuloFiscal}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.imovel.quantidadeModuloFiscalAnteriorMarco > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="Quantidade de Módulos Fiscais do Imóvel em 22 de julho de 2008)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.imovel.quantidadeModuloFiscalAnteriorMarco}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{not empty imovelCarMB.imovel.fracaoIdealMediaImovel}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="Fração Ideal Média"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.imovel.fracaoIdealMediaImovel}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+    	
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_AGROSILVOPASTORIL_NO_PERIODO_DE_22_07_2008_A_28052012']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_ATIVIDADE_AGROSILVOPASTORIL_NO_PERIODO_DE_22_07_2008_A_28052012'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_AGROSILVOPASTORIL_NO_PERIODO_DE_22_07_2008_A_28052012'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVATORIO_ARTIFICIAL_DECORRENTE_DE_BARRAMENTO_OU_REPRESAMENTO_DE_CURSOS_DAGUA_NATURAIS']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['RESERVATORIO_ARTIFICIAL_DECORRENTE_DE_BARRAMENTO_OU_REPRESAMENTO_DE_CURSOS_DAGUA_NATURAIS'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['RESERVATORIO_ARTIFICIAL_DECORRENTE_DE_BARRAMENTO_OU_REPRESAMENTO_DE_CURSOS_DAGUA_NATURAIS'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVATORIO_PARA_ABASTECIMENTO_OU_GERACAO_DE_ENERGIA']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['RESERVATORIO_PARA_ABASTECIMENTO_OU_GERACAO_DE_ENERGIA'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['RESERVATORIO_PARA_ABASTECIMENTO_OU_GERACAO_DE_ENERGIA'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DA_BORDA_DE_TABULEIRO_E_CHAPADAS']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DA_BORDA_DE_TABULEIRO_E_CHAPADAS'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DA_BORDA_DE_TABULEIRO_E_CHAPADAS'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_PARA_CONSTITUICAO_DE_CRAE']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_PARA_CONSTITUICAO_DE_CRAE'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_PARA_CONSTITUICAO_DE_CRAE'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_POUSIO']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_POUSIO'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_POUSIO'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_MANEJO_FLORESTAL_ANTERIOR_A_28_05_2012']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_MANEJO_FLORESTAL_ANTERIOR_A_28_05_2012'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_MANEJO_FLORESTAL_ANTERIOR_A_28_05_2012'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_BAIXO_IMPACTO_INDICADA_NO_INCISO_10_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_BAIXO_IMPACTO_INDICADA_NO_INCISO_10_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_BAIXO_IMPACTO_INDICADA_NO_INCISO_10_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_INTERESSE_SOCIAL_INDICADA_NO_INCISO_11_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_INTERESSE_SOCIAL_INDICADA_NO_INCISO_11_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_INTERESSE_SOCIAL_INDICADA_NO_INCISO_11_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_UTILIDADE_PUBLICA_INDICADA_NO_INCISO_12_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_UTILIDADE_PUBLICA_INDICADA_NO_INCISO_12_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_UTILIDADE_PUBLICA_INDICADA_NO_INCISO_12_DO_ART_2_DO_DECRETO_ESTADUAL_OU_EM_DELIBERACAO_CECA'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_PASTAGEM_NATIVA']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_PASTAGEM_NATIVA'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DE_PASTAGEM_NATIVA'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['SEDE_DO_IMOVEL']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['SEDE_DO_IMOVEL'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['SEDE_DO_IMOVEL'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['VIAS_INTERNAS_NAO_REGISTRADAS_COMO_AREA_DE_SERVIDAO_ADMINISTRATIVA']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['VIAS_INTERNAS_NAO_REGISTRADAS_COMO_AREA_DE_SERVIDAO_ADMINISTRATIVA'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['VIAS_INTERNAS_NAO_REGISTRADAS_COMO_AREA_DE_SERVIDAO_ADMINISTRATIVA'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DO_PERIMETRO_DAS_MATRICULAS_INDIVIDUALIZADAS']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DO_PERIMETRO_DAS_MATRICULAS_INDIVIDUALIZADAS'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DO_PERIMETRO_DAS_MATRICULAS_INDIVIDUALIZADAS'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DO_PERIMETRO_DAS_MATRICULAS_INDIVIDUALIZADAS']) > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DO_PERIMETRO_DAS_MATRICULAS_INDIVIDUALIZADAS'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getValorAreaCar(classeAreaImovelMB.map['AREA_DO_PERIMETRO_DAS_MATRICULAS_INDIVIDUALIZADAS'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_OCUPACAO_POR_OUTRAS_ATIVIDADES'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_OCUPACAO_POR_OUTRAS_ATIVIDADES'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_OCUPACAO_POR_OUTRAS_ATIVIDADES'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row> 	
+
+       	<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['UTILIDADE_PUBLICA'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['UTILIDADE_PUBLICA'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['UTILIDADE_PUBLICA'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row> 	
+
+       	<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_RESERVA_PARTICULAR_DE_PATRIMONIO_NATURAL'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_RESERVA_PARTICULAR_DE_PATRIMONIO_NATURAL'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_RESERVA_PARTICULAR_DE_PATRIMONIO_NATURAL'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row> 	
+
+
+         	
+       	<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DO_IMOVEL_CERTIFICADA_PELO_INCRA'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DO_IMOVEL_CERTIFICADA_PELO_INCRA'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DO_IMOVEL_CERTIFICADA_PELO_INCRA'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+       	<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['BENFEITORIAS_DO_IMOVEL'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['BENFEITORIAS_DO_IMOVEL'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['BENFEITORIAS_DO_IMOVEL'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DAS_BENFEITORIAS_EM_APP_CONSOLIDADAS_ANTERIORES_A_22_07_2008'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DAS_BENFEITORIAS_EM_APP_CONSOLIDADAS_ANTERIORES_A_22_07_2008'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DAS_BENFEITORIAS_EM_APP_CONSOLIDADAS_ANTERIORES_A_22_07_2008'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREAS_INDIGENAS'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREAS_INDIGENAS'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREAS_INDIGENAS'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREAS_QUILOMBOLAS'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREAS_QUILOMBOLAS'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREAS_QUILOMBOLAS'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREAS_DE_UNIDADES_DE_CONSERVACAO_DE_DOMINIO_PUBLICO'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREAS_DE_UNIDADES_DE_CONSERVACAO_DE_DOMINIO_PUBLICO'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREAS_DE_UNIDADES_DE_CONSERVACAO_DE_DOMINIO_PUBLICO'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_EMBARGADA_POR_DECISAO_JUDICIAL_OU_POR_DETERMINACAO_DE_ORGAO_DO_SISNAMA'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_EMBARGADA_POR_DECISAO_JUDICIAL_OU_POR_DETERMINACAO_DE_ORGAO_DO_SISNAMA'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_EMBARGADA_POR_DECISAO_JUDICIAL_OU_POR_DETERMINACAO_DE_ORGAO_DO_SISNAMA'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_BREJOSA'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_BREJOSA'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_BREJOSA'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_CAMPO_DE_INUNDACAO'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_CAMPO_DE_INUNDACAO'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_CAMPO_DE_INUNDACAO'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_SUPRIMIDA_EM_LICENCIAMENTO_OU_A_SUPRIMIR'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_SUPRIMIDA_EM_LICENCIAMENTO_OU_A_SUPRIMIR'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_SUPRIMIDA_EM_LICENCIAMENTO_OU_A_SUPRIMIR'])}">
+					<f:convertNumber locale="pt_BR"  minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_INUNDADA'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_INUNDADA'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_INUNDADA'])}">
+					<f:convertNumber locale="pt_BR"  minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_INUNDADA_OU_A_SER_INUNDADA_POR_PCH'])>0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_INUNDADA_OU_A_SER_INUNDADA_POR_PCH'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_INUNDADA_OU_A_SER_INUNDADA_POR_PCH'])}">
+					<f:convertNumber locale="pt_BR"  minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+	</p:panelGrid>
+		<p:spacer height="8"/>
+
+
+		<p:panelGrid id="geoAreasCoberturaDoSolo" styleClass="panel-with-header" rendered="#{(imovelCarMB.getAreaImovel(classeAreaImovelMB.map['REMANESCENTE_DE_VEGETACAO_NATIVA'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_ANTROPIZADA'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_CONSOLIDADA'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_POUSIO']))>0.0 or not empty imovelCarMB.listTcraeCar}">
+			<f:facet name="header">
+				<p:row><p:column colspan="2">Áreas de Cobertura do Solo</p:column></p:row>
+			</f:facet>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['REMANESCENTE_DE_VEGETACAO_NATIVA'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['REMANESCENTE_DE_VEGETACAO_NATIVA'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['REMANESCENTE_DE_VEGETACAO_NATIVA'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_CONSOLIDADA'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_CONSOLIDADA'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_CONSOLIDADA'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_ANTROPIZADA'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_ANTROPIZADA'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_ANTROPIZADA'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_POUSIO'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_POUSIO'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_POUSIO'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+
+
+
+		<p:spacer height="8"/>
+		
+	<p:panelGrid id="geoAreasPreservacaoPermanente" styleClass="panel-with-header" rendered="#{imovelCarMB.getAreaTotalApp() > 0.0}">
+	  	<f:facet name="header">  
+			<p:row><p:column colspan="2">APP / Uso restrito</p:column></p:row>
+		</f:facet>  
+	  		
+  		<p:row rendered="#{imovelCarMB.getAreaTotalApp() > 0.0}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="Área de Preservação Permanente Total (ha)"/>
+				<p style="margin: 1px 0 0 10px; padding: 0px; font-size: 11px;color: rgb(255, 124, 124);">*O valor para Área de Preservação Permanente Total poderá ser numericamente diferente da soma individual do itens abaixo em caso de sobreposições de APP.</p>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaTotalApp()}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+	  		
+  		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DO_CURSO_DAGUA_NATURAL_PERENE_OU_INTERMITENTE'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DE_AREA_DO_CURSO_DAGUA_NATURAL_PERENE_OU_INTERMITENTE'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DO_CURSO_DAGUA_NATURAL_PERENE_OU_INTERMITENTE'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+	        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DO_LAGO_E_LAGOA_NATURAL'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DE_AREA_DO_LAGO_E_LAGOA_NATURAL'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DO_LAGO_E_LAGOA_NATURAL'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DO_RESERVATORIO_DAGUA_ARTIFICIAL_DECORRENTE_DE_BARRAMENTO_OU_REPRESAMENTO_DE_CURSOS_DAGUA_NATURAIS'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DO_RESERVATORIO_DAGUA_ARTIFICIAL_DECORRENTE_DE_BARRAMENTO_OU_REPRESAMENTO_DE_CURSOS_DAGUA_NATURAIS'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DO_RESERVATORIO_DAGUA_ARTIFICIAL_DECORRENTE_DE_BARRAMENTO_OU_REPRESAMENTO_DE_CURSOS_DAGUA_NATURAIS'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DO_RESERVATORIO_DAGUA_ARTIFICIAL_DESTINADO_A_GERACAO_DE_ENERGIA_OU_ABASTECIMENTO_PUBLICO'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DO_RESERVATORIO_DAGUA_ARTIFICIAL_DESTINADO_A_GERACAO_DE_ENERGIA_OU_ABASTECIMENTO_PUBLICO'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DO_RESERVATORIO_DAGUA_ARTIFICIAL_DESTINADO_A_GERACAO_DE_ENERGIA_OU_ABASTECIMENTO_PUBLICO'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DA_NASCENTE_E_OLHO_DAGUA_PERENE'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DE_AREA_DA_NASCENTE_E_OLHO_DAGUA_PERENE'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DA_NASCENTE_E_OLHO_DAGUA_PERENE'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DA_ENCOSTA_COM_DECLIVIDADE_SUPERIOR_A_45_GRAUS'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DE_AREA_DA_ENCOSTA_COM_DECLIVIDADE_SUPERIOR_A_45_GRAUS'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DA_ENCOSTA_COM_DECLIVIDADE_SUPERIOR_A_45_GRAUS'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DA_BORDA_DE_TABULEIROS_E_CHAPADAS'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DE_AREA_DA_BORDA_DE_TABULEIROS_E_CHAPADAS'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DA_BORDA_DE_TABULEIROS_E_CHAPADAS'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DO_TOPO_DE_MORRO'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DE_AREA_DO_TOPO_DE_MORRO'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DO_TOPO_DE_MORRO'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_SUPERIOR_A_1800_METROS'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DE_AREA_SUPERIOR_A_1800_METROS'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_SUPERIOR_A_1800_METROS'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DA_VEREDA'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['APP_DE_AREA_DA_VEREDA'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['APP_DE_AREA_DA_VEREDA'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{not empty imovelCarMB.model.sobreposicaoAreaImovel.areaUsoConsolidadaSobreAPP}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="Área de Uso Consolidada sobreposta a APP (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{(empty imovelCarMB.model.sobreposicaoAreaImovel.areaUsoConsolidadaSobreAPP)?0.0 : imovelCarMB.model.sobreposicaoAreaImovel.areaUsoConsolidadaSobreAPP}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{not empty imovelCarMB.model.sobreposicaoAreaImovel.APPDegradada}">
+			<p:column styleClass="detail_label" style="width:80%">
+				<h:outputLabel value="APP de Recuperação (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area" style="width:20%;">
+	        	<h:outputLabel value="#{(empty imovelCarMB.model.sobreposicaoAreaImovel.APPDegradada)?0.0 : imovelCarMB.model.sobreposicaoAreaImovel.APPDegradada}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row> 
+	</p:panelGrid>
+		<p:spacer height="8"/>
+
+		<p:panelGrid id="geoAreasReservaLegal" styleClass="panel-with-header" rendered="#{(imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_AVERBADA'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_PROPOSTA'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_A_RECOMPOR'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_VEGETACAO_REMANESCENTE_A_SER_INCORPORADA_A_RESERVA_LEGAL_DO_IMOVEL_DECORRENTE_A_ACORDOS_DE_COMPENSACAO_POR_DANOS_AMBIENTAIS'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_PARA_CONSTITUICAO_DE_RESERVA_LEGAL_EM_CONDOMINIO']))>0.0 or not empty imovelCarMB.listTcraeCar}">
+			<f:facet name="header">
+				<p:row><p:column colspan="2">Reserva Legal</p:column></p:row>
+			</f:facet>
+
+			<p:row rendered="#{(imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_AVERBADA']))>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['RESERVA_LEGAL_AVERBADA'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getCalculoReservaLegal()}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaPrpopostaReservaLegal()>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="Área do Imóvel proposta para constituição de Reserva Legal (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaPrpopostaReservaLegal()}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_PROPOSTA'])>0.0}">
+				<p:column styleClass="detail_label child" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['RESERVA_LEGAL_PROPOSTA'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area child" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_PROPOSTA'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_A_RECOMPOR'])>0.0}">
+				<p:column styleClass="detail_label child" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['RESERVA_LEGAL_A_RECOMPOR'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area child" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_A_RECOMPOR'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['SERVIDAO_AMBIENTAL'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['SERVIDAO_AMBIENTAL'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['SERVIDAO_AMBIENTAL'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['SERVIDAO_AMBIENTAL_AVERBADA'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['SERVIDAO_AMBIENTAL_AVERBADA'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['SERVIDAO_AMBIENTAL_AVERBADA'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_VINCULADA_A_COMPENSACAO_DE_OUTRO_IMOVEL'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['RESERVA_LEGAL_VINCULADA_A_COMPENSACAO_DE_OUTRO_IMOVEL'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGAL_VINCULADA_A_COMPENSACAO_DE_OUTRO_IMOVEL'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGA_APROVADA_E_NAO_AVERBADA'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['RESERVA_LEGA_APROVADA_E_NAO_AVERBADA'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['RESERVA_LEGA_APROVADA_E_NAO_AVERBADA'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+			<p:row rendered="#{not empty imovelCarMB.model.sobreposicaoAreaImovel.ARLSobreAPP and imovelCarMB.model.sobreposicaoAreaImovel.ARLSobreAPP > 0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="Área de Reserva Legal sobreposta a APP (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{(empty imovelCarMB.model.sobreposicaoAreaImovel.ARLSobreAPP)?0.0 :
+	        	imovelCarMB.convertValorDeficit(imovelCarMB.model.sobreposicaoAreaImovel.ARLSobreAPP)}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{not empty imovelCarMB.model.sobreposicaoAreaImovel.areaUsoConsolidadaSobreARL and imovelCarMB.model.sobreposicaoAreaImovel.areaUsoConsolidadaSobreARL > 0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="Área de Uso Consolidada sobreposta a Área de Reserva Legal (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{(empty imovelCarMB.model.sobreposicaoAreaImovel.areaUsoConsolidadaSobreARL)?0.0 : imovelCarMB.model.sobreposicaoAreaImovel.areaUsoConsolidadaSobreARL}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{not empty imovelCarMB.listTcraeCar}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="Área para constituição de Cota de Reserva Ambiental Estadual - CRAE (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getCalculaAreaTotalTCRAE()}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_PARA_CONSTITUICAO_DE_RESERVA_LEGAL_EM_CONDOMINIO'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_PARA_CONSTITUICAO_DE_RESERVA_LEGAL_EM_CONDOMINIO'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_PARA_CONSTITUICAO_DE_RESERVA_LEGAL_EM_CONDOMINIO'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_VEGETACAO_REMANESCENTE_A_SER_INCORPORADA_A_RESERVA_LEGAL_DO_IMOVEL_DECORRENTE_A_ACORDOS_DE_COMPENSACAO_POR_DANOS_AMBIENTAIS'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_VEGETACAO_REMANESCENTE_A_SER_INCORPORADA_A_RESERVA_LEGAL_DO_IMOVEL_DECORRENTE_A_ACORDOS_DE_COMPENSACAO_POR_DANOS_AMBIENTAIS'].valor} (ha)"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_VEGETACAO_REMANESCENTE_A_SER_INCORPORADA_A_RESERVA_LEGAL_DO_IMOVEL_DECORRENTE_A_ACORDOS_DE_COMPENSACAO_POR_DANOS_AMBIENTAIS'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+
+
+		<p:spacer height="8"/>
+	
+	<p:panelGrid id="geoAreasUsoRestrito" styleClass="panel-with-header" rendered="#{imovelCarMB.hasAreas('AREAS_DE_USO_RESTRITO')}">
+		<f:facet name="header">  
+			<p:row><p:column colspan="2">Áreas de Uso Restrito</p:column></p:row>  
+		 </f:facet>
+
+       	<p:row rendered="#{imovelCarMB.descontarAreaDoBiomaMataAtlanticaNoBiomaPantanal()>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_PANTANAL_OU_PLANICIE_PANTANEIRA'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.descontarAreaDoBiomaMataAtlanticaNoBiomaPantanal()}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+        
+        <p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_COBERTA_PERIODICAMENTE_POR_AGUA_FORA_DO_PANTANAL'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_COBERTA_PERIODICAMENTE_POR_AGUA_FORA_DO_PANTANAL'].valor} (ha)"/>
+			</p:column>
+	        <p:column styleClass="detail_label right area child" style="width:20%;">
+	        	<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_COBERTA_PERIODICAMENTE_POR_AGUA_FORA_DO_PANTANAL'])}">
+	        		<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+	        	</h:outputLabel>
+	        </p:column>
+        </p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['CINQUENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_DE_CERRADO_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['CINQUENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_DE_CERRADO_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area child" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['CINQUENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_DE_CERRADO_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['QUARENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_CAMPESTRES_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['QUARENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_CAMPESTRES_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area child" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['QUARENTA_PORCENTO_DA_VEGETACAO_NATIVA_DE_FORMACOES_CAMPESTRES_EXISTENTES_NO_IMOVEL_DA_AREA_DE_USO_RESTRITO_DO_PANTANAL'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+
+    </p:panelGrid>
+
+	<p:spacer height="8"/>
+
+	<p:panelGrid id="geoAreasUsoRestritoComInclinacao" styleClass="panel-with-header" rendered="#{imovelCarMB.hasAreas('AREAS_DE_USO_RESTRITO_COM_INCLINACAO')}">
+		<f:facet name="header">
+			<p:row><p:column colspan="2">Áreas de Uso Restrito com Inclinação</p:column></p:row>
+		</f:facet>
+		<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_DECLIVIDADE_DE_25_A_45_GRAUS'])>0.0}">
+			<p:column styleClass="detail_label child" style="width:80%">
+				<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_DECLIVIDADE_DE_25_A_45_GRAUS'].valor} (ha)"/>
+			</p:column>
+			<p:column styleClass="detail_label right area child" style="width:20%;">
+				<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_USO_RESTRITO_DE_DECLIVIDADE_DE_25_A_45_GRAUS'])}">
+					<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+				</h:outputLabel>
+			</p:column>
+		</p:row>
+	</p:panelGrid>
+
+	<p:spacer height="8"/>
+	
+
+
+
+	<p:panelGrid id="geoAreasUsoDoSoloAreaEmbargada" styleClass="panel-with-header" rendered="#{(imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_BAIXO_IMPACTO_INDICADA_NA_ALINEA_A_INCISO_X_ARTIGO_3_DA_LEI_12651'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_INFRAESTRUTURA_FISICA_DIRETAMENTA_LIGADA_A_AGRICULTURA_PARAGRAFO_6_DO_ART_4_DA_LEI_12651'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_EMBARGADA_POR_DECISAO_JUDICIAL_OU_POR_DETERMINACAO_DE_ORGAO_DO_SISNAMA'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AUTO_DE_INFRACAO'])+
+		imovelCarMB.getAreaImovel(classeAreaImovelMB.map['OUTRAS']))>0.0 or not empty imovelCarMB.listTcraeCar}">
+			<f:facet name="header">
+				<p:row><p:column colspan="2">Uso do Solo/ Área Embargada</p:column></p:row>
+			</f:facet>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_BAIXO_IMPACTO_INDICADA_NA_ALINEA_A_INCISO_X_ARTIGO_3_DA_LEI_12651']) > 0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_BAIXO_IMPACTO_INDICADA_NA_ALINEA_A_INCISO_X_ARTIGO_3_DA_LEI_12651'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_ATIVIDADE_DE_BAIXO_IMPACTO_INDICADA_NA_ALINEA_A_INCISO_X_ARTIGO_3_DA_LEI_12651'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4"/>
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_INFRAESTRUTURA_FISICA_DIRETAMENTA_LIGADA_A_AGRICULTURA_PARAGRAFO_6_DO_ART_4_DA_LEI_12651'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_DE_INFRAESTRUTURA_FISICA_DIRETAMENTA_LIGADA_A_AGRICULTURA_PARAGRAFO_6_DO_ART_4_DA_LEI_12651'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_DE_INFRAESTRUTURA_FISICA_DIRETAMENTA_LIGADA_A_AGRICULTURA_PARAGRAFO_6_DO_ART_4_DA_LEI_12651'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_EMBARGADA_POR_DECISAO_JUDICIAL_OU_POR_DETERMINACAO_DE_ORGAO_DO_SISNAMA'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AREA_EMBARGADA_POR_DECISAO_JUDICIAL_OU_POR_DETERMINACAO_DE_ORGAO_DO_SISNAMA'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_EMBARGADA_POR_DECISAO_JUDICIAL_OU_POR_DETERMINACAO_DE_ORGAO_DO_SISNAMA'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AUTO_DE_INFRACAO'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['AUTO_DE_INFRACAO'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AUTO_DE_INFRACAO'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['OUTRAS'])>0.0}">
+				<p:column styleClass="detail_label" style="width:80%">
+					<h:outputLabel value="#{classeAreaImovelMB.map['OUTRAS'].valor}"/>
+				</p:column>
+				<p:column styleClass="detail_label right area" style="width:20%;">
+					<h:outputLabel value="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['OUTRAS'])}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputLabel>
+				</p:column>
+			</p:row>
+	</p:panelGrid>
+
+
+	<p:spacer height="8"/>
+
+
+	<p:panelGrid id="geoOutrasInformacoesImovel" styleClass="panel-with-header"
+				 rendered="#{imovelCarMB.getAreaImovel(classeAreaImovelMB.map['AREA_TOTAL_DO_IMOVEL'])>0.0}">
+	  	<f:facet name="header">  
+			<p:row><p:column colspan="2">Outras Informações de Inserção do Imóvel</p:column></p:row>  
+	    </f:facet>
+
+  		<p:row>
+			<p:column styleClass="detail_label" style="width:30%;"><h:outputLabel value="Biomas"/></p:column>
+	        <p:column>
+	        	<h:outputLabel value="#{imovelCarMB.biomas}"/>
+	        </p:column>
+        </p:row>
+  		
+  		<p:row>
+			<p:column styleClass="detail_label" style="width:30%;"><h:outputLabel value="Municípios (&lt;small&gt;Módulos Fiscais&lt;/small&gt;)" escape="false"/></p:column>
+	        <p:column>
+	        	<h:outputLabel value="#{imovelCarMB.municipios}"/>
+	        </p:column>
+        </p:row>
+
+  		<p:row>
+			<p:column styleClass="detail_label" style="width:30%;"><h:outputLabel value="Unidades de Conservação"/></p:column>
+	        <p:column>
+	        	<h:outputLabel value="#{imovelCarMB.unidadesConservacao}"/>
+	        </p:column>
+        </p:row>
+
+  		<p:row>
+			<p:column styleClass="detail_label" style="width:30%;"><h:outputLabel value="Terras Indígenas"/></p:column>
+	        <p:column>
+	        	<h:outputLabel value="#{imovelCarMB.imovel.terrasIndigenas}"/>
+	        </p:column>
+        </p:row>
+    </p:panelGrid>
+	</p:outputPanel>
+</ui:composition>

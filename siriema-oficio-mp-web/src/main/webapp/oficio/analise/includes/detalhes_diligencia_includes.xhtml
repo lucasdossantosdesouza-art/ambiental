@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+
+        <p:fieldset legend="Detalhes" style="margin: 5px">
+            <p:panelGrid id="painelDetalhesDiligencia">
+                <p:row>
+                    <p:column>
+                        <p:panelGrid>
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Númeração" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numero}" styleClass="form_output"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Número do Ofício do MP" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numeroOficio}"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Situação" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.situacaoOficio.valor}"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Resumo" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.descricao}"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row rendered="#{oficioMinisterioPublicoInternoMB.model.dataEdicao != null}">
+                                <p:column styleClass="detail_label"><h:outputLabel value="Data da Última Edição" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.dataEdicao}">
+                                        <f:convertDateTime pattern="dd'/'MM'/'yyyy" locale="pt_BR"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label">
+                                    <h:outputLabel value="Descrição da Diligência"/>
+                                </p:column>
+                                <p:column>
+                                    <h:outputText id="attr_descricao"
+                                                     value="#{diligenciaOficioMinisterioPublicoInternoMB.model.descricaoDeSolicitacao}" style="margin:0px; width:423px;"/>
+
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label">
+                                    <h:outputLabel value="Situação da Diligência"/>
+                                </p:column>
+                                <p:column>
+                                    <h:outputText id="attr_situacao_diligencia"
+                                                  value="#{diligenciaOficioMinisterioPublicoInternoMB.model.situacaoOficioMinisterioPublicoDiligencia.valor}" style="margin:0px; width:423px;"/>
+
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Tipo:"/></p:column>
+                                <p:column>
+                                    <h:outputText id="attr_tipo"
+                                                  value="#{diligenciaOficioMinisterioPublicoInternoMB.model.tipoDiligencia}" style="margin:0px; width:423px;"/>
+                                </p:column>
+                            </p:row>
+
+                        </p:panelGrid>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+
+        <p:fieldset legend="Resposta do Ministério Público" rendered="#{diligenciaOficioMinisterioPublicoInternoMB.existeRespostaDoMinisterioPublico()}">
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Resposta do Ministério Público"/>
+                    </p:column>
+                    <p:column>
+                        <h:outputText id="attr_descricao_resposta_ministerio_publico"
+                                      value="#{diligenciaOficioMinisterioPublicoInternoMB.model.descricaoRespostaMinisterioPublico}" style="margin:0px; width:423px;"/>
+
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+
+        <p:fieldset legend="Documentos Anexados" style="margin:0px;">
+
+            <p:outputLabel id="panelTableDocumentos">
+                <p:dataTable id="tableDocumentosDiligencia" widgetVar="tableDocumentosWidget"
+                             emptyMessage="Nenhum registro encontrado."
+                             value="#{diligenciaOficioMinisterioPublicoInternoMB.model.documentos}" var="documento">
+
+
+                    <p:column headerText="Descrição do Documento" style="width: 111px">
+                        <h:outputText value="#{documento.descricaoDocumento}"/>
+                    </p:column>
+
+                    <p:column headerText="Visualizar" styleClass="remover">
+                        <p:commandLink styleClass="ui-icon icon-visualizar2" update=":principal:dialogViewDocumento"
+                                       oncomplete="widgetViewDocumento.show();">
+                            <f:setPropertyActionListener
+                                    target="#{diligenciaOficioMinisterioPublicoInternoMB.caminhoArquivoVisualizador}"
+                                    value="#{documento.arquivo}"/>
+                        </p:commandLink>
+                    </p:column>
+
+                </p:dataTable>
+            </p:outputLabel>
+
+            <ui:include src="dialogviewdocumento.xhtml">
+                <ui:param name="bean" value="#{diligenciaOficioMinisterioPublicoInternoMB}"/>
+            </ui:include>
+
+            <ui:include src="dialoggaleriadocumento.xhtml">
+                <ui:param name="bean" value="#{diligenciaOficioMinisterioPublicoInternoMB}"/>
+            </ui:include>
+        </p:fieldset>
+
+</ui:composition>

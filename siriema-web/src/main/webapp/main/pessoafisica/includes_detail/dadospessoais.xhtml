@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.nome}" title="Nome do cadastro de pessoa física." />
+				</p:column>
+			</p:row>					
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="#{pessoaFisicaMB.tipoIdentificacaoPessoa.valor}" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.numeroIdentificacao}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{not empty pessoaFisicaMB.model.passaporte}">
+				<p:column styleClass="detail_label" ><h:outputLabel value="Data de Expedição do Passaporte" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.dataPassaporte}" >
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="RG" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.rg}" title="Número do Registro Geral." />
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{pessoaFisicaMB.isTecnicoImasul()}">
+				<p:column>
+					<h:outputLabel value="Matrícula" />
+				</p:column>
+				<p:column>
+					<h:outputText id="attr_matricula" value="#{pessoaFisicaMB.model.propriedadesTecnico.matricula}" title="Matrícula - Registro Geral." />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Órgão Emissor" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.orgaoEmissor}" title="Órgão Emissor." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Estado Emissor" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.estadoEmissor.nome}" title="Órgão Emissor." />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Profissão" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.profissao}" title="Profissão do cadastro de pessoa física." />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Número Conselho Profissional" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.numeroConselhoProfissional}" title="Número Conselho Profissional." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Conselho Profissional" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.conselhoProfissional.nome}" title="Conselho Profissional." />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Estado Emissor" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.estadoEmissorConselhoProfissional.nome}" title="Estado Emissor." />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Sexo" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.sexo.id == 0 ? 'Masculino' : 'Feminino'}" title="Identifica o sexo do cadastro de pessoa física." />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Estado Civil" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.estadoCivil.valor}" title="Estado Civil"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{pessoaFisicaMB.model.estadoCivil eq 'CASADO'}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Cônjuge" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.conjuge.nomeCompleto}" title="Cônjuge"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="Data de Nascimento" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.dataNascimento}" >
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Nome do Pai" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.filiacaoPai}" title="Nome do pai." />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Nome da Mãe" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.filiacaoMae}" title="Nome da mãe." />
+				</p:column>
+			</p:row>
+		
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Naturalidade" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.naturalidade}" title="Naturalidade."/>
+				</p:column>							
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Nacionalidade" /></p:column>
+				<p:column>
+					<h:outputText value="#{pessoaFisicaMB.model.nacionalidade}" title="Nacionalidade."/>
+				</p:column>							
+			</p:row>
+		</p:panelGrid>
+	
+	</p:fieldset>
+	
+</ui:composition>

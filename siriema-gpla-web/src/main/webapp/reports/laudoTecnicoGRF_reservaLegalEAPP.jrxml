@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laudoTecnicoGRF_reservaLegalEAPP" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8eecc6c3-23ff-4429-8189-d867b15b3e32">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/desenvolvimento/Dev/Projetos/siriema/siriema/siriema-gpla-web/src/main/webapp/reports/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reservaLegalAprovada" class="java.lang.String"/>
+	<parameter name="idLaudo" class="java.lang.Integer"/>
+	<parameter name="passivoApp" class="java.lang.String"/>
+	<parameter name="areaReservaLegal" class="java.lang.Double"/>
+	<parameter name="areaPassivoReservaLegal" class="java.lang.Double"/>
+	<parameter name="alternativaReservaLegal" class="java.lang.String"/>
+	<parameter name="alternativaAPP" class="java.lang.String"/>
+	<parameter name="biomasCAR" class="java.lang.String"/>
+	<parameter name="biomasImovel" class="java.lang.String"/>
+	<parameter name="baciasHidrograficas" class="java.lang.String"/>
+	<parameter name="unidadesConservacaoCAR" class="java.lang.String"/>
+	<parameter name="unidadesConservacaoImovel" class="java.lang.String"/>
+	<parameter name="zonasAmortecimento" class="java.lang.String"/>
+	<parameter name="entornoRioTaquari" class="java.lang.String"/>
+	<parameter name="baciaFormosoRioPrata" class="java.lang.String"/>
+	<parameter name="fitofisonomia" class="java.lang.String"/>
+	<parameter name="volumetriaMaterialLenhoso" class="java.lang.String"/>
+	<parameter name="possuiPassivoAppParam" class="java.lang.String"/>
+	<parameter name="pAPP" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT rpa.possuiPassivoApp, rpa.recomposicao, rpa.regeracaoVegetacaoNativa
+    , case  when c.areaTotalApp = null then i.areaTotalApp else c.areaTotalApp end areaTotalApp, rpa.regeracaoVegetacaoNativa, rpa.recomposicao,
+       rl.possuiPassivoRL, rl.recomposicao as rec, rl.regeracaoVegetacaoNativa as reg, i.versao
+FROM f_LaudoTecnicoGRF lt
+       join f_processo p on lt.processo_id = p.pkProcesso
+       join f_empreendimento e on p.fkEmpreendimento = e.pkEmpreendimento
+       left join f_empreendimentoimovel ei on ei.fkEmpreendimento = e.pkEmpreendimento
+       left join f_imovel i on i.pkimovel = ei.fkImovel
+       left join f_CAR c on e.car_id = c.id
+       LEFT join f_RegularizacaoPassivoApp rpa on c.regularizacaoPassivoApp_id = rpa.id
+       LEFT join f_RegularizacaoPassivoRL rl on c.regularizacaoPassivoRL_id = rl.id
+where lt.id  = $P{idLaudo}]]>
+	</queryString>
+	<field name="possuiPassivoApp" class="java.lang.Short"/>
+	<field name="recomposicao" class="java.lang.Short"/>
+	<field name="regeracaoVegetacaoNativa" class="java.lang.Short"/>
+	<field name="areaTotalApp" class="java.lang.Double"/>
+	<field name="possuiPassivoRL" class="java.lang.Short"/>
+	<field name="rec" class="java.lang.Short"/>
+	<field name="reg" class="java.lang.Short"/>
+	<field name="versao" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="204" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" mode="Opaque" x="0" y="0" width="555" height="24" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[RESERVA LEGAL E ÁREA DE PRESERVAÇÃO PERMANENTE – APP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="24" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.1 Área de Reserva Legal (ha): ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="44" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.2 Reserva Legal Aprovada: ]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="24" width="300" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{areaReservaLegal} != null ? new java.text.DecimalFormat("#,##0.0000").format($P{areaReservaLegal}):"--"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="44" width="300" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{reservaLegalAprovada} != null ? $P{reservaLegalAprovada} :"Não"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="64" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.3 Passivo de Reserva Legal:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="64" width="300" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{possuiPassivoRL} != null && $F{possuiPassivoRL} == 1 ?"Sim" : "Não"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="84" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.4 Área do Passivo de Reserva Legal (ha):]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="84" width="300" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{areaPassivoReservaLegal}!= null && $P{areaPassivoReservaLegal} > 0.0 ? new java.text.DecimalFormat("#,##0.0000").format($P{areaPassivoReservaLegal}) : "--"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="104" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.5 Alternativo para Regularização do Passivo:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="124" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.6 Área de APP (ha):]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="144" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.7 Passivo de APP:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="164" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.8 Área do Passivo de APP (ha): ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d64ab8bb-6ed7-4af2-856f-295152fec521" x="0" y="184" width="255" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[2.9 Alternativo para Regularização do Passivo:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="184" width="300" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{alternativaAPP}.length() > 3 ? $P{alternativaAPP}:"--"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="124" width="300" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{areaTotalApp} != null && $F{areaTotalApp} > 0.0 ? new java.text.DecimalFormat("#,##0.0000").format($F{areaTotalApp}) : "--"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6ceb431b-f440-4fc8-983e-54949f26c21c" x="255" y="104" width="300" height="20" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="3" leftPadding="0">
+					<topPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{alternativaReservaLegal}.length() > 3 ? $P{alternativaReservaLegal}:"--"]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="d138d8b3-9032-49a9-9a3b-9d6da3d1ebd7" mode="Transparent" x="255" y="144" width="300" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{possuiPassivoAppParam} == null ? "Não" : $P{possuiPassivoAppParam}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b46810d9-390e-4616-bf3d-3ce8ebfc10ba" x="255" y="164" width="300" height="20"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{pAPP} == null? "---" : $P{pAPP}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="23">
+			<subreport>
+				<reportElement uuid="3dde7aae-c9b6-460d-b938-00d8eb9a0b10" positionType="Float" x="0" y="-1" width="555" height="21" isPrintWhenDetailOverflows="true"/>
+				<subreportParameter name="biomasImovel">
+					<subreportParameterExpression><![CDATA[$P{biomasImovel}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="baciasHidrograficas">
+					<subreportParameterExpression><![CDATA[$P{baciasHidrograficas}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="volumetriaMaterialLenhoso">
+					<subreportParameterExpression><![CDATA[$P{volumetriaMaterialLenhoso}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="unidadesConservacaoImovel">
+					<subreportParameterExpression><![CDATA[$P{unidadesConservacaoImovel}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="fitofisonomia">
+					<subreportParameterExpression><![CDATA[$P{fitofisonomia}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="entornoRioTaquari">
+					<subreportParameterExpression><![CDATA[$P{entornoRioTaquari}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="unidadesConservacaoCAR">
+					<subreportParameterExpression><![CDATA[$P{unidadesConservacaoCAR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="zonasAmortecimento">
+					<subreportParameterExpression><![CDATA[$P{zonasAmortecimento}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="biomasCAR">
+					<subreportParameterExpression><![CDATA[$P{biomasCAR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="idLaudo">
+					<subreportParameterExpression><![CDATA[$P{idLaudo}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="baciaFormosoRioPrata">
+					<subreportParameterExpression><![CDATA[$P{baciaFormosoRioPrata}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "laudoTecnicoGRF_informacoesGeraisImovelEmpreendimento.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

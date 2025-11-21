@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Aproximação"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_aproximacao" rendered="#{empty arcoExpansaoMB.model.id}" value="#{arcoExpansaoMB.model.aproximacao}" title="Aproximação" required="true" requiredMessage="Aproximação - Preenchimento obrigatório." 
+						converter="aproximacaoConverter" >
+						<f:selectItems value="#{aproximacaoMB.listOrderedBy('numero')}" var="aproximacao" itemLabel="#{aproximacao.numero}" itemValue="#{aproximacao}"/>
+						<p:ajax event="change" listener="#{arcoExpansaoMB.changeAproximacao}" update=":principal:tabviewarco:zonaPickList,:principal:tabviewarco:potenciaisCorredoresPickList" immediate="false"/>
+					</h:selectOneMenu>
+					<h:outputText rendered="#{not empty arcoExpansaoMB.model.id}" value="#{arcoExpansaoMB.model.aproximacao.numero}" styleClass="form_output" />
+					<sgi:requiredField display="#{empty arcoExpansaoMB.model.id}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+				<p:column>
+					<p:inputText id="attr_sigla" value="#{arcoExpansaoMB.model.sigla}"
+						size="10" maxlength="10" title="Sigla do Arco de Expansão." 
+						required="true" requiredMessage="Sigla - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText id="attr_nome" value="#{arcoExpansaoMB.model.nome}"
+						size="80" maxlength="80" title="Nome extenso do Arco de Expansão." 
+						required="true" requiredMessage="Nome - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_descricao" value="#{arcoExpansaoMB.model.descricao}"
+						cols="80" title="Descrição do Arco de Expansão." styleClass="normalCase"
+						required="true" requiredMessage="Descrição - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>			
+		</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>

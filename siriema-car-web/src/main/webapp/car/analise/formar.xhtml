@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'FORMAR_PROCESSO')}"/>
+	</ui:define>
+
+		
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton id="formarProcesso" value="Formar" icon="icon-tick" actionListener="#{analiseCarMB.validaFormarProcesso}"
+					 update="escolhaSetor" oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ setorWidget.show(); }"
+					 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'FORMAR_PROCESSO')}"/>
+				
+				<p:commandButton id="recusarProcesso" value="Recusar" icon="icon-anular"
+					oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){ widgetRecusa.show();}"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'FORMAR_PROCESSO')}"/>
+
+				<p:commandButton id="validarPerimetro" value="Validar Perímetro" icon="ui-icon-pin-s" update="confirmaValidarPerimetro"
+								 oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error){widgetValidarPerimetro.show();}"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'FORMAR_PROCESSO')}"/>
+				<sgi:saveBar bean="#{analiseCarMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Formar Processo - #{analiseCarMB.model.numero}</ui:define>
+			
+	<ui:define name="corpo">
+		<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Número do Car" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.numero}" styleClass="form_output"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Situação do Car" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.situacaoCar.valor}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value=" Pessoa Cadastrante" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.pessoaCadastrante.nomeCompleto}"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Data da inscrição" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.dataInicio}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="detail_label"><h:outputLabel value="Situação de Pagamento" /></p:column>
+					<p:column>
+						<h:outputText value="#{analiseCarMB.model.situacaoPagamento.valor}"/>
+					</p:column>
+				</p:row>
+
+				<p:row >
+					<p:column  width="450"  styleClass="detail_label"><h:outputLabel value="Data da última verificação de Conflito de Perímetro" /></p:column>
+					<p:column >
+						<h:outputText value="#{analiseCarMB.dataUltimaVerificacaoConflitoFMT}" id="dataUltimaVerificacaoConflitoFMT"/>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+		</p:fieldset>
+	
+		<p:fieldset legend="Documentos Anexados">
+			<p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+				value="#{analiseCarMB.listProcessoAdministrativoDocumento}" var="pad">
+
+		        <p:columnGroup type="header">
+		            <p:row>
+		                <p:column headerText="" />
+		                <p:column style="text-align:center;width: 150px;">
+		                	<f:facet name="header">
+		                	 	<p:commandButton value="Galeria"
+												 style="width: 150px; font-size: 0.9em; text-align:center;" update=":principal:dialogGaleriaDocumento"
+									oncomplete="widgetGaleriaDocumento.show();"/>
+		                	 </f:facet>
+		                </p:column>
+		                <p:column style="width: 150px; text-align:center;">
+		                	<f:facet name="header">
+		                		<p:commandButton value="Aceitar todos"
+												 style="width: 150px; text-align:center;
+												 font-size: 0.9em;"
+												 actionListener="#{analiseCarMB.aceitarTodosDocumentos}"
+												 oncomplete="onToggleAllClass('aceitar');"/>
+		                	</f:facet>
+		                </p:column>
+		                <p:column style="width: 150px; text-align:center;">
+		                	<f:facet name="header">
+		                		<p:commandButton value="Recusar todos" style="width: 150px; font-size: 0.9em;" actionListener="#{analiseCarMB.recusarTodosDocumentos}" oncomplete="onToggleAllClass('recusar');"/>
+		                	</f:facet>
+		                </p:column>
+		            </p:row>
+
+					<p:row>
+						<p:column headerText="Tipo de Documento" />
+						<p:column headerText="Visualizar" style="width: 150px;" />
+						<p:column headerText="Aceitar" style="width: 150px;" />
+						<p:column headerText="Recusar" style="width: 150px;" />
+					</p:row>
+				</p:columnGroup>
+				
+				<p:column headerText="Tipo de Documento">
+					<h:outputText value="#{pad.documento.nome}" />
+				</p:column>
+				
+				<p:column headerText="Visualizar" styleClass="remover">
+					<p:commandLink styleClass="ui-icon icon-visualizar2" update=":principal:dialogViewDocumento" 
+						oncomplete="widgetViewDocumento.show();">
+						<f:setPropertyActionListener target="#{analiseCarMB.caminhoArquivoVisualizador}" value="#{pad.arquivo}"/>
+					</p:commandLink>
+				</p:column >
+				
+				<p:column headerText="Aceitar" styleClass="remover" >
+					<p:commandLink id="aceitarDoc" styleClass="ui-icon icon-aceitar2 #{pad.situacao != 'ACEITO' ? 'doc-nao-selecionado' : ''}" global="false"
+						actionListener="#{analiseCarMB.aceitarDocumento(pad)}" oncomplete="onToggleClass(this)"/>
+				</p:column>
+				
+				<p:column headerText="Recusar" styleClass="remover">
+					<p:commandLink id="recusarDoc" styleClass="ui-icon icon-recusar2 #{pad.situacao != 'RECUSADO' ? 'doc-nao-selecionado' : ''}" global="false"
+						actionListener="#{analiseCarMB.recusarDocumento(pad)}" oncomplete="onToggleClass(this)"/>
+				</p:column>
+			</p:dataTable>
+			
+			<ui:repeat var="entry" value="#{analiseCarMB.mapParticipesDocumento}" varStatus="status">
+				<p:spacer height="10"/>
+				
+				<p:panelGrid style="background-color:#E1E1E1;">
+					<p:row>
+				        <p:column styleClass="form_output">				
+							<h:commandLink rendered="#{entry.key.pessoa.tipoPessoa == 'FISICA'}"
+								onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{entry.key.pessoa.id}',850,600,1)" title="Detalhes do Partícipe">
+								<h:outputText value="#{entry.key.pessoa.nomeCompleto} (#{entry.key.papel.nome})" style="margin-right:8px;" />
+							</h:commandLink>
+							
+							<h:commandLink rendered="#{entry.key.pessoa.tipoPessoa == 'JURIDICA'}"
+								onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{entry.key.pessoa.id}',850,600,1)" title="Detalhes do Partícipe">
+								<h:outputText value="#{entry.key.pessoa.nomeCompleto} (#{entry.key.papel.nome})" style="margin-right:8px;" />
+							</h:commandLink>
+						</p:column>
+				    </p:row>
+				</p:panelGrid>
+				
+				<p:panelGrid style="background-color:#EEEEEE; border: 1px; border-color: black;">
+					 <p:row>
+				    	<p:column styleClass="subpanel">
+					    	<p:dataTable var="documento" value="#{entry.value}" styleClass="hide-column-names">
+							    <p:column headerText="Tipo de Documento">
+							        <h:outputText value="#{documento.documento.nome}" />
+							    </p:column>
+	
+								<p:column headerText="Visualizar" styleClass="remover"
+									style="width: 170px;">
+									<p:commandLink styleClass="ui-icon icon-visualizar2"
+										update=":principal:dialogViewDocumento"
+										oncomplete="widgetViewDocumento.show();">
+										<f:setPropertyActionListener
+											target="#{analiseCarMB.caminhoArquivoVisualizador}"
+											value="#{documento.arquivo}" />
+									</p:commandLink>
+								</p:column>
+								
+								<p:column headerText="Aceitar" styleClass="remover"
+									style="width: 170px;">
+									<p:commandLink id="aceitarDoc"
+										styleClass="ui-icon icon-aceitar2 #{documento.situacao != 'ACEITO' ? 'doc-nao-selecionado' : ''}"
+										global="false"
+										actionListener="#{analiseCarMB.aceitarDocumento(documento)}"
+										oncomplete="onToggleClass(this)" />
+								</p:column>
+								
+								<p:column headerText="Recusar" styleClass="remover"
+									style="width: 170px;">
+									<p:commandLink id="recusarDoc"
+										styleClass="ui-icon icon-recusar2 #{documento.situacao != 'RECUSADO' ? 'doc-nao-selecionado' : ''}"
+										global="false"
+										actionListener="#{analiseCarMB.recusarDocumento(documento)}"
+										oncomplete="onToggleClass(this)" />
+								</p:column>
+								
+								<p:columnGroup type="footer" rendered="#{status.last}">
+						            <p:row>
+						                <p:column/>
+						                <p:column style="text-align:center">
+						                	 <f:facet name="footer">
+						                	 	<p:commandButton value="Galeria" style="width: 150px; font-size: 0.9em; text-align:center;" update=":principal:dialogGaleriaDocumento"
+													oncomplete="widgetGaleriaDocumento.show();"/>
+						                	 </f:facet>
+						                </p:column>	 
+						                <p:column>
+						                	<f:facet name="footer">
+						                		<p:commandButton value="Aceitar todos" style="width: 150px; font-size: 0.9em; text-align:center;"
+						                			actionListener="#{analiseCarMB.aceitarTodosDocumentos}" oncomplete="onToggleAllClass('aceitar');"/>
+						                	</f:facet>
+						                </p:column>
+						                <p:column>
+						                	<f:facet name="footer">
+						                		<p:commandButton value="Recusar todos" style="width: 150px; font-size: 0.9em; text-align:center;"
+						                			actionListener="#{analiseCarMB.recusarTodosDocumentos}" oncomplete="onToggleAllClass('recusar');"/>
+						                	</f:facet>
+						                </p:column>
+						            </p:row>
+						        </p:columnGroup>
+							</p:dataTable>
+				    	</p:column>
+				    </p:row>
+				</p:panelGrid>
+			</ui:repeat>
+			
+		</p:fieldset>
+		
+		<ui:include src="/car/analise/includes_detail/dialogviewdocumento.xhtml" >
+			<ui:param name="bean" value="#{analiseCarMB}" />
+		</ui:include>
+		
+		<ui:include src="/car/analise/includes_detail/dialoggaleriadocumento.xhtml" >
+			<ui:param name="bean" value="#{analiseCarMB}" />
+		</ui:include>
+		
+		<p:confirmDialog id="confirmRecusa" widgetVar="widgetRecusa" header="Confirmar Recusa"
+			severity="alert">
+			<f:facet name="message">
+				Motivo da Recusa <br/>
+				<p:inputTextarea value="#{analiseCarMB.motivoRecusaFormar}" rows="4" cols="50" maxlength="800"/>
+				<sgi:requiredField/>
+			</f:facet>
+			<p:commandButton value="Confirmar" icon="pos-5-10" action="#{analiseCarMB.recusarFormarProcesso}"
+				oncomplete="widgetRecusa.hide()" />
+			<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+				onclick="widgetRecusa.hide()" />
+		</p:confirmDialog>
+
+		<p:confirmDialog id="confirmaValidarPerimetro" widgetVar="widgetValidarPerimetro" header="Confirma Validação de Perímetro"
+						 update="dataUltimaVerificacaoConflitoFMT"
+						 rendered="#{analiseCarMB.verificaPossuiConflitoProcessado()}"
+						message="Já existe verificação de conflito de perímetro para este CAR no dia #{analiseCarMB.dataUltimaVerificacaoConflitoFMT}.
+				Deseja validar conflito de perímetro novamente?	Obs: O CAR será enviado para uma fila de validação de conflito de perímetro, aguarde uns instantes para que seja processado,
+ e logo mais uma mensagem será exibida com o retorno do processamento." severity="alert" width="650">
+
+			<p:commandButton value="Confirmar" icon="pos-5-10"
+							 oncomplete="widgetValidarPerimetro.hide();"
+							 update="dataUltimaVerificacaoConflitoFMT"
+							 rendered="#{analiseCarMB.segundosAtual eq 0}"
+							 actionListener="#{analiseCarMB.atualizarProgresso(1,0,1000)}"/>
+			<p:commandButton value="Cancelar" icon="pos-7-9" type="push" immediate="true"
+							 onclick="widgetValidarPerimetro.hide()" />
+		</p:confirmDialog>
+		<p:dialog id="escolhaSetor" widgetVar="setorWidget" modal="true"
+			closable="true" closeOnEscape="true"
+			resizable="true" width="600" minWidth="400">
+		
+			<p:fieldset>
+				<p:dataTable value="#{analiseCarMB.setores}" var="setor" emptyMessage="Nenhum registro encontrado" 
+					selectionMode="single" selection="#{analiseCarMB.setorSelected}" rowKey="#{setor.id}">
+					
+						<p:column headerText="Escolha o Setor">
+							<h:outputText value="#{setor.nomeAndSigla}" />
+						</p:column>
+						
+						<p:ajax event="rowSelect" listener="#{analiseCarMB.formarProcesso}" oncomplete="setorWidget.hide();" />
+		
+				</p:dataTable>
+			</p:fieldset>
+		</p:dialog>
+		
+	</ui:define>
+	<style>
+		/* compatível com PF 5/6/7/8 (ui-*) e 8+ (p-*) */
+		.toolbar-docs .ui-toolbar-group-right,
+		.toolbar-docs .p-toolbar-group-right {
+			display: flex;
+			justify-content: flex-end;
+			align-items: center;
+			gap: .5rem;           /* espaçamento entre botões */
+			width: 100%;
+		}
+	</style>
+</ui:composition>
+	

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<faces-config
+    xmlns="http://java.sun.com/xml/ns/javaee"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-facesconfig_2_1.xsd"
+    version="2.1" >
+
+	<application>
+		<resource-handler>org.omnifaces.resourcehandler.CombinedResourceHandler</resource-handler>
+		<resource-bundle>
+			<base-name>br.gov.ms.imasul.i18n.labels</base-name>
+			<var>label</var>
+		</resource-bundle>
+		<resource-bundle>
+			<base-name>br.gov.ms.imasul.view.CarMessageBundle</base-name>
+			<var>messageCAR</var>
+		</resource-bundle>
+		<resource-bundle>
+			<base-name>br.gov.ms.imasul.i18n.ceurh</base-name>
+			<var>ceurh</var>
+		</resource-bundle>
+		<resource-bundle>
+			<base-name>br.gov.ms.imasul.i18n.secpesca</base-name>
+			<var>secpesca</var>
+		</resource-bundle>
+		<resource-bundle>
+			<base-name>br.gov.ms.imasul.consumer.ConsumerConfig</base-name>
+			<var>consumer</var>
+		</resource-bundle>
+		<locale-config>
+			<default-locale>pt_BR</default-locale>
+			<supported-locale>en</supported-locale>
+			<supported-locale>es</supported-locale>
+		</locale-config>
+		<system-event-listener>
+			<source-class>javax.faces.component.html.HtmlSelectOneMenu</source-class>
+			<system-event-class>javax.faces.event.PostValidateEvent</system-event-class>
+			<system-event-listener-class>br.gov.ms.imasul.siriema.listener.PostValidationListener</system-event-listener-class>
+		</system-event-listener>		
+	</application>
+	<lifecycle>
+		<phase-listener>br.gov.ms.imasul.siriema.listener.LoginPhaseListener</phase-listener>
+	</lifecycle>
+	<navigation-rule> 
+		<from-view-id>*</from-view-id> 
+		<navigation-case> 
+			<from-outcome>root_page</from-outcome> 
+			<to-view-id>#{initParam.SIRIEMA_ROOT_PAGE}</to-view-id>
+		</navigation-case>
+	</navigation-rule>
+	<navigation-rule> 
+		<from-view-id>*</from-view-id> 
+		<navigation-case> 
+			<from-outcome>session_page</from-outcome> 
+			<to-view-id>#{initParam.SIRIEMA_SESSION_PAGE}</to-view-id>
+		</navigation-case>
+	</navigation-rule>
+	<navigation-rule> 
+		<from-view-id>*</from-view-id> 
+		<navigation-case> 
+			<from-outcome>changepassword_page</from-outcome> 
+			<to-view-id>#{initParam.SIRIEMA_CHANGEPASSWORD_PAGE}</to-view-id>
+			<redirect />
+		</navigation-case>
+	</navigation-rule>
+	<navigation-rule> 
+		<from-view-id>*</from-view-id> 
+		<navigation-case> 
+			<from-outcome>adicionarRepresentanteLegal_page</from-outcome> 
+			<to-view-id>#{initParam.SIRIEMA_REPRESENTANTE_LEGAL_PAGE}</to-view-id>
+			<redirect />
+		</navigation-case>
+	</navigation-rule>
+	<navigation-rule> 
+		<from-view-id>*</from-view-id> 
+		<navigation-case> 
+			<from-outcome>main_profile</from-outcome> 
+			<to-view-id>#{initParam.SIRIEMA_MAIN_PROFILE}</to-view-id>
+		</navigation-case>
+	</navigation-rule>
+	<navigation-rule> 
+		<from-view-id>*</from-view-id> 
+		<navigation-case> 
+			<from-outcome>outside_profile</from-outcome> 
+			<to-view-id>#{initParam.SIRIEMA_OUTSIDE_PROFILE}</to-view-id>
+		</navigation-case>
+	</navigation-rule>
+	<factory>
+    	<exception-handler-factory>br.gov.ms.imasul.siriema.exception.FullHandleFactoryException</exception-handler-factory>
+	</factory>
+</faces-config>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CEURH_DECLARACAOUSO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Fechar" icon="icon-cancelar" type="push" immediate="true"
+					action="#{declaracaoUsoMB.cancel}" widgetVar="cancelar" 
+					onclick="disableButton(cancelar)" oncomplete="enableButton(cancelar);"/>
+				<p:commandButton value="Salvar" icon="icon-gravar" type="push"
+								 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'RELACIONARINTERESSADOSDURH')}"
+								 onclick="disableButton(cancelar)" oncomplete="enableButton(cancelar);"
+								 action="#{declaracaoUsoMB.saveRelacionarInteressados}" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Usuários Complementares</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+			<p:fieldset style="margin:0;">
+				<p:panelGrid id="detaildeclaracaouso">
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Número" /></p:column>
+						<p:column><h:outputText value="#{declaracaoUsoMB.model.numero}"/></p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Requerente" /></p:column>
+						<p:column>
+							<h:commandLink rendered="#{declaracaoUsoMB.model.requerente.tipoPessoa == 'FISICA'}"
+										   onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{declaracaoUsoMB.model.requerente.id}',800,600,1)"
+										   title="Detalhes do Requerente">
+								<h:outputText value="#{declaracaoUsoMB.model.requerente.nomeCompleto}" style="margin-right:8px;" />
+							</h:commandLink>
+							<h:commandLink rendered="#{declaracaoUsoMB.model.requerente.tipoPessoa == 'JURIDICA'}"
+										   onclick="doPopup('/main/pessoajuridica/simpleDetail.xhtml?id=#{declaracaoUsoMB.model.requerente.id}',800,600,1)"
+										   title="Detalhes do Requerente">
+								<h:outputText value="#{declaracaoUsoMB.model.requerente.nomeCompleto}" style="margin-right:8px;" />
+							</h:commandLink>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty declaracaoUsoMB.model.declaracaoUsoEmpreendimentos}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Empreendimento" /></p:column>
+						<p:column>
+							<p:dataList value="#{declaracaoUsoMB.model.declaracaoUsoEmpreendimentos}" var="declaracaoEmpreendimento"
+										styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+								<p:column headerText="Empreendimento">
+									<h:commandLink onclick="doPopup('/main/empreendimento/simpleDetail.xhtml?id=#{declaracaoEmpreendimento.empreendimento.id}',800,500,1)"
+												   title="Detalhes do Empreendimento">
+										<h:outputText value="#{declaracaoEmpreendimento.empreendimento.nome}" style="margin-right:8px;" />
+									</h:commandLink>
+								</p:column>
+							</p:dataList>
+						</p:column>
+					</p:row>
+
+					<p:row rendered="#{not empty declaracaoUsoMB.model.responsavelTecnico}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Responsável Técnico" /></p:column>
+						<p:column><h:outputText value="#{declaracaoUsoMB.model.responsavelTecnico.nomeCompleto}" /></p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Situação" /></p:column>
+						<p:column><h:outputText value="#{declaracaoUsoMB.model.situacao.valor}"/></p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Criação" /></p:column>
+						<p:column><h:outputText value="#{declaracaoUsoMB.model.dataCriacao}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText></p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+
+			<p:fieldset id="panelInteressados">
+				<p:fieldset styleClass="gray-panel">
+					<p:panelGrid id="panelGridInteressados">
+				
+						<p:row>
+								<p:column styleClass="form_label"><h:outputLabel value="Interessado" /></p:column>
+							<p:column>
+								<p:inplace
+										label="#{empty declaracaoUsoMB.interessadoDURH.interessado ? 'Selecione uma pessoa ...' : declaracaoUsoMB.interessadoDURH.interessado.nomeCompleto }"
+										effect="none" editor="true" saveLabel="Modificar"
+										cancelLabel="Cancelar">
+									<p:ajax event="save"
+											listener="#{declaracaoUsoMB.autoCompleteInteressadoDURH}"
+											update="panelInteressados" />
+									<h:panelGroup layout="block" styleClass="form_column">
+										<p:inputText id="attr_cpf"
+													 styleClass="cpf select-responsaveltecnico" size="20"
+													 maxlength="14" value="#{declaracaoUsoMB.cpfInteressadoDeclaracaoUso}" />
+									</h:panelGroup>
+								</p:inplace><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row >
+							<p:column />
+							<p:column>
+								<p:commandButton value="Adicionar" id="adicionarInteressados" widgetVar="btnAddDocumento"
+									actionListener="#{declaracaoUsoMB.addInteressado}" styleClass="button_detail"
+									process=":principal:panelInteressados" update=":principal:panelInteressados :principal:panelTableInteressados"/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+				
+				<p:outputPanel id="panelTableInteressados">
+					<p:dataTable id="tableInteressados" widgetVar="tableInteressadosWidget" emptyMessage="Nenhum registro encontrado."
+						value="#{declaracaoUsoMB.model.interessadoDeclaracaoUsos}" var="interessadoDeclaracaoUso">
+		
+				        <p:columnGroup type="header">
+							<p:row>
+								<p:column headerText="Nome" />
+								<p:column headerText="Opções" style="width: 111px;" />
+							</p:row>
+						</p:columnGroup>
+						
+						<p:column headerText="Nome">
+							<h:outputText value="#{interessadoDeclaracaoUso.interessado.nomeCompleto}" />
+						</p:column>
+						
+						<p:column headerText="Opções" styleClass="center">
+							<p:spacer width="5" />
+
+							<p:commandButton icon="pos-6-9" title="remover" update=":principal:panelTableInteressados"
+								actionListener="#{declaracaoUsoMB.removeInteressado(interessadoDeclaracaoUso)}"/>
+						</p:column>
+					</p:dataTable>
+				</p:outputPanel>
+			</p:fieldset>
+		</p:panel>
+		
+	</ui:define>
+	
+</ui:composition>
+	

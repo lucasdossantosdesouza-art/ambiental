@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Condicionantes Gerais">
+		<h:panelGroup layout="block" styleClass="infobox">
+			Selecione abaixo as Condicionantes Gerais
+		</h:panelGroup>
+
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="panelCondicionante">
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Condicionante"/></p:column>
+					<p:column>
+						<p:inputText value="#{tipoProcessoOutorgaMB.tipoProcessoCondicionanteGeralOutorga.condicionanteGeralOutorga.descricao}"
+												size="50" maxlength="200" title="Descrição da Condicionante Geral Selecionada." disabled="true" />
+						
+						<sgi:requiredField/>
+						
+						<p:spacer width="5"/>		
+										
+						<p:commandButton icon="ui-icon-search" id="selectCondicionante" 
+									type="button" onclick="PF('condicionanteWdg').show();"/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Ponto de Interferência"/></p:column>
+					<p:column>
+						<h:selectOneMenu value="#{tipoProcessoOutorgaMB.tipoProcessoCondicionanteGeralOutorga.tipoPontoInterferencia}" 
+							title="TipoPontoInterferencia" converter="tipoPontoInterferenciaConverter" style="width: 280px" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoPontoInterferenciaMB.list}" var="tipoPonto" 
+									itemLabel="#{tipoPonto.valor}" 
+									itemValue="#{tipoPonto}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Finalidade de Uso"/></p:column>
+					<p:column>
+						<h:selectOneMenu value="#{tipoProcessoOutorgaMB.tipoProcessoCondicionanteGeralOutorga.tipoFinalidadeUso}"
+							title="TipoFinalidadeUso" hideNoSelectionOption="true" converter="tipoFinalidadeUsoConverter" style="width: 280px" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{tipoFinalidadeUsoMB.list}" var="tipoFinalidadeUso" 
+								itemLabel="#{tipoFinalidadeUso.valor}" itemValue="#{tipoFinalidadeUso}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionarCondicionante" widgetVar="btnCondicionante"
+							actionListener="#{tipoProcessoOutorgaMB.addCondicionante}" styleClass="button_detail" 
+							process=":principal:tabView:panelCondicionante" 
+							update=":principal:tabView:panelCondicionante, :principal:tabView:dataTableCondicionante"/>	
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:spacer height="5px"/>
+		
+		<p:panelGrid id="panelSearchCondicionante">
+			<p:row>
+				<p:column>
+					<h:panelGroup layout="block" styleClass="form_column" style="float: left; margin-top: 10px">
+						<p:commandButton icon="ui-icon-triangle-2-n-s" value="Reordenar" id="reorderCondicionante" style="float: left;"
+							actionListener="#{tipoProcessoOutorgaMB.viewOrderTipoProcessoCondicionantes}" rendered="#{not tipoProcessoOutorgaMB.researchingCondicionantes}"
+							update="panelReordenar" oncomplete="PF('widgetReordenar').show();" />
+					</h:panelGroup>
+					
+					<h:panelGroup layout="block" styleClass="form_column" style="float: right; margin-top: 10px">
+						<p:commandButton icon="ui-icon-close" id="clearSearchCondicionante" style="float: right;" process="panelSearchCondicionante"
+							actionListener="#{tipoProcessoOutorgaMB.clearSearchCondicionante}" update="panelSearchCondicionante :principal:tabView:dataTableCondicionante"/>
+					</h:panelGroup>
+				
+					<h:panelGroup layout="block" styleClass="form_column" style="float: right; margin-top: 10px">
+						<p:commandButton icon="ui-icon-search" id="searchCondicionante" style="float: right;" process="panelSearchCondicionante"
+							actionListener="#{tipoProcessoOutorgaMB.searchCondicionante}" update="panelSearchCondicionante :principal:tabView:dataTableCondicionante"/>
+					</h:panelGroup>
+					
+					<h:panelGroup layout="block" styleClass="form_column" style="float: right;">
+						<h:outputText value="Tipo de Finalidade de Uso" styleClass="small" /><br/>
+						<h:selectOneMenu value="#{tipoProcessoOutorgaMB.tipoFinalidadeSearchCondicionante}"
+							title="TipoFinalidadeUso" hideNoSelectionOption="true" converter="tipoFinalidadeUsoConverter" style="width: 135px" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{tipoFinalidadeUsoMB.list}" var="tipoFinalidadeUso" 
+								itemLabel="#{tipoFinalidadeUso.valor}" itemValue="#{tipoFinalidadeUso}"/>
+						</h:selectOneMenu>
+					</h:panelGroup>
+					
+					<h:panelGroup layout="block" styleClass="form_column" style="float: right;">
+						<h:outputText value="Tipo de Ponto de Interferência" styleClass="small" /><br/>
+						<h:selectOneMenu value="#{tipoProcessoOutorgaMB.tipoPontoSearchCondicionante}" 
+							title="TipoPontoInterferencia" converter="tipoPontoInterferenciaConverter" style="width: 160px" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoPontoInterferenciaMB.list}" var="tipoPonto" 
+									itemLabel="#{tipoPonto.valor}" 
+									itemValue="#{tipoPonto}"/>
+						</h:selectOneMenu>
+					</h:panelGroup>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		
+		<p:spacer height="5px"/>
+		
+		<p:outputPanel id="dataTableCondicionante" >
+			<p:dataTable id="dataTableCond" value="#{tipoProcessoOutorgaMB.mapTipoProcessoCondicionanteGeralOutorga}" var="tipoProcessoCondicionanteEntry" 
+				styleClass=".ui-datatable thead th, .ui-datatable tbody td, .ui-datatable tfoot td {padding: 0px;}" emptyMessage="Nenhum registro encontrado." >
+	     				
+	     		<p:column style="width:16px">
+		            <p:rowToggler rendered="#{not empty tipoProcessoCondicionanteEntry.value}" />
+		        </p:column>
+		        
+		        <p:column headerText="Ordem" style="width: 40px;">
+					<h:outputText value="#{tipoProcessoCondicionanteEntry.key.ordem}" />
+				</p:column>
+	     				
+				<p:column headerText="Condicionante" styleClass="truncate" style="width: 250px">
+					<h:outputText value="#{tipoProcessoCondicionanteEntry.key.condicionanteGeralOutorga.descricao}" />
+				</p:column>
+	     		
+				<p:column headerText="Ponto de Interferência" style="width: 180px">
+					<h:outputText value="#{empty tipoProcessoCondicionanteEntry.key.tipoPontoInterferencia 
+						? (empty tipoProcessoCondicionanteEntry.value ?  'Todas' : '---') : tipoProcessoCondicionanteEntry.key.tipoPontoInterferencia.valor}"/>
+				</p:column>
+				
+				<p:column headerText="Finalidade de Uso" style="width: 180px">
+					<h:outputText value="#{empty tipoProcessoCondicionanteEntry.key.tipoFinalidadeUso 
+						? (empty tipoProcessoCondicionanteEntry.value ?  'Todas' : '---') : tipoProcessoCondicionanteEntry.key.tipoFinalidadeUso.valor}" />
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:column styleClass="remover">
+						<p:commandButton icon="pos-6-9" title="remover" process=":principal:tabView:dataTableCondicionante" update=":principal:tabView:confirmExclusaoAll"
+							oncomplete="widgetExclusaoAll.show();"
+							actionListener="#{tipoProcessoOutorgaMB.validaDeleteAllTipoProcessoCondicionantesByCondicionante(tipoProcessoCondicionanteEntry.key)}"/>
+					</p:column>
+				</p:column>
+				
+				<p:rowExpansion styleClass="gray-panel sem-padding" >
+           			<p:dataTable value="#{tipoProcessoCondicionanteEntry.value}" var="filho" 
+						styleClass="scroll left com-padding semHeader" emptyMessage="Nenhum registro encontrado.">
+						
+						<p:column style="width:15px">
+		           			<div class="ui-icon ui-icon-minusthick"></div>
+		        		</p:column>
+		        		
+		        		<p:column headerText="Ordem" style="width: 40px;">
+							<h:outputText value="#{filho.ordem}" />
+						</p:column>
+						
+						<p:column styleClass="truncate" style="width: 250px">
+							<h:outputText value="#{filho.condicionanteGeralOutorga.descricao}" />
+						</p:column>
+			     		
+						<p:column style="width: 180px">
+							<h:outputText value="#{empty filho.tipoPontoInterferencia ? 'Todas' : filho.tipoPontoInterferencia.valor}"/>
+						</p:column>
+						
+						<p:column style="width: 180px">
+							<h:outputText value="#{empty filho.tipoFinalidadeUso ? 'Todas' : filho.tipoFinalidadeUso.valor}" />
+						</p:column>
+						
+						<p:column styleClass="center" style="width:89px;">
+							<p:column styleClass="remover">
+								<p:commandButton icon="pos-6-9" title="remover" process=":principal:tabView:dataTableCondicionante" update=":principal:tabView:confirmExclusaoOne"
+									 actionListener="#{tipoProcessoOutorgaMB.validaDeleteCondicionante(filho)}"
+									 oncomplete="widgetExclusaoOne.show();"/>
+							</p:column>
+						</p:column>
+						
+					</p:dataTable>
+		        </p:rowExpansion>
+			</p:dataTable>
+		</p:outputPanel>
+		
+	</p:fieldset>
+	
+	<p:dialog id="condicionanteDlg" widgetVar="condicionanteWdg" modal="true"
+		header="Selecionar Condicionante Geral" closable="true" closeOnEscape="true"
+		resizable="true" width="800" minWidth="400">
+		
+		<p:outputPanel id="datatablePanel" >
+			<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{condicionanteGeralOutorgaMB.list}" var="condicionanteGeralOutorga" styleClass="scroll left" 
+					selectionMode="single" rowKey="#{condicionanteGeralOutorga.id}" 
+					paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					emptyMessage="Nenhuma condicionante encontrado." >
+				
+				<p:column style="width:16px">
+		            <p:rowToggler />
+		        </p:column>
+				
+				<p:column headerText="Descrição" sortBy="#{condicionanteGeralOutorga.descricao}" styleClass="truncate">
+					<h:outputText value="#{condicionanteGeralOutorga.descricao}"/>
+				</p:column>
+				
+				<p:rowExpansion styleClass="gray-panel">
+           			<h:outputText value="#{condicionanteGeralOutorga.descricao}"/>
+		        </p:rowExpansion>
+				
+				<p:ajax event="rowSelect" listener="#{tipoProcessoOutorgaMB.selectCondicionante}" 
+					oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('condicionanteWdg').hide();}" 
+					update=":principal:tabView:panelCondicionante" />
+				
+			</p:dataTable>
+		</p:outputPanel>
+		
+	</p:dialog>
+	
+	<p:confirmDialog id="confirmExclusaoOne" widgetVar="widgetExclusaoOne" header="Confirmar Exclusão"
+		severity="alert" >
+		<f:facet name="message">
+			#{tipoProcessoOutorgaMB.messageDeleteCondicionante}
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10" update=":principal:tabView:dataTableCondicionante"
+			action="#{tipoProcessoOutorgaMB.deleteCondicionante}" immediate="true"
+			oncomplete="PF('widgetExclusaoOne').hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetExclusaoOne').hide()" />
+	</p:confirmDialog>
+	
+	<p:confirmDialog id="confirmExclusaoAll" widgetVar="widgetExclusaoAll" header="Confirmar Exclusão"
+		severity="alert" width="300">
+		<f:facet name="message">
+			#{tipoProcessoOutorgaMB.messageDeleteCondicionante}
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10" update=":principal:tabView:dataTableCondicionante"
+			action="#{tipoProcessoOutorgaMB.deleteAllTipoProcessoCondicionantesByCondicionante}"
+			oncomplete="PF('widgetExclusaoAll').hide()" immediate="true"/>
+		<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="PF('widgetExclusaoAll').hide()" />
+	</p:confirmDialog>
+	
+  	<p:dialog widgetVar="widgetReordenar" id="reordenar" header="Reordenar Condicionantes" resizable="false" closeOnEscape="true" modal="true">
+ 		
+ 		<p:fieldset>
+ 			<p:panelGrid id="panelReordenar">
+ 				<p:row>
+ 					<p:column>
+						<p:orderList  value="#{tipoProcessoOutorgaMB.listTipoProcessoCondicionanteGeralOutorgaToReorder}" styleClass="reorderCondicionanteGeral"
+							var="tipoProcessoCondicionante" controlsLocation="none" 
+							itemLabel="#{tipoProcessoCondicionante}" 
+							itemValue="#{tipoProcessoCondicionante}" />
+					</p:column>
+ 				</p:row>
+ 				
+ 				<p:row>
+ 					<p:column style="text-align: right;">
+ 						<p:commandButton value="Reordenar" styleClass="ui-priority-primary" actionListener="#{tipoProcessoOutorgaMB.saveOrderedTipoProcessoCondicionantes}" 
+ 							oncomplete="PF('widgetReordenar').hide();" update=":principal:tabView:dataTableCondicionante"/>
+ 						
+ 						<p:spacer width="10px" />
+ 						
+ 						<p:commandButton value="Cancelar" styleClass="ui-priority-primary" type="button" onclick="PF('widgetReordenar').hide();"/>
+ 					</p:column>
+ 				</p:row>
+ 			</p:panelGrid>
+ 		</p:fieldset>
+ 	</p:dialog>
+</ui:composition>

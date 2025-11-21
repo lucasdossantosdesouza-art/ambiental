@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:include src="/ceurh/pontointerferencia/viewpontointerferencia.xhtml">
+		<ui:param name="pontoInterferenciaMB" value="#{lancamentoMB}" />
+		<ui:param name="panelId" value="lancamentoPanel, dadosMunicipio" />
+	</ui:include>
+
+	<p:fieldset legend="Dados do Ponto">
+
+		<p:panelGrid id="lancamentoPanel">
+		
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Usuário já faz uso da água? " /></p:column>
+				<p:column>
+					<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+				
+					<h:selectOneRadio id="attr_usaAgua" value="#{lancamentoMB.model.usaAgua}" styleClass="form_radio"
+						title="Identifica se o usuário ja faz uso da agua." 
+						required="true" requiredMessage="Usuário já faz uso da água?  - Preenchimento obrigatório." >
+						<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+						<f:selectItem itemLabel="Não" itemValue="#{false}" />
+					</h:selectOneRadio><sgi:requiredField/>
+					</p:panelGrid>
+					
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Possui Licença/Autorização Ambiental que contempla o uso de água?"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_possuiLicensaAutorizacao" value="#{lancamentoMB.model.possuiLicensaAutorizacao}" title="Possui Licença/Autorização Ambiental que contempla o uso de água?" hideNoSelectionOption="true" required="true" requiredMessage="Possui Licença/Autorização Ambiental que contempla o uso de água? - Preenchimento obrigatório." 
+						converter="possuiLicensaAutorizacaoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{possuiLicensaAutorizacaoMB.list}" var="possuiLicensaAutorizacao" itemLabel="#{possuiLicensaAutorizacao.valor}" itemValue="#{possuiLicensaAutorizacao}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2" style="padding:0;margin:0;" styleClass="form_label">
+					<p:panelGrid id="dadosMunicipio">
+						<ui:include src="/ceurh/pontointerferencia/viewReferenciaMunicipio.xhtml">
+							<ui:param name="pontoInterferenciaMB" value="#{lancamentoMB}" />
+						</ui:include>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Corpo D'água"/></p:column>
+				<p:column>
+					<p:outputPanel id="corpoDaguaPanel">
+						<h:outputText
+							value="#{empty lancamentoMB.model.corpoDagua.nome ? '---' : lancamentoMB.model.corpoDagua.nome }"
+							rendered="#{not lancamentoMB.showDescricaoCorpoDagua}" />
+						<p:inputText id="attr_descricaoCorpoDagua"
+							value="#{lancamentoMB.model.descricaoCorpoDagua}"
+							rendered="#{lancamentoMB.showDescricaoCorpoDagua}" size="50"
+							required="true" requiredMessage="Corpo D'água - Preenchimento obrigatório." /><sgi:requiredField rendered="#{lancamentoMB.showDescricaoCorpoDagua}" />
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+	
+			<p:row rendered="#{not empty lancamentoMB.model.corpoDagua.codigoOtto}">
+				<p:column styleClass="form_label"><h:outputLabel value="Código Otto"/></p:column>
+				<p:column>
+					<h:outputText id="attr_codigoOtto" value="#{lancamentoMB.model.corpoDagua.codigoOtto}"/>
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Bacia"/></p:column>
+				<p:column><h:outputText value="#{empty captacaoSubterraneaMB.model.bacia.nome ? '---' : captacaoSubterraneaMB.model.bacia.nome}" /></p:column>
+			</p:row>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Unidade Hidrográfica de Gestão (UHG)"/></p:column>
+				<p:column>
+					<h:outputText value="#{empty lancamentoMB.model.subBacia.nome ? '---' : lancamentoMB.model.subBacia.nome }" />
+				</p:column>
+			</p:row>
+	
+			<ui:remove>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Margem do Corpo Hídrico" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_margemCorpoHidrico" value="#{lancamentoMB.model.margemLancamento}"
+							title="Margem do Corpo D'água que o Ponto de Interferência está realizando o Lançamento.">
+							<f:selectItem itemLabel="Selecione uma margem do Corpo Hídrico..." itemValue="" />
+							<f:selectItems value="#{margemLancamentoMB.list}" var="margemLancamento" itemLabel="#{margemLancamento.valor}" itemValue="#{margemLancamento}" />
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+			</ui:remove>
+				
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Margem do Corpo Hídrico" />
+					<h:outputLabel id="margemCorpoHidrico">  
+	       				<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+	   				</h:outputLabel>  
+	    			<p:tooltip for="margemCorpoHidrico" showEffect="fade" hideEffect="fade" style="width:350px; height:235px; background-color : #FFFFCC">
+	    				<h:outputText value="A identificação da margem esquerda e direita do corpo hídrico deve ser feita de acordo com o fluxo que o rio segue,
+	    					ou seja, da nascente para a foz." />
+	    				<p:graphicImage value="/resources/img/identificacao-margem-ceurh.png" cache="true" width="350" height="177" />
+	    			</p:tooltip>
+				</p:column>
+				<p:column styleClass="no-padding">
+					<h:selectOneRadio id="attr_margemCorpoHidrico" value="#{lancamentoMB.model.margemLancamento}" 
+						title="Margem do Corpo D'água que o Ponto de Interferência está realizando o Lançamento." styleClass="form_radio" converter="margemLancamentoConverter">
+						<f:selectItems value="#{margemLancamentoMB.list}" var="margemLancamento" itemLabel="#{margemLancamento.valor}" itemValue="#{margemLancamento}"/>
+					</h:selectOneRadio>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2">
+					<p:panelGrid id="formBarramento">
+					
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="O Lançamento é realizado em um Barramento?" /></p:column>
+							<p:column>
+								<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+									<h:selectOneRadio id="attr_captarDeBarramento" value="#{lancamentoMB.model.captarDeBarramento}" styleClass="form_radio"
+										title="O Lançamento é realizado em um Barramento?" 
+										required="true" requiredMessage="O Lançamento é realizado em um Barramento?  - Preenchimento obrigatório." >
+										<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+										<f:selectItem itemLabel="Não" itemValue="#{false}" />
+										<p:ajax event="change" process="attr_captarDeBarramento" update="formBarramento"/>
+									</h:selectOneRadio><sgi:requiredField/>
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{lancamentoMB.model.captarDeBarramento}">				
+							<p:column styleClass="form_label"><h:outputLabel value="O Barramento em que está sendo realizado o Lançamento é do mesmo Requerente?" /></p:column>
+							<p:column>
+								<p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+									<h:selectOneRadio id="attr_barramentoMesmoRequerente" value="#{lancamentoMB.model.barramentoMesmoRequerente}" styleClass="form_radio"
+										title="O Barramento em que está sendo realizada o Lançamento é do mesmo Requerente?" 
+										required="true" requiredMessage="O Barramento em que está sendo realizado o Lançamento é do mesmo Requerente?  - Preenchimento obrigatório." >
+										<f:selectItem itemLabel="Sim" itemValue="#{true}" />
+										<f:selectItem itemLabel="Não" itemValue="#{false}" />
+										<p:ajax event="change" listener="#{lancamentoMB.setListDeclaracoesMesmoRequerente}" process="attr_barramentoMesmoRequerente" update="formBarramento"/>
+									</h:selectOneRadio><sgi:requiredField/>
+								</p:panelGrid>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{lancamentoMB.model.barramentoMesmoRequerente and lancamentoMB.model.captarDeBarramento}">
+							<p:column styleClass="form_label"><h:outputLabel value="Declaração de Uso do Barramento"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_durhBarramento" value="#{lancamentoMB.model.durhBarramento}" title="Declaração de Uso do Barramento" hideNoSelectionOption="true" required="true" requiredMessage="Declaração de Uso do Barramento - Preenchimento obrigatório." 
+									converter="declaracaoUsoConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{lancamentoMB.listDeclaracoesMesmoRequerente}" var="durh" itemLabel="#{durh.numero}" itemValue="#{durh}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{lancamentoMB.model.captarDeBarramento == true and lancamentoMB.model.barramentoMesmoRequerente == false}">
+							<p:column styleClass="form_label"><h:outputLabel value="Nome do Reservatório"/></p:column>
+							<p:column>
+								<p:inputText value="#{lancamentoMB.model.nomeReservatorio}" size="60"/>
+							</p:column>
+						</p:row>
+						
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<ui:include src="/ceurh/includes/vazao_captacao.xhtml">
+		<ui:param name="labelTitulo" value="Vazões de Lançamento"></ui:param>
+	</ui:include>
+	
+</ui:composition>

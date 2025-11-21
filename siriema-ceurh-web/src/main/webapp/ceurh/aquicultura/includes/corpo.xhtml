@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset legend="Dados da Finalidade">
+		<p:panelGrid id="aquiculturaPanel">
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_reusoAgua" value="#{aquiculturaMB.model.reusoAgua}" 
+						title="Identifica se a Aquicultura faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and not empty declaracaoUsoMB.listDeclaracoesUsoOrigem}">
+				<p:column styleClass="form_label"><h:outputLabel value="DURH de Origem"/></p:column>
+				<p:column >
+					<h:selectOneMenu value="#{declaracaoUsoMB.model.durhOrigem}"
+						title="DURH de Origem" converter="declaracaoUsoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{declaracaoUsoMB.listDeclaracoesUsoOrigem}" var="declaracao" itemLabel="#{declaracao.numero} - #{declaracao.tipoPontoInterferencia.valor}" itemValue="#{declaracao}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:fieldset legend="Cultivos Aquícolas">
+		
+		<p:panelGrid id="aquiculturaCulturaPanel">
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Cultura" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_cultura" value="#{aquiculturaMB.aquiculturaCultura.cultura}" title="Cultura aquícola produzida." 
+						required="false" requiredMessage="Cultura - Preenchimento obrigatório" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{culturaMB.listCulturaAquicultura}" var="cultura" itemLabel="#{cultura.nome}" itemValue="#{cultura}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Espécie" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_especie" value="#{aquiculturaMB.aquiculturaCultura.especie}" title="Espécie cultivada nesta cultura." 
+						required="false" requiredMessage="Espécie - Preenchimento obrigatório" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{especieMB.list}" var="especie" itemLabel="#{especie.nome}" itemValue="#{especie}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Sistema de Cultivo" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipoSistemaCultivo" value="#{aquiculturaMB.aquiculturaCultura.tipoSistemaCultivo}" title="Tipo de Sistema de Cultivo utilizado nesta Cultura."
+									converter="tipoSistemaCultivoConverter">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{tipoSistemaCultivoMB.list}" var="tipoSistemaCultivo" itemLabel="#{tipoSistemaCultivo.valor}" itemValue="#{tipoSistemaCultivo}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Atividade" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipoAtividade" value="#{aquiculturaMB.aquiculturaCultura.tipoAtividade}" title="Tipo de Atividade realizada nesta Cultura." 
+						required="false" requiredMessage="Tipo de Atividade - Preenchimento obrigatório"  >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{tipoAtividadeMB.list}" var="tipoAtividade" itemLabel="#{tipoAtividade.valor}" itemValue="#{tipoAtividade}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Estrutura de Cultivo" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_estruturaCultivo" value="#{aquiculturaMB.aquiculturaCultura.estruturaCultivo}" title="Estrutura de Cultivo utilizada para esta Cultura."
+						required="false" requiredMessage="Estrutura de Cultivo - Preenchimento obrigatório"  >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{estruturaCultivoMB.list}" var="estruturaCultivo" itemLabel="#{estruturaCultivo.nome}" itemValue="#{estruturaCultivo}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Área Total de Cultivo (m²)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_areaTotalCultivo" value="#{aquiculturaMB.aquiculturaCultura.areaTotalCultivo}" styleClass="mask_number"
+						size="20" maxlength="20" title="Área Total de Cultivo." 
+						required="false" requiredMessage="Área Total de Cultivo (m²) - Preenchimento obrigatório"  >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Profundidade Média (m)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_profundidade" value="#{aquiculturaMB.aquiculturaCultura.profundidade}" styleClass="mask_number"
+						size="20" maxlength="20" title="Profundidade."  >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText>
+				</p:column>
+			</p:row>
+
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Produção" /></p:column>
+				<p:column>
+					<p:inputText id="attr_producao" value="#{aquiculturaMB.aquiculturaCultura.producao}" styleClass="mask_number"
+						size="20" maxlength="20" title="Produção desta Cultura." 
+						required="false" requiredMessage="Produção - Preenchimento obrigatório"  >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+					&nbsp;
+					<h:selectOneMenu id="attr_unidadeProducao" value="#{aquiculturaMB.aquiculturaCultura.unidadeProducao}" title="Unidade de Medida referente à Produção da Cultura." 
+						required="false" requiredMessage="Unidade de Medida - Preenchimento obrigatório"  >
+						<f:selectItem itemLabel="Selecione a unidade ..." itemValue="" />
+						<f:selectItems value="#{unidadeMB.list}" var="unidade" itemLabel="#{unidade.nomeSimbolo}" itemValue="#{unidade}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column></p:column>
+				<p:column>
+					<p:commandButton value="Adicionar Cultivo Aquícola" id="adicionar" action="#{aquiculturaMB.addAquiculturaCultura}" process=":principal:aquiculturaCulturaPanel" update=":principal:aquiculturaCulturaPanel :principal:aquiculturaCulturaDataTable"/>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+		
+		
+		<p:outputPanel id="aquiculturaCulturaDataTable">
+			<p:dataTable value="#{aquiculturaMB.listCollector}" var="aquiculturaCultura" emptyMessage="Nenhum registro encontrado." styleClass="centertable">
+				
+				<p:column styleClass="toggler" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">  
+            		<p:rowToggler />  
+        		</p:column>
+
+				<p:column headerText="Cultura" sortBy="#{aquiculturaCultura.cultura.nome}" >
+					<h:outputText value="#{aquiculturaCultura.cultura.nome}" />
+				</p:column>
+        		  
+				<p:column headerText="Espécie" sortBy="#{aquiculturaCultura.especie.nome}" >
+					<h:outputText value="#{aquiculturaCultura.especie.nome}" />
+				</p:column>
+				
+				<p:column headerText="Estrutura de Cultivo" sortBy="#{aquiculturaCultura.estruturaCultivo.nome}" >
+					<h:outputText value="#{aquiculturaCultura.estruturaCultivo.nome}" />
+				</p:column>
+
+				<p:column headerText="Produção" sortBy="#{aquiculturaCultura.producao}" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}" >
+					<h:outputText value="#{aquiculturaCultura.producao}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>&nbsp;<h:outputText value="#{aquiculturaCultura.unidadeProducao.simbolo}" />
+				</p:column>
+				
+				<p:rowExpansion rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">				
+					<p:panelGrid>					
+						<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Sistema de Cultivo"/></p:column>
+							<p:column>
+								<h:outputText value="#{aquiculturaCultura.tipoSistemaCultivo.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Tipo de Atividade"/></p:column>
+							<p:column>
+								<h:outputText value="#{aquiculturaCultura.tipoAtividade.valor}"/>
+							</p:column>
+						</p:row>
+					
+						<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Área Total de Cultivo (m²)"/></p:column>
+							<p:column>
+								<h:outputText value="#{aquiculturaCultura.areaTotalCultivo}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+		
+						<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Profundidade Média (m)"/></p:column>
+							<p:column>
+								<h:outputText value="#{aquiculturaCultura.profundidade}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+		
+						<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Produção"/></p:column>
+							<p:column>
+								<h:outputText value="#{aquiculturaCultura.producao}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+								</h:outputText> #{aquiculturaCultura.unidadeProducao.simbolo}
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:rowExpansion>
+
+				<p:column styleClass="remover">
+					<p:commandLink update=":principal:aquiculturaCulturaDataTable" styleClass="ui-icon pos-3-13"
+					process=":principal:aquiculturaCulturaDataTable" actionListener="#{aquiculturaMB.deleteAquiculturaCultura(aquiculturaCultura)}" />
+				</p:column>
+
+			</p:dataTable>
+		</p:outputPanel>
+
+	</p:fieldset>
+	
+	<p:fieldset legend="Caracterização do Efluente Bruto" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+		
+		<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Atenção: Informar somente os valores dos parâmetros estimados no seu Empreendimento.
+			</h:panelGroup>
+			
+		<p:fieldset legend="Parâmetro de Qualidade"  style="margin-top:10px;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{aquiculturaMB.model.dbo}" styleClass="mask_number"
+								required="true" requiredMessage="DBO - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{aquiculturaMB.model.temperatura}" size="10" required="true" 
+								requiredMessage="Temperatura - Preenchimento Obrigatório." styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+								<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{aquiculturaMB.model.nitrogenioAmoniacalTotal}" styleClass="mask_number"
+								required="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}" 
+										 requiredMessage="Nitrogênio Amoniacal Total - Preenchimento Obrigatório." size="10">
+										 <f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField display="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}"  />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{aquiculturaMB.model.fosforoTotal}" size="10" styleClass="mask_number" 
+								required="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}" 
+								requiredMessage="Fósforo Total - Preenchimento Obrigatório.">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField display="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		
+		<p:fieldset legend="Tipo de Tratamento"  style="margin-top:15px;">
+			<p:panelGrid id="panelTipoTratamento">
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Tratamento" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoTratamentoEfluente" value="#{aquiculturaMB.model.tipoTratamento}"
+							title="Tipo de Tratamento utilizado no Efluente lançado no Ponto de Interferência."
+							required="true" requiredMessage="Tipo de Tratamento - Preenchimento obrigatório">
+							<f:selectItem itemLabel="Selecione o tipo de tratamento ..." itemValue="" />
+							<f:selectItems value="#{tipoTratamentoEfluenteMB.list}" var="tipoTratamentoEfluente" 
+								itemLabel="#{tipoTratamentoEfluente.nome}" itemValue="#{tipoTratamentoEfluente}" />
+								<p:ajax event="change" process="attr_tipoTratamentoEfluente" update="panelTipoTratamento"/>
+						</h:selectOneMenu>
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and aquiculturaMB.model.tipoTratamento.nome == 'OUTRO'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+					<p:column>
+						<p:inputText value="#{aquiculturaMB.model.descricaoTipoTratamento}" 
+							size="50" maxlength="255" title="Descreva qual o tipo de tratamento." required="true" requiredMessage="Descrição - Preenchimento Obrigatório."/><sgi:requiredField />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:spacer height="10"/>
+			
+			<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px">
+				<p:spacer width="5"/>
+				Favor informar a eficiência Média de Remoção (%) para os paramentos abaixo:
+			</h:panelGroup>
+			
+			<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{aquiculturaMB.model.mediaDbo}" styleClass="mask_number"
+								required="true" requiredMessage="DBO - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{aquiculturaMB.model.mediaTemperatura}" size="10" required="true" 
+								requiredMessage="Temperatura - Preenchimento Obrigatório." 
+								styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{aquiculturaMB.model.mediaNitrogenioAmoniacalTotal}" styleClass="mask_number"
+								required="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}" 
+								requiredMessage="Nitrogênio Amoniacal Total - Preenchimento Obrigatório." size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %<sgi:requiredField display="#{declaracaoUsoMB.nitrogenioAmoniacalTotalIsObrigatorio}"  />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{aquiculturaMB.model.mediaFosforoTotal}" size="10" styleClass="mask_number" 
+								required="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}" 
+								requiredMessage="Fósforo Total - Preenchimento Obrigatório.">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %<sgi:requiredField display="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+	</p:fieldset>
+	
+</ui:composition>

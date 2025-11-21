@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition  
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE_OUTORGA',false,'VIEW')}"/>
+	</ui:define>
+	
+
+	<p:tabView id="tabViewDetail" widgetVar="varTabViewDetail" styleClass="box-panel tabView" onTabShow="scrollToTop();">
+		<p:tab id="tabGerais" title="Dados Gerais">
+			<ui:include src="/outorga/analise/includes_detail/dadosgerais.xhtml" >
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+		</p:tab>
+
+		<p:tab title="Ofícios de Pendência" rendered="#{not empty analiseOutorgaMB.listOficioPendencia}">
+			<ui:include src="/outorga/analise/includes_detail/oficios.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}" />
+			</ui:include>
+		</p:tab>
+
+		<p:tab id="tabAnaliseOutorga" title="Análise de Outorga">
+			<ui:include src="/outorga/analise/includes_detail/analiseoutorga.xhtml" />
+		</p:tab>
+
+		<p:tab title="Partícipes">
+			<ui:include src="/outorga/analise/includes_detail/participes.xhtml" >
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+		</p:tab>
+
+		<p:tab id="tabDocumentos" title="Documentos">
+			<ui:include src="/outorga/analise/includes_detail/dialogdetaildocumento.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"></ui:param>
+			</ui:include>
+			<ui:include src="/outorga/analise/includes_detail/dialogviewdocumento.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"></ui:param>
+			</ui:include>
+			<ui:include src="/outorga/analise/includes_detail/documentacao.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+		</p:tab>
+
+		<p:tab id="tabTramitacoes" title="Tramitações">
+			<ui:include src="/outorga/analise/includes_detail/tramitacoes.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+		</p:tab>
+
+		<p:tab id="tabPortaria" title="Portaria de Outorga">
+			<ui:include src="/outorga/analise/includes_detail/portariasoutorga.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+		</p:tab>
+
+		<p:tab id="tabTransferencia" title="Transferências" rendered="#{not empty analiseOutorgaMB.transferenciasOutorga}">
+			<ui:include src="/outorga/analise/includes_detail/transferenciasoutorga.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+		</p:tab>
+
+		<p:tab title="Notificações" rendered="#{not empty analiseOutorgaMB.notificacoesPendencia}">
+			<ui:include src="/outorga/analise/includes_detail/notificacoes.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+			<ui:include src="/outorga/analise/includes_detail/detalhespendencia.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+		</p:tab>
+
+		<p:tab title="Histórico Blockchain">
+			<ui:include src="/outorga/analise/includes_detail/historicoblockchain.xhtml">
+				<ui:param name="bean" value="#{analiseOutorgaMB}"/>
+			</ui:include>
+		</p:tab>
+	</p:tabView>
+
+	<ui:include src="/outorga/analise/includes_detail/dialogviewdocumento.xhtml">
+		<ui:param name="bean" value="#{analiseOutorgaMB}"></ui:param>
+	</ui:include>
+</ui:composition>

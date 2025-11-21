@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_AUTOINFRACAO',false,'EMITIRBOLETO')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+	
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Gerar" icon="icon-gravar" type="push"
+								action="#{autoInfracaoMB.validaBoletoSimples}"
+								oncomplete="if(args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){widgetEmissaoBoleto.show()}"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true"
+								action="#{autoInfracaoMB.cancel}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+		
+		<p:confirmDialog id="confirmEmissaoBoleto" widgetVar="widgetEmissaoBoleto" header="Confirmação"
+			severity="alert"  >
+			<f:facet name="message">
+				<c:choose>
+					<c:when test="#{autoInfracaoMB.possuiBoletosVencidos()}">
+						Esse Auto de Infração possui Boletos Vencidos. Esses Boletos serão Cancelados para que o novo(s) Boleto(s) possa ser gerado?
+						<p:separator style="visibility:hidden" />
+						<strong>#{autoInfracaoMB.model.numero}</strong><br/><br/>
+					</c:when>
+					<c:otherwise>
+						Deseja gerar Boleto para esse Auto de Infração?
+						<p:separator style="visibility:hidden" />
+						<strong>#{autoInfracaoMB.model.numero}</strong><br/><br/>
+					</c:otherwise>
+				</c:choose>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10" type="push"
+				action="#{autoInfracaoMB.gerarBoleto}"/>
+			<p:commandButton value="Não" icon="pos-7-9" type="push"
+				immediate="true" onclick="widgetEmissaoBoleto.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+	
+	<ui:define name="titulo">Gerar Boleto Simples</ui:define>
+
+	<ui:define name="corpo">
+		<style>
+			div.ui-dt-c { padding-left:3.8px !important; }
+		</style>
+		<p:panel styleClass="box-panel">
+			<p:fieldset>
+				<p:panelGrid id="panelDadosGerais">
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Arrecadação"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_tipoArrecadacao" value="#{autoInfracaoMB.boleto.tipoArrecadacaoBoleto}" title="Tipo Arrecadação"
+											 hideNoSelectionOption="true"
+											 style="width:400px"
+											 converter="tipoArrecadacaoBoletoConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{tipoArrecadacaoBoletoMB.list}" var="tipoArrecadacaoBoleto" itemLabel="#{tipoArrecadacaoBoleto.nome}"
+											   itemValue="#{tipoArrecadacaoBoleto}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Vencimento" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataVencimento" value="#{autoInfracaoMB.boleto.dataVencimento}" styleClass="mask_calendar"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Vencimento- A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar><sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_descricao" value="#{autoInfracaoMB.boleto.observacao}"
+								maxlength="250" cols="72" title="Tipo de Arrecadação" />
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+</ui:composition>
+	

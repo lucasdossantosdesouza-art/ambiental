@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/public.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="menu">
+		<h:panelGrid columns="2">
+			<h:outputLabel value="Tipo de documento:" for="tipoDoc" />
+
+			<h:selectOneMenu value="#{transparenciaMB.tipoDoc}" id="tipoDoc"
+				styleClass="form-control bf-no-message has-success" required="true"
+				immediate="true"
+				requiredMessage="O campo 'Tipo de documento' é obrigatório">
+				<f:converter converterId="tipoDocumentoConverter" />
+				<f:selectItem itemLabel="(Selecione ...)" noSelectionOption="true"
+					itemValue="" />
+				<f:selectItems value="#{transparenciaMB.tiposDocumento}" var="tipo"
+					itemLabel="#{tipo.valor}" itemValue="#{tipo}" />
+				<f:ajax render="campoNumeroDoc"
+					listener="#{transparenciaMB.clearNumeroDoc()}" />
+			</h:selectOneMenu>
+
+			id="campoNumeroDoc"
+			
+			<p:panel widgetVar="campoNumeroDoc">
+				<h:outputLabel value="#{transparenciaMB.tipoDoc.name()}"
+					id="cpfCnpjLabel" for="cpfCnpj" />
+				<p:inputMask mask="#{transparenciaMB.tipoDoc.mask}" id="cpfCnpj"
+					value="#{transparenciaMB.numeroDocumento}"
+					placeholder="Informe  o #{transparenciaMB.tipoDoc.valor}." />
+			</p:panel>
+
+			<dt class="col-md-3" style="text-align: left; left: 100px;">Nome
+				/ Razão Social:</dt>
+			<h:outputLabel value="#{transparenciaMB.nomeIdentificador}"
+				placeholder="Informe Nome ou Razão Social." />
+
+
+			<p:commandButton value="Consultar"
+				action="#{transparenciaMB.findAllDadosAmbientaisByPessoa()}"
+				oncomplete="commandConsulta()" style="margin-right: 16%;" />
+
+			<p:remoteCommand update="@form" name="commandConsulta" />
+
+		</h:panelGrid>
+
+	</ui:define>
+
+	<ui:define name="titulo">Verificação de Autorização Ambiental de Pesca Amadora</ui:define>
+			
+	<ui:define name="corpo">
+		<p:tabView widgetVar="wgtTabView" >
+			<p:tab>
+				<p:dataTable var="autorizacao" value="#{transparenciaMB.processoLicencaWrapper.licencas}">
+				</p:dataTable>
+			</p:tab>
+		</p:tabView>
+	</ui:define>
+</ui:composition>

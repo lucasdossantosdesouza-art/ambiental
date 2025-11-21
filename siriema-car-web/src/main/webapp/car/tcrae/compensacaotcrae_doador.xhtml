@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui" xmlns:f="http://java.sun.com/jsf/core"
+>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton rendered="#{tcraeCarMB.renderSolicitacaoDeTCRAEBySituacoesCarAndTCRAE()}"
+                                 value="Salvar" icon="icon-gravar"  immediate="true"
+                                 actionListener="#{tcraeCarMB.salvarSolicitacaoDeTituloTCRAEDoador()}"
+                                 action="#{tcraeCarMB.deixaCarInscritoSeNaoTiverPendenciaAberta()}"/>
+                <p:commandButton rendered="#{tcraeCarMB.renderRelatorioDeTCRAEBySituacoesCarAndTCRAE()}"
+                                 action="#{tcraeCarMB.validaSalvarTCRAE}"
+                                 value="Salvar" icon="icon-gravar"  immediate="true"
+                                 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){dlg_confirma.show()}"/>
+
+
+                <p:confirmDialog id="dlg" widgetVar="dlg_confirma" header="Confirmação Termo TCRAE" modal="true" >
+                    <f:facet name="message">
+                        Confirma o envio do termo de TCRAE regularizado e a atualização da(s) matrícula(s) do
+                        <p:separator style="visibility:hidden" />#{tcraeCarMB.model.car.numero}?
+                        <br/>
+                        Atenção! Ao confirmar essa ação não será possível realizar alterações.
+                    </f:facet>
+                    <p:commandButton id="buttonSim" value="Sim" immediate="true"
+                                     action="#{tcraeCarMB.salvarTituloTCRAEDoador()}"
+                                     oncomplete="dlg_confirma.hide()" />
+                    <p:commandButton id="buttonNao" value="Não" immediate="true"
+                                     oncomplete="dlg_confirma.hide()" />
+                </p:confirmDialog>
+
+                <p:commandButton value="Fechar" icon="icon-cancelar"  immediate="true"
+                                 action="#{tcraeCarMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        <p:commandLink id="imprimeRelatorioSolicitacao" action="#{tcraeCarMB.baixarRelatorioTCRAE}"
+                       process="@none" ajax="false" target="_blank" />
+        <p:commandLink id="imprimeRelatorioTitulo" action="#{tcraeCarMB.baixarRelatorioTituloCotasReservaAmbientalEstatual}"
+                       process="@none" ajax="false" target="_blank" />
+    </ui:define>
+
+    <ui:define name="corpo">
+        <p:panel styleClass="box-panel" id="documentacao_doador">
+            <ui:include src="includes/documentacaotcrae_doador.xhtml"/>
+        </p:panel>
+    </ui:define>
+</ui:composition>	

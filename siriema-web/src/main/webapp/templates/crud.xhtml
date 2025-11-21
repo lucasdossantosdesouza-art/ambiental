@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<h:form id="principal" prependId="false" enctype="multipart/form-data">
+		<ui:insert name="menu" />
+		<p:messages id="mensagem" autoUpdate="true" globalOnly="true" closable="true" escape="false" />
+		<div id="titulo">
+			<!--alterado para ocultar o titulo do dashboard painel do usuário-->
+			<!--ui:insert name="titulo">Painel do Usuário</ui:insert-->
+			<ui:insert name="titulo"></ui:insert>
+		</div>
+		<ui:insert name="corpo" >
+			<p:panel id="painel" styleClass="box-panel" style="min-height:500px;" rendered="#{securityMB.hasUserPermissionInModule('#1',false,'VIEW')}">
+				<p:dashboard model="#{painelInterno.model}" disabled="true">
+					<c:forEach var="module" items="#{painelInterno.listaModules}">
+						<p:panel id="painel_module#{module.pkModule}" header="#{module.name}" style="padding: 0px; border:none; box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;">
+							<ul style="list-style-type:square;">
+								<li jsfc="ui:repeat" value="#{module.getChildrenList()}" var="subitem">
+									<p:commandLink value="#{subitem.name}" actionListener="#{painelInterno.view(subitem)}"/>
+								</li>
+							</ul>
+						</p:panel>
+					</c:forEach>
+				</p:dashboard>
+			</p:panel>
+		</ui:insert>
+		<p:remoteCommand name="addClientMessage" actionListener="#{facesUtil.addClientMessage}" />
+	</h:form>
+</ui:composition>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="sub_maior_que_15_modulos_quantidadeCAR" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="df164942-8c98-4037-909f-9640d392eb5e">
+	<property name="ireport.zoom" value="1.3310000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<queryString>
+		<![CDATA[ SELECT    COUNT(*) as quantidade_cadastro, SUM(ai.area) as area
+      FROM      dbo.f_CAR c
+        INNER JOIN f_ProcessoAdministrativo p on p.id = c.id
+        INNER JOIN f_imovel i ON c.imovel_id = i.pkimovel
+        INNER JOIN f_AreaImovel ai ON p.id = ai.car_id
+      WHERE     i.quantidadeModuloFiscal > 15
+                AND p.dataInicio <= getdate()
+                AND c.situacaoCar_id NOT IN (3, 6 )
+                AND p.ativo = 1
+                AND p.numero is not null
+                AND ai.classe_id = 1;]]>
+	</queryString>
+	<field name="quantidade_cadastro" class="java.lang.Integer"/>
+	<field name="area" class="java.lang.Double"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="21" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="04e2f080-623b-401a-b540-3704dcbd7d1b" x="172" y="0" width="145" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement>
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Maior que 15 módulos]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="04e2f080-623b-401a-b540-3704dcbd7d1b" x="0" y="0" width="172" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement>
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Total de cadastros]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="9b59d9cd-98b3-42f5-8b68-6fa7058e3edb" x="462" y="1" width="83" height="18"/>
+				<box topPadding="3" leftPadding="3" rightPadding="3"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{area})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="04e2f080-623b-401a-b540-3704dcbd7d1b" x="317" y="0" width="145" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement>
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="04e2f080-623b-401a-b540-3704dcbd7d1b" x="462" y="0" width="83" height="20"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement>
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="4724bb95-7d01-4108-a445-daa42f0c919f" x="317" y="0" width="144" height="19"/>
+				<box topPadding="3" leftPadding="3" rightPadding="3"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{quantidade_cadastro})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

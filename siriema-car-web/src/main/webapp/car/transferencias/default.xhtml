@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('EXT_CAR',false,'VIEW')}"/>
+    </ui:define>
+
+    <ui:define name="pageHead">
+        <link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Novo" icon="icon-inserir" type="push" immediate="true" action="#{transferenciaCotasMB.viewNew}"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"/>
+
+                <p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+                                 action="#{transferenciaCotasMB.viewDetail}"/>
+
+                <p:commandButton value="Documentação" icon="ui-icon-copy" type="push"
+                                 action="#{transferenciaCotasMB.documentacao}"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"/>
+
+                <p:commandButton value="Solicitações de Transferência" icon="ui-icon-print" type="push"
+                                 action="#{transferenciaCotasMB.viewSolicitacoesTransferencia}"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"/>
+
+                <p:commandButton value="Solicitações de Compensação" icon="ui-icon-print" type="push"
+                                 action="#{transferenciaCotasMB.viewSolicitacoesCompensacao}"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"/>
+
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Transferência de Cotas</ui:define>
+
+    <ui:define name="corpo">
+
+        <p:outputPanel id="datatableTransferencia">
+            <p:dataTable id="datatable" widgetVar="datatableWidget" value="#{transferenciaCotasMB.lazyList}" var="transferenciaCotas"
+                         selectionMode="single" selection="#{transferenciaCotasMB.model}"
+                         paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         lazy="true" first="#{preferenciaMB.first}"
+                         sortBy="#{empty preferenciaMB.sortBy ? 'id' : preferenciaMB.sortBy}"
+                         sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+                         emptyMessage="Nenhum registro encontrado.">
+
+                <p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+                <p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+
+                <p:column headerText="Número da Transferência" styleClass="center">
+                    <h:outputText value="#{not empty transferenciaCotas.numero ? transferenciaCotasMB.getNumeroRelatorio(transferenciaCotas.numero) : '---'}" />
+                </p:column>
+
+                <p:column headerText="Origem das Cotas" styleClass="center">
+
+                    <h:outputText rendered="#{not empty transferenciaCotas.contaCorrenteCarOrigem}"
+                        value="#{('TCRAE ').concat(transferenciaCotasMB.getNumeroRelatorio(transferenciaCotas.contaCorrenteCarOrigem.tcraeCar.numeroRelatorio))}" />
+
+                    <h:outputText rendered="#{empty transferenciaCotas.contaCorrenteCarOrigem}"
+                        value="#{('TRANSFERÊNCIA ').concat(transferenciaCotasMB.getNumeroRelatorio(transferenciaCotasMB
+                            .findNumeroTermo(transferenciaCotas.contaCorrentePessoaOrigem).numero))}" />
+                </p:column>
+
+                <p:column headerText="Quantidade de Cotas" styleClass="center">
+                    <h:outputText value="#{transferenciaCotas.saldo}">
+                        <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                         maxFractionDigits="4" />
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Bioma" styleClass="center">
+                    <h:outputText value="#{transferenciaCotas.contaCorrentePessoaDestino != null ?
+                        transferenciaCotas.contaCorrentePessoaDestino.bioma.nome : '---'}" />
+                </p:column>
+
+                <p:column headerText="Situação" styleClass="center">
+                    <h:outputText value="#{transferenciaCotas.situacaoTransferencia.valor}" />
+                </p:column>
+
+                <f:facet name="footer">
+                    Total de #{transferenciaCotasMB.lazyList.rowCount} registros.
+                </f:facet>
+            </p:dataTable>
+        </p:outputPanel>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_LIMITEVAZAOACUMULACAO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{limiteVazaoAcumulacaoMB}" value="" />
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+					action="#{limiteVazaoAcumulacaoMB.viewFilter}"/>
+				<p:separator rendered="#{not limiteVazaoAcumulacaoMB.filters.isEmpty()}" />
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir"  update="datatablePanel, toolbar"
+					actionListener="#{limiteVazaoAcumulacaoMB.clearFilters}" rendered="#{not limiteVazaoAcumulacaoMB.filters.isEmpty()}"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Limites de Vazão/Acumulação</ui:define>
+
+	<ui:define name="corpo">
+		<p:outputPanel id="datatablePanel" >
+			<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{limiteVazaoAcumulacaoMB.lazyList}" var="limiteVazaoAcumulacao" styleClass="scroll left" 
+				selectionMode="single" selection="#{limiteVazaoAcumulacaoMB.model}" rowKey="#{limiteVazaoAcumulacao.id}" 
+				paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+				paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+	 			lazy="true" first="#{preferenciaMB.first}" sortBy="#{empty preferenciaMB.sortBy ? 'nome' : preferenciaMB.sortBy}"
+	 			sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}" emptyMessage="Nenhum registro encontrado." >
+				
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+	
+				<p:column styleClass="toggler setaAccordion">
+					<p:rowToggler rendered="#{limiteVazaoAcumulacao.tipoPontoInterferencia != 'BARRAMENTO'}"/>
+				</p:column>
+				
+				<p:column headerText="Unidade Hidrográfica de Gestão (UHG)" sortBy="#{limiteVazaoAcumulacao.CorpoDagua.nome}" >
+					<h:outputText value="#{limiteVazaoAcumulacao.corpoDagua.nome}" />
+				</p:column>
+				
+				<p:column headerText="Tipo de Ponto de Interferência" sortBy="#{limiteVazaoAcumulacao.tipoPontoInterferencia.valor}" >
+					<h:outputText value="#{limiteVazaoAcumulacao.tipoPontoInterferencia.valor}" />
+				</p:column>
+				
+				<p:column headerText="Limite de Vazão/Acumulação" sortBy="#{limiteVazaoAcumulacao.limiteVazao}" >
+					<h:outputText value="#{limiteVazaoAcumulacao.tipoPontoInterferencia == 'BARRAMENTO' 
+						? limiteVazaoAcumulacao.limiteAcumulacao : limiteVazaoAcumulacao.limiteVazao}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="1" maxFractionDigits="1" />
+					</h:outputText>
+					<h:outputText value=" #{limiteVazaoAcumulacao.tipoPontoInterferencia == 'BARRAMENTO' 
+						? 'm³' : limiteVazaoAcumulacao.unidadeMedidaLimiteVazao.simbolo}">
+					</h:outputText>
+				</p:column>
+							
+				<p:rowExpansion>  
+					<p:panelGrid>
+						<p:row rendered="#{not empty limiteVazaoAcumulacao.fonteCaptacao.valor}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Fonte de Captação:"/></p:column>
+							<p:column >
+								<h:outputText value="#{limiteVazaoAcumulacao.fonteCaptacao.valor}" />
+							</p:column>
+						</p:row>
+																	
+						<p:row rendered="#{not empty limiteVazaoAcumulacao.regimeBombeamento}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Regime de Bombeamento (h/dia):"/></p:column>
+							<p:column >
+								<h:outputText value="#{limiteVazaoAcumulacao.regimeBombeamento}" >
+									<f:convertNumber locale="pt_BR" minFractionDigits="1" maxFractionDigits="1" />
+								</h:outputText>
+							</p:column>
+						</p:row>
+						
+						<p:row rendered="#{not empty limiteVazaoAcumulacao.limiteVazaoAcumulacaoFormaCaptacoes}">
+							<p:column styleClass="detail_label"><h:outputLabel value="Forma de Captação"/></p:column>
+							<p:column>
+								<p:dataList value="#{limiteVazaoAcumulacao.limiteVazaoAcumulacaoFormaCaptacoes}" var="formaCaptacao">
+									<h:outputText value="#{formaCaptacao.formaCaptacao.valor}" />
+								</p:dataList>
+							</p:column>
+						</p:row>
+						
+					</p:panelGrid>
+	        	</p:rowExpansion>
+				
+				<f:facet name="footer">
+					Total de #{limiteVazaoAcumulacaoMB.lazyList.rowCount} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+	</ui:define>
+			
+</ui:composition>
+	

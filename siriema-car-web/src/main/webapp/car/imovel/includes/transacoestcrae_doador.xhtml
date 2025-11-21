@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi"
+        xmlns:of="http://omnifaces.org/functions">
+
+    <p:fieldset legend="Cota de Reserva Ambiental Estadual - CRAE" id="fieldsetTransacoesTCRAE">
+        <p:fieldset styleClass="gray-panel" style="padding: 0 12;">
+            <p:panelGrid>
+                <p:row>
+                    <p:column style="width:5%">
+                        <h:graphicImage value="/resources/img/conta.png" width="48"
+                                        height="48" />
+                    </p:column>
+                    <p:column style="width:90%">
+                        <h:outputText value="Proposta de TCRAE efetuada. Consulte seu saldo." />
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            <p:fieldset style="border: none !important; margin: 0; padding: 0 12;">
+                <ui:repeat value="#{imovelCarMB.listContasCorrenteComSaldoAtualTCRAE}" var="conta">
+                    <p:panelGrid>
+                        <p:row>
+                            <p:column style="width:50%; background-color: #DDDDDD !important;">
+                                <h:outputText value="Bioma: " />
+                                <p:outputLabel value="#{conta.bioma.nome}" />
+                            </p:column>
+                            <p:column style="width:50%; background-color: #DDDDDD !important;">
+                                <h:outputText value="Saldo: " />
+                                <p:outputLabel value="#{conta.saldo}">
+                                    <f:convertNumber locale="pt_BR" minFractionDigits="4"
+                                                     maxFractionDigits="4" />
+                                </p:outputLabel>
+                            </p:column>
+                        </p:row>
+                    </p:panelGrid>
+                </ui:repeat>
+                <p:panelGrid>
+                    <p:row rendered="#{not empty imovelCarMB.tcraeCarCompensacao.prazoVigenciaTCRAE}">
+                        <p:column>
+                            <h:outputText value="Temporariedade: " />
+                            <p:outputLabel value="#{imovelCarMB.tcraeCarCompensacao.prazoVigenciaTCRAE == null ? 'Perpétua'  : imovelCarMB.tcraeCarCompensacao.prazoVigenciaTCRAE}" />
+                            <h:outputLabel value=" anos" rendered="#{imovelCarMB.tcraeCarCompensacao.prazoVigenciaTCRAE != null}"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+                <p:panelGrid>
+                    <p:row rendered="#{not empty imovelCarMB.tcraeCarCompensacao.dataVencimento}">
+                        <p:column>
+                            <h:outputText value="Data de Vencimento: "/>
+                               <h:outputLabel value="#{imovelCarMB.tcraeCarCompensacao.dataVencimento}">
+                                 <f:convertDateTime pattern="dd/MM/yyyy"/>
+                              </h:outputLabel>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+                <p:panelGrid>
+                    <p:row rendered="#{not empty imovelCarMB.tcraeCarCompensacao.situacaoTcraeCar.valor}">
+                        <p:column>
+                            <h:outputText value="Situação do TCRAE: " />
+                            <p:outputLabel value="#{imovelCarMB.tcraeCarCompensacao.situacaoTcraeCar.valor}" />
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+                <p:panelGrid>
+                    <p:row rendered="#{not empty imovelCarMB.model.regimeDeUso}">
+                        <p:column>
+                            <h:outputText value="Regime Proposto: " />
+                            <p:outputLabel value="#{imovelCarMB.model.regimeDeUso.valor}" />
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+        </p:fieldset>
+        <p:panelGrid>
+            <p:row>
+                <p:column styleClass="form_label" style="width:85%">
+                    <h:outputText value="Concordo que o Órgão Ambiental torne público, no SIRIEMA, o saldo de Cotas de Reserva Ambiental
+                        Estadual do #{imovelCarMB.model.numero} ?"/>
+                </p:column>
+                <p:column>
+                    <p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+                        <p:selectOneRadio value="#{imovelCarMB.model.mostrarSaldoCotasCRAE}">
+                            <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                            <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                            <p:ajax event="change" process="@this" listener="#{imovelCarMB.salvarBooleanoMostrarSaldoCar}"/>
+                        </p:selectOneRadio><sgi:requiredField/>
+                    </p:panelGrid>
+                </p:column>
+            </p:row>
+        </p:panelGrid>
+        <p:dataTable id="datatable" var="movimentacaoCompensacao" value="#{imovelCarMB.listMovimentacoesByCarDoacaoPendenteAguardandoAprovacaoECancelado}"
+                     emptyMessage="Nenhum registro encontrado.">
+            <p:column styleClass="toggler">
+                <p:rowToggler />
+            </p:column>
+            <p:column headerText="Solicitações de Compensação de Reserva Legal" style="width:80%;">
+                <h:outputText value="Cota de Reserva Ambiental Estadual - CRAE"/>
+            </p:column>
+            <p:column style="width:auto;" headerText="Aceitar/Recusar" styleClass="center">
+                <p:commandButton icon="ui-icon-check" title="Aceitar" action="#{imovelCarMB.aceitarTransacaoTCRAE(movimentacaoCompensacao)}"
+                                 disabled="#{imovelCarMB.transacaoAtualNaoEhPendente(movimentacaoCompensacao) or movimentacaoCompensacao.carOrigem.situacaoCar == 'CANCELADO' or imovelCarMB.temSolicitacaoServicoCARComSituacoesProcessoValidas}"
+                                 update=":principal:tabView:fieldsetTransacoesTCRAE">
+                    <p:confirm header="Aceite de Compensação TCRAE" message="Deseja realmente aceitar esta solicitação de compensação de reserva legal?"
+                               icon="ui-icon-alert"/>
+                </p:commandButton>
+                <p:commandButton icon="ui-icon-close" title="Recusar" oncomplete="if(args&amp;&amp;!args.warning){PF('confirmaRecusa').show();}"
+                                 process="@this" update=":principal:tabView:confirmaRecusaDialog"
+                                 disabled="#{imovelCarMB.transacaoAtualNaoEhPendente(movimentacaoCompensacao)}">
+                    <f:setPropertyActionListener value="#{movimentacaoCompensacao}" target="#{imovelCarMB.movimentacaoCompensacao}"/>
+                    <p:confirm header="Recusa de Compensação TCRAE" message="Deseja realmente recusar esta solicitação de compensação de reserva legal?"
+                               icon="ui-icon-alert" />
+                </p:commandButton>
+
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+                    <p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"  />
+                </p:confirmDialog>
+            </p:column>
+
+            <ui:include src="movimentacao_transacaotcrae_rowexpansion.xhtml"/>
+
+        </p:dataTable>
+        <p:dialog id="confirmaRecusaDialog"
+                  closable="true"
+                  closeOnEscape="true"
+                  widgetVar="confirmaRecusa"
+                  header="Motivo da Recusa"
+                  modal="true">
+            <p:fieldset>
+
+            <div style="max-width: 500px;">
+                <p:messages for="btnConfirma" globalOnly="false" autoUpdate="true" id="msgRecusaTransacao" closable="true" />
+            </div>
+            <p:panelGrid>
+                <p:row>
+                    <p:column>
+                        <p:inputTextarea value="#{imovelCarMB.motivoRecusaTransacaoTCRAE}" immediate="true" rows="6" cols="50" maxlength="800"/><sgi:requiredField/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column>
+                        <p:commandButton  id="btnConfirma" value="Confirmar" icon="pos-5-10" action="#{imovelCarMB.recusarTransacaoTCRAE}"
+                            oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){confirmaRecusa.hide()}"
+                                          update=":principal:tabView:fieldsetTransacoesTCRAE"/>
+                        <p:commandButton value="Cancelar" icon="pos-7-9" type="button" ajax="false" onclick="confirmaRecusa.hide()"/>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+            </p:fieldset>
+        </p:dialog>
+    </p:fieldset>
+</ui:composition>

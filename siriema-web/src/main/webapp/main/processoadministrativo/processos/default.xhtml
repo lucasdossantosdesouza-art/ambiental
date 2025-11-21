@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PROCESSOADMINISTRATIVOGERAL',false,'VIEW')}" />
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<style>
+			#toolbarProcesso{
+				margin: 0px 0 3px 0px;
+				background: none;
+			}
+			
+			#selectOneButton{
+				margin-left: 10px;
+			}
+			
+			#selectOneButton .ui-button{
+				height: 36px;
+			}
+			
+			#toolbarProcesso .ui-button-text{
+				text-align: center;
+				vertical-align:middle;
+				margin-right: 10px;
+				margin-top: 5px;
+			}
+			
+			#datatable td{
+				text-align: center;
+			}
+			
+			.ui-menu-dynamic{width:180px;}
+		</style>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				
+				<p:commandButton 
+					value="Analisar" 
+					icon="icon-validar" 
+					type="push"
+					widgetVar="analisar"
+					action="#{processoAdministrativoMB.viewTelaAnalisarProcesso}"
+					onclick="disableButton(analisar)"
+					oncomplete="enableButton(analisar)" />
+	
+				<p:commandButton value="Formar" 
+					icon="icon-processo" 
+					type="push" 
+					rendered="true"
+					widgetVar="formar" 
+					action="#{processoAdministrativoMB.viewTelaFormarProcesso}"
+					onclick="disableButton(formar)" 
+					oncomplete="enableButton(formar)"/>
+				
+				<p:menuButton value="Tramitações">
+					<p:menuitem value="Reter"
+						icon="ui-icon-folder-open"
+						rendered="#{securityMB.hasUserPermissionInModule('MOD_PROCESSOADMINISTRATIVOGERAL',false,'RETER_PROCESSO')}"
+						action="#{processoAdministrativoMB.viewTelaReterProcesso}"/>
+					<p:menuitem icon="ui-icon-mail-closed"
+						value="Encaminhar"
+						action="#{processoAdministrativoMB.viewTelaEncaminharProcesso}"/>
+					<p:menuitem value="Aceitar/Recusar"
+								icon="ui-icon-check"
+								action="#{processoAdministrativoMB.viewTelaAceiteRecusaProcesso}"/>
+					<ui:remove>
+					<p:menuitem  style="width:190px;" 
+						value="Cancelar Encaminhamento" 
+						icon="ui-icon-arrowstop-1-e"
+						action="#{processoAdministrativoMB.viewTelaCancelarEncaminhamento}"/>
+					</ui:remove>
+				</p:menuButton>
+					
+					<p:commandButton 
+						value="Localizar" 
+						icon="icon-localizar" 
+						type="push"
+						action="#{processoAdministrativoMB.viewFilter}"
+						rendered="true"
+						widgetVar="localizar" 
+						onclick="disableButton(localizar)" 
+						oncomplete="enableButton(localizar)"
+					/>
+			</p:toolbarGroup>
+			
+			<p:toolbarGroup align="right">
+				<p:commandButton 
+					value="Atualizar" 
+					icon="icon-atualizar" 
+					type="push" 
+					rendered="true"
+					widgetVar="atualizar" 
+					onclick="disableButton(atualizar)" 
+					oncomplete="enableButton(atualizar)"
+					update="datatable"
+				/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Processos Administrativo</ui:define>
+	
+	<ui:define name="corpo">
+	
+		<p:toolbar id="toolbarProcesso">
+			<p:toolbarGroup align="left">
+
+				<p:selectOneButton id="selectOneButton"  value="#{processoAdministrativoMB.checkCaixaProcesso}">
+					<f:selectItem itemLabel="Minha Pauta" itemValue="0"/>
+					<ui:remove>
+						<f:selectItem itemLabel="Caixa de Entrada" itemValue="1" />
+						<f:selectItem itemLabel="Caixa de Saida" itemValue="2" />
+					</ui:remove>
+					<f:selectItem itemLabel="Caixa de Entrada C.I." itemValue="3" />
+					<p:ajax event="change" update="toolbarProcesso, datatable"/>
+				</p:selectOneButton>
+				
+			</p:toolbarGroup>
+		</p:toolbar>
+		
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{processoAdministrativoMB.lazyList}" var="processo" 
+			selectionMode="single" selection="#{processoAdministrativoMB.model}"
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			lazy="true" first="#{preferenciaMB.first}" 
+ 			sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado.">
+			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+			
+			<p:column headerText="Número" sortBy="#{processo.numero}">
+				<h:outputText value="#{processo.numero}" />
+			</p:column>
+			
+			<p:column headerText="Etapa" sortBy="#{processo.tramitacaoAtual.etapa.nome}">
+				<h:outputText value="#{processo.tramitacaoAtual.etapa.nome}" />
+			</p:column>
+			
+			<p:column headerText="Responsável Atual" sortBy="#{processo.tramitacaoAtual.tecnico.nome}">
+				<h:outputText value="#{processo.tramitacaoAtual.tecnico.nome}" />
+			</p:column>
+			
+			<p:column headerText="Última Interação" sortBy="#{processo.tramitacaoAtual.antecessora.dataCriacao}">
+				<h:outputText value="#{processo.tramitacaoAtual.antecessora.dataCriacao == NULL ? processo.tramitacaoAtual.dataCriacao == NULL ? '--': processo.tramitacaoAtual.dataCriacao : processo.tramitacaoAtual.antecessora.dataCriacao}">
+					<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+				</h:outputText>
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{processoAdministrativoMB.lazyList.rowCount} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

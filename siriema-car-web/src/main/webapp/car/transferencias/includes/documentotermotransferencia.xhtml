@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:of="http://omnifaces.org/functions"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <p:fieldset legend="Termo de Transferência de Cotas de Reserva Ambiental Estadual">
+        <h:panelGroup styleClass="infobox" layout="block">
+            #{titlePanelTermo}
+        </h:panelGroup>
+        <p:panelGrid>
+
+        <p:row>
+            <p:column styleClass="form_label"  colspan="2">
+                                        <span>
+                                            <h:outputLabel value="Termo de Transferência de Cotas de Reserva Ambiental Estadual"/>
+                                            <h:outputLabel id="transferenciaMeusPedidosDownload2">
+                                                <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                                            </h:outputLabel>
+                                        </span>
+                <p:tooltip for="transferenciaMeusPedidosDownload2"
+                           value="Faça o download do Termo de Transferência de Cotas de Reserva Ambiental Estadual,
+                                                recolha as assinaturas (com reconhecimento em cartório) e anexe o documento
+                                                digitalizado no campo Termo de &quot;Transferência de Cotas de Reserva Ambiental
+                                                Estadual Assinado. Você tem o prazo de 90 dias para anexar o documento&quot;."
+                           showEffect="fade" hideEffect="fade"
+                           style="width:300px; background-color : #FFFFCC" />
+
+            </p:column>
+            <p:column styleClass="form_label">
+                <p:commandButton
+                        id="baixarBtn2"
+                        type="push"
+                        value="Baixar"
+                        disabled="#{!transferenciaCotasMB.podeBaixarTermoTransferencia}"
+                        oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp;!args.error)
+                                    { $('#principal').prop('target','_blank');$('#imprimirTermoTransferenciaCotas')[0].onclick(); }"/>
+            </p:column>
+        </p:row>
+
+        <p:row>
+            <p:column styleClass="form_label" colspan="2">
+                                    <span>
+                                        <h:outputLabel value="Termo de Transferência de Cotas de Reserva Ambiental Estadual Assinado"/>
+                                        <h:outputLabel id="solicitacaoUploadteste1" >
+                                            <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                                        </h:outputLabel>
+                                    </span>
+                <p:tooltip for="solicitacaoUploadteste1" value="Anexe aqui o Termo de Transferência de Cotas
+                                                de Reserva Ambiental Estadual Assinado. O documento digitalizado deve estar em
+                                                formato PDF ou Imagem."
+                           showEffect="fade" hideEffect="fade"
+                           style="width:300px; background-color : #FFFFCC" />
+
+            </p:column>
+            <p:column styleClass="form_label" rendered="#{transferenciaCotasMB.podeBaixarTermoTransferencia}">
+                <sgi:autoFileUpload
+                        prependId="uploadTransferenciaCotaTermo"
+                        listener="#{transferenciaCotasMB.uploadTermoTransferencia}"
+                        value="#{transferenciaCotasMB.model.caminhoTermo}"
+                        allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+                        invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+                        style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+                    <h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+                    <h:outputText styleClass="ui-button-text" value="Baixar" />
+                </sgi:autoFileUpload>
+            </p:column>
+
+            <p:column rendered="#{not empty transferenciaCotasMB.model.caminhoTermo and !transferenciaCotasMB.podeBaixarTermoTransferencia}">
+                <p:commandLink oncomplete="termoTransferenciaViewer.show()" disabled="#{transferenciaCotasMB.model.situacaoTransferencia == 'RECUSADA'
+                    and transferenciaCotasMB.model.caminhoTermo == null}"
+                               style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+                    <h:outputText styleClass="ui-icon ui-button-icon-left pos-11-8" />
+                    <h:outputText styleClass="ui-button-text" value="Visualizar" />
+                </p:commandLink>
+                <p:dialog id="termoDialog" header="Visualizar Documento" widgetVar="termoTransferenciaViewer"
+                          modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                    <c:choose>
+                        <c:when test="#{of:matches(transferenciaCotasMB.model.caminhoTermo, '(?i).*\\.pdf$')}">
+                            <p:media value="#{transferenciaCotasMB.model.caminhoTermo}" height="570" width="760" style="border:0">
+                                O seu navegador não consegue exibir arquivos em formato PDF,
+                                <h:outputLink value="#{transferenciaCotasMB.model.caminhoTermo}">clique aqui</h:outputLink>
+                                para fazer o download sem visualizá-lo.
+                            </p:media>
+                        </c:when>
+                        <c:otherwise>
+                            <p:graphicImage value="#{transferenciaCotasMB.model.caminhoTermo}" />
+                        </c:otherwise>
+                    </c:choose>
+                </p:dialog>
+            </p:column>
+        </p:row>
+        </p:panelGrid>
+    </p:fieldset>
+</ui:composition>

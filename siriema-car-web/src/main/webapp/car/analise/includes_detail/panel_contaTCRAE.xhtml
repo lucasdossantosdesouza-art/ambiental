@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:of="http://omnifaces.org/functions">
+
+
+	<p:panel widgetVar="panelVarContaTCRAE#{tcrae.id}" toggleable="true" collapsed="true" style="border:none;">
+			<p:fieldset style="border: none !important; margin: 0; padding: 0 12;">
+				<ui:repeat value="#{bean.getListContasCorrenteComSaldoAtualTCRAE(tcrae)}" var="conta">
+					<p:panelGrid>
+						<p:row>
+							<p:column style="width:50%; background-color: #DDDDDD !important;">
+								<h:outputText value="Bioma: " />
+								<p:outputLabel value="#{conta.bioma.nome}" />
+							</p:column>
+							<p:column style="width:50%; background-color: #DDDDDD !important;">
+								<h:outputText value="Saldo: " />
+								<p:outputLabel value="#{conta.saldo}">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4"
+										maxFractionDigits="4" />
+								</p:outputLabel>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</ui:repeat>
+				<p:panelGrid>
+					<p:row rendered="#{not empty tcrae.temporariedadeTCRAE}" >
+						<p:column>
+							<h:outputText value="Temporariedade: "/>
+							<p:outputLabel value="#{tcrae.prazoVigenciaTCRAE == null ? 'Perpétua' : tcrae.prazoVigenciaTCRAE}"/>
+							<p:outputLabel value=" anos" rendered="#{tcrae.prazoVigenciaTCRAE != null}"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				<p:panelGrid>
+					<p:row rendered="#{not empty tcrae.dataVencimento}" >
+						<p:column>
+							<h:outputText value="Data de Vencimento: "/>
+								<p:outputLabel value="#{tcrae.dataVencimento}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</p:outputLabel>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				<p:panelGrid>
+					<p:row rendered="#{not empty tcrae.situacaoTcraeCar.valor}">
+						<p:column>
+							<h:outputText value="Situação do TCRAE: " />
+							<p:outputLabel value="#{tcrae.situacaoTcraeCar.valor}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				<p:panelGrid>
+					<p:row rendered="#{tcrae.situacaoTcraeCar == 'RECUSADO'}" >
+						<p:column>
+							<h:outputText value="Motivo Recusa: "/>
+							<p:outputLabel value="#{tcrae.motivoRecusaAnaliseTcraeCar == null ? '---' : tcrae.motivoRecusaAnaliseTcraeCar}"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				<p:panelGrid>
+					<p:row rendered="#{tcrae.situacaoTcraeCar == 'RECUSADO'}" >
+						<p:column>
+							<h:outputText value="Técnico Responsável: "/>
+							<p:outputLabel value="#{tcrae.tecnicoResponsavelRecusaTcraeCar == null ? '---' : tcrae.tecnicoResponsavelRecusaTcraeCar.nomePessoa}"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				<p:panelGrid>
+					<p:row rendered="#{tcrae.situacaoTcraeCar == 'RECUSADO'}" >
+						<p:column>
+							<h:outputText value="Data Recusa: "/>
+							<h:outputText value="#{tcrae.dataRecusaAnaliseTcraeCar == null ? '---' : tcrae.dataRecusaAnaliseTcraeCar}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				<p:panelGrid>
+					<p:row rendered="#{not empty tcrae.regimeDeUso}">
+						<p:column>
+							<h:outputText value="Regime Proposto: " />
+							<p:outputLabel value="#{tcrae.regimeDeUso.valor}" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				<p:panelGrid>
+					<p:row rendered="#{tcrae.caminhoRelatorioSolicitacaoTituloCotas != null and not tcrae.situacaoTcraeCar.valor.equals('Suspenso')}">
+						<p:column>
+							<h:outputText value="Visualizar Documentos: " />
+							<p:commandButton rendered="#{tcrae.caminhoRelatorioSolicitacaoTituloCotas != null}"
+									title="Imprimir Termo de Compromisso de Instituição de Cota de Reserva Ambiental Estadual"
+									action="#{bean.imprimirTermoCompromissoInstituicaoCota(tcrae.id)}"
+									icon="icon-imprimir" ajax="false"
+									onclick="$('#principal').prop('target','_blank');"/>
+							<p:commandButton oncomplete="solicitacaoViewer.show()" rendered="#{tcrae.caminhoRelatorioSolicitacaoTituloCotas != null}"
+											 icon="icon-inserir" actionListener="#{bean.populaTcraeCarCompensacao()}" update="solicitacaoDialog"
+											 title="Imprimir Termo de Compromisso de Instituição de Cota de Reserva Ambiental Estadual Assinado">
+							</p:commandButton>
+							<p:dialog id="solicitacaoDialog" header="Visualizar Documento" widgetVar="solicitacaoViewer"
+									  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+								<c:choose>
+									<c:when test="#{of:matches(tcrae.caminhoRelatorioSolicitacaoTituloCotas, '(?i).*\\.pdf$')}">
+										<p:media value="#{tcrae.caminhoRelatorioSolicitacaoTituloCotas}" height="570" width="760" style="border:0">
+											O seu navegador não consegue exibir arquivos em formato PDF,
+											<h:outputLink value="#{tcrae.caminhoRelatorioSolicitacaoTituloCotas}">clique aqui</h:outputLink>
+											para fazer o download sem visualizá-lo.
+										</p:media>
+									</c:when>
+									<c:otherwise>
+										<p:graphicImage value="#{tcrae.caminhoRelatorioSolicitacaoTituloCotas}" />
+									</c:otherwise>
+								</c:choose>
+							</p:dialog>
+							<p:commandButton rendered="#{tcrae.situacaoTcraeCar == 'AGUARDANDODOCUMENTACAO' or tcrae.caminhoRelatorioTituloCotas != null}"
+									title="Imprimir de Título de Cotas de Reserva Ambiental Estadual"
+									action="#{bean.imprimeRelatorioTCRAE(tcrae)}"
+									icon="icon-imprimir" ajax="false"
+									onclick="$('#principal').prop('target','_blank');"/>
+
+
+							<p:commandButton oncomplete="solicitacaoViewerRelatorio.show()" rendered="#{tcrae.caminhoRelatorioTituloCotas != null}"
+											 icon="icon-inserir"
+											 actionListener="#{bean.populaTcraeCarCompensacao()}"
+											 update="solicitacaoDialogRelatorioTCRAEAnexado"
+											 title="Imprimir Título de Cotas de Reserva Ambiental Estadual Assinado">
+							</p:commandButton>
+							<p:dialog id="solicitacaoDialogRelatorioTCRAEAnexado" header="Visualizar Documento" widgetVar="solicitacaoViewerRelatorio"
+									  modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+								<c:choose>
+									<c:when test="#{of:matches(tcrae.caminhoRelatorioTituloCotas, '(?i).*\\.pdf$')}">
+										<p:media value="#{tcrae.caminhoRelatorioTituloCotas}" height="570" width="760" style="border:0">
+											O seu navegador não consegue exibir arquivos em formato PDF,
+											<h:outputLink value="#{tcrae.caminhoRelatorioTituloCotas}">clique aqui</h:outputLink>
+											para fazer o download sem visualizá-lo.
+										</p:media>
+									</c:when>
+									<c:otherwise>
+										<p:graphicImage value="#{tcrae.caminhoRelatorioTituloCotas}" />
+									</c:otherwise>
+								</c:choose>
+							</p:dialog>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+</ui:composition>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+
+    <p:fieldset id="panelguiarecolhimento">
+
+        <p:panelGrid>
+            <p:row>
+                <p:column colspan="2" style="padding:0 0 6px;">
+                    <h:panelGroup styleClass="infobox" layout="block">
+                        Atenção! Após o preenchimento e confirmação dos dados, será disponibilizado a Guia de Recolhimento
+                        referente a Autorização. Caso queria reimprimi-la você pode acessar a tela de detalhes da sua solicitação.
+                    </h:panelGroup>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="form_label">
+                    <h:outputLabel value="Tipo de Requerimento"/>
+                </p:column>
+                <p:column>
+                    <h:selectOneMenu id="attr_tiporequerimento" value="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoPescaWrapper.tipoRequerimento}"
+                                     title="tiporequerimento" required="true" requiredMessage="Tipo de Requerimento - Preenchimento obrigatório." converter="tipoRequerimentoConverter">
+                        <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                        <f:selectItems value="#{solicitacaoServicoExternoMB.listTipoRequerimentos}" var="tiporequerimento" itemLabel="#{tiporequerimento.descricao}"/>
+                        <p:ajax update=":principal" />
+                    </h:selectOneMenu><sgi:requiredField/>
+                </p:column>
+            </p:row>
+            <p:row rendered="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoPescaWrapper.tipoRequerimento eq 'SEGUNDA_VIA'
+						 or solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoPescaWrapper.tipoRequerimento eq 'RENOVACAO'}">
+                <p:column styleClass="form_label">
+                    <h:outputLabel value="Número da Autorização Atual"/>
+                </p:column>
+                <p:column>
+                    <p:inputText id="attr_numero" required="true" size="30"
+                                 requiredMessage="O campo Número da Autorização Atual não pode ser vazio."
+                                 value="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoPescaWrapper.numeroAutorizacao}"/>
+                    <sgi:requiredField/>
+                </p:column>
+            </p:row>
+
+            <ui:remove>
+            <p:row>
+                <p:column styleClass="form_label">
+                    <h:outputLabel value="Informe os Rios onde a atividade será exercida"/>
+                </p:column>
+                <p:column>
+                    <p:inputTextarea id="attr_descricao" maxlength="1499" required="true"
+                                     requiredMessage="Informe os Rios onde a atividade será exercida - Preenchimento obrigatório."
+                                     value="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoPescaWrapper.rios}"
+                                     rows="10" style="margin:0px;  width:423px;"
+                                     cols="50"/><sgi:requiredField/>
+                </p:column>
+            </p:row>
+            <p:row>
+                <p:column styleClass="form_label"><h:outputLabel value="Infome os Municípios onde a atividade será exercida"/></p:column>
+                <p:column>
+                        <h:selectOneMenu id="attr_municipio" value="#{solicitacaoServicoExternoMB.municipio}" title="Município" required="true"
+                                         requiredMessage="Infome os Municípios onde a atividade será exercida - Preenchimento obrigatório." converter="municipioConverter">
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+                        </h:selectOneMenu><sgi:requiredField/>
+                </p:column>
+            </p:row>
+
+            <p:row>
+                <p:column></p:column>
+                <p:column>
+                    <p:commandButton id="adicionar" value="Adicionar"
+                                     action="#{solicitacaoServicoExternoMB.addMunicipioAutorizacaoPesca}"
+                                     process="panelguiarecolhimento"
+                                     update="panelguiarecolhimento, municipioAutorizacaoPescaDataTable" />
+                </p:column>
+            </p:row>
+            </ui:remove>
+        </p:panelGrid>
+        <ui:remove>
+            <p:outputPanel id="municipioAutorizacaoPescaDataTable">
+                <p:dataTable id="datatable"
+                             value="#{solicitacaoServicoExternoMB.model.detalhesSolicitacaoWrapper.detalhesSolicitacaoPescaWrapper.municipios}" var="municipio"
+                             styleClass="scroll left" emptyMessage="Nenhum registro encontrado">
+
+                    <p:column styleClass="remover">
+                        <p:commandLink
+                                update=":principal:municipioAutorizacaoPescaDataTable"
+                                styleClass="ui-icon pos-3-13"
+                                process=":principal:municipioAutorizacaoPescaDataTable"
+                                action="#{solicitacaoServicoExternoMB.deleteMunicipioAutorizacaoPesca(municipio)}"/>
+                    </p:column>
+                    <p:column headerText="Municipio">
+                        <h:outputText value="#{municipio.nome}" />
+                    </p:column>
+                </p:dataTable>
+            </p:outputPanel>
+        </ui:remove>
+    </p:fieldset>
+</ui:composition>
+

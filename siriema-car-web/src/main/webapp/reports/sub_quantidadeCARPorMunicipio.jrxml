@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="sub_quantidadeCARPorMunicipio" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8475cb44-659a-4436-9a85-1c5761836fae">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT m.nome AS nome_municipio, m.codigoIBGE, COUNT(c.id) total_inscricoes, SUM(ai.area) AS area_total
+FROM dbo.f_AreaImovel ai
+INNER JOIN dbo.f_CAR c ON c.id = ai.car_id AND c.situacaoCar_id NOT IN ( 0, 3, 6 )
+INNER JOIN dbo.f_ProcessoAdministrativo p ON p.id = c.id
+INNER JOIN dbo.f_imovel i ON i.pkimovel = c.imovel_id
+INNER JOIN dbo.f_municipio m ON m.pkmunicipio = i.fkmunicipio
+WHERE ai.classe_id = 1
+GROUP BY m.nome, m.codigoIBGE
+order BY nome_municipio;]]>
+	</queryString>
+	<field name="nome_municipio" class="java.lang.String"/>
+	<field name="codigoIBGE" class="java.lang.String"/>
+	<field name="total_inscricoes" class="java.lang.Integer"/>
+	<field name="area_total" class="java.lang.Double"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="21" splitType="Stretch">
+			<textField>
+				<reportElement uuid="6a596d2b-421a-4c62-99b4-270026cdf8bf" x="0" y="0" width="255" height="20"/>
+				<box topPadding="3" leftPadding="3" rightPadding="3"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome_municipio}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9a168015-9f1c-4232-a49f-66605347674d" x="255" y="0" width="145" height="20"/>
+				<box topPadding="3" leftPadding="3" rightPadding="3"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{total_inscricoes}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c360d767-2892-4878-95c8-2f4f18ddf283" x="400" y="0" width="146" height="20"/>
+				<box topPadding="3" leftPadding="3" rightPadding="3"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{area_total})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="080015e6-d1e6-42a4-8ede-33039eb2325f" x="0" y="0" width="255" height="20"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="080015e6-d1e6-42a4-8ede-33039eb2325f" x="255" y="0" width="145" height="20"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="080015e6-d1e6-42a4-8ede-33039eb2325f" x="400" y="0" width="146" height="20"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:commandButton id="dynaButton1" value="Opções" type="button" icon="pos-5-2" iconPos="right" 
+		rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_MAPA_PROCESSO,VIEW_PARTICIPE_PROCESSO,VIEW_TRAMITACAO_PROCESSO,VIEW_OFICIO_PROCESSO,VIEW_PARECER_PROCESSO,VIEW_CONDICIONANTE_PROCESSO,VIEW_RESUMOADM_PROCESSO')}"/>
+    	<p:menu overlay="true" trigger="dynaButton1" my="left top" at="left bottom" style="width:200px !important;">
+	        <p:menuitem value="Mapa" icon="ui-icon-image" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_MAPA_PROCESSO')}"
+	        	onclick="displayMapaPontoInterferencia('#{analiseTransferenciaOutorgaMB.model.id}', '#{initParam['sisla.properties.URL']}', '#{analiseTransferenciaOutorgaMB.serverUrl}')" />
+	        	
+	        <p:separator rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_MAPA_PROCESSO')}"/>
+	        
+	        <p:menuitem value="Partícipes"  icon="ui-icon-person" action="opcoes/participes?faces-redirect=true"
+	        	rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PARTICIPE_PROCESSO')}">
+	        </p:menuitem>
+	        
+	        <p:menuitem value="Tramitações"  icon="ui-icon-transferthick-e-w" action="/outorga/analise/opcoes/tramitacoes?faces-redirect=true"
+	        	rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_TRAMITACAO_PROCESSO')}">
+	        </p:menuitem>
+	        
+	        <p:menuitem value="Ofícios de Pendências" icon="ui-icon-document" action="#{oficioPendenciaOutorgaMB.viewDefault}"
+	        	rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_OFICIO_PROCESSO')}"/>
+
+	        <p:menuitem value="Pareceres" action="/outorga/analise/opcoes/pareceres?faces-redirect=true" icon="ui-icon-clipboard" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_PARECER_PROCESSO')}"/>
+	        
+	       	<p:menuitem value="Resumo Administrativo" icon="ui-icon-note" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW_RESUMOADM_PROCESSO')}"/>
+	    </p:menu>
+	
+</ui:composition>

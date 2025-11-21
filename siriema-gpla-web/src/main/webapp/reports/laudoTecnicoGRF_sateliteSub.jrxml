@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laudoTecnicoGRF_sateliteTesteSub" columnCount="2" printOrder="Horizontal" pageWidth="555" pageHeight="802" columnWidth="277" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="07c0137a-5273-48cd-ae21-f131dfc133ab">
+	<property name="ireport.zoom" value="1.1000000000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="idLaudo" class="java.lang.Integer"/>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="secretaria" class="java.lang.String"/>
+	<parameter name="relatorioCaminho" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT ROW_NUMBER() OVER(ORDER BY l.id ASC) AS linha, s.descricao, s.arquivo
+FROM f_DocumentoSatelite s
+	inner JOIN f_LaudoTecnicoGRF l on s.laudo_id = l.id
+where l.id = $P{idLaudo}
+order by s.dataCriacao asc]]>
+	</queryString>
+	<field name="linha" class="java.lang.Long"/>
+	<field name="descricao" class="java.lang.String"/>
+	<field name="arquivo" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="113">
+			<textField>
+				<reportElement uuid="b792d6fa-5728-4ff0-a293-c03fd8085981" x="102" y="2" width="349" height="87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA["\n"
++$P{secretaria}+
+"\nÓRGÃO AMBIENTAL" ]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="2" y="0" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR} + "relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="453" y="2" width="100" height="87"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR} + "relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="517cd1eb-0ece-41ff-a3ac-ab2da6cd4ac8" mode="Opaque" x="1" y="89" width="555" height="24" backcolor="#CCCCCC"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[ANEXO - IMAGENS DE SATÉLITE E MACROZONEAMENTO]]></text>
+			</staticText>
+		</band>
+	</title>
+	<detail>
+		<band height="219" splitType="Stretch">
+			<image scaleImage="FillFrame">
+				<reportElement uuid="74fca088-c3aa-4d75-a7a8-996ab11ee41b" x="2" y="2" width="266" height="199"/>
+				<imageExpression><![CDATA[$P{relatorioCaminho}+$F{arquivo}]]></imageExpression>
+			</image>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b3282c0c-6a4b-42a8-99fb-c74dfd241c4f" x="0" y="202" width="72" height="17" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="6"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA["IMAGEM "+$F{linha}+" - "]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="b3282c0c-6a4b-42a8-99fb-c74dfd241c4f" x="35" y="202" width="232" height="17" isPrintWhenDetailOverflows="true" backcolor="#CCCCCC"/>
+				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font size="6"/>
+					<paragraph lineSpacing="1_1_2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{descricao}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

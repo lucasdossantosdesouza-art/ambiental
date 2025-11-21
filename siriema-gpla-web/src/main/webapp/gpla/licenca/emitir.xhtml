@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{licencaMB.preRenderViewEmissao}" />
+	</ui:define>
+	
+	<ui:define name="viewParam">
+		<f:metadata>
+	        <f:viewParam name="OId" value="#{licencaMB.licencaID}" />
+	    </f:metadata>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript">
+			function fechar() {
+				var undefined;
+				if (opener != undefined) {
+					opener.reloadAbaLicenca();
+				}
+				window.close();
+			}
+		</script>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Emitir" icon="icon-gravar" type="button" onclick="confirmEmissao.show()" />
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="button" immediate="true" onclick="window.close();"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Emitir Licença</ui:define>
+	
+	<ui:define name="corpo">
+		<p:panel id="painelCorpo" styleClass="box-panel">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.situacao.valor}" title="Situação da licença." styleClass="form_output" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Expedição" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataExpedicao" value="#{licencaMB.newDataExpedicao}"
+								pattern="dd/MM/yyyy" yearRange="c-1:c+1" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data de Expedição - A data informada não é válida."
+								required="true" requiredMessage="Data de Expedição - Preenchimento obrigatório." >
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar><sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not empty licencaMB.model.anoValidade}">
+						<p:column styleClass="form_label"><h:outputLabel value="Prazo (anos)" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.anoValidade}" title="Quantidade de anos em que a licença é válida." styleClass="form_output" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{(empty licencaMB.model.anoValidade) and (not empty licencaMB.model.dataValidade)}">
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Validade" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.dataValidade}" title="Data de validade da licença." styleClass="form_output" >
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Relatório" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.relatorio.name}" title="Nome do relatório associado a licença." styleClass="form_output" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Observações" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.observacoes}" title="Observações da licença." styleClass="form_output" />
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+		
+		<p:confirmDialog widgetVar="confirmEmissao" header="Confirmar Emissão" severity="alert">
+			<f:facet name="message">
+				Antes da emissão, o sistema atualizará a Licença <br/>
+				com as informações mais atuais do processo,<br/>
+				não sendo possível nova atualização após a emissão.	<br/>
+				<p style="font-weight:bold;margin:0;">Deseja prosseguir com a emissão?</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+				action="#{licencaMB.emitir}"
+				oncomplete="if(validRequest(xhr, status, args)){fechar();}else{confirmEmissao.hide();}" />
+			<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="confirmEmissao.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+	
+</ui:composition>
+	

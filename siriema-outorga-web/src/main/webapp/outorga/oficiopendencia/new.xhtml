@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE_OUTORGA',false,'INSERT_OFICIO_PROCESSO')}"/>
+	</ui:define>
+	
+	<ui:define name="menu">		
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar" oncomplete="widgetDialogConfirm.show();" update="arquivoRelatorio" actionListener="#{oficioPendenciaOutorgaMB.setupSave}"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT_OFICIO_PROCESSO')}"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar" action="#{oficioPendenciaOutorgaMB.cancel}" global="false"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript">
+			
+			function isIE(){
+				var ua = window.navigator.userAgent;
+		        var msie = ua.indexOf("MSIE ");
+				//Verificia se é o browser usado é o IE
+				//A segunda verificação é por causa do IE 11
+		        if (msie > 0 || !!navigator.userAgent.match(/Trident.*rv\:11\./)){
+		        	return true;
+		        }
+				return false;
+			}
+			
+			function ajustaNavegador() {
+				if(isIE()){
+					document.getElementById("arquivoRelatorio").style.marginTop = "380px";
+				}
+			}
+			
+			function normaliza(){
+				if(isIE()){
+					document.getElementById("arquivoRelatorio").style.marginTop = "0px";
+				}
+			}
+		</script>
+	</ui:define>
+			
+	<ui:define name="corpo">
+		
+		<ui:insert name="breadcrumb">
+			<p:breadCrumb styleClass="breadcrumb">
+		   		<p:menuitem value="Análise de Processo de Outorga" title="Análise de Processo de Outorga" action="#{oficioPendenciaOutorgaMB.viewAnalise}"  style="opacity: 0.6;"/>
+		   		<p:menuitem value="Ofícios de Pendências" action="#{oficioPendenciaOutorgaMB.viewDefault}"  style="opacity: 0.6;"/>
+		   		<p:menuitem value="Novo Ofício de Pendência" disabled="true" style="opacity: 10;" />
+		   	</p:breadCrumb>
+	   	</ui:insert>
+		
+		<ui:insert name="cadastro">
+		<p:panel styleClass="box-panel">
+			<p:fieldset legend="Novo Ofício de Pendência">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Prazo para Cumprimento (dias)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaOutorgaMB.prazo}" style="font-weight: bold;" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Observações" />
+						</p:column>
+						<p:column>
+							<p:inputTextarea id="attr_obs"
+								value="#{oficioPendenciaOutorgaMB.model.observacao}" rows="4" cols="50" maxlength="800"/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+				
+				<ui:include src="includes/pendencia.xhtml"/>
+				
+				<p:dataTable id="tablePendencia" value="#{oficioPendenciaOutorgaMB.listPendencia}" var="pendencia"
+						rowKey="#{pendencia.id}" emptyMessage="Nenhum registro encontrado.">
+						
+						<f:facet name="header">
+							<p:commandButton value="Pendência" icon="pos-3-9" title="Adicionar nova pendência"
+								action="#{oficioPendenciaOutorgaMB.viewNewPendencia}" oncomplete="widgetPendencia.toggle()"/>
+							<p:spacer width="8" />
+						
+							<h:outputText value="Pendências do Ofício" />
+						</f:facet>
+						
+						<p:column style="width:16px">
+			           		 <p:rowToggler />
+			        	</p:column>
+						
+						<p:column headerText="Pendência" styleClass="center">
+							<h:outputText value="#{pendencia.descricao}" styleClass="normalCase"/>
+						</p:column>
+						
+						<p:column headerText="Remover" style="text-align: center; width: 90px;">
+							<p:commandLink styleClass="ui-icon pos-3-13" actionListener="#{oficioPendenciaOutorgaMB.removerPendencia(pendencia)}"
+								update="tablePendencia" />
+						</p:column>
+						
+						 <p:rowExpansion styleClass="gray-panel">
+            				<h:outputText value="#{pendencia.descricao}" styleClass="normalCase"/>
+			        	</p:rowExpansion>
+					</p:dataTable>
+			</p:fieldset>
+		</p:panel>
+		</ui:insert>
+		
+		<p:dialog id="dialogConfirm" widgetVar="widgetDialogConfirm" width="860" height="600" style="margin-top:100px;" modal="true" closeOnEscape="true">
+			<p:toolbar id="toolbar2" style="width: 100%;">
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Salvar" 
+						icon="icon-gravar" 
+						immediate="true"
+						action="#{oficioPendenciaOutorgaMB.save}" 
+						onclick="PF('confirm').hide();"/>
+						
+					<p:commandButton value="Salvar e enviar" 
+						icon="icon-encaminhar" 
+						type="button"
+						onclick="PF('confirm').show(); ajustaNavegador();"/>
+						
+					<p:commandButton value="Voltar" 
+						icon="icon-cancelar" 
+						type="button" 
+						immediate="true" 
+						onclick="PF('widgetDialogConfirm').hide();"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+		
+			<p:fieldset id="arquivoRelatorio">
+				<p:media id="arquivoPdf" value="#{oficioPendenciaOutorgaMB.relatorio}" player="pdf" style="min-width:800px;min-height:600px;"/>
+			</p:fieldset>
+		</p:dialog>
+		
+		<p:confirmDialog id="confirmDialog" widgetVar="confirm" width="400" message="Ao clicar em confirmar, esse Ofício de Pendência será enviado para os responsáveis do Processo e não poderá ser modificado.">
+				<p:commandButton value="Confirmar" action="#{oficioPendenciaOutorgaMB.salvarEEnviar}"/>
+				<p:commandButton value="Cancelar" type="button" onclick="PF('confirm').hide();normaliza();"/>
+			</p:confirmDialog>
+	</ui:define>
+</ui:composition>
+	

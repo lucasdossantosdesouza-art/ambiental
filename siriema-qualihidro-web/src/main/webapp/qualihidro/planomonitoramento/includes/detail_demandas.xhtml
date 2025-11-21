@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset style="margin:0;" rendered="#{planoMonitoramentoMB.quantidadeColetas  ne  0}">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Demanda atendida por este Plano de Monitoramento" /></p:column>
+				<p:column>
+					<h:outputText value="#{planoMonitoramentoMB.demanda.nome}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:fieldset style="margin:0;" rendered="#{planoMonitoramentoMB.quantidadeColetas  eq  0}">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="no-padding">
+					<ui:repeat var="coleta" value="#{planoMonitoramentoMB.coletasPlanoMonitoramento}">
+					
+						<p:dataTable var="demandaColeta" value="#{planoMonitoramentoMB.getAllDemandasByColeta(coleta)}"
+							styleClass="datatable-planomonitoramento" style="margin-bottom:12px;overflow:hidden;"
+							rowKey="#{demandaColeta.id}" tableStyleClass="no-column-header-table"
+							emptyMessage="Nenhuma Demanda está associada a este Ponto de Monitoramento." >
+							
+							<f:facet name="header">#{coleta.pontoMonitoramento.numeroECodigoImasul}</f:facet> 
+							
+							<p:column>
+								<h:outputText value="#{demandaColeta.demanda.nome}" />
+							</p:column>
+							
+						</p:dataTable>
+
+					</ui:repeat>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+</ui:composition>

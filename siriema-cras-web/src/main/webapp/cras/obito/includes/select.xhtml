@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset legend="Pesquisa de Animais" rendered="#{empty bean.model.id}">
+		
+		<p:panelGrid id="buscaAnimalPanel">
+		
+			<p:row><p:column colspan="2"><h:outputLabel value="Identifique o Animal que realizará o Manejo:"/></p:column></p:row>	
+		
+			<ui:include src="../../includes/buscaanimal.xhtml"/>		
+			
+			<p:row>
+				<p:column colspan="2">
+					<p:dataTable id="animalList" var="animal" value="#{manejoAnimalMB.animais}" rowKey="#{animal.id}" 
+						selection="#{manejoAnimalMB.selectedAnimais}" rowSelectMode="multiple"
+						paginator="true" paginatorPosition="bottom" pageLinks="5" rows="5" rowsPerPageTemplate="5,10,25,50,100"
+						paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+			 			emptyMessage="Nenhum registro encontrado.">
+	
+						<p:column styleClass="center" selectionMode="multiple"/>
+	
+						<p:column headerText="Animal">
+							<h:outputText value="#{animal.nomeCompleto}" />
+						</p:column>
+						
+						<f:facet name="footer">
+							Total de #{manejoAnimalMB.animais.size()} registros.
+						</f:facet>
+	
+					</p:dataTable>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2">
+					<p:commandButton id="adicionarAnimal" value="Adicionar" styleClass="button_detail"
+					 actionListener="#{manejoAnimalMB.addAnimalSelecionado}" style="margin-left:24px;"
+						process=":principal:buscaAnimalPanel" update=":principal:buscaAnimalPanel, :principal:tableAnimaisSelecionados" />
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:dataTable id="tableAnimaisSelecionados" var="animal" value="#{manejoAnimalMB.listAnimais}"
+		emptyMessage="Nenhum registro selecionado." scrollable="true" scrollHeight="170">
+
+		<p:column headerText="Animais Selecionados" >
+			<h:outputText value="#{animal.nomeCompleto}" />
+		</p:column>
+		
+		<p:column headerText="Opções" styleClass="center" style="width:80px;">
+			<p:commandButton icon="pos-6-9" title="Remover" update=":principal:tableAnimaisSelecionados"
+				immediate="true" actionListener="#{manejoAnimalMB.deleteAnimalSelecionado(animal)}"/>
+		</p:column>
+
+	</p:dataTable>
+	
+</ui:composition>
+	

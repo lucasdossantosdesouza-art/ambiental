@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset id="fieldsetDemandaPontosNaoDefinidos" rendered="#{planoMonitoramentoMB.pontosNaoDefinidos == true}">
+		<p:panelGrid>
+			<p:row>
+				<p:column colspan="2" styleClass="form_label"><h:outputLabel value="Identifique a Demanda que será atendida neste Plano de Monitoramento." /></p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column>
+					<p:commandButton id="demandaPontoMonitoramento"
+						value="Nova Demanda" icon="icon-new" style="padding-left: 5px;"
+						process="@this"
+						action="/qualihidro/demanda/simplenew.xhtml?faces-redirect=true"
+						actionListener="#{demandaMB.resetMB}">
+						<p:ajax
+							listener="#{demandaMB.setColetaPlanoMonitoramento(coleta)}" />
+					</p:commandButton>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Demanda" /></p:column>
+				<p:column>
+					<p:autoComplete id="attr_demanda" value="#{planoMonitoramentoMB.demanda}" title=""
+						forceSelection="true" completeMethod="#{demandaMB.autoCompleteDemanda}" immediate="false" scrollHeight="200"
+						size="80" 
+						var="demanda" itemLabel="#{demanda.nome}" itemValue="#{demanda}">
+					</p:autoComplete><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>	
+	
+	<p:fieldset id="fieldsetDemandasPontosLocalizados" rendered="#{planoMonitoramentoMB.localizarPontos == true}">
+		<p:panelGrid>
+			<p:row>
+				<p:column colspan="2" styleClass="form_label">
+					<h:outputLabel
+						value="Marque as Demandas que serão atendidas por cada Ponto neste Plano de Monitoramento." />
+				</p:column>
+			</p:row>
+			<p:row>
+				<p:column>
+					<c:forEach var="coleta" items="#{planoMonitoramentoMB.coletasPlanoMonitoramento}" >
+						<p:dataTable var="demanda"
+							value="#{planoMonitoramentoMB.getDemandasPontoMonitoramento(coleta.pontoMonitoramento)}"
+							styleClass="datatable-planomonitoramento" style="margin-bottom:12px;overflow:hidden;"
+							rowKey="#{demanda.id}" rowSelectMode="multiple"
+							emptyMessage="Nenhuma Demanda está associada a este Ponto de Monitoramento." 
+							selection="#{planoMonitoramentoMB.demandasPlano[coleta.id].selected}">
+
+							<f:facet name="header">#{coleta.pontoMonitoramento.numeroECodigoImasul} 
+								<p:commandButton id="demandaPontoMonitoramento" value="Nova Demanda" icon="icon-new" style="padding-left: 5px;"
+										process="@this" action="/qualihidro/demanda/simplenew.xhtml?faces-redirect=true" actionListener="#{demandaMB.resetMB}">
+										<p:ajax listener="#{demandaMB.setColetaPlanoMonitoramento(coleta)}"/>
+								</p:commandButton>
+							</f:facet>
+							<p:column styleClass="center" selectionMode="multiple" style="width:30px;" />
+							
+							<p:column headerText="Demanda">
+								<h:outputText value="#{demanda.nome}" />
+							</p:column>
+							
+						</p:dataTable>
+					</c:forEach>							
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+	
+</ui:composition>

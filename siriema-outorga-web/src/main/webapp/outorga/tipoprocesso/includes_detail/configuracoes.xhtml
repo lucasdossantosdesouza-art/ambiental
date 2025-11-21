@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<h:panelGroup layout="block" styleClass="infobox">
+			Configuração(ões) do Tipo de Ponto(s) de Interferência e sua(s) Finalidade(s) de Uso para esse Tipo de Processo de Outorga.  
+		</h:panelGroup>
+
+		
+		<p:dataTable id="datatableListConfiguracaoOutorgaPontoDetail" value="#{tipoProcessoOutorgaMB.listConfiguracaoOutorgaPontos}" var="configuracaoOutorgaPonto"
+			emptyMessage="Nenhum registro encontrado.">
+						
+			<p:column headerText="Ponto de Interferência" style="width:250px">
+				<h:outputText value="#{configuracaoOutorgaPonto.tipoPontoInterferencia.valor}" />
+			</p:column>
+			
+			<p:column headerText="Finalidade(s) de Uso">
+				<ui:repeat var="pontoFinalidade" value="#{tipoProcessoOutorgaMB.listConfiguracaoPontoFinalidade(configuracaoOutorgaPonto)}" varStatus="index">
+					<h:outputText value=", " rendered="#{index.index > 0}" />
+					<h:outputText value="#{configuracaoOutorgaPonto.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+						? pontoFinalidade.tipoFinalidadeUso.valorAlternativo : pontoFinalidade.tipoFinalidadeUso.valor}" />
+				</ui:repeat>
+			</p:column>
+						
+		</p:dataTable>
+	</p:fieldset>
+	
+	<p:spacer height="8px" />
+	
+	<p:fieldset >	
+		<h:panelGroup layout="block" styleClass="infobox">
+			Combinação(ões) de Pontos de Interferência para esse Tipo de Processo de  Outorga.   
+		</h:panelGroup>
+
+		<p:dataTable id="datatableGrupoPontoOutorgaDetail" value="#{tipoProcessoOutorgaMB.listGrupoPontoOutorga}" var="grupoPontoOutorga"
+			emptyMessage="Nenhum registro encontrado.">
+		 	
+		 	<p:column headerText="Pontos de Interferência Combinados" style="text-align:center">
+		 		<h:outputText value="#{tipoProcessoOutorgaMB.pontosDoGrupo(grupoPontoOutorga.itemPontoOutorgas)}"/>
+		 	</p:column>
+		 	
+		 </p:dataTable>
+	</p:fieldset>
+</ui:composition>

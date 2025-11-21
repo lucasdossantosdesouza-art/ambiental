@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_EXT_DECLARACAOTFRM',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+					<p:commandButton value="Gerar DAEMS" icon="icon-gravar" rendered="#{declaracaoTFRMMB.declaracaoTFRM.situacao == 'EMITIDA' and declaracaoTFRMMB.declaracaoTFRM.paga == false}"
+						action="#{declaracaoTFRMMB.gerarDAEMS}"
+						oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirDAEMS')[0].onclick(); }" />
+						
+					<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true"
+						action="#{declaracaoTFRMMB.cancel}" widgetVar="cancelarGeneric" onclick="disableButton(cancelarGeneric)" oncomplete="enableButton(cancelarGeneric)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Pagamento da TFRM</ui:define>
+
+	<ui:define name="corpo" >
+		<p:panel styleClass="box-panel">
+	
+			<p:fieldset>
+				<p:panelGrid id="daemsPanel">
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Mês de Referência" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.mesAnoReferencia}" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Situação de Pagamento" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.paga == true ? 'Paga' : 'Não paga'}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data de Vencimento" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.dataVencimento}">
+								<f:convertDateTime type="date" pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{declaracaoTFRMMB.declaracaoTFRM.paga == true}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data do Pagamento" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.daems.dataPagamentoRealizado}">
+								<f:convertDateTime type="date" pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{declaracaoTFRMMB.declaracaoTFRM.paga == false and declaracaoTFRMMB.isVencida() == true}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Data do Pagamento" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataPagamento" pattern="dd/MM/yyyy" styleClass="mask_calendar"
+								value="#{declaracaoTFRMMB.dataPagamento}"
+								yearRange="c:c+1" mindate="#{now}"
+								navigator="true" locale="pt" mode="popup"
+								converterMessage="Data de Pagamento - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</p:calendar>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="UFERMS (R$)" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.uferms.valor}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Valor da TFRM (R$)" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.valorTFRM}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{declaracaoTFRMMB.declaracaoTFRM.paga == true}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Multa Moratória (R$)" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.daems.multa}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{declaracaoTFRMMB.declaracaoTFRM.paga == true}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Juros de Mora (R$)" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.daems.juros}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{declaracaoTFRMMB.declaracaoTFRM.paga == true}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Atualização Monetária (R$)" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.daems.atualizacaoMonetaria}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{declaracaoTFRMMB.declaracaoTFRM.paga == true}">
+						<p:column styleClass="detail_label" ><h:outputLabel value="Total (R$)" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.declaracaoTFRM.daems.valorTotal}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<h:panelGroup styleClass="tooltip" layout="block">
+				O pagamento de DAEMS após sua data de vencimento não será considerado para quitação da TFRM.
+			</h:panelGroup>
+			
+			<p:commandLink id="imprimirDAEMS" action="#{declaracaoTFRMMB.imprimirDAEMS}" process="@none"  immediate="true" ajax="false" target="_blank" />
+		
+		
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

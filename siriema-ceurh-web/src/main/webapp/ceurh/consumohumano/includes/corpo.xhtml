@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+		<p:fieldset legend="Dados da Finalidade">
+			
+			<p:panelGrid id="consumoHumanoPanel">
+				
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Tempo de Uso" />
+					</p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tempoUso"
+							value="#{consumoHumanoMB.model.tempoUso}"
+							title="Identifica o Tempo de Uso da Água para Consumo Humano." required="true"
+							requiredMessage="Tempo de Uso - Preenchimento obrigatório">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" />
+							<f:selectItems value="#{tempoUsoMB.list}" var="tempoUso"
+								itemLabel="#{tempoUso.valor}" itemValue="#{tempoUso}" />
+							<p:ajax update=":principal:consumoHumanoPanel" event="change" process="@this" />
+						</h:selectOneMenu>
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+
+				<p:row rendered="#{consumoHumanoMB.model.tempoUso.id == 1}">
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Período Previsto (anos)" />
+					</p:column>
+					<p:column>
+						<p:inputText id="attr_periodoPrevisto"
+							value="#{consumoHumanoMB.model.periodoPrevisto}"
+							styleClass="mask_number" size="20" maxlength="20"
+							title="Período Previsto (anos) de Consumo. Deve ser preenchido quando Tempo de Uso for Temporário." />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Município" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_municipio" value="#{consumoHumanoMB.model.municipio}" 
+										converter="municipioConverter">
+							<f:selectItem itemLabel="Selecione um Município ..." itemValue="" />
+							<f:selectItems value="#{municipioMB.listByEstadoDefault('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}" />
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_reusoAgua" value="#{consumoHumanoMB.model.reusoAgua}" 
+							title="Identifica se a Indústria faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" />
+							<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>				
+				
+			
+			</p:panelGrid>
+			
+		</p:fieldset>
+
+		<p:fieldset legend="População Atendida" >
+
+			<p:panelGrid id="populacaoAtendidaPanel">
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="População Atendida" />
+					</p:column>
+					<p:column>
+						<p:inputText id="attr_quantidadePessoas"
+							value="#{consumoHumanoMB.populacaoAtendida.quantidadePessoas}"
+							styleClass="mask_number" size="20" maxlength="20"
+							title="Quantidade de Pessoas atendidas." required="false"
+							requiredMessage="População Atendida - Preenchimento obrigatório" />
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Consumo (l/hab. dia)" />
+					</p:column>
+					<p:column>
+						<p:inputText id="attr_consumo"
+							value="#{consumoHumanoMB.populacaoAtendida.consumo}"
+							styleClass="mask_number" size="20" maxlength="20"
+							title="Consumo de litros por habitante por dia." required="false"
+							requiredMessage="Consumo - Preenchimento obrigatório">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2"
+								maxFractionDigits="2" />
+						</p:inputText>
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Meses do Ano" />
+					</p:column>
+					<p:column>
+						<p:selectCheckboxMenu id="attr_mesesAno"
+							value="#{consumoHumanoMB.mesesAno}" label="Meses do Ano"
+							converter="mesesAnoConverter" required="false" requiredMessage="Meses do Ano - Preenchimento obrigatório" style="width: 308px">
+							<f:selectItems value="#{mesesAnoMB.list}" var="mesesAno"
+								itemLabel="#{mesesAno.valor}" itemValue="#{mesesAno}" />
+						</p:selectCheckboxMenu>
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+
+				
+
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="" />
+					</p:column>
+					<p:column>
+						<p:commandButton value="Adicionar" id="adicionar" action="#{consumoHumanoMB.addRow}" update=":principal:populacaoAtendidaPanel :principal:populacaoAtendidaDataTable" process=":principal:populacaoAtendidaPanel"/>
+					</p:column>
+				</p:row>
+
+			</p:panelGrid>
+
+			<p:outputPanel id="populacaoAtendidaDataTable">
+				<p:dataTable value="#{consumoHumanoMB.listCollector}" styleClass="centertable"
+					emptyMessage="Não há registros cadastrados."
+					var="populacaoAtendida">
+
+					<p:column headerText="População Atendida"
+						sortBy="#{populacaoAtendida.quantidadePessoas}">
+						<h:outputText value="#{populacaoAtendida.quantidadePessoas}" />
+					</p:column>
+
+					<p:column headerText="Consumo (l/hab. dia)"
+						sortBy="#{populacaoAtendida.consumo}">
+						<h:outputText value="#{populacaoAtendida.consumo}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="2"
+								maxFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+
+					<p:column headerText="Meses do Ano"
+						sortBy="#{populacaoAtendida.mesesAno.valor}">
+						<h:outputText value="#{populacaoAtendida.mesesAno.valor}" />
+					</p:column>
+
+
+				<p:column styleClass="remover">
+					<p:commandLink update=":principal:populacaoAtendidaDataTable" styleClass="ui-icon pos-3-13"
+					process=":principal:populacaoAtendidaDataTable" actionListener="#{consumoHumanoMB.deleteRow(populacaoAtendida)}" />
+				</p:column>
+
+				</p:dataTable>
+			</p:outputPanel>
+
+		</p:fieldset>
+</ui:composition>

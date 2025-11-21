@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RH_UPG_GRFSub" printOrder="Horizontal" pageWidth="550" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="550" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="585f5b7c-4ddc-4e18-add5-e94fb27db308">
+	<property name="ireport.zoom" value="1.3636363636363646"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pkLicenca" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT distinct CASE WHEN rh.pkbacia <> 1 THEN rh.nome + '/' + upg.nome ELSE upg.nome END AS nome_rh_upg
+FROM
+  f_bacia AS rh INNER JOIN
+  f_bacia AS upg ON rh.pkbacia = upg.fkbacia INNER JOIN
+  f_LicencaBaciaEmpreendimentoCAR baciaEmpreendimentoCAR on upg.pkbacia = baciaEmpreendimentoCAR.fkBacia
+WHERE  baciaEmpreendimentoCAR.fkLicenca = $P{pkLicenca}
+ORDER BY nome_rh_upg]]>
+	</queryString>
+	<field name="nome_rh_upg" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="13" splitType="Immediate">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="c9124cc6-54de-423e-9a17-02a2ed057c62" key="textField-62" x="56" y="-2" width="493" height="14"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nome_rh_upg}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="3e472d39-af82-4014-a0c7-919490c3d3e3" key="staticText-60" positionType="Float" mode="Transparent" x="1" y="-2" width="56" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box leftPadding="0">
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="true" isItalic="true" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-BoldOblique" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Bacia(s)/UPG:]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

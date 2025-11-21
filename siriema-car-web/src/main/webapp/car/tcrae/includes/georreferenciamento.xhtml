@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:c="http://java.sun.com/jsp/jstl/core"
+		xmlns:p="http://primefaces.org/ui"
+		xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+
+	<p:fieldset id="panelAreasImovel">
+		<h:panelGroup styleClass="warnbox" layout="block">
+			Apresentar arquivo comprimido em formtaro ZIP, contendo apenas o arquivo shape da Área para Constituição de CRAE,
+			conforme especificações da legislação vigente.
+		</h:panelGroup>
+		<p:fieldset styleClass="gray-panel">
+
+			<p:panelGrid>
+				<p:row>
+					<p:column style="width:60%">
+						<p:panelGrid id="detalheShapeFilePanel">
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Arquivo do Projeto (.zip)" />
+								</p:column>
+								<p:column>
+									<sgi:autoFileUpload
+											prependId="uploadArquivoGeorreferenciamento"
+											listener="#{tcraeCarMB.uploadArquivoGeorreferenciamento}"
+											value="#{tcraeCarMB.model.arquivoGeorreferenciamento}"
+											allowTypes="/\.zip$/i"
+											invalidTypeMessage="O formato do arquivo deve ser ZIP."
+											onStart="disableButton(btnProcessarGeorreferenciamento)"
+											onComplete="enableButton(btnProcessarGeorreferenciamento)"
+											required="true" />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Projeção" />
+								</p:column>
+								<p:column >
+									<h:selectOneMenu id="attr_projecao" value="#{tcraeCarMB.model.projecaoGeorreferenciamento}"
+													 title="Projeção" converter="projecaoConverter">
+										<f:selectItem itemLabel="Selecione ..." itemValue=""  />
+										<f:selectItems value="#{tcraeCarMB.projecoes}" var="projecao"
+													   itemLabel="#{projecao.nome}" itemValue="#{projecao}" />
+									</h:selectOneMenu>
+									<sgi:requiredField />
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column colspan="2">
+									<p:commandButton value="Processar" type="push"
+													 styleClass="button_detail"
+													 widgetVar="btnProcessarGeorreferenciamento"
+													 actionListener="#{tcraeCarMB.processaGeorreferenciamento}"
+												     process=":principal:tabTcrae:panelAreasImovel"
+											 		 update=":principal:tabTcrae:panelAreasImovel">
+									</p:commandButton>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+					<ui:remove>
+					<p:column rendered="#{tcraeCarMB.isShapeProcessado()}">
+						<p:row>
+							<p:column>
+								<!--h:commandLink id="botaoVisualizarMapa"
+											   styleClass="ui-corner-all"
+											   style="display:block;background-color:#a0a0a0;border:1px solid #fff;height:128px;width:128px"
+											   onclick="dysplayMapaImovel('#{tcraeCarMB.model.car.id}', '#{initParam['sisla.properties.URL']}')">
+									<h:graphicImage value="/resources/img/icon_map_view.svg"
+													title="Visualizar Mapa" alt="Visualizar Mapa" />
+								</h:commandLink!-->
+							</p:column>
+						</p:row>
+					</p:column>
+					</ui:remove>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+
+		<p:spacer height="8" />
+
+		<ui:include src="georreferenciamento_areasimoveltcrae.xhtml" />
+		<p:spacer height="8" />
+
+		<p:outputPanel id="outputPanelCompensacaoTCRAE" rendered="#{not empty tcraeCarMB.model.regimeDeUso}">
+				<p:fieldset legend="Características do TCRAE">
+					<p:fieldset styleClass="gray-panel">
+
+						<h:panelGroup styleClass="warnbox" layout="block">
+							<!--
+							O regime da proposta de TCRAE foi definido de acordo com as classes utilizadas no seu arquivo shape. Caso possua dúvidas sobre o regime proposto consulte o
+							<h:outputLink target="_blank"
+										  value="http://www.imasul.ms.gov.br/legislacao-ambiental/decretos/"
+										  title="Decreto Estadual 13.977 de 5 de Junho de 2014"
+										  style="color: inherit">Decreto Estadual 13.977 de 5 de Junho de 2014 </h:outputLink>ou entre em contato com o Órgão Ambiental. Se desejar alterar o regime proposto, corrija o arquivo shape e processe-o novamente.
+							-->
+							O regime da proposta de TCRAE foi definido de acordo com as classes utilizadas no seu arquivo shape. Caso possua dúvidas sobre o regime proposto consulte o Órgão Ambiental.
+							Se desejar alterar o regime proposto, corrija o arquivo shape e processe-o novamente.
+
+						</h:panelGroup>
+
+						<p:panelGrid id="panelGridTemporariedadeTCRAE" rendered="#{not empty tcraeCarMB.model.regimeDeUso}">
+
+							<p:row rendered="#{not empty tcraeCarMB.model.regimeDeUso}">
+								<p:column  styleClass="form_label">
+									<h:outputLabel value="Regime proposto"/>
+								</p:column>
+								<p:column>
+									<h:outputText style="font-weight: bold;" value="#{tcraeCarMB.model.regimeDeUso.valor}"/>
+								</p:column>
+							</p:row>
+
+							<p:row>
+								<p:column  styleClass="form_label">
+									<h:outputLabel value="Prazo de Vigência"/>
+								</p:column>
+
+								<p:column rendered="#{tcraeCarMB.model.temporariedadeTCRAE  != null}">
+									<h:outputText style="font-weight: bold;" value="#{tcraeCarMB.model.temporariedadeTCRAE.valor}"/>
+								</p:column>
+
+								<p:column rendered="#{tcraeCarMB.model.temporariedadeTCRAE  == null}">
+									<h:selectOneMenu
+											value="#{tcraeCarMB.model.temporariedadeTCRAE}"
+											title="Prazo de Vigência da Compensação"
+											converter="tipoTemporariedadeTCRAEConverter"
+											id="tcraeTemporariedadeCAR"
+											valueChangeListener="#{tcraeCarMB.changeListenerTipoTemporariedade}">
+										<f:selectItem itemLabel="Selecione ..." itemValue=""
+													  noSelectionOption="true" />
+										<f:selectItems value="#{tipoTemporariedadeTCRAEMB.list}"
+													   var="temporariedade" itemLabel="#{temporariedade.valor}"
+													   itemValue="#{temporariedade}" />
+										<p:ajax event="change" process="@this" update=":principal:tabTcrae:panelGridTemporariedadeTCRAE" listener="#{tcraeCarMB.changeTemporariedadeTCRAE()}"/>
+									</h:selectOneMenu>
+									<sgi:requiredField />
+								</p:column>
+							</p:row>
+
+							<p:row rendered="#{tcraeCarMB.model.temporariedadeTCRAE  eq 'TEMPORARIA'}">
+								<p:column  styleClass="form_label">
+									<h:outputLabel id="labelPrazoVigencia" value="Duração(anos)"/>
+								</p:column>
+								<p:column>
+									<p:inplace id="inplacePrazoTCRAE" style="font-weight:bold;"
+											   label="#{tcraeCarMB.model.prazoVigenciaTCRAE == null? 'Clique aqui...' : tcraeCarMB.model.prazoVigenciaTCRAE}"
+											   effect="none" editor="true" saveLabel="Editar"
+											   cancelLabel="Cancelar">
+										<h:panelGroup styleClass="form_column">
+											<p:inputText id="textPrazoTCRAE" size="18" maxlength="14"
+														 value="#{tcraeCarMB.model.prazoVigenciaTCRAE}">
+											</p:inputText>
+										</h:panelGroup>
+									</p:inplace>
+									<sgi:requiredField />
+								</p:column>
+							</p:row>
+							<p:row rendered="#{tcraeCarMB.contemBiomaPantanalRenderer}">
+								<p:column  styleClass="form_label">
+									<h:outputLabel value="Bioma TCRAE na Área de uso Restrito"/>
+									<h:outputLabel id="tooltipBiomaTcrae" >
+										<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+									</h:outputLabel>
+									<p:tooltip for="tooltipBiomaTcrae" value="Atenção! Ao trocar o bioma das cotas, a alteração
+									 				será efetivada somente após finalizar o cadastro/edição do TCRAE clicando no botão Salvar."
+											   showEffect="fade" hideEffect="fade"
+											   style="width:300px; background-color : #FFFFCC" />
+								</p:column>
+								<p:column >
+									<h:selectOneMenu
+											value="#{tcraeCarMB.biomaTCRAE}"
+											title="Bioma TCRAE na Área de uso Restrito"
+											converter="biomaConverter"
+											id="tcraeBiomaPantanal"
+											valueChangeListener="#{tcraeCarMB.changeBiomaPantanal}">
+										<f:selectItems value="#{tcraeCarMB.biomasTCRAE}"
+													   var="bioma" itemLabel="#{bioma.nome}"
+													   itemValue="#{bioma}" />
+										<p:ajax event="change" process="@this" update=":principal:tabTcrae:panelGridTemporariedadeTCRAE"  listener="#{tcraeCarMB.changeBiomaPantanal()}"/>
+									</h:selectOneMenu>
+									<sgi:requiredField />
+								</p:column>
+							</p:row>
+							<p:row>
+								<p:column styleClass="form_label">
+									<h:outputLabel value="Bioma"/>
+								</p:column>
+								<p:column>
+									<h:outputText style="font-weight: bold;" value="#{tcraeCarMB.biomas}"/>
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:fieldset>
+				</p:fieldset>
+		</p:outputPanel>
+	</p:fieldset>
+</ui:composition>

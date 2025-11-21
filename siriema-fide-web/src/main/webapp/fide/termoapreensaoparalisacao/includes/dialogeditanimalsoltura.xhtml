@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:dialog id="dialogEditSoltura" header="Editar Descrição dos Animais Silvestres Soltos" widgetVar="dialogAnimalSolturaEdit"
+			dynamic="true" modal="true"	height="250" width="800">
+			
+			<p:messages for=":principal:dialogEditSoltura" autoUpdate="true" closable="true" />
+
+			<p:toolbar id="toolbarEditSoltura">
+				<p:toolbarGroup align="left">
+					<p:commandButton value="Salvar" icon="icon-gravar" action="#{animalSolturaMB.save}" update=":principal:datatableDaSoltura" process=":principal:panelDaSoltura"
+						oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) dialogAnimalSolturaEdit.hide();">
+					</p:commandButton>
+					<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+						oncomplete="dialogAnimalSolturaEdit.hide()"/>
+				</p:toolbarGroup>
+			</p:toolbar>
+
+
+			<p:fieldset>
+				<p:panelGrid id="panelGriddialogAnimalSolturaEdit">
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_descricaoDialogSoltura" value="#{animalSolturaMB.descricao}"
+								cols="50" title="Descrição dos Animais Silvestres Soltos."
+								required="false" requiredMessage="Descrição dos Animais Silvestres Soltos - Preenchimento obrigatório."/><sgi:requiredField/>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:fieldset>
+ 	</p:dialog>
+	
+</ui:composition>

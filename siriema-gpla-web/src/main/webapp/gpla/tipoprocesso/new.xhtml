@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_TIPOPROCESSO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{tipoProcessoMB}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Tipo de Processo</ui:define>
+			
+	<ui:define name="corpo">
+	<p:tabView id="tabView" styleClass="box-panel">
+		<p:tab title="Dados Gerais">
+			<p:panel styleClass="box-panel">
+	
+				<p:fieldset>
+					<p:panelGrid>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+							<p:column>
+								<p:inputText id="attr_nome" value="#{tipoProcessoMB.model.nome}"
+									size="50" maxlength="80" title="Nome do tipo de processo." 
+									required="true" requiredMessage="Nome - Preenchimento obrigatório." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Sigla" /></p:column>
+							<p:column>
+								<p:inputText id="attr_sigla" value="#{tipoProcessoMB.model.sigla}"
+									size="10" maxlength="10" title="Sigla do tipo de processo." />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+							<p:column>
+								<p:inputTextarea id="attr_descricao" value="#{tipoProcessoMB.model.descricao}"
+									maxlength="600" cols="50" title="Descrição do tipo de processo." />
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Dependência" /></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_dependencia" value="#{tipoProcessoMB.model.dependencia}" title="Dependência" required="true" 
+									requiredMessage="Dependência - Preenchimento obrigatório." >
+									<f:selectItem itemLabel="CAF" itemValue="0" />
+									<f:selectItem itemLabel="CTE" itemValue="1" />
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Prazo para Formação (dias)" /></p:column>
+							<p:column>
+								<p:inputText id="attr_prazoFormacao" value="#{tipoProcessoMB.model.prazoFormacao}" styleClass="mask_number"
+									size="10" maxlength="4" title="Prazo para formação do processo (em dias)." 
+									required="true" requiredMessage="Prazo para Formação (dias) - Preenchimento obrigatório." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Prazo entre Formação e Finalização (dias)" /></p:column>
+							<p:column>
+								<p:inputText id="attr_prazoFormacaoFinalizacao" value="#{tipoProcessoMB.model.prazoFormacaoFinalizacao}" styleClass="mask_number"
+									size="10" maxlength="4" title="Prazo entre a formação do processo e a sua finalização (em dias)." 
+									required="true" requiredMessage="Prazo entre Formação e Finalização (dias) - Preenchimento obrigatório." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Prazo de Validade do Certificado (dias)" /></p:column>
+							<p:column>
+								<p:inputText id="attr_prazoCertificado" value="#{tipoProcessoMB.model.prazoCertificado}" styleClass="mask_number"
+									size="10" maxlength="4" title="Prazo de validade do certificado do processo (em dias)." 
+									required="true" requiredMessage="Prazo de Validade do Certificado (dias) - Preenchimento obrigatório." /><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Cobrança"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_cobranca" value="#{tipoProcessoMB.model.cobranca}" title="Cobrança" hideNoSelectionOption="true" required="true" requiredMessage="Cobrança - Preenchimento obrigatório." 
+									converter="cobrancaConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{cobrancaMB.list}" var="cobranca" itemLabel="#{cobranca.valor}" itemValue="#{cobranca}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Emissão de Licença"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_emissaoLicenca" value="#{tipoProcessoMB.model.emissaoLicenca}" title="Emissão de Licença" hideNoSelectionOption="true" required="true" requiredMessage="Emissão de Licença - Preenchimento obrigatório." 
+									converter="emissaoLicencaConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{emissaoLicencaMB.list}" var="emissaoLicenca" itemLabel="#{emissaoLicenca.valor}" itemValue="#{emissaoLicenca}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+				
+						<p:row>
+							<p:column styleClass="form_label"><h:outputLabel value="Fluxo"/></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_fluxo" value="#{tipoProcessoMB.model.fluxo}" title="Fluxo" hideNoSelectionOption="true" required="true" requiredMessage="Fluxo - Preenchimento obrigatório." 
+									converter="fluxoConverter" >
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{fluxoMB.listOrderedBy('nome')}" var="fluxo" itemLabel="#{fluxo.nome}" itemValue="#{fluxo}"/>
+								</h:selectOneMenu><sgi:requiredField/>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			
+			</p:panel>
+		</p:tab>
+		
+		<p:tab title="Outras Informações">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Relatórios"/></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{tipoProcessoMB.reportDualList}" var="report" converter="reportPickConverter" style="margin:0;"
+									itemLabel="#{report.name}" itemValue="#{report}" filterMatchMode="contains"
+									required="true" requiredMessage="Relatórios - Preenchimento obrigatório.">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+								</p:pickList><sgi:requiredField/>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Referências Legais"/></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{tipoProcessoMB.referenciaLegalDualList}" var="referenciaLegal" converter="referenciaLegalPickConverter" style="margin:0;"
+									itemLabel="#{referenciaLegal.nome}" itemValue="#{referenciaLegal}" filterMatchMode="contains"
+									required="true" requiredMessage="Referências Legais - Preenchimento obrigatório.">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+								</p:pickList><sgi:requiredField/>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Documentos"/></p:column>
+						<p:column>
+							<h:panelGrid columns="2" >
+								<p:pickList value="#{tipoProcessoMB.documentoDualList}" var="documento" converter="documentoPickConverter" style="margin:0;"
+									itemLabel="#{documento.nome}" itemValue="#{documento}" filterMatchMode="contains">
+									<f:facet name="sourceCaption">Disponíveis</f:facet>
+									<f:facet name="targetCaption">Selecionados</f:facet>
+								</p:pickList>
+							</h:panelGrid>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:tab>
+		
+		<p:tab title="Tipos de Empreendimento">
+			<p:fieldset>
+				<p:panelGrid id="panelAdicionarTipoEmpreendimento">
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Tipo de Empreendimento/Atividade"/></p:column>
+						<p:column>
+						
+							<p:commandButton onclick="widgetTipoEmpreendimento.show();" type="button" icon="pos-11-8"/>
+						
+							
+							<h:outputText id="attr_tipoEmpreendimentoNome" value="#{tipoProcessoMB.tipoEmpreendimento.nome}" styleClass="form_output" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+				
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Relatório #{tipoProcessoMB.relatorio}" /></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_relatorioTipo" value="#{tipoProcessoMB.relatorio}"
+								converter="relatorioConverter" title="Relatório" style="width:380px;" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{relatorioMB.listOrderedBy('name')}"
+									var="relatorio"
+									itemLabel="#{relatorio.name}"
+									itemValue="#{relatorio}" />
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Prazo de Validade da Licença (dias)." /></p:column>
+						<p:column>
+							<p:inputText id="attr_prazoValidadeLicenca" value="#{tipoProcessoMB.prazoValidadeLicenca}" styleClass="mask_number"
+									size="10" maxlength="4" title="Prazo de validade da licença (em dias)" />
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column></p:column>
+						<p:column>
+							<p:commandButton value="Adicionar" actionListener="#{tipoProcessoMB.addTipoEmpreendimento}" 
+									process="panelAdicionarTipoEmpreendimento" 
+									update="panelAdicionarTipoEmpreendimento, panelEmpreendimento" />
+						</p:column>
+					</p:row>
+								
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:outputPanel id="panelEmpreendimento">
+				<ui:repeat value="#{tipoProcessoMB.listTipoProcessoTipoEmpreendimento}" var="tpte" >
+					<p:panel header="#{tpte.tipoEmpreendimento.nome}" styleClass="flat-panel" style="margin:8px 0;" >
+						<f:facet name="actions">
+							<p:commandLink styleClass="ui-panel-titlebar-icon ui-corner-all ui-state-default" process="@this"
+									actionListener="#{tipoProcessoMB.delTipoEmpreendimento(tpte)}" update=":principal:tabView:panelEmpreendimento">
+									<h:outputText title="Remover Tipo de Empreendimento" styleClass="ui-icon ui-icon-trash" />
+							</p:commandLink>
+						</f:facet>
+						
+						<p:dataTable id="dataTableDocumentos" var="tpd"
+							value="#{tpte.tipoProcessoTipoEmpreendimentoDocumentos}"
+							styleClass="datatable-planomonitoramento" style="margin-bottom:12px;overflow:hidden;"
+							rowKey="#{tpd.id}" emptyMessage="Não possui a exigência de documentos específicos.">
+							
+							<f:facet name="header">
+								<p:commandButton value="Documentos" icon="ui-icon-plusthick" title="Adicionar/Remover documentos" process="@this"
+									oncomplete="wdgDocumentos.show();" update=":principal:tabView:dlgDocumentos">
+									<f:setPropertyActionListener target="#{tipoProcessoMB.selectedTipoProcessoTipoEmpreendimento}" value="#{tpte}" />
+								</p:commandButton>
+							</f:facet>
+							
+							<p:column headerText="Nome">
+								<h:outputText value="#{tpd.documento.nome}" />
+							</p:column>
+							<p:column headerText="Remover" styleClass="remover">
+								<p:commandLink styleClass="ui-icon ui-icon-trash" actionListener="#{tipoProcessoMB.delDocumentos(tpd)}" 
+									execute="@this" update=":principal:tabView:panelEmpreendimento"/>
+							</p:column>
+						</p:dataTable>
+
+						
+						<p:dataTable id="dataTableCondicionante" var="tpteCondicionamento"
+							value="#{tpte.tipoProcessoTipoEmpreendimentoCondicionanteGerais}"
+							styleClass="datatable-planomonitoramento" style="margin-bottom:12px;overflow:hidden;"
+							rowKey="#{tpteCondicionamento.id}" emptyMessage="Não possui a exigência de condicionantes gerais específicas.">
+							
+							<f:facet name="header">
+								<p:commandButton value="Condicionantes Gerais" icon="ui-icon-plusthick" title="Adicionar condicionantes gerais" process="@this"
+									oncomplete="wdgCondicionanteGeral.show();" update=":principal:tabView:dlgCondicionanteGeral">
+									<f:setPropertyActionListener target="#{tipoProcessoMB.selectedTipoProcessoTipoEmpreendimento}" value="#{tpte}" />
+								</p:commandButton>
+							</f:facet>
+							
+							<p:column headerText="Nome">
+								<h:outputText value="#{tpteCondicionamento.condicionanteGeral.titulo}" />
+							</p:column>
+							<p:column headerText="Remover" styleClass="remover">
+								<p:commandLink styleClass="ui-icon ui-icon-trash" actionListener="#{tipoProcessoMB.delTipoFinalidadeUso(tpteCondicionamento)}" 
+									execute="@this" update=":principal:tabView:panelEmpreendimento"/>
+							</p:column>
+						</p:dataTable>
+
+						
+						<p:dataTable id="dataTableBloco" var="ped"
+							value="#{tpte.processoEmpreendimentoDetalhamentos}"
+							styleClass="datatable-planomonitoramento" style="margin-bottom:12px;overflow:hidden;"
+							rowKey="#{ped.id}" emptyMessage="Não possui a exigência de blocos de detalhamento específicos.">
+							
+							<f:facet name="header">
+								<p:commandButton value="Blocos de Detalhamento" icon="ui-icon-plusthick" title="Adicionar blocos de detalhamento" process="@this"
+									oncomplete="wdgBlocoDetalhamento.show();" update=":principal:tabView:dlgBlocoDetalhamento">
+									<f:setPropertyActionListener target="#{tipoProcessoMB.selectedTipoProcessoTipoEmpreendimento}" value="#{tpte}" />
+								</p:commandButton>
+							</f:facet>
+							
+							<p:column headerText="Nome">
+								<h:outputText value="#{ped.blocoDetalhamento.nome}" />
+							</p:column>
+							<p:column headerText="Remover" styleClass="remover">
+								<p:commandLink styleClass="ui-icon ui-icon-trash" actionListener="#{tipoProcessoMB.delBlocoDetalhamento(ped)}" 
+									execute="@this" update=":principal:tabView:panelEmpreendimento"/>
+							</p:column>
+						</p:dataTable>
+
+					</p:panel>
+				</ui:repeat>
+			</p:outputPanel>
+			
+			<p:dialog id="dlgDocumentos" widgetVar="wdgDocumentos" dynamic="true" modal="true" 
+					header="Documentos Requeridos" height="360" width="600">
+				<p:toolbar id="toolbarDocumentosPonto">
+					<p:toolbarGroup align="left">
+						<p:commandButton value="Salvar" icon="icon-gravar"
+							action="#{tipoProcessoMB.addDocumentos}"
+							update="tabView:panelEmpreendimento"
+							oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) wdgDocumentos.hide();"/>
+						<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+							oncomplete="wdgDocumentos.hide()"/>
+					</p:toolbarGroup>
+				</p:toolbar>
+				
+				<p:fieldset>
+					<p:pickList id="pickListDocumentosTipoEmpreendimento"
+						value="#{tipoProcessoMB.documentoTipoEmpreendimentoDualList}"
+						style="margin:0 auto;" var="documento" required="false"
+						itemLabel="#{documento.nome}"
+						itemValue="#{documento}" showSourceFilter="true" filterMatchMode="contains" 
+						converter="documentoPickConverter">
+						<f:facet name="sourceCaption">Disponíveis</f:facet>
+						<f:facet name="targetCaption">Selecionados</f:facet>
+					</p:pickList>
+					<script>
+						$('.ui-picklist-target').prev('.ui-picklist-caption').css('margin-top', '24px')
+					</script>
+				</p:fieldset>
+			</p:dialog>
+				
+			<p:dialog id="dlgCondicionanteGeral" widgetVar="wdgCondicionanteGeral" dynamic="true" modal="true" 
+				header="Condicionante Geral" height="160" width="754">
+				<p:messages for="tabView:attr_condicionanteGeral" globalOnly="false" autoUpdate="true" closable="true" />
+				<p:toolbar id="toolbarCondicionanteGeral">
+					<p:toolbarGroup align="left">
+						<p:commandButton value="Salvar" icon="icon-gravar"
+							action="#{tipoProcessoMB.addCondicionanteGeral}"
+							update="tabView:panelEmpreendimento"
+							oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) wdgCondicionanteGeral.hide();"/>
+						<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+							oncomplete="wdgCondicionanteGeral.hide()"/>
+					</p:toolbarGroup>
+				</p:toolbar>
+				
+				<p:fieldset>
+					<p:panelGrid id="panelAdicionarCondicionante">
+						<p:row>
+							<p:column styleClass="form_label" style="width:30%"><h:outputLabel value="Condicionante Geral" /></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_condicionanteGeral" value="#{tipoProcessoMB.condicionanteGeral}"
+									converter="condicionanteGeralConverter" title="Condicionante Geral" required="false">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{condicionanteGeralMB.list}"
+										var="condicionanteGeral"
+										itemLabel="#{condicionanteGeral.titulo}"
+										itemValue="#{condicionanteGeral}" />
+								</h:selectOneMenu>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:dialog>
+			
+			<p:dialog id="dlgBlocoDetalhamento" widgetVar="wdgBlocoDetalhamento" dynamic="true" modal="true" 
+				header="Bloco de Detalhamento" height="160" width="754">
+				<p:messages for="tabView:attr_blocoDetalhamento" globalOnly="false" autoUpdate="true" closable="true" />
+				<p:toolbar id="toolbarBlocoDetalhamento">
+					<p:toolbarGroup align="left">
+						<p:commandButton value="Salvar" icon="icon-gravar"
+							action="#{tipoProcessoMB.addBlocoDetalhamento}"
+							update="tabView:panelEmpreendimento"
+							oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) wdgBlocoDetalhamento.hide();"/>
+						<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+							oncomplete="wdgBlocoDetalhamento.hide()"/>
+					</p:toolbarGroup>
+				</p:toolbar>
+				
+				<p:fieldset>
+					<p:panelGrid id="panelAdicionarBlocoDetalhamento">
+						<p:row>
+							<p:column styleClass="form_label" style="width:30%"><h:outputLabel value="Bloco de Detalhamento" /></p:column>
+							<p:column>
+								<h:selectOneMenu id="attr_blocoDetalhamento" value="#{tipoProcessoMB.blocoDetalhamento}"
+									converter="blocoDetalhamentoConverter" title="Bloco de Detalhamento" required="false">
+									<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+									<f:selectItems value="#{blocoDetalhamentoMB.list}"
+										var="blocoDetalhamento"
+										itemLabel="#{blocoDetalhamento.nome}"
+										itemValue="#{blocoDetalhamento}" />
+								</h:selectOneMenu>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:fieldset>
+			</p:dialog>
+			
+			<p:dialog header="Selecione um Tipo de Empreendimento/Atividade" widgetVar="widgetTipoEmpreendimento"
+				 		modal="true" height="370" width="500">
+			
+			 		<p:outputPanel id="searchTipoEmpreendimentoDataTable">
+						<p:dataTable value="#{tipoEmpreendimentoMB.listOrderedBy('nome')}" var="tipoEmpreendimento" emptyMessage="Nenhum registro encontrado" selectionMode="single" selection="#{tipoProcessoMB.tipoEmpreendimento}" rowKey="#{tipoEmpreendimento.id}"
+						paginator="false" paginatorPosition="bottom" 
+						paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+			
+							<p:column headerText="Tipo de Empreendimento/Atividade">
+								<h:outputText value="#{tipoEmpreendimento.nome}" />
+							</p:column>
+							
+							<p:ajax event="rowSelect" update=":principal:tabView:attr_tipoEmpreendimentoNome" oncomplete="widgetTipoEmpreendimento.hide()"  />
+			
+						</p:dataTable>
+					</p:outputPanel>
+ 		
+ 				</p:dialog>
+			
+		</p:tab>
+		
+	</p:tabView>
+	</ui:define>
+	
+</ui:composition>
+	

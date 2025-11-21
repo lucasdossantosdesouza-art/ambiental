@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:dialog id="dialogCadastroPessoa" widgetVar="dialogPessoa" header="Cadastrar"
+			modal="true" height="410" width="600" closable="false">
+			
+		<p:toolbar id="toolbarEdit2">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Salvar" icon="icon-gravar" type="push" ajax="true"
+					actionListener="#{imovelCarMB.addPessoa}"
+					process="@this, panelPessoaFisica"
+					update=":principal:tabView:proprietariosPanel"
+					oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) dialogPessoa.hide();">
+				</p:commandButton>
+				<p:commandButton value="Cancelar" icon="icon-cancelar" type="push" immediate="true" 
+					oncomplete="dialogPessoa.hide()" update=":principal:tabView:proprietariosPanel"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+
+		<p:messages for="dialogCadastroPessoa" autoUpdate="true" closable="true" />
+
+		<p:fieldset>
+			<p:panelGrid id="panelPessoaFisica">
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+					<p:column>
+						<p:inputText id="attr_nomePessoaFisica" value="#{imovelCarMB.pessoaFisicaCadastro.nome}"
+							size="50" maxlength="200" title="Nome." /><sgi:requiredField/>
+					</p:column>
+				</p:row>
+		
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="CPF" /></p:column>
+					<p:column>
+						<p:inputMask id="attr_cpfPessoaFisica" value="#{imovelCarMB.pessoaFisicaCadastro.cpf}" mask="999.999.999-99"
+							size="50" title="Número do CPF."/><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="E-mail" /></p:column>
+					<p:column>
+						<p:inputText id="attr_emailPessoaFisica" value="#{imovelCarMB.pessoaFisicaCadastro.email}"
+							styleClass="normalCase" size="50" maxlength="80"
+							title="E-mail para contato." /><sgi:requiredField/>
+					</p:column>
+				</p:row>
+		
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Telefone" /></p:column>
+					<p:column>
+						<p:inputText id="attr_telefonePessoaFisica" value="#{imovelCarMB.pessoaFisicaCadastro.telefone}"
+							styleClass="telefone" size="30" maxlength="20"
+							title="Telefone para contato." />
+					</p:column>
+				</p:row>
+		
+			</p:panelGrid>
+			
+		</p:fieldset>
+ 	</p:dialog>
+</ui:composition>

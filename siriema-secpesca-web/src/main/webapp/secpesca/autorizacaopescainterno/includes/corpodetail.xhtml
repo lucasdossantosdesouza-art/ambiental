@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+
+	<p:fieldset>
+		<p:panelGrid id="panelModalidadeMunicipio">
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelRequerente}" /></p:column>
+				<p:column>
+					<h:commandLink
+						onclick="doPopup('/main/pessoafisica/simpleDetail.xhtml?id=#{autorizacaoAmbientalPescaMB.model.requerente.id}',800,600,1)" 
+						title="Detalhes do Requerente"> 
+						<h:outputText value="#{autorizacaoAmbientalPescaMB.model.requerente.nomeCompleto}" style="margin-right:8px;" /> 
+					</h:commandLink>				
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelModalidade}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.modalidadePeriodo.modalidade.nome}"/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelPeriodo}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.modalidadePeriodo.periodoModalidadePesca.valor}"/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelValorAutorizacao}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.valorAutorizacao}" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelDataCadastroAutorizacao}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.dataAutorizacao}" >
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelDataExpedicao}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.dataExpedicao}" >
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelDataVencimento}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.dataVencimento}" >
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelSituacaoAutorizacao}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.situacao.valor}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelCodigoSegurança}" /></p:column>
+				<p:column>
+					<h:outputText id="attr_codigoseguranca" value="#{autorizacaoAmbientalPescaMB.model.codigoSeguranca}" />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelNumeroGuia}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.boleto.id}"/>
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="detail_label" ><h:outputLabel value="#{secpesca.labelSituacaoGuia}" /></p:column>
+				<p:column>
+					<h:outputText value="#{autorizacaoAmbientalPescaMB.model.boleto.situacaoBoleto.valor}"/>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+	<p:fieldset legend="#{secpesca.labelMunicipiosVisitados}">
+		<p:dataList id="dataList"
+			value="#{autorizacaoAmbientalPescaMB.listaMunicipioAutorizacaoPescas}" var="municipioAutorizacaoPesca"
+			styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+			
+			<p:column headerText="Município">
+				<h:outputText value="#{municipioAutorizacaoPesca.municipio.nome}" />
+			</p:column>
+		</p:dataList>
+	</p:fieldset>
+
+</ui:composition>

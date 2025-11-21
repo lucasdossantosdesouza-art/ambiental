@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_COLETA',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+
+				<p:commandButton value="Gerar Relatório" icon="icon-imprimir" ajax="false" update=":tabView"
+						actionListener="#{coletaMB.gerarRelatorioDeEnsaio}" />
+
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+						 action="#{coletaMB.cancelarGerarRelatorioEnsaio}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Relatório de Ensaio</ui:define>
+
+	<ui:define name="corpo">
+		<p:tabView id="tabView" styleClass="box-panel" activeIndex="#{coletaMB.indexViewRelatorio}">
+			<p:ajax event="tabChange" listener="#{coletaMB.nextAbaRelatorioEnsaio}" immediate="true" global="false" />
+			<p:tab id="paramentrosId" title="Parâmetros"><ui:include src="paramentros.xhtml"/></p:tab>
+			<p:tab id="observacaoId" title="Observação"><ui:include src="observacao.xhtml"/></p:tab>
+			<p:tab id="interessadosId" title="Interessado(s)"><ui:include src="interessado.xhtml"/></p:tab>
+			<p:tab id="relatoriosId" title="Relatório(s)" rendered="#{coletaMB.relatoriosWrapper.size() > 0}"><ui:include src="relatorio_ensaio.xhtml"/></p:tab>
+		</p:tabView>
+	</ui:define>
+
+</ui:composition>

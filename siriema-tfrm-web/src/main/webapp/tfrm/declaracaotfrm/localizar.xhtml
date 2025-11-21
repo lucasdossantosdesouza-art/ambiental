@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_DECLARACAOTFRM',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{declaracaoTFRMMB.search}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{declaracaoTFRMMB.clearFilters}" 
+					update="localizarDeclaracaoTFRMPanel" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{declaracaoTFRMMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Declaração da TFRM</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel" id="localizarDeclaracaoTFRMPanel">
+		<p:fieldset>
+			<p:panelGrid>
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Mês de Referência"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_mesReferencia" value="#{declaracaoTFRMMB.filters['mesReferencia']}" title="Mês de Referência" 
+							converter="mesesAnoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{mesesAnoMB.list}" var="mesesAno" itemLabel="#{mesesAno.valor}" itemValue="#{mesesAno}"/>
+						</h:selectOneMenu>
+					</p:column>					
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Ano de Referência"/></p:column>
+					<p:column style="width:100px;">
+						<h:selectOneMenu id="attr_anoReferencia" value="#{declaracaoTFRMMB.filters['anoReferencia']}" title="Ano de Referência">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{declaracaoTFRMMB.listAnoReferencia}" var="ano" itemLabel="#{ano}" itemValue="#{ano}"/>
+						</h:selectOneMenu>
+					</p:column>				
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Minério"/></p:column>
+					<p:column colspan="2">
+						<h:selectOneMenu id="attr_minerio" value="#{declaracaoTFRMMB.filters['minerio']}" title="Minério" converter="minerioConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{minerioMB.listOrderedBy('nome')}" var="minerio" itemLabel="#{minerio.nome}" itemValue="#{minerio}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Situação da Declaração da TFRM"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_situacao" value="#{declaracaoTFRMMB.filters['situacao']}" title="Situação da Declaração da TFRM" 
+							converter="situacaoDeclaracaoTFRMConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{situacaoDeclaracaoTFRMMB.list}" var="situacaoDeclaracaoTFRM" itemLabel="#{situacaoDeclaracaoTFRM.valor}" itemValue="#{situacaoDeclaracaoTFRM}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Situação de Pagamento"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_situacaoPagamento" value="#{declaracaoTFRMMB.filters['paga']}" title="Situação da Declaração da TFRM">
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItem itemLabel="Não Paga" itemValue="#{false}"/>
+							<f:selectItem itemLabel="Paga" itemValue="#{true}"/>
+						</h:selectOneMenu>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column styleClass="form_label"><h:outputLabel value="CNPJ do Contribuinte"/></p:column>
+					<p:column>
+						<p:inputText id="identificacaoCliente" value="#{declaracaoTFRMMB.filters['cnpjContribuinte']}"
+							styleClass="cnpj" size="30" />
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column styleClass="form_label"><h:outputLabel value="Nome do Contribuinte"/></p:column>
+					<p:column>
+						<p:inputText id="identificacaoCliente2" value="#{declaracaoTFRMMB.filters['nomeContribuinte']}"
+							size="40" />
+					</p:column>
+				</p:row>
+
+			</p:panelGrid>
+		</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>
+	

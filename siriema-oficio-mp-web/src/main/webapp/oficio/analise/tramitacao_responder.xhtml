@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP', false, 'RESPONDER_OFICIO_MP')}"/>
+        <f:event type="preRenderView" listener="#{oficioMinisterioPublicoInternoMB.getProximasEtapas(oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.etapa)}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton id="responderProcesso" value="Responder" icon="icon-gravar"
+                                 action="#{oficioMinisterioPublicoInternoMB.responderOficio}"
+                                 rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo, false, 'RESPONDER_OFICIO_MP')}"/>
+                <p:commandButton id="cancelarResponder" value="Cancelar" icon="icon-cancelar"
+                                 action="#{oficioMinisterioPublicoInternoMB.cancelarTramitarProcesso}" process="@this"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Responder Processo - #{oficioMinisterioPublicoInternoMB.model.numero}</ui:define>
+    <ui:define name="corpo">
+        <p:fieldset>
+            <p:fieldset>
+                <p:panelGrid>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Numeração"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numero}"
+                                          styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Número do Ofício"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numeroOficio}"
+                                          styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Etapa atual"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.etapa.nome}"
+                                          styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Setor atual"/></p:column>
+                        <p:column>
+                            <h:outputText
+                                    value="#{oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.centroInformacao.nome}"
+                                    styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Responsável atual"/></p:column>
+                        <p:column>
+                            <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.tramitacaoAtual.tecnico.nome}"
+                                          styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset legend="Inserir Ofício">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Documento" /></p:column>
+                        <p:column>
+                            <h:panelGroup id="panelUpload" >
+                                <sgi:autoFileUpload prependId="uploadArquivoDocumento"
+                                                    listener="#{oficioMinisterioPublicoInternoMB.uploadArquivoResposta}"
+                                                    value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.arquivoResposta}"
+                                                    allowTypes="/\.(doc?x|xls?x|pdf|gif|jpe?g|png)$/i"
+                                                    invalidTypeMessage="O formato do arquivo deve ser DOC, DOCX, XLS, XLSX, PDF, GIF, JPEG ou PNG."
+                                                    required="true"/>
+                            </h:panelGroup>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset legend="Dados da Tramitação">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Próxima etapa"/></p:column>
+                        <p:column>
+                            <p:selectOneMenu id="attr_proximaEtapa" required="true" requiredMessage="O campo Próxima Etapa é obrigatório."
+                                             label="Próxima Etapa" style="width: 150px;" value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idEtapa}" hideNoSelectionOption="true">
+                                <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                                <f:selectItems value="#{oficioMinisterioPublicoInternoMB.listWrapperProximasEtapas}" var="etapa" itemLabel="#{etapa.value}" itemValue="#{etapa.id}" />
+                                <p:ajax event="change" process="@this" update="panelDados" />
+                            </p:selectOneMenu><sgi:requiredField/>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column styleClass="subpanel" colspan="2" >
+                            <p:panelGrid id="panelDados">
+                                <p:row>
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Próximo Setor"/></p:column>
+                                    <p:column>
+                                        <p:selectOneMenu id="attr_proximoSetor" required="true" requiredMessage="O campo Próximo Setor é obrigatório." label="Próximo Setor"
+                                                         value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idCentroInformacao}" hideNoSelectionOption="true">
+                                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                                            <f:selectItems value="#{oficioMinisterioPublicoInternoMB.getCentrosInformacaoByEtapa(oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idEtapa)}"
+                                                           var="ci" itemLabel="#{ci.value}" itemValue="#{ci.id}" />
+                                            <p:ajax event="change" process="@this" update="attr_proximoResponsavel" />
+                                        </p:selectOneMenu><sgi:requiredField/>
+                                    </p:column>
+                                </p:row>
+                                <p:row rendered="#{oficioMinisterioPublicoInternoMB.keyValueTipoEncaminhamento.value != 'ENCAMINHAMENTO_CENTRO_INFORMACAO'}">
+                                    <p:column styleClass="detail_label"><h:outputLabel value="Próximo Responsável"/></p:column>
+                                    <p:column>
+                                        <p:selectOneMenu id="attr_proximoResponsavel" required="#{oficioMinisterioPublicoInternoMB.keyValueTipoEncaminhamento.value == 'ENCAMINHAMENTO_OBRIGATORIO'}"
+                                                         requiredMessage="O campo Próximo Responsável é obrigatório." label="Próximo Responsável" value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idTecnicoTramitacao}"
+                                                         title="Próximo técnico responsável pelo processo" hideNoSelectionOption="true">
+                                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                                            <f:selectItems value="#{oficioMinisterioPublicoInternoMB.getPessoasByCentroInformacao(oficioMinisterioPublicoInternoMB.tramitacaoWrapper.idCentroInformacao)}"
+                                                           var="tecnico" itemLabel="#{tecnico.value}" itemValue="#{tecnico.id}"/>
+                                        </p:selectOneMenu><sgi:requiredField display="#{oficioMinisterioPublicoInternoMB.keyValueTipoEncaminhamento.value == 'ENCAMINHAMENTO_OBRIGATORIO'}"/>
+                                    </p:column>
+                                </p:row>
+                            </p:panelGrid>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset legend="Parecer da Tramitação">
+                <p:panelGrid>
+                    <p:row>
+                        <p:column styleClass="form_label">
+                            <p:row>
+                                <p:column>
+                                    <h:outputLabel value="Texto"/>
+                                </p:column>
+                            </p:row>
+                            <br/>
+                            <p:row>
+                                <p:column>
+                                    <p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+                                        <p:inputTextarea id="attr_parecer" required="true"
+                                                         requiredMessage="O texto da tramitação é obrigatório."
+                                                         value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.observacao}"
+                                                         rows="6" cols="100" maxlength="4000"/><sgi:requiredField/>
+                                    </p:panelGrid>
+                                </p:column>
+                            </p:row>
+
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+                <p:panelGrid>
+
+                    <p:row>
+                        <p:column styleClass="detail_label">
+                            <h:outputLabel value="Deseja exibir o seu Parecer para os Partícipes do Processo?"/>
+                        </p:column>
+
+                        <p:column>
+                            <p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+                                <p:selectOneRadio id="attr_exibirParecer" required="true" requiredMessage="Selecione uma opção do menu exibir parecer."
+                                                  value="#{oficioMinisterioPublicoInternoMB.tramitacaoWrapper.parecerPublico}"
+                                                  styleClass="form_radio"
+                                                  title="Identifica se o seu parecer poderá ser visto pelos Partícipes do Processo">
+                                    <f:selectItem itemLabel="Sim" itemValue="#{true}"/>
+                                    <f:selectItem itemLabel="Não" itemValue="#{false}"/>
+                                </p:selectOneRadio><sgi:requiredField/>
+                            </p:panelGrid>
+                        </p:column>
+                    </p:row>
+                </p:panelGrid>
+            </p:fieldset>
+        </p:fieldset>
+    </ui:define>
+
+</ui:composition>

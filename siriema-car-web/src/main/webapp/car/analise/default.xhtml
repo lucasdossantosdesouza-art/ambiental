@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="pageHead">
+		<style>
+			.selecaoVisao button span.ui-button-text {
+				color:#38667f;
+			}
+		</style>
+
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/processoadministrativo.js"/>
+		<script type="text/javascript" src="#{request.contextPath}/resources/js/car.js"/>
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/processoadministrativo.css" />
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/car.css" />
+
+		<script>
+			function fechaPanelAssumir(){
+				PF('widgetAssumir').close();
+			}
+
+			function fechaAll(){
+				fechaPanelAssumir();
+			}
+
+		</script>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbarAnaliseCar">
+			<p:toolbarGroup align="left" >
+				<ui:include src="opcoes/menu_visao.xhtml"></ui:include>
+				<ui:include src="opcoes/menu_opcoes.xhtml"></ui:include>
+				<p:separator rendered="#{analiseCarMB.isSearch}" />
+				<p:menuButton value="Imprimir" iconPos="right" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa and analiseCarMB.isSearch) or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}" >
+					<p:menuitem value="Certificado de Inscrição" icon="icon-imprimir" action="#{analiseCarMB.validaCertificadoCar}" type="push"
+						oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirCertificadoInscricao')[0].onclick(); }"/>
+					<p:menuitem value="Certificado de Regularidade" icon="icon-imprimir" action="#{analiseCarMB.validaCertificadoRegularidadeCar}" type="push" style="width: 200px"
+						oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirCertificadoRegularidade')[0].onclick(); }"/>
+					<p:menuitem value="Lista de Verificação" icon="icon-imprimir" action="#{analiseCarMB.validaListaVerificacao}" type="push" style="width: 200px" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'IMPRIMIRLISTAVERIFICACAOCAR')}"
+						oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirListaVerificacao')[0].onclick(); }"/>
+					<p:menuitem value="Quantidade de Car" icon="icon-imprimir" type="push" style="width: 200px" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'IMPRIMIRQUANTIDADECAR')}"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirQuantidadeCar')[0].onclick(); }"/>
+					<p:menuitem value="Qtd Car por Município" icon="icon-imprimir" type="push" style="width: 200px" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'IMPRIMIRQUANTIDADECARPORMUNICIPIO')}"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirQuantidadeCarPorMunicipio')[0].onclick(); }"/>
+					<p:menuitem value="Qtd Car Passivo RL" icon="icon-imprimir" type="push" style="width: 200px" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'IMPRIMIRQUANTIDADECARPRL')}"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirQuantidadeCarPLR')[0].onclick(); }"/>
+					<p:menuitem value="Qtd Car Passivo APP" icon="icon-imprimir" type="push" style="width: 200px" rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'IMPRIMIRQUANTIDADECARPAPP')}"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error){ $('#principal').prop('target','_blank');$('#imprimirQuantidadeCarPAPP')[0].onclick(); }"/>
+				</p:menuButton>
+					<p:commandLink id="imprimirCertificadoInscricao" action="#{analiseCarMB.realizarDownloadDoCertificadoDoCar}"
+					process="@none"  ajax="false" target="_blank" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa and analiseCarMB.isSearch) or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}" />
+					<p:commandLink id="imprimirCertificadoRegularidade" action="#{analiseCarMB.realizarDownloadDoCertificadoDoCar}"
+					process="@none" ajax="false" target="_blank" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa and analiseCarMB.isSearch) or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}"  />
+					<p:commandLink id="imprimirListaVerificacao" action="#{analiseCarMB.imprimirListaVerificacaoCar}"
+					process="@none" ajax="false" target="_blank" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa and analiseCarMB.isSearch) or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}"  />
+					<p:commandLink id="imprimirQuantidadeCar" action="#{analiseCarMB.imprimirQuantidadeCar}"
+							   process="@none" ajax="false" target="_blank" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa and analiseCarMB.isSearch) or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}"  />
+					<p:commandLink id="imprimirQuantidadeCarPorMunicipio" action="#{analiseCarMB.imprimirQuantidadeCarPorMunicipio}"
+							   process="@none" ajax="false" target="_blank" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa and analiseCarMB.isSearch) or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}"  />
+					<p:commandLink id="imprimirQuantidadeCarPLR" action="#{analiseCarMB.imprimirQuantidadeCarPassivosReservaLegal}"
+							   process="@none" ajax="false" target="_blank" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa and analiseCarMB.isSearch) or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}"  />
+				<p:commandLink id="imprimirQuantidadeCarPAPP" action="#{analiseCarMB.imprimirQuantidadeCarPassivosApp}"
+							   process="@none" ajax="false" target="_blank" rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa and analiseCarMB.isSearch) or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}"  />
+			</p:toolbarGroup>
+
+			<p:toolbarGroup align="left">
+				<p:commandButton icon="icon-validar"  value="Analisar"
+					rendered="#{analiseCarMB.visaoAtual == analiseCarMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ANALISAR_PROCESSO')}"
+					type="push" widgetVar="analisar" action="#{analiseCarMB.analisarProcesso}"
+					onclick="disableButton(analisar)" oncomplete="enableButton(analisar)"/>
+
+	            <p:commandButton icon="icon-tramitar" value="Tramitar" action="#{analiseCarMB.validaTramitarProcesso}"
+	            	type="push" rendered="#{analiseCarMB.visaoAtual == analiseCarMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'TRAMITAR_PROCESSO')}" />
+
+				<p:toolbarGroup align="left">
+					<p:menuButton
+							rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.minhaPauta or analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR_PROCESSO')}"
+							value="Cancelar" iconPos="right">
+						<p:menuitem icon="icon-anular" value="Cancelar Car"
+									action="#{analiseCarMB.validaCancelar}"
+									rendered="#{analiseCarMB.visaoAtual == analiseCarMB.pesquisa or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELAR_PROCESSO')}"
+									ajax="false"/>
+
+						<p:menuitem icon="icon-anular" value="Transações TCRAE "
+									action="#{analiseCarMB.viewCancelarTCRAE}"
+									rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta) and securityMB.hasUserPermissionInModule(securityMB.codigo, false, 'CANCELAR_PROCESSO')}"
+									ajax="false"/>
+
+						<p:menuitem icon="icon-anular" value="Transações Condomínio"
+									action="#{analiseCarMB.viewCancelarTCRLC}"
+									rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa or analiseCarMB.visaoAtual == analiseCarMB.minhaPauta) and securityMB.hasUserPermissionInModule(securityMB.codigo, false, 'CANCELAR_PROCESSO')}"
+									ajax="false"/>
+
+					</p:menuButton>
+				</p:toolbarGroup>
+
+				<p:commandButton icon="icon-assumir" value="Assumir"
+							rendered="#{analiseCarMB.visaoAtual == analiseCarMB.pautaGeral and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'ASSUMIR_PROCESSO')}"
+							type="push"
+							actionListener="#{analiseCarMB.validaAssumirProcesso}"
+							oncomplete="if (args &amp;&amp; !args.warning &amp;&amp; !args.error &amp;&amp; !args.info){ widgetAssumir.toggle();} enableButton(assumir)"
+							widgetVar="assumir" onclick="disableButton(assumir)"
+							update="assumirProcessoPanel" />
+
+				<p:commandButton icon="icon-tick" value="Formar"
+					action="#{analiseCarMB.validaViewFormarProcesso}" type="push"
+					rendered="#{((analiseCarMB.visaoAtual == analiseCarMB.preProcesso) or ((analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch)))
+           		and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'FORMAR_PROCESSO')}" />
+
+				<p:commandButton icon="icon-assumir" value="Reter"
+					action="#{analiseCarMB.validaReterProcesso}" type="push"
+					rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'RETER_PROCESSO')}" />
+
+				<p:commandButton icon="icon-tick" value="Receber AR"
+					action="#{analiseCarMB.viewReceberAR}" type="push"
+					rendered="#{analiseCarMB.visaoAtual == analiseCarMB.pendenteAR and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'RECEBERAR_PROCESSO')}" />
+
+				<p:commandButton value="Detalhes" type="push"
+					icon="icon-visualizar" action="#{imovelCarMB.viewDetail}"
+					rendered="#{analiseCarMB.visaoAtual != analiseCarMB.pesquisa and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}">
+					<f:setPropertyActionListener value="#{analiseCarMB.model}"
+						target="#{imovelCarMB.model}" />
+				</p:commandButton>
+
+				<p:commandButton value="Detalhes" type="push"
+					icon="icon-visualizar" action="#{imovelCarMB.viewDetail}"
+					rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}">
+					<f:setPropertyActionListener value="#{analiseCarMB.model}"
+						target="#{imovelCarMB.model}" />
+				</p:commandButton>
+
+				<p:commandButton id="commandButtonLocalizar" icon="icon-localizar"
+					value="Localizar" action="#{analiseCarMB.lazySearch}"
+					rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (not analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					update="pesquisaPanel" />
+
+				<p:commandButton icon="icon-excluir" value="Limpar Filtro"
+					rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (not analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					actionListener="#{analiseCarMB.clearFilters}"
+					update="localizarPanel" process="@this" />
+
+				<p:separator
+					rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}" />
+
+				<p:commandButton icon="icon-localizar" value="Localizar"
+					actionListener="#{analiseCarMB.atualizaVisaoAtual(analiseCarMB.pesquisa)}"
+					rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					update="pesquisaPanel, toolbarAnaliseCar" />
+
+				<p:commandButton icon="icon-excluir" value="Limpar Filtro"
+					rendered="#{(analiseCarMB.visaoAtual == analiseCarMB.pesquisa) and (analiseCarMB.isSearch) and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					actionListener="#{analiseCarMB.clearFilters}"
+					action="#{analiseCarMB.lazySearch}"
+					update="localizarPanel panelDataTableSearch" process="@this" />
+
+				<p:commandButton icon="icon-tick" value="Validar"
+					rendered="#{analiseCarMB.visaoAtual == analiseCarMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CONCLUIR_ANALISE_PROCESSO')}"
+					type="push" widgetVar="aprovar"
+					action="#{analiseCarMB.aprovarProcesso}"
+					onclick="disableButton(analisar)"
+					oncomplete="enableButton(analisar)" />
+
+				<ui:remove>
+					<p:commandButton value="Processa Car sem Número"
+						rendered="#{analiseCarMB.visaoAtual == analiseCarMB.minhaPauta}"
+						action="#{analiseCarMB.tornarCarsSemNumeroEDataInscricaoIncompleto}" />
+				</ui:remove>
+
+				<ui:remove>
+				<p:toolbarGroup align="left" rendered="#{analiseCarMB.visaoAtual == analiseCarMB.minhaPauta and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'REPROCESSAR_PROCESSO')}" style="width: 20px">
+					<p:menuButton value="Reprocessar" iconPos="right">
+
+						<p:menuitem icon="icon-tramitar" value="Atualizar banco TCRAE" action="#{analiseCarMB.atualizaBancoTCRAE}"
+										 rendered="#{analiseCarMB.visaoAtual == analiseCarMB.minhaPauta and securityMB.login.user.administrator eq 1}"/>
+
+						<p:menuitem icon="icon-tramitar" value="Atualizar banco Compensações" action="#{analiseCarMB.atualizaBancoCompensacoes}"
+										 rendered="#{analiseCarMB.visaoAtual == analiseCarMB.minhaPauta and securityMB.login.user.administrator eq 1}"/>
+
+					</p:menuButton>
+
+				</p:toolbarGroup>
+				</ui:remove>
+			</p:toolbarGroup>
+
+			<p:toolbarGroup align="right">
+				<p:commandButton
+					value="Atualizar"
+					icon="icon-atualizar"
+					type="push"
+					rendered="#{analiseCarMB.visaoAtual != analiseCarMB.pesquisa}"
+					widgetVar="atualizar"
+					onclick="disableButton(atualizar)"
+					oncomplete="enableButton(atualizar)"
+					update="datatableAnaliseCar"
+				/>
+			</p:toolbarGroup>
+			<p:defaultCommand target="commandButtonLocalizar"/>
+		</p:toolbar>
+
+
+	</ui:define>
+
+	<ui:define name="titulo">Processos de CAR</ui:define>
+
+	<ui:define name="corpo">
+
+		<ui:include src="assumir.xhtml" />
+
+        <p:outputPanel id="corpoPanel">
+	        <p:outputPanel id="datatableAnaliseCar" rendered="#{analiseCarMB.visaoAtual != analiseCarMB.pesquisa}">
+				<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{analiseCarMB.lazyListVisao}" var="car"
+					selectionMode="single" selection="#{analiseCarMB.model}"
+					paginator="true" paginatorPosition="bottom" pageLinks="5" rows="#{preferenciaMB.numRows}" rowsPerPageTemplate="10,25,50,100"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		 			lazy="true" first="#{preferenciaMB.first}" rowKey="#{car.tipoDocumento != null ? car.numeroRelatorio :  car.id+car.tipoDocumento.hashCode()}"
+		 			sortBy="tipoRetificacao"
+		 			sortOrder="DESCENDING"
+		 			emptyMessage="Nenhum registro encontrado.">
+
+					<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+					<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+
+					<p:column headerText="Número" sortBy="#{car.numero}" styleClass="center">
+						<h:outputText value="#{car.numero}" />
+					</p:column>
+
+					<p:column headerText="Nome do Imóvel" sortBy="#{car.imovel.nome}" >
+						<h:graphicImage rendered="#{car.tipoRetificacao == 'DOCUMENTAL' and
+													car.tramitacaoAtual.etapa.nome == 'Análise Técnica' and
+													car.situacaoCar.valor != 'Regular'}"
+										alt="Esse CAR possui uma retificação documental."
+										value="#{request.contextPath}/resources/img/icon_retificar_documentacao.png" style="margin-right:4px;"  />
+						<h:outputText value="#{car.imovel.nome}" rendered="#{car.imovel.loteReformaAgraria == null or !car.imovel.loteReformaAgraria}"/>
+						<h:outputText value="#{car.imovel.nomeAssentamento}(#{car.imovel.nome})" rendered="#{car.imovel.loteReformaAgraria != null and car.imovel.loteReformaAgraria}"/>
+					</p:column>
+
+					<p:column headerText="Município da Sede" sortBy="#{car.imovel.municipio.nome}" styleClass="center">
+						<h:outputText value="#{car.imovel.municipio.nome}" />
+					</p:column>
+
+					<p:column headerText="Situação" sortBy="#{car.situacaoCar.valor}" styleClass="center">
+						<h:outputText value="#{car.situacaoCar.valor}" />
+					</p:column>
+
+					<p:column headerText="Etapa" sortBy="#{car.tramitacaoAtual.etapa.nome}" styleClass="center" >
+						<h:outputText value="#{car.tramitacaoAtual.etapa.nome}" />
+					</p:column>
+
+					<f:facet name="footer">
+						Total de #{analiseCarMB.lazyListVisao.rowCount} registros.
+					</f:facet>
+				</p:dataTable>
+			</p:outputPanel>
+
+			<p:outputPanel id="pesquisaPanel" rendered="#{analiseCarMB.visaoAtual == analiseCarMB.pesquisa}" >
+				<ui:include src="localizar.xhtml"/>
+			</p:outputPanel>
+		</p:outputPanel>
+	</ui:define>
+</ui:composition>

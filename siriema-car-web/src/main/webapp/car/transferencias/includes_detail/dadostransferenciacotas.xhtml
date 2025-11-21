@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+		xmlns="http://www.w3.org/1999/xhtml"
+		xmlns:ui="http://java.sun.com/jsf/facelets"
+		xmlns:h="http://java.sun.com/jsf/html"
+		xmlns:f="http://java.sun.com/jsf/core"
+		xmlns:p="http://primefaces.org/ui"
+>
+
+	<p:fieldset>
+		<p:panelGrid id="painelDadosTransferenciaCotas" >
+			<p:row>
+				<p:column>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Número da Transferência" />
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<h:outputLabel value="#{empty transferenciaCotasMB.model.numero ? '---'
+								: transferenciaCotasMB.formataNumeroRelatorioTransferencia()}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Situação da Transferência"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.situacaoTransferencia.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="CAR Origem" />
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<h:outputText value="#{empty transferenciaCotasMB.model.contaCorrentePessoaOrigem.tcraeCar.car.numero ?
+								 			  transferenciaCotasMB.model.contaCorrenteCarOrigem.car.numero :
+								 			  transferenciaCotasMB.model.contaCorrentePessoaOrigem.tcraeCar.car.numero}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Prazo de Vigência do TCRAE"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3" rendered="#{empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+								<p:outputLabel value="#{transferenciaCotasMB.model.contaCorrentePessoaOrigem.tcraeCar.prazoVigenciaTCRAE != null ?
+								 						(transferenciaCotasMB.model.contaCorrentePessoaOrigem.tcraeCar.prazoVigenciaTCRAE.toString()).concat(' Anos') :
+								 						transferenciaCotasMB.model.contaCorrentePessoaOrigem.tcraeCar.temporariedadeTCRAE.valor}"/>
+							</p:column>
+
+							<p:column styleClass="form_output" colspan="3" rendered="#{not empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+								<p:outputLabel value="#{transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.prazoVigenciaTCRAE != null ?
+								 						(transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.prazoVigenciaTCRAE.toString()).concat(' Anos') :
+								 						transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.temporariedadeTCRAE.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{not empty transferenciaCotasMB.model.contaCorrentePessoaOrigem.tcraeCar.dataVencimento or
+										   not empty transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.dataVencimento}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Data de Vencimento" />
+							</p:column>
+							<p:column rendered="#{not empty transferenciaCotasMB.model.contaCorrentePessoaOrigem.tcraeCar.dataVencimento}">
+								<p:outputLabel value="#{transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.dataVencimento}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</p:outputLabel>
+							</p:column>
+							<p:column rendered="#{not empty transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.dataVencimento}">
+								<p:outputLabel value="#{transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.dataVencimento}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</p:outputLabel>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Regime do TCRAE"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3" rendered="#{empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+								<p:outputLabel value="#{transferenciaCotasMB.model.contaCorrentePessoaOrigem.tcraeCar.regimeDeUso.valor}"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3" rendered="#{not empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+								<p:outputLabel value="#{transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.regimeDeUso.valor}"/>
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column  styleClass="detail_label" >
+								<h:outputText value="Transmitente das Cotas"/>
+								<h:outputLabel id="termo" rendered="#{empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+									<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+								</h:outputLabel >
+								<p:tooltip for="termo" value="Pessoa física, jurídica ou CAR detentor das cotas."
+										   showEffect="fade" hideEffect="fade"
+										   style="width:300px; background-color : #FFFFCC" />
+
+
+								<h:outputLabel id="tcrae" rendered="#{not empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+									<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+								</h:outputLabel>
+								<p:tooltip for="tcrae" value="TCRAE detentor das cotas"
+										   showEffect="fade" hideEffect="fade"
+										   style="width:300px; background-color : #FFFFCC" />
+							</p:column>
+							<p:column styleClass="form_output" colspan="3" rendered="#{not empty transferenciaCotasMB.model.contaCorrentePessoaOrigem}">
+								<p:outputLabel value="#{(transferenciaCotasMB.model.contaCorrentePessoaOrigem.pessoa.tipo == 'FISICA' ?
+                                                transferenciaCotasMB.model.contaCorrentePessoaOrigem.pessoa.cpf :
+                                                transferenciaCotasMB.model.contaCorrentePessoaOrigem.pessoa.cnpj)
+                                                .concat(' - ').concat(transferenciaCotasMB.model.contaCorrentePessoaOrigem.pessoa.tipo == 'FISICA' ?
+                                                transferenciaCotasMB.model.contaCorrentePessoaOrigem.pessoa.nomePessoa :
+                                                transferenciaCotasMB.model.contaCorrentePessoaOrigem.pessoa.razaoSocial)}
+												- Transferência #{transferenciaCotasMB.getNumeroTransferenciaOrigem()}"/>
+							</p:column>
+
+							<p:column styleClass="form_output" colspan="3" rendered="#{not empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+								<p:outputLabel value="#{('TCRAE').concat(' ').concat(transferenciaCotasMB.formataNumeroRelatorioTcrae(transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.numeroRelatorio))
+									.concat(' (').concat(transferenciaCotasMB.model.contaCorrenteCarOrigem.tcraeCar.car.numero).concat(')')}"/>
+							</p:column>
+						</p:row>
+
+                        <p:row>
+                            <p:column  styleClass="detail_label" >
+                                <h:outputText value="Adquirente das Cotas"/>
+                            </p:column>
+                            <p:column styleClass="form_output" colspan="3" rendered="#{not empty transferenciaCotasMB.model.contaCorrentePessoaDestino}">
+                                <p:outputLabel value="#{transferenciaCotasMB.model.contaCorrentePessoaDestino.pessoa.numeroIdentificacao
+                                                .concat(' - ').concat(transferenciaCotasMB.model.contaCorrentePessoaOrigem.pessoa.tipo == 'FISICA' ?
+                                                transferenciaCotasMB.model.contaCorrentePessoaDestino.pessoa.nomePessoa :
+                                                transferenciaCotasMB.model.contaCorrentePessoaDestino.pessoa.nomeRazao)}"/>
+                            </p:column>
+                        </p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Bioma "/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3" rendered="#{empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+								<p:outputLabel value="#{transferenciaCotasMB.model.contaCorrentePessoaOrigem.bioma.nome}"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3" rendered="#{not empty transferenciaCotasMB.model.contaCorrenteCarOrigem}">
+								<p:outputLabel value="#{transferenciaCotasMB.model.contaCorrenteCarOrigem.bioma.nome}"/>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Quantidade de Cotas"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.saldo}">
+									<f:convertNumber locale="pt_BR" minFractionDigits="4"
+												 maxFractionDigits="4" />
+								</p:outputLabel>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputText value="Data da Solicitação"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.dataCriacao}">
+								<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+								</p:outputLabel>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{transferenciaCotasMB.model.dataAceiteRecusaTransferencia != null}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Data do Aceite ou Recusa"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.dataAceiteRecusaTransferencia}">
+								<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+								</p:outputLabel>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{transferenciaCotasMB.model.motivoRecusa != null and transferenciaCotasMB.model.situacaoTransferencia == 'RECUSADA'}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Motivo da Recusa"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.motivoRecusa}"/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{transferenciaCotasMB.model.dataHoraAprovacao != null}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Data da Aprovação"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.dataHoraAprovacao}">
+									<f:convertDateTime pattern="dd 'de' MMMM 'de' yyyy 'às' HH:mm" locale="pt_BR"/>
+								</p:outputLabel>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{transferenciaCotasMB.model.situacaoTransferencia == 'RECUSADA'
+						or transferenciaCotasMB.model.situacaoTransferencia == 'ACEITA'}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Data do aceite ou recusa"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.dataAceiteRecusa}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</p:outputLabel>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{(transferenciaCotasMB.model.situacaoTransferencia == 'RECUSADA'
+						or transferenciaCotasMB.model.situacaoTransferencia == 'ACEITA')
+						and (transferenciaCotasMB.model.tecnicoResponsavelAceiteRecusaTransferencia != null)}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Técnico responsável pelo Aceite ou Recusa"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.tecnicoResponsavelAceiteRecusaTransferencia.nomePessoa}"/>
+							</p:column>
+						</p:row>
+
+						<p:row rendered="#{(transferenciaCotasMB.model.situacaoTransferencia == 'RECUSADA'
+						or transferenciaCotasMB.model.situacaoTransferencia == 'ACEITA')
+						and (transferenciaCotasMB.model.tecnicoResponsavelAceiteRecusaTransferencia == null)}">
+							<p:column styleClass="detail_label">
+								<h:outputText value="Responsável pelo Aceite ou Recusa"/>
+							</p:column>
+							<p:column styleClass="form_output" colspan="3">
+								<p:outputLabel value="#{transferenciaCotasMB.model.responsavelAceiteRecusa.nomePessoa}"/>
+							</p:column>
+						</p:row>
+
+                        <p:row rendered="#{not empty transferenciaCotasMB.model.caminhoSolicitacao or not empty transferenciaCotasMB.model.caminhoTermo}">
+                            <p:column  styleClass="detail_label" >
+                                <h:outputText value="Visualizar Documentos"/>
+                            </p:column>
+                            <p:column>
+                                <p:commandButton rendered="#{transferenciaCotasMB.model.caminhoSolicitacao != null}"
+                                                 title="Imprimir Solicitação de Transferência de Cotas de Reserva Legal"
+                                                 action="#{transferenciaCotasMB.imprimirSolicitacaoTransferenciaCotas(transferenciaCotasMB.model)}"
+                                                 icon="icon-imprimir" ajax="false"/>
+                                <p:commandButton oncomplete="widgetViewDocumento.show();"
+                                                 rendered="#{transferenciaCotasMB.model.caminhoSolicitacao != null}"
+                                                 icon="icon-assumir" update="dialogViewDocumento"
+                                                 title="Visualizar Solicitação de Transferência de Cotas de Reserva Legal Assinado">
+                                    <f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}"
+                                                                 value="#{transferenciaCotasMB.model.caminhoSolicitacao}"/>
+                                </p:commandButton>
+
+                                <p:commandButton rendered="#{transferenciaCotasMB.model.caminhoTermo != null}"
+                                                 title="Imprimir Termo de Transferência de Cotas de Reserva Legal"
+                                                 action="#{transferenciaCotasMB.imprimirTermoTransferenciaCotas(transferenciaCotasMB.model)}"
+                                                 icon="icon-imprimir" ajax="false"/>
+                                <p:commandButton rendered="#{transferenciaCotasMB.model.caminhoTermo != null}" icon="icon-assumir"
+                                                 title="Visualizar Termo de Transferência de Cotas de Reserva Legal Assinado"
+                                                 oncomplete="widgetViewDocumento.show();" update="dialogViewDocumento">
+                                    <f:setPropertyActionListener target="#{imovelCarMB.caminhoArquivoVisualizador}"
+                                                                 value="#{transferenciaCotasMB.model.caminhoTermo}"/>
+                                </p:commandButton>
+
+                                <ui:include src="dialogviewdocumento.xhtml">
+                                    <ui:param name="bean" value="#{imovelCarMB}" />
+                                </ui:include>
+                            </p:column>
+                        </p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+</ui:composition>

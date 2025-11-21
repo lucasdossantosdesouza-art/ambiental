@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+			
+	<p:fieldset legend="Dados da Finalidade" styleClass="inner_fieldset">
+		<p:panelGrid>
+	
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Autorização/Concessão ANEEL" /></p:column>
+				<p:column>
+					<p:inputText id="attr_concessaoANEEL" value="#{termeletricaMB.model.concessaoANEEL}"
+						size="30" maxlength="30" title="Número de Autorização/Concessão da ANEEL." 
+						required="true" requiredMessage="Autorização/Concessão ANEEL - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Autorização/Concessão" /></p:column>
+				<p:column>
+					<p:calendar id="attr_dataConcessao" value="#{termeletricaMB.model.dataConcessao}"
+						pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+						required="true" requiredMessage="Data de Autorização/Concessão - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Planta" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_tipoPlanta" value="#{termeletricaMB.model.tipoPlanta}" title="Tipo de Planta utilizado pela Termelétrica." 
+						required="true" requiredMessage="Tipo de Planta - Preenchimento obrigatório." >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{tipoPlantaMB.list}" var="tipoPlanta" itemLabel="#{tipoPlanta.valor}" itemValue="#{tipoPlanta}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>	
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Trocador de Calor Principal" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_trocadorCalorPrincipal" value="#{termeletricaMB.model.trocadorCalorPrincipal}" title="Trocador Principal utilizado pela Termelétrica." 
+						required="true" requiredMessage="Trocador de Calor Principal - Preenchimento obrigatório." >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{trocadorCalorPrincipalMB.list}" var="trocadorCalorPrincipal" itemLabel="#{trocadorCalorPrincipal.valor}" itemValue="#{trocadorCalorPrincipal}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Combustível" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_combustivel" value="#{termeletricaMB.model.combustivel}" title="Combustível utilizado pela Termelétrica." 
+						required="true" requiredMessage="Combustível - Preenchimento obrigatório." >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{combustivelMB.list}" var="combustivel" itemLabel="#{combustivel.nome}" itemValue="#{combustivel}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Potência Instalada (MW)" /></p:column>
+				<p:column>
+					<p:inputText id="attr_potenciaInstalada" value="#{termeletricaMB.model.potenciaInstalada}" styleClass="mask_number"
+						size="30" maxlength="30" title="Potência Instalada." 
+						required="true" requiredMessage="Potência Instalada - Preenchimento obrigatório." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:row>
+		
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Mês/Ano de Início das Operações" /></p:column>
+				<p:column>
+					<p:inputText id="attr_mesAnoInicio" value="#{termeletricaMB.model.mesAnoInicio}"
+						size="30" maxlength="30" title="Mês/Ano de Início das Operações." 
+						required="true" requiredMessage="Mês/Ano de Início das Operações - Preenchimento obrigatório." /><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+				<p:column styleClass="form_label"><h:outputLabel value="Reuso da Água" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_reusoAgua" value="#{termeletricaMB.model.reusoAgua}" 
+						title="Identifica se a Termelétrica faz Reuso da Água." required="true" requiredMessage="Reuso da Água - Preenchimento obrigatório">
+						<f:selectItem itemLabel="Selecione ..." itemValue="" />
+						<f:selectItems value="#{reusoAguaMB.list}" var="reusoAgua" itemLabel="#{reusoAgua.valor}" itemValue="#{reusoAgua}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and not empty declaracaoUsoMB.listDeclaracoesUsoOrigem}">
+				<p:column styleClass="form_label"><h:outputLabel value="DURH de Origem"/></p:column>
+				<p:column >
+					<h:selectOneMenu value="#{declaracaoUsoMB.model.durhOrigem}"
+						title="DURH de Origem" converter="declaracaoUsoConverter" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{declaracaoUsoMB.listDeclaracoesUsoOrigem}" var="declaracao" itemLabel="#{declaracao.numero} - #{declaracao.tipoPontoInterferencia.valor}" itemValue="#{declaracao}"/>
+					</h:selectOneMenu>
+				</p:column>
+			</p:row>
+		
+		</p:panelGrid>
+	</p:fieldset>
+
+
+	<p:fieldset legend="Geração Energética" styleClass="inner_fieldset" 
+		rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia != 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+		<p:outputPanel id="manyPanel">
+			<p:dataTable value="#{termeletricaMB.listCollector}" emptyMessage="Não há registros cadastrados."
+				var="previsaoGeracaoTermeletrica" style="width: 80%;" styleClass="centertable">
+				
+				<p:column headerText="Mês"  >
+					<h:outputText value="#{previsaoGeracaoTermeletrica.mesesAno.valor}" />
+				</p:column>
+
+				<p:column headerText="Previsão de Geração (MW)" >
+					<p:inputText id="attr_previsaoGeracao" value="#{previsaoGeracaoTermeletrica.previsaoGeracao}" styleClass="mask_number"
+									size="30" maxlength="30" title="Previsão de Geração." 
+									required="true" requiredMessage="Previsão de Geração (MW): Preenchimento obrigatório." >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</p:inputText><sgi:requiredField/>
+				</p:column>
+			</p:dataTable>
+			
+	</p:outputPanel>
+	
+	</p:fieldset>
+	
+	<p:fieldset legend="Caracterização do Efluente Bruto" rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+		
+		<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Atenção: Informar somente os valores dos parâmetros estimados no seu Empreendimento.
+			</h:panelGroup>
+			
+		<p:fieldset legend="Parâmetro de Qualidade"  style="margin-top:10px;">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{termeletricaMB.model.dbo}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{termeletricaMB.model.temperatura}" required="true" 
+								requiredMessage="Temperatura (°C) - Preenchimento Obrigatório."  size="10" 
+								styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{termeletricaMB.model.nitrogenioAmoniacalTotal}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{termeletricaMB.model.fosforoTotal}" size="10" styleClass="mask_number" 
+								required="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}" 
+								requiredMessage="Fósforo Total - Preenchimento Obrigatório.">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText>
+							<sgi:requiredField display="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		
+		<p:fieldset legend="Tipo de Tratamento"  style="margin-top:15px;">
+			<p:panelGrid id="panelTipoTratamento">
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Tratamento" /></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoTratamentoEfluente" value="#{termeletricaMB.model.tipoTratamento}"
+							title="Tipo de Tratamento utilizado no Efluente lançado no Ponto de Interferência."
+							required="true" requiredMessage="Tipo de Tratamento - Preenchimento obrigatório">
+							<f:selectItem itemLabel="Selecione o tipo de tratamento ..." itemValue="" />
+							<f:selectItems value="#{tipoTratamentoEfluenteMB.list}" var="tipoTratamentoEfluente" 
+								itemLabel="#{tipoTratamentoEfluente.nome}" itemValue="#{tipoTratamentoEfluente}" />
+								<p:ajax event="change" process="attr_tipoTratamentoEfluente" update="panelTipoTratamento"/>
+						</h:selectOneMenu>
+						<sgi:requiredField />
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' and termeletricaMB.model.tipoTratamento.nome == 'OUTRO'}">
+					<p:column styleClass="form_label"><h:outputLabel value="Descrição" /></p:column>
+					<p:column>
+						<p:inputText value="#{termeletricaMB.model.descricaoTipoTratamento}" 
+							size="50" maxlength="255" title="Descreva qual o tipo de tratamento." required="true" requiredMessage="Descrição - Preenchimento Obrigatório."/><sgi:requiredField />
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			
+			<p:spacer height="10"/>
+			
+			<h:panelGroup layout="block" styleClass="infobox" style="padding:8px 5px !important;">
+				<p:spacer width="5"/>
+				Favor informar a eficiência Média de Remoção (%) para os paramentos abaixo:
+			</h:panelGroup>
+			
+			<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="DBO 5,20 (mg/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{termeletricaMB.model.mediaDbo}" styleClass="mask_number" size="10">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row><sgi:requiredField/>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Temperatura % (°C)" /></p:column>
+						<p:column>
+							<p:inputText value="#{termeletricaMB.model.mediaTemperatura}" size="10" 
+								required="true" requiredMessage="Temperatura % (°C) - Preenchimento Obrigatório." 
+								styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+							<sgi:requiredField />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nitrogênio Amoniacal Total (mgN/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{termeletricaMB.model.mediaNitrogenioAmoniacalTotal}" size="10" styleClass="mask_number">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Fósforo Total (mgP/L)" /></p:column>
+						<p:column>
+							<p:inputText value="#{termeletricaMB.model.mediaFosforoTotal}" size="10" styleClass="mask_number" 
+								required="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}" 
+								requiredMessage="Fósforo Total - Preenchimento Obrigatório.">
+								<f:convertNumber locale="pt_BR" maxFractionDigits="2"></f:convertNumber>
+							</p:inputText> %
+							<sgi:requiredField display="#{declaracaoUsoMB.fosforoTotalIsObrigatorio}"/>
+						</p:column>
+					</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+	</p:fieldset>
+	
+</ui:composition>

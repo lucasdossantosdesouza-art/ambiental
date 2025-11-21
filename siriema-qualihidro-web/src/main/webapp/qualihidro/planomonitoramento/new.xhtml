@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView"
+			listener="#{securityMB.check('MOD_PLANOMONITORAMENTO',false,'INSERT')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Fechar" icon="icon-cancelar"  immediate="true"
+					action="#{planoMonitoramentoMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+				<p:commandButton rendered="#{planoMonitoramentoMB.isAutorizado() eq true}" icon="icon-gravar" value="Salvar" style="margin-top:4px;"
+					action="#{planoMonitoramentoMB.save}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Inserir Plano de Monitoramento</ui:define>
+
+	<ui:define name="corpo">
+	
+		<h:panelGroup rendered="#{planoMonitoramentoMB.edit}" styleClass="tooltip" layout="block">
+			A edição do Plano de Monitoramento altera sua situação para Incompleto, e somente após a conclusão da edição, na etapa Resumo, sua situação será alterada para Planejado.
+		</h:panelGroup>
+
+		<p:tabView id="tabView" widgetVar="varTabView" styleClass="box-panel" orientation="top" 
+			activeIndex="#{planoMonitoramentoMB.passoAtual}" >
+
+			<p:tab id="tabDadosGerais" title="Dados Gerais" disabled="true">
+				
+				<h:panelGroup id="groupDadosGerais">
+					<ui:include src="includes/dadosgerais.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup>
+					<ui:include src="includes/botoesdadosgerais.xhtml" />
+				</h:panelGroup>
+				
+			</p:tab>
+
+			<p:tab id="tabPontosMonitoramento" title="Pontos de Monitoramento" disabled="true">
+			
+				<h:panelGroup>
+					<ui:include src="includes/botoespontosmonitoramento.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup id="groupPontos">
+					<ui:include src="includes/pontosmonitoramento.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup>
+					<ui:include src="includes/botoespontosmonitoramento.xhtml" />
+				</h:panelGroup>
+				
+			</p:tab>
+
+			<p:tab id="tabDemandas" title="Demandas" disabled="true">
+			
+				<h:panelGroup>
+					<ui:include src="includes/botoesdemandas.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup id="groupDemandas">
+					<ui:include src="includes/demandas.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup>
+					<ui:include src="includes/botoesdemandas.xhtml" />
+				</h:panelGroup>
+				
+			</p:tab>
+
+			<p:tab id="tabParametrosMonitoramento" title="Parâmetros" disabled="true">
+			
+				<h:panelGroup>
+					<ui:include src="includes/botoesparametrosmonitoramento.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup id="groupParametros">
+					<ui:include src="includes/parametrosmonitoramento.xhtml" />
+				</h:panelGroup>
+					
+				<h:panelGroup>
+					<ui:include src="includes/botoesparametrosmonitoramento.xhtml" />
+				</h:panelGroup>
+				
+			</p:tab>
+
+			<p:tab id="tabAmostras" title="Amostras" disabled="true">
+			
+				<h:panelGroup>
+					<ui:include src="includes/botoesamostras.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup id="groupAmostras">
+					<ui:include src="includes/amostras.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup>
+					<ui:include src="includes/botoesamostras.xhtml" />
+				</h:panelGroup>
+				
+			</p:tab>
+
+			<p:tab id="tabResumo" title="Resumo" disabled="true">
+			
+				<h:panelGroup>
+					<ui:include src="includes/botoesresumo.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup id="groupResumo">
+					<ui:include src="includes/resumo.xhtml" />
+				</h:panelGroup>
+				
+				<h:panelGroup>
+					<ui:include src="includes/botoesresumo.xhtml" />
+				</h:panelGroup>
+				
+			</p:tab>
+		
+		</p:tabView>
+
+	</ui:define>
+
+</ui:composition>

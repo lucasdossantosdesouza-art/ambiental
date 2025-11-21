@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subObservacoes_condominio_detentor_cars" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="41f6e64e-aff0-476b-a386-295b877cf2b7">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT pacarDes.numero AS car_destino
+FROM f_CAR c
+  INNER JOIN f_ContaCorrenteCompensacao cc ON c.id = cc.car_id
+  INNER JOIN f_ProcessoAdministrativo pa ON c.id = pa.id
+  INNER JOIN f_MovimentacaoCompensacao mc ON c.id = mc.carOrigem_id
+  INNER JOIN f_ProcessoAdministrativo pacarDes ON pacarDes.id = mc.carDestino_id
+WHERE mc.carOrigem_id = $P{id} AND
+      mc.razaoCompensacao_id = 2 AND
+      mc.tipoAlternativaCompensacao_id =  2 AND
+      mc.situacaoMovimentoCompensacao_id IN (1,4)]]>
+	</queryString>
+	<field name="car_destino" class="java.lang.String"/>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="2d0f46d2-4c1f-4c71-aba2-387da7ba8b17" x="0" y="0" width="210" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{car_destino}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

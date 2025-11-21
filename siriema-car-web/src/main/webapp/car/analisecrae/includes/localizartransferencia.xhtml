@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:h="http://java.sun.com/jsf/html">
+
+    <p:panel styleClass="box-panel" id="localizarTransferenciaPanel" rendered="#{not transferenciaCotasMB.isSearch}">
+        <p:fieldset>
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Número do Termo de Transferência" for="attr_numero"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText size="30" maxlength="12" value="#{transferenciaCotasMB.filters['transferencia.numero']}" id="attr_numero"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Transmitente das Cotas" for="attr_transmitente"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText size="70" maxlength="255" value="#{transferenciaCotasMB.filters['transferencia.transmitente']}" id="attr_transmitente"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Tipo de Identificação do Transmitente" for="attr_tipoIdentificacaoTransmitente"/>
+                    </p:column>
+                    <p:column>
+                        <p:selectOneRadio value="#{transferenciaCotasMB.filters['tipoIdentificacaoTransmitente']}"
+                                          id="attr_tipoIdentificacaoTransmitente" title="Tipo de Identificação do Transmitente"
+                                          styleClass="form_radio">
+                            <f:selectItem itemLabel="CPF" itemValue="CPF"/>
+                            <f:selectItem itemLabel="CNPJ" itemValue="CNPJ" />
+                            <p:ajax update="identificacaoTransmitente" />
+                        </p:selectOneRadio>
+                        &nbsp;
+                        <p:outputPanel id="identificacaoTransmitente">
+                            <p:inputMask rendered="#{transferenciaCotasMB.filters['tipoIdentificacaoTransmitente'] == 'CPF'}"
+                                         value="#{transferenciaCotasMB.filters['transferencia.identificacaoTransmitente']}"
+                                         title="Digite o número do CPF do Transmitente" size="30"  mask="999.999.999-99"/>
+                            <p:inputMask rendered="#{transferenciaCotasMB.filters['tipoIdentificacaoTransmitente'] == 'CNPJ'}"
+                                         value="#{transferenciaCotasMB.filters['transferencia.identificacaoTransmitente']}"
+                                         title="Digite o número do Passaporte do Transmitente" size="30"  mask="99.999.999/9999-99"/>
+                        </p:outputPanel>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Adquirente das Cotas" for="attr_adquirente"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText title="Nome do Partícipe" size="70" maxlength="255" value="#{transferenciaCotasMB.filters['transferencia.adquirente']}"
+                                     id="attr_adquirente"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Tipo de Identificação do Adquirente" for="attr_tipoIdentificacaoAdquirente"/>
+                    </p:column>
+                    <p:column>
+                        <p:selectOneRadio value="#{transferenciaCotasMB.filters['tipoIdentificacaoAdquirente']}"
+                                          title="Tipo de Identificação do Adquirente" id="attr_tipoIdentificacaoAdquirente"
+                                          styleClass="form_radio">
+                            <f:selectItem itemLabel="CPF" itemValue="CPF"/>
+                            <f:selectItem itemLabel="CNPJ" itemValue="CNPJ" />
+                            <p:ajax update="identificacaoAdquirente" />
+                        </p:selectOneRadio>
+                        &nbsp;
+                        <p:outputPanel id="identificacaoAdquirente">
+                            <p:inputMask rendered="#{transferenciaCotasMB.filters['tipoIdentificacaoAdquirente'] == 'CPF'}"
+                                         value="#{transferenciaCotasMB.filters['transferencia.identificacaoAdquirente']}"
+                                         title="Digite o número do CPF do Adquirente" size="30"  mask="999.999.999-99"/>
+                            <p:inputMask rendered="#{transferenciaCotasMB.filters['tipoIdentificacaoAdquirente'] == 'CNPJ'}"
+                                         value="#{transferenciaCotasMB.filters['transferencia.identificacaoAdquirente']}"
+                                         title="Digite o número do Passaporte do Adquirente" size="30"  mask="99.999.999/9999-99"/>
+                        </p:outputPanel>
+                    </p:column>
+                </p:row>
+                <p:row >
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="CAR Origem" for="attr_carOrigem"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText size="30" maxlength="12" value="#{transferenciaCotasMB.filters['transferencia.carOrigem']}" id="attr_carOrigem"/>
+                    </p:column>
+                </p:row>
+                <p:row >
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Número do TCRAE" for="attr_numeroTCRAEOrigem"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText size="30" maxlength="12" value="#{transferenciaCotasMB.filters['transferencia.numeroTCRAEOrigem']}" id="attr_numeroTCRAEOrigem"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Situação" for="attr_pickListLocalizarTransferencia"/>
+                    </p:column>
+                    <p:column>
+                        <p:pickList id="attr_pickListLocalizarTransferencia" value="#{transferenciaCotasMB.situacoesDualList}" style="margin:0;" immediate="true"
+                                    converter="situacaoTransferenciaConverter" var="situacoes" itemLabel="#{situacoes.valor}" itemValue="#{situacoes}">
+                            <p:ajax event="transfer" listener="#{transferenciaCotasMB.onTransferSituacoes}" />
+                        </p:pickList>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+    <p:panel styleClass="box-panel" rendered="#{transferenciaCotasMB.isSearch}">
+        <ui:include src="datatabletransferencia.xhtml"/>
+    </p:panel>
+</ui:composition>

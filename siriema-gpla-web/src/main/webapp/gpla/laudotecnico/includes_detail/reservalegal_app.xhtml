@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core">
+
+    <p:panel styleClass="box-panel">
+
+        <p:fieldset>
+            <p:panelGrid>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis}">
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Área da Reserva Legal (ha)"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.verificaProcessoPossuiEmpreendimentoAreaReservaLegal() ?
+                            laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis.get(0).imovel.areaReservaLegal: '---'}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.
+                    empreendimento.car}">
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Área da Reserva Legal (ha)"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.areaPropostaReservaLegal == 0.0 ? '---' :
+                                laudoTecnicoGRFMB.areaPropostaReservaLegal}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.car}">
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Reserva Legal Aprovada"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.possuiArea142ECARAprovado() ? 'Sim':'Não'}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis
+                    and laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis.get(0).imovel.versao == 1 }">
+
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Área de APP (ha)"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.verificaProcessoPossuiEmpreendimentoAreaTotalApp() ?
+                            laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis.get(0).imovel.areaTotalApp : '---'}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis
+                 and laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis.get(0).imovel.versao != 1}">
+
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Área de APP (ha)"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.verificaProcessoPossuiEmpreendimentoAreaPreservacaoPermanente() ?
+                        laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis.get(0).imovel.areaPreservacaoPermanente : '---'}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.car}">
+
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Área de APP (ha)"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.verificaProcessoPossuiEmpreendimentoCARAreaTotalAppOuAreaPreservacaoPermanente()}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis
+                    and laudoTecnicoGRFMB.model.processo.empreendimento.empreendimentoImoveis.get(0).imovel.versao == 1}">
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Passivo de APP"/></p:column>
+                    <p:column>
+                        <h:outputText value="Cálculo não realizado para este tipo de imóvel"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{not empty laudoTecnicoGRFMB.model.processo.
+                    empreendimento.car}">
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Passivo de APP"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.model.processo.empreendimento.car.regularizacaoPassivoApp.possuiPassivoApp ? 'Sim':'Não'}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{laudoTecnicoGRFMB.model.processo.empreendimento.car.regularizacaoPassivoApp.possuiPassivoApp}">
+                    <p:column styleClass="detail_label" ><h:outputLabel value="Área do Passivo de APP (ha)"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{laudoTecnicoGRFMB.getAreaDeRecomposicaoDeApp()}">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{laudoTecnicoGRFMB.model.processo.empreendimento.car.regularizacaoPassivoApp.possuiPassivoApp}">
+                    <p:column styleClass="form_label" style="width: 30%; font-size: 11px">
+                        <p:outputLabel value="Alternativa para regularização do passivo"/>
+                    </p:column>
+                    <p:column>
+                        <ol style="margin-bottom: 0px;">
+                            <h:panelGroup rendered="#{laudoTecnicoGRFMB.model.processo.empreendimento.car.
+                                regularizacaoPassivoApp.regeracaoVegetacaoNativa}">
+                                <li style="list-style: square; margin-left: 15px">Regeneração da vegetação nativa</li>
+                            </h:panelGroup>
+
+                            <h:panelGroup rendered="#{laudoTecnicoGRFMB.model.processo.empreendimento.car.
+                                regularizacaoPassivoApp.recomposicao}">
+                                <p:spacer height="10px"/>
+                                <li style="list-style: square; margin-left: 15px">Recomposição</li>
+                            </h:panelGroup>
+                        </ol>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+
+        </p:fieldset>
+
+    </p:panel>
+</ui:composition>

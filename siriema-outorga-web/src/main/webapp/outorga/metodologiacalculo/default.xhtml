@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_METODOLOGIACALCULO',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar" styleClass="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Novo" icon="icon-inserir" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'INSERT')}"
+					action="#{metodologiaCalculoMB.viewNew}" />
+
+				<p:commandButton value="Editar" icon="icon-alterar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'UPDATE')}"
+					action="#{metodologiaCalculoMB.viewEdit}" />
+
+				<p:commandButton value="Desativar" id="excluirButton"
+					icon="icon-excluir" update="confirmExclusao"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE')}"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){widgetExclusao.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+				
+				<p:commandButton value="Reativar" id="reativarButton"
+					icon="icon-tick" update="confirmReativacao"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE')}"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){widgetReativacao.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+				
+				<p:commandButton value="Detalhes" icon="icon-visualizar" type="push"
+					action="#{metodologiaCalculoMB.viewDetail}" />
+					
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+					action="#{metodologiaCalculoMB.viewFilter}"/>
+				
+				<p:separator rendered="#{not metodologiaCalculoMB.filters.isEmpty()}" />
+				
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir" update="datatablePanel, toolbar"
+					actionListener="#{metodologiaCalculoMB.clearFilters}" rendered="#{not metodologiaCalculoMB.filters.isEmpty()}"/>
+
+				<p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao"
+					header="Confirmar Desativação" severity="alert" >
+					<f:facet name="message">
+						Deseja realmente desativar essa Metodologia de Cálculo?
+					</f:facet>
+					<p:commandButton value="Sim" icon="pos-5-10"
+						update=":principal:datatable"
+						action="#{metodologiaCalculoMB.desativarMetodologia}"
+						oncomplete="PF('widgetExclusao').hide()" />
+					<p:commandButton value="Não" icon="pos-7-9" type="button"
+						onclick="PF('widgetExclusao').hide()" />
+				</p:confirmDialog>
+				
+				<p:confirmDialog id="confirmReativacao" widgetVar="widgetReativacao"
+					header="Confirmar Reativação" severity="alert" >
+					<f:facet name="message">
+						Deseja realmente reativar essa Metodologia de Cálculo?
+					</f:facet>
+					<p:commandButton value="Sim" icon="pos-5-10"
+						update=":principal:datatable"
+						action="#{metodologiaCalculoMB.reativarMetodologia}"
+						oncomplete="PF('widgetReativacao').hide()" />
+					<p:commandButton value="Não" icon="pos-7-9" type="button"
+						onclick="PF('widgetReativacao').hide()" />
+				</p:confirmDialog>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Metodologia de Cálculo</ui:define>
+
+	<ui:define name="corpo">
+		<p:outputPanel id="datatablePanel" >
+			<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{metodologiaCalculoMB.lazyList}" var="metodologia" styleClass="scroll left" 
+					selectionMode="single" selection="#{metodologiaCalculoMB.model}" rowKey="#{metodologia.id}" 
+					paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+					paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+		 			lazy="true" first="#{preferenciaMB.first}" sortBy="#{empty preferenciaMB.sortBy ? 'descricao' : preferenciaMB.sortBy}"
+		 			sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}" emptyMessage="Nenhum registro encontrado." >
+					
+				<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+				<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+				
+				<p:column headerText="Descrição" sortBy="#{metodologia.descricao}" styleClass="truncate">
+					<h:outputText value="#{metodologia.descricao}"/>
+				</p:column>
+				
+				<p:column headerText="Situação" sortBy="#{metodologia.situacao.valor}" width="20%">
+					<h:outputText value="#{metodologia.situacao.valor}" />
+				</p:column>
+				
+				<f:facet name="footer">
+					Total de #{metodologiaCalculoMB.lazyList.rowCount} registros.
+				</f:facet>
+			</p:dataTable>
+		</p:outputPanel>
+	</ui:define>
+			
+</ui:composition>
+	

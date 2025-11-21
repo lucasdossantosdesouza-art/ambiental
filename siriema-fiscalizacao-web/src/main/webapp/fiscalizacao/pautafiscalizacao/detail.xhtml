@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+                xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView"
+                 listener="#{securityMB.check('MOD_PAUTADEFISCALIZACAO',false,'INSERT')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton value="Fechar" icon="icon-cancelar" type="push"
+                                 immediate="true" action="#{pautaFiscalizacaoMB.cancel()}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Detalhes da Pauta de Fiscalização</ui:define>
+
+    <ui:define name="corpo">
+
+        <p:outputPanel styleClass="box-panel">
+            <p:fieldset id="fildsetPauta" styleClass="box-panel" legend="Pauta de Fiscalização">
+                <p:panelGrid id="panelDadosGerais">
+                    <p:row id="descricaoOutros">
+                        <p:column style="width: 13%">
+                            <p:outputLabel value="Número da Pauta: "/>
+                        </p:column>
+                        <p:column style="width: 37%">
+                            <h:outputText style="font-weight: normal" value="#{pautaFiscalizacaoMB.model.numero}"/>
+                        </p:column>
+                        <p:column/>
+                        <p:column/>
+                        <p:column/>
+                        <p:column/>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label" style="width: 13%">
+                            <p:outputLabel for="origemDemanda" value="Origem da Demanda: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 37%">
+                            <h:outputText style="font-weight: normal" id="origemDemanda" value="#{pautaFiscalizacaoMB.model.origemDemanda.valor}"
+                                          styleClass="form_output"/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 12%">
+                            <p:outputLabel value="Descrição para outros: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 38%">
+                            <h:outputText style="font-weight: normal" value="#{pautaFiscalizacaoMB.model.descricaoOutros}"
+                                          styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label" style="width: 13%">
+                            <p:outputLabel for="usuarioDataCriacao" value="Usuário/Data de criação: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 37%">
+                            <h:outputText style="font-weight: normal" id="usuarioDataCriacao"
+                                          value="#{pautaFiscalizacaoMB.model.responsavel.nomeRazao} - "
+                                          styleClass="form_output"/>
+                            <h:outputText style="font-weight: normal" value="#{pautaFiscalizacaoMB.model.dataCriacao}" styleClass="form_output">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 12%">
+                            <p:outputLabel value="Situacao da Pauta: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 38%">
+                            <h:outputText style="font-weight: normal" value="#{pautaFiscalizacaoMB.model.situacao.valor}" styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label" style="width: 13%">
+                            <p:outputLabel for="dataFiscalizacao" value="Data da fiscalizacao: "/>
+                        </p:column>
+                        <p:column id="dataFiscalizacao" styleClass="form_label" style="width: 37%">
+                            <h:outputText style="font-weight: normal" value="#{pautaFiscalizacaoMB.model.dataInicioFiscalizacao}" styleClass="form_output">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            <p:outputLabel rendered="#{pautaFiscalizacaoMB.model.dataFimFiscalizacao != null}"> a </p:outputLabel>
+                                <h:outputText  value="#{pautaFiscalizacaoMB.model.dataFimFiscalizacao != null ? pautaFiscalizacaoMB.model.dataFimFiscalizacao : ''}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy" />
+                                </h:outputText>
+                        </p:column>
+
+                        <p:column styleClass="form_label" style="width: 12%"/>
+                        <p:column styleClass="form_label" style="width: 38%"/>
+                    </p:row>
+
+
+                    <p:row>
+                        <p:column styleClass="form_label" style="width: 13%">
+                            <p:outputLabel for="fiscais" value="Fiscais: "/>
+                        </p:column>
+
+                        <p:column styleClass="form_label" id="fiscais" style="width: 37%">
+                            <c:forEach items="#{pautaFiscalizacaoMB.model.fiscais}" var="pautaFiscal">
+                                <h:outputText style="font-weight: normal" value="#{pautaFiscal.tecnico.nomeRazao}"/><br/>
+                            </c:forEach>
+                        </p:column>
+
+                        <p:column styleClass="form_label" style="width: 12%">
+                            <p:outputLabel value="Descrição: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 38%">
+                            <h:outputText style="font-weight: normal" value="#{pautaFiscalizacaoMB.model.descricao}" styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row>
+                        <p:column styleClass="form_label" style="width: 13%">
+                            <p:outputLabel for="municipios" value="Municípios: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" id="municipios" style="width: 37%">
+                            <c:forEach items="#{pautaFiscalizacaoMB.model.municipios}" var="municipiosDaPauta">
+                                <h:outputText style="font-weight: normal" value="#{municipiosDaPauta.municipio.nomeCompleto}"/><br/>
+                            </c:forEach>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 12%">
+                            <p:outputLabel value="Observação/Orientação do Imasul: "/>
+                        </p:column>
+                        <p:column styleClass="form_label" style="width: 38%">
+                            <h:outputText style="font-weight: normal" value="#{pautaFiscalizacaoMB.model.observacao}" styleClass="form_output"/>
+                        </p:column>
+                    </p:row>
+
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:fieldset id="tabViewListPessoa" legend="Listagem de Pessoas a serem fiscalizadas"
+                        style="margin-top: 10px;">
+
+                <p:panelGrid columns="2" style="width: 100%; margin: 0; padding: 0">
+                <p:accordionPanel widgetVar="basic" id="detailAccordion"
+                                  value="#{pautaFiscalizacaoMB.model.itensPautaFiscalizacao}" var="itemDaPauta"
+                                  activeIndex="#{pautaFiscalizacaoMB.indexAcordionPessoa}">
+                    <p:ajax event="tabChange" update="detailAccordion"/>
+
+                    <p:tab id="tabGroup" titleStyle="display: flex; justify-content: space-between; align-items: center">
+
+                        <f:facet name="title">
+                            <h:outputText  id="attr_pessoa" style="font-weight: normal"
+                                           value="#{itemDaPauta.responsavel.getNomeCompleto()}"/>
+                            <h:commandLink  style="width: 20%; font-weight: normal" id="statusItemPauta" value="#{itemDaPauta.situacao.valor}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <h:graphicImage alt="Possui justificativa."
+                                            title="Justificativa"
+                                            rendered="#{itemDaPauta.justificativa != null}"
+                                            value="/resources/img/icon-chat-message-50.png"
+                                            style="width: 15px; height: 15px"/>&nbsp;&nbsp;
+                                <h:graphicImage alt="Situação do Item da Pauta."
+                                                title="Providências"
+                                                rendered="#{itemDaPauta.situacao.valor eq 'Realizada'}"
+                                                value="/resources/img/icon_conflito.png"
+                                                style="width: 15px; height: 15px"/>
+                            </h:commandLink>
+                        </f:facet>
+
+                        <p:tabView id="tabViewPrincipal">
+
+                            <p:ajax event="tabChange" update=":principal:detailAccordion:tabViewPrincipal"/>
+
+                            <p:tab title="CAR" id="tabCar" titleStyle="height: 40px">
+                                <ui:include src="detailpage_includes_detail/car.xhtml">
+                                    <ui:param name="carList" value="#{itemDaPauta.carList}"/>
+                                </ui:include>
+                            </p:tab>
+
+                            <p:tab title="Cadastros Estadual de Usuários de Recursos Hídricos"
+                                   titleStyle="white-space: normal; width: 22%; align-items:center; justify-content: center; height: 40px;">
+                                <ui:include src="detailpage_includes_detail/ceurh.xhtml">
+                                    <ui:param name="durhList" value="#{itemDaPauta.durhList}"/>
+                                </ui:include>
+                            </p:tab>
+
+                            <p:tab title="Licenciamento Ambiental E-Florestal" id="tabEFlorestal"
+                                   titleStyle="white-space: normal; width: 18%; align-items:center; justify-content: center; height: 40px">
+                                <ui:include src="detailpage_includes_detail/eFlorestal.xhtml">
+                                    <ui:param name="processoAmbientalList"
+                                              value="#{itemDaPauta.processoAmbientalList}"/>
+                                </ui:include>
+                            </p:tab>
+
+                            <p:tab title="Laudo de Constatação"
+                                   titleStyle="white-space: normal; height: 40px; width: 10% ">
+                                <ui:include src="detailpage_includes_detail/laudoconstatacao.xhtml">
+                                    <ui:param name="laudoConstatacaoList"
+                                              value="#{itemDaPauta.laudoConstatacaoList}"/>
+                                </ui:include>
+                            </p:tab>
+
+                            <p:tab title="Notificação" titleStyle="height: 40px">
+                                <ui:include src="detailpage_includes_detail/notificacao.xhtml">
+                                    <ui:param name="notificacaoList" value="#{itemDaPauta.notificacaoList}"/>
+                                </ui:include>
+                            </p:tab>
+
+                            <p:tab title="Auto de Infração"
+                                   titleStyle="white-space: normal; height: 40px; width: 10% ">
+                                <ui:include src="detailpage_includes_detail/autoInfracao.xhtml">
+                                    <ui:param name="autoInfracaoList" value="#{itemDaPauta.autoInfracaoList}"/>
+                                </ui:include>
+                            </p:tab>
+
+                            <p:tab title="Observações" titleStyle="height: 40px; width: 10%">
+                                <ui:include src="detailpage_includes_detail/observacoes.xhtml">
+                                    <ui:param name="itemDaPauta" value="#{itemDaPauta}"/>
+                                </ui:include>
+                            </p:tab>
+
+                        </p:tabView>
+                    </p:tab>
+
+                </p:accordionPanel>
+                </p:panelGrid>
+            </p:fieldset>
+
+        </p:outputPanel>
+
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/templates/simple.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{licencaMB.preRenderViewCancelar}" />
+	</ui:define>
+	
+	<ui:define name="viewParam">
+		<f:metadata>
+	        <f:viewParam name="OId" value="#{licencaMB.licencaID}" />
+	    </f:metadata>
+	</ui:define>
+	
+	<ui:define name="pageHead">
+		<script type="text/javascript">
+			function fechar() {
+				var undefined;
+				if (opener != undefined) {
+					opener.reloadAbaLicenca();
+				}
+				window.close();
+			}
+		</script>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Cancelar Licença" icon="icon-anular" type="button" onclick="confirmCancelamento.show()" />
+				<p:commandButton value="Fechar" icon="icon-cancelar" type="button" immediate="true" onclick="window.close();"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Emitir Licença</ui:define>
+	
+	<ui:define name="corpo">
+		<p:panel id="painelCorpo" styleClass="box-panel">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.situacao.valor}" title="Situação da licença." styleClass="form_output" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Expedição" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.dataExpedicao}" title="Data de expedição da licença." styleClass="form_output">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{not empty licencaMB.model.anoValidade}">
+						<p:column styleClass="form_label"><h:outputLabel value="Prazo (anos)" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.anoValidade}" title="Quantidade de anos em que a licença é válida." styleClass="form_output" />
+						</p:column>
+					</p:row>
+					
+					<p:row rendered="#{(empty licencaMB.model.anoValidade) and (not empty licencaMB.model.dataValidade)}">
+						<p:column styleClass="form_label"><h:outputLabel value="Data de Validade" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.dataValidade}" title="Data de validade da licença." styleClass="form_output" >
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Relatório" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.relatorio.name}" title="Nome do relatório associado a licença." styleClass="form_output" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Observações" /></p:column>
+						<p:column>
+							<h:outputText value="#{licencaMB.model.observacoes}" title="Observações da licença." styleClass="form_output" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Motivo do Cancelamento" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_motivoCancelamento" value="#{licencaMB.model.motivoCancelamento}"
+											maxlength="600" cols="50" title="Motivo do Cancelamento da licença."/><sgi:requiredField/>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+		
+		<p:confirmDialog  widgetVar="confirmCancelamento" header="Confirmar Cancelamento" severity="alert">
+			<f:facet name="message">
+				Esta operação invalidará a licença emitida. <br/>
+				<p style="font-weight:bold;margin:0;">Deseja prosseguir com o cancelamento?</p>
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+				action="#{licencaMB.cancelar}"
+				oncomplete="if(validRequest(xhr, status, args)){fechar();}else{confirmCancelamento.hide();}" />
+			<p:commandButton value="Não" icon="pos-7-9" type="button" onclick="confirmCancelamento.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+	
+</ui:composition>
+	

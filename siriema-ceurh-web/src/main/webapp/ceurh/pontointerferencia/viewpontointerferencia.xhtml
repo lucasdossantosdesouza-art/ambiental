@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition 
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:dialog id="inserirCoordenadasDialog" widgetVar="inserirCoordenadasWidget" header="Inserir Coordenadas" width="700" >
+		<p:messages id="messagesCoordenadasDialog" for="inserirCoordenadasDialog" globalOnly="false" closable="true" />
+		<p:fieldset>
+			<f:validateBean disabled="true">
+				<h:panelGroup layout="block" styleClass="infobox">
+							A coordenada informada deve ser sempre obtida por GPS. 
+				</h:panelGroup>
+						
+				<p:panelGrid id="inserirCoordenadasPanel">
+				
+					<p:row>
+						<p:column><h:outputLabel value="Projeção"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_projecaoLocalizacaoPonto" value="#{pontoInterferenciaMB.model.coordenada.projecao}" 
+								title="Projeção" converter="projecaoConverter">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true"/>
+								<f:selectItems value="#{projecaoMB.listLatLong}" var="projecao" itemLabel="#{projecao.nome}" itemValue="#{projecao}"/>
+							</h:selectOneMenu><sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Latitude" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{pontoInterferenciaMB.model.coordenada.latGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Latitude da Coordenada de Entrada." converter="grausNegativosConverter" />&deg;
+							<p:inputText value="#{pontoInterferenciaMB.model.coordenada.latMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Latitude da Coordenada de Entrada."							
+								validatorMessage="Minutos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{pontoInterferenciaMB.model.coordenada.latSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Latitude da Coordenada de Entrada."	validatorMessage="Segundos da Latitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+			
+					<p:row>
+						<p:column><h:outputLabel value="Longitude" /></p:column>
+						<p:column>
+						  -	<p:inputText value="#{pontoInterferenciaMB.model.coordenada.longGrau}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Graus da Longitude da Coordenada de Entrada." converter="grausNegativosConverter"/>&deg;
+							<p:inputText value="#{pontoInterferenciaMB.model.coordenada.longMin}" size="3" maxlength="2" styleClass="mask_int"
+						  		title="Minutos da Longitude da Coordenada de Entrada."							
+								validatorMessage="Minutos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.">
+								<f:validateLongRange minimum="0" maximum="59" />
+							</p:inputText>&apos;
+							<p:inputText value="#{pontoInterferenciaMB.model.coordenada.longSeg}" size="10" maxlength="5" styleClass="mask_double_complete"
+						  		title="Segundos da Longitude da Coordenada de Entrada."							
+								validatorMessage="Segundos da Longitude da Coordenada de Entrada - Deve possuir valor entre 0 e 59.99.">
+								<f:validateDoubleRange minimum="0" maximum="59.99" />
+							</p:inputText>&quot;<sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+					<p:row>
+						<p:column><h:outputLabel value="Altimetria (m)" /></p:column>
+						<p:column>
+							<p:inputText id="attr_altimetria" value="#{pontoInterferenciaMB.model.coordenada.altimetria}" styleClass="mask_number"
+								size="20" maxlength="20" title="Altimetria da Coordenada de Entrada do Trecho de Uso.">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							</p:inputText><sgi:requiredField/>
+						</p:column>
+					</p:row>
+		
+					<p:row>
+						<p:column colspan="2">
+							<p:commandButton value="Confirmar" icon="pos-5-10"
+								process="inserirCoordenadasPanel"
+								update="detalheCoordenadasPanel,#{panelId}, messagesCoordenadasDialog" 
+								action="#{pontoInterferenciaMB.setCoordenadas}"
+								oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp; !args.error) { inserirCoordenadasWidget.hide();}"/>
+							<p:commandButton style="color: firebrick !important;" value="Cancelar" icon="pos-7-9" type="button"
+								immediate="true" onclick="inserirCoordenadasWidget.hide()" />
+						</p:column>
+					</p:row>
+	
+				</p:panelGrid>
+			</f:validateBean>
+		</p:fieldset>
+	</p:dialog>	
+	
+	<p:fieldset>
+		<p:panelGrid id="detalheCoordenadasPanel">
+			<p:row>
+				<p:column style="width:200px; border-right:1px solid #E1E1E1;padding-left:0;">
+					<p:panelGrid columns="2">
+						<p:commandButton style="width:220px;" value="Inserir Coordenadas" icon="pos-10-10" type="button"
+							widgetVar="duplicar" onclick="inserirCoordenadasWidget.show();"/>
+						<h:outputLabel id="dicaCoordenadas">  
+	       					<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+		   				</h:outputLabel>  
+		    			<p:tooltip for="dicaCoordenadas" showEffect="fade" hideEffect="fade" style="width:500px; background-color : #FFFFCC">
+			    			<h:outputText escape="false" value="As coordenadas a serem inseridas devem ser as coordenadas do Ponto de Interferência."  />
+		    			</p:tooltip>
+					</p:panelGrid>
+				</p:column>
+				<p:column>
+					<p:panelGrid>
+						<p:row>
+							<!--<p:column style="width:10%;"></p:column>-->
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Latitude" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Longitude" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Projeção" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Altimetria (m)" /></p:column>
+							<p:column style="text-align:center;" styleClass="form_label"><h:outputLabel value="Obtido Por" /></p:column>
+						</p:row>
+						<p:row>
+							<!--<p:column style="width:10%;text-align:right;" styleClass="form_label"><h:outputLabel value="" /></p:column>-->
+							<p:column style="text-align:center;"><h:outputText value="#{empty pontoInterferenciaMB.model.latitude ? '---' : pontoInterferenciaMB.model.latitude }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty pontoInterferenciaMB.model.longitude ? '---' : pontoInterferenciaMB.model.longitude }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty pontoInterferenciaMB.model.projecaoLocalizacaoPonto.nome ? '---' : pontoInterferenciaMB.model.projecaoLocalizacaoPonto.nome }" /></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty pontoInterferenciaMB.model.altimetria ? '---' : pontoInterferenciaMB.model.altimetria }"><f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" /></h:outputText></p:column>
+							<p:column style="text-align:center;"><h:outputText value="#{empty pontoInterferenciaMB.model.referencia ? '---' : pontoInterferenciaMB.model.referencia }"></h:outputText></p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>	
+
+</ui:composition>

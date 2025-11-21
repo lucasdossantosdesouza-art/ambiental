@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subHeaderAutoInfracao" language="groovy" pageWidth="554" pageHeight="842" columnWidth="554" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="a7293903-16b2-45b2-87c2-d6e68735b8ef">
+	<property name="ireport.zoom" value="1.3310000000000026"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[1]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+	(SELECT value as secretaria FROM x_sys_cfg AS sys
+	 LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+	WHERE name = 'NOME.SECRETARIA') as secretaria,
+	 via,
+      f_AutoInfracao."id" AS f_AutoInfracao_id,
+     f_AutoInfracao."numero" AS f_AutoInfracao_numero,
+     f_AutoInfracao."tipo_id" AS f_AutoInfracao_tipoAutoInfracao,
+     f_AutoInfracao."dataHoraEmissao" AS f_AutoInfracao_dataHoraEmissao,
+     f_AutoInfracao."valorMulta" AS f_AutoInfracao_valorMulta,
+
+     f_AutoInfracao."laudoConstatacao_id" AS f_AutoInfracao_laudoConstatacao_id,
+     f_AutoInfracao."situacao_id" AS f_AutoInfracao_situacao_id,
+     f_AutoInfracao."segundaTestemunha" AS f_AutoInfracao_segundaTestemunha,
+     f_AutoInfracao."primeiraTestemunha" AS f_AutoInfracao_primeiraTestemunha,
+     f_LaudoConstatacao."id" AS f_LaudoConstatacao_id,
+     f_LaudoConstatacao."fiscalizacao_id" AS f_LaudoConstatacao_fiscalizacao_id,
+     f_LaudoConstatacao."dataHoraEmissao" AS f_LaudoConstatacao_dataHoraEmissao,
+     f_Fiscalizacao."id" AS f_Fiscalizacao_id,
+     f_Fiscalizacao."pessoaFiscalizada_id" AS f_Fiscalizacao_pessoaFiscalizada_id,
+     f_pessoa."pkpessoa" AS f_pessoa_pkpessoa,
+     f_pessoa."cpf" AS f_pessoa_cpf,
+     f_pessoa."nome" AS f_pessoa_nome,
+     f_pessoa."rg" AS f_pessoa_rg,
+     f_pessoa."cnpj" AS f_pessoa_cnpj,
+     f_pessoa."razaosocial" AS f_pessoa_razaosocial,
+     f_pessoa."nomefantasia" AS f_pessoa_nomefantasia,
+     f_pessoa."inscricaoestadual" AS f_pessoa_inscricaoestadual,
+     f_pessoa."cep" AS f_pessoa_cep,
+     f_pessoa."fkmunicipio" AS f_pessoa_fkmunicipio,
+     f_pessoa."fkestado" AS f_pessoa_fkestado,
+     f_pessoa."endereco" AS f_pessoa_endereco,
+     f_pessoa."profissao" AS f_pessoa_profissao,
+     dbo.getlistAtividadesByPessoa(f_pessoa."pkpessoa") as f_pessoa_atividades,
+     f_pessoa."complemento" AS f_pessoa_complemento,
+     f_pessoa."telefone" AS f_pessoa_telefone,
+     f_Fiscalizacao."descritivoLocal" AS f_Fiscalizacao_descritivoLocal,
+     f_Fiscalizacao."latitude" AS f_Fiscalizacao_latitude,
+     f_Fiscalizacao."longitude" AS f_Fiscalizacao_longitude,
+     f_Fiscalizacao."municipio_id" AS f_Fiscalizacao_municipio_id,
+     f_Fiscalizacao."contatoOcasiao" AS f_Fiscalizacao_contatoOcasiao,
+     f_Fiscalizacao."cargoOcasiao" AS f_Fiscalizacao_cargoOcasiao,
+     f_Fiscalizacao."telefoneOcasiao" AS f_Fiscalizacao_telefoneOcasiao,
+     f_LaudoConstatacao."numero" AS f_LaudoConstatacao_numero,
+     f_municipio."nome" AS f_municipio_nome,
+     f_estado."uf" AS f_estado_uf
+FROM
+     "f_AutoInfracao" f_AutoInfracao
+     LEFT JOIN "f_LaudoConstatacao" f_LaudoConstatacao ON f_AutoInfracao."laudoConstatacao_id" = f_LaudoConstatacao."id"
+     LEFT JOIN "f_Fiscalizacao" f_Fiscalizacao ON f_LaudoConstatacao."fiscalizacao_id" = f_Fiscalizacao."id"
+     LEFT JOIN f_pessoa ON f_Fiscalizacao."pessoaFiscalizada_id" = f_pessoa."pkpessoa"
+     LEFT JOIN "dbo"."f_municipio" f_municipio ON f_Fiscalizacao."municipio_id" = f_municipio."pkmunicipio"
+     LEFT JOIN "dbo"."f_estado" f_estado ON f_municipio."fkestado" = f_estado."pkestado"
+     CROSS JOIN
+		(
+		Select '1ª Via: Contato' as via, 1 as sequence
+		UNION
+		SELECT '2ª Via: Processo' as via, 2 as sequence
+		UNION
+		SELECT '3ª Via: Emitente' as via, 3 as sequence
+		UNION
+		SELECT '4ª Via: Financeiro/IMASUL' as via, 4 as sequence
+		) x
+
+WHERE
+     f_AutoInfracao."id" = $P{id}
+
+ORDER BY sequence]]>
+	</queryString>
+	<field name="secretaria" class="java.lang.String"/>
+	<field name="via" class="java.lang.String"/>
+	<field name="f_AutoInfracao_id" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_numero" class="java.lang.String"/>
+	<field name="f_AutoInfracao_tipoAutoInfracao" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_dataHoraEmissao" class="java.sql.Timestamp"/>
+	<field name="f_AutoInfracao_valorMulta" class="java.lang.Double"/>
+	<field name="f_AutoInfracao_laudoConstatacao_id" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_situacao_id" class="java.lang.Integer"/>
+	<field name="f_AutoInfracao_segundaTestemunha" class="java.lang.String"/>
+	<field name="f_AutoInfracao_primeiraTestemunha" class="java.lang.String"/>
+	<field name="f_LaudoConstatacao_id" class="java.lang.Integer"/>
+	<field name="f_LaudoConstatacao_fiscalizacao_id" class="java.lang.Integer"/>
+	<field name="f_LaudoConstatacao_dataHoraEmissao" class="java.sql.Timestamp"/>
+	<field name="f_Fiscalizacao_id" class="java.lang.Integer"/>
+	<field name="f_Fiscalizacao_pessoaFiscalizada_id" class="java.lang.Integer"/>
+	<field name="f_pessoa_pkpessoa" class="java.lang.Integer"/>
+	<field name="f_pessoa_cpf" class="java.lang.String"/>
+	<field name="f_pessoa_nome" class="java.lang.String"/>
+	<field name="f_pessoa_rg" class="java.lang.String"/>
+	<field name="f_pessoa_cnpj" class="java.lang.String"/>
+	<field name="f_pessoa_razaosocial" class="java.lang.String"/>
+	<field name="f_pessoa_nomefantasia" class="java.lang.String"/>
+	<field name="f_pessoa_inscricaoestadual" class="java.lang.String"/>
+	<field name="f_pessoa_cep" class="java.lang.String"/>
+	<field name="f_pessoa_fkmunicipio" class="java.lang.Integer"/>
+	<field name="f_pessoa_fkestado" class="java.lang.Integer"/>
+	<field name="f_pessoa_endereco" class="java.lang.String"/>
+	<field name="f_pessoa_profissao" class="java.lang.String"/>
+	<field name="f_pessoa_atividades" class="java.lang.String"/>
+	<field name="f_pessoa_complemento" class="java.lang.String"/>
+	<field name="f_pessoa_telefone" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_descritivoLocal" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_latitude" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_longitude" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_municipio_id" class="java.lang.Integer"/>
+	<field name="f_Fiscalizacao_contatoOcasiao" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_cargoOcasiao" class="java.lang.String"/>
+	<field name="f_Fiscalizacao_telefoneOcasiao" class="java.lang.String"/>
+	<field name="f_LaudoConstatacao_numero" class="java.lang.String"/>
+	<field name="f_municipio_nome" class="java.lang.String"/>
+	<field name="f_estado_uf" class="java.lang.String"/>
+	<group name="via">
+		<groupExpression><![CDATA[$V{PAGE_NUMBER}]]></groupExpression>
+		<groupHeader>
+			<band height="94">
+				<textField>
+					<reportElement uuid="a082c67d-ce87-4dc6-8bf9-e8d594e2582a" x="107" y="1" width="447" height="60"/>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font size="11"/>
+					</textElement>
+					<textFieldExpression><![CDATA["\n" + $F{secretaria} + "\n" + "ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="908b6bba-4a45-4147-9600-c2ff3088a030" x="215" y="69" width="41" height="18"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Multa]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="a3bf98b7-41e9-4887-add9-1046692fcaba" x="193" y="68" width="20" height="18">
+						<printWhenExpression><![CDATA[( $F{f_AutoInfracao_tipoAutoInfracao} == 1 ? true : false )]]></printWhenExpression>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[X]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="3c60b924-9319-4c88-835a-838448958997" x="0" y="60" width="188" height="34"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="20" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Auto de Infração]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="09eed5fb-bf9b-4394-b619-52a1c78c7a08" x="264" y="68" width="20" height="18">
+						<printWhenExpression><![CDATA[( $F{f_AutoInfracao_tipoAutoInfracao} == 0 ? true : false )]]></printWhenExpression>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[X]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="9f9c7d04-0027-4564-bf13-e7a149459f93" x="447" y="67" width="89" height="18"/>
+					<box leftPadding="5"/>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true" isStrikeThrough="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{f_AutoInfracao_numero}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="ec252ecc-514f-41b3-b609-bf9ebf3409f3" x="287" y="68" width="64" height="18"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Advertência]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="796ac243-fecc-4106-8ec2-7ac12a6225fe" x="395" y="67" width="52" height="18"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Nº:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="c9e0898d-9043-4f5d-9202-2cc2462aec1a" x="265" y="67" width="20" height="18"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="93150c02-a5fb-4b09-b726-cbecf4121e13" x="193" y="67" width="20" height="18"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="d91ba630-b073-4b64-a73c-a41c7572beb4" x="287" y="68" width="64" height="18"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="false" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Advertência]]></text>
+				</staticText>
+				<image>
+					<reportElement uuid="1655a66a-27e9-45a0-951f-88c27e2a12d8" x="29" y="0" width="76" height="69"/>
+					<imageExpression><![CDATA["../resources/img/logo_imasul.jpg"]]></imageExpression>
+				</image>
+			</band>
+		</groupHeader>
+	</group>
+</jasperReport>

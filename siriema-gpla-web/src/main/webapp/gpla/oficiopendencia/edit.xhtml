@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="new.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('#1108',false,'EDIT_OFICIO_PROCESSO')}" />
+	</ui:define>
+
+	<ui:define name="breadcrumb">
+		<p:breadCrumb styleClass="breadcrumb">
+			<p:menuitem value="Análise de Processo - Licenciamento Ambiental" title="Análise de Processo - Licenciamento Ambiental" action="#{oficioPendenciaLicenciamentoAmbientalMB.viewAnalise}"  style="opacity: 0.6;"/>
+			<p:menuitem value="Ofícios de Pendências" action="#{oficioPendenciaLicenciamentoAmbientalMB.viewDefault}"  style="opacity: 0.6;"/>
+			<p:menuitem value="Editar Ofício de Pendência" disabled="true" style="opacity: 10;" />
+		</p:breadCrumb>
+	</ui:define>
+
+	<ui:define name="cadastro">
+		<p:panel styleClass="box-panel">
+			<p:fieldset legend="Editar Ofício de Pendência">
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Número" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaLicenciamentoAmbientalMB.model.numero}" style="font-weight: bold;" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Prazo para Cumprimento (dias)" />
+						</p:column>
+						<p:column>
+							<h:outputText value="#{oficioPendenciaLicenciamentoAmbientalMB.prazo}" style="font-weight: bold;" />
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label">
+							<h:outputLabel value="Observações" />
+						</p:column>
+						<p:column>
+							<p:inputTextarea id="attr_obs"
+											 value="#{oficioPendenciaLicenciamentoAmbientalMB.model.observacao}" rows="4" cols="50" maxlength="800"/>
+						</p:column>
+
+					</p:row>
+					<p:row>
+						<p:column>
+							<p:commandButton value="Pendência" icon="pos-3-9" title="Adicionar nova pendência" styleClass="button_detail"
+											 action="#{oficioPendenciaLicenciamentoAmbientalMB.viewNewPendencia}" oncomplete="widgetPendencia.toggle();$('#attr_descricao').focus();"/>
+						</p:column>
+						<p:column />
+					</p:row>
+				</p:panelGrid>
+
+				<ui:include src="includes/pendencia.xhtml"/>
+
+				<p:dataTable id="tablePendencia" value="#{oficioPendenciaLicenciamentoAmbientalMB.listPendencia}" var="pendencia"
+							 rowKey="#{pendencia.id}" emptyMessage="Nenhuma pendência adicionada">
+
+					<p:column style="width:16px">
+						<p:rowToggler />
+					</p:column>
+
+					<p:column headerText="Pendências do Ofício" styleClass="truncate">
+						<h:outputText value="#{pendencia.descricao}" />
+					</p:column>
+
+					<p:column styleClass="remover">
+						<p:commandLink styleClass="ui-icon pos-3-13" actionListener="#{oficioPendenciaLicenciamentoAmbientalMB.removerPendencia(pendencia)}"
+									   update="tablePendencia" title="Remover" />
+					</p:column>
+
+					<p:rowExpansion styleClass="gray-panel">
+						<h:outputText value="#{pendencia.descricao}"/>
+					</p:rowExpansion>
+				</p:dataTable>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+
+</ui:composition>

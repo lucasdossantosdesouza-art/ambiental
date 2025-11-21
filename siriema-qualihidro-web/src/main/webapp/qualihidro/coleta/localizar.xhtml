@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_COLETA',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<p:commandButton value="Localizar" action="#{coletaMB.lazySearch}" icon="icon-localizar"/>
+				<p:commandButton value="Limpar" icon="icon-excluir" actionListener="#{coletaMB.clearFilters}" update="panelLocalizarColeta" process="@this"/>
+				<p:commandButton value="Cancelar" icon="icon-cancelar"  immediate="true"
+					action="#{coletaMB.cancel}" widgetVar="fechar" onclick="disableButton(fechar)"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Localizar Coleta</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel id="panelLocalizarColeta" styleClass="localizar_panel" widgetVar="widgetLocalizar" toggleable="true" collapsed="false">
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nº da Coleta" /></p:column>
+						<p:column>
+							<p:inputText value="#{coletaMB.filters['numero']}"
+								size="20" maxlength="10" title="Número da Coleta." />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data da Coleta" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataInicio" styleClass="mask_calendar" value="#{coletaMB.filters['dataInicio1']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data da Coleta - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+							a
+							<p:calendar id="attr_dataInicio2" styleClass="mask_calendar" value="#{coletaMB.filters['dataInicio2']}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" mode="popup" navigator="true" locale="pt"
+								converterMessage="Data da Coleta - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação da Coleta"/></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{coletaMB.filters['situacao']}" title="Situação" converter="situacaoColetaConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoColetaMB.list}" var="situacaoColeta" itemLabel="#{situacaoColeta.valor}" itemValue="#{situacaoColeta}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Situação da Correção"/></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{coletaMB.filters['situacaoContestacaoColeta']}" title="Situação Correção" converter="situacaoContestacaoColetaConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{situacaoContestacaoColetaMB.list}" var="situacaoContestacaoColeta" itemLabel="#{situacaoContestacaoColeta.valor}" itemValue="#{situacaoContestacaoColeta}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Pontos de Monitoramento" /></p:column>
+						<p:column>
+							<p:panelGrid id="pontoMonitoramentosPanel" columns="1" styleClass="panel-clear" columnClasses="no-padding">
+								<p:panelGrid id="pontoMonitoramentosPesquisa" columns="5" styleClass="panel-clear" columnClasses="no-padding">
+									<h:panelGroup>
+										<h:outputText value="Número" styleClass="small"/><br/>
+										<p:inputText value="#{coletaMB.filtersPontoMonitoramento['numero']}" size="10" maxlength="30"
+											title="Digite o número do Ponto de Monitoramento para a pesquisa."/>
+									</h:panelGroup>
+									<h:panelGroup>
+										<h:outputText value="CódigÓRGÃO AMBIENTAL" styleClass="small"/><br/>
+										<p:inputText value="#{coletaMB.filtersPontoMonitoramento['codigoIMASUL']}" size="10" maxlength="30" 
+											title="Digite o códigÓRGÃO AMBIENTAL do Ponto de Monitoramento para a pesquisa."/>
+									</h:panelGroup>
+									<h:panelGroup>
+										<h:outputText value="Município" styleClass="small"/><br/>
+										<h:selectOneMenu value="#{coletaMB.filtersPontoMonitoramento['municipioLocalizacaoPonto']}" converter="municipioConverter" immediate="false">
+											<f:selectItem itemLabel="Selecione ..." itemValue="" />
+											<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+										</h:selectOneMenu>
+									</h:panelGroup>
+								 	<p:commandButton icon="ui-icon pos-13-13" actionListener="#{coletaMB.getPontoMonitoramentosDualList}" process="pontoMonitoramentosPanel" 
+								 		update="pontoMonitoramentosPesquisa, pickListPontoMonitoramento" style="margin-top:13px"/>
+									<p:commandButton icon="ui-icon pos-3-13" actionListener="#{coletaMB.clearPontoMonitoramentos}" 
+										update="pontoMonitoramentosPanel"  process="pontoMonitoramentosPesquisa" style="margin-top:13px"/>
+								</p:panelGrid>
+								<p:pickList id="pickListPontoMonitoramento" value="#{coletaMB.pontoMonitoramentosDualList}" style="margin:0;"  
+				    	            var="pontoMonitoramento" itemLabel="#{pontoMonitoramento.numeroECodigoImasul}" 
+				    	            itemValue="#{pontoMonitoramento}" converter="pontoMonitoramentoPickConverter" >
+				    	            <p:ajax event="transfer" listener="#{coletaMB.onTransferPontoMonitoramento}" process="pickListPontoMonitoramento" update="pickListPontoMonitoramento"/>
+				    	         </p:pickList>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Corpo D'água" /></p:column>
+						<p:column>
+							<p:autoComplete id="attr_corpodagua" value="#{coletaMB.filters['corpoDagua']}" 
+								title="" converter="corpoDaguaConverter"   immediate="false"
+		                    	completeMethod="#{corpoDaguaMB.autoComplete}" forceSelection="true" scrollHeight="200" size="80"
+		                    	var="corpoDagua" itemLabel="#{corpoDagua.labelAutocomplete}" itemValue="#{corpoDagua}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Município" /></p:column>
+						<p:column>
+							<h:selectOneMenu value="#{coletaMB.filters['municipio']}" title="Município" converter="municipioConverter" >
+								<f:selectItem itemLabel="Selecione ..." itemValue="" />
+								<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+							</h:selectOneMenu>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Responsável pela Coleta"/></p:column>
+						<p:column>
+							<h:selectOneRadio value="#{coletaMB.responsavelColetas}">
+								<f:selectItem itemLabel="Órgão Ambiental" itemValue="IMASUL" />
+								<f:selectItem itemLabel="Terceiros" itemValue="TERCEIROS" />
+								<p:ajax update="panelImasul" process="@this"/>
+							</h:selectOneRadio>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2" styleClass="subpanel">
+							<p:panelGrid id="panelImasul">
+								<p:row rendered="#{coletaMB.responsavelColetas == 'IMASUL'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Técnico responsável"/></p:column>
+									<p:column>
+										<h:panelGroup id="tecnicoWrap2" layout="block" style="float:left;">
+											<p:autoComplete value="#{coletaMB.filters['tecnicoResponsavel']}" immediate="false" 
+													completeMethod="#{tecnicoMB.autoCompleteByNome}" converter="pessoaFisicaConverter"
+													forceSelection="true" size="40" minQueryLength="3" var="tecnico"
+													itemLabel="#{tecnico.nome}" itemValue="#{tecnico}">
+											</p:autoComplete>
+										</h:panelGroup>
+									</p:column>
+									<p:column><p:message for="tecnicoWrap2"/></p:column>
+								</p:row>
+								<p:row rendered="#{coletaMB.responsavelColetas == 'TERCEIROS'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Unidade Coletadora"/></p:column>
+									
+									<p:column style="width:125px">
+										<h:selectOneRadio value="#{coletaMB.tipoUnidadeColedora}">
+											<f:selectItem itemLabel="CPF" itemValue="CPF" />
+											<f:selectItem itemLabel="CNPJ" itemValue="CNPJ" />
+											<p:ajax update="unidadeColedoraPanel" process="@this"/>
+										</h:selectOneRadio>
+									</p:column>
+									
+									<p:column>
+										<p:outputPanel id="unidadeColedoraPanel">		
+											<h:panelGroup id="unidadeWrap" layout="block" style="float:left;">					
+												<p:autoComplete rendered="#{coletaMB.tipoUnidadeColedora == 'CPF'}" styleClass="cpfAutocomplete" size="14" id="attr_unidadeColedoraCpf" value="#{coletaMB.filters['unidadeColetora']}" immediate="false" style="width:180px;"
+												completeMethod="#{searchPessoaMB.autoComplete}" minQueryLength="14" converter="pessoaFisicaConverter" forceSelection="true" scrollHeight="200"
+												var="pessoaFisica" itemLabel="#{pessoaFisica.cpf}-#{pessoaFisica.nome}" itemValue="#{pessoaFisica}" > 
+													<p:ajax event="itemSelect" listener="#{coletaMB.handleSelectUnidadeColetadora}" update="attr_unidadeColedoraCpf"/>
+												</p:autoComplete>
+												
+												<p:autoComplete rendered="#{coletaMB.tipoUnidadeColedora == 'CNPJ'}" id="attr_unidadeColedoraCnpj" value="#{coletaMB.filters['unidadeColetora']}" immediate="false" 
+												styleClass="cnpjAutocomplete" completeMethod="#{pessoaJuridicaMB.autoComplete}" converter="pessoaJuridicaConverter"
+												forceSelection="true" size="18" minQueryLength="18" maxlength="18" var="pessoaJuridica"
+												itemLabel="#{pessoaJuridica.cnpj}-#{pessoaJuridica.razaoSocial}" itemValue="#{pessoaJuridica}">
+													<p:ajax event="itemSelect" listener="#{coletaMB.handleSelectUnidadeColetadora}" update="attr_unidadeColedoraCnpj" immediate="true" process="@this"/>
+												</p:autoComplete>
+											</h:panelGroup>
+										</p:outputPanel>
+									
+									</p:column>
+									<p:column><p:message for="unidadeWrap"/></p:column>
+								</p:row>
+								<p:row rendered="#{coletaMB.responsavelColetas == 'TERCEIROS'}">
+									<p:column styleClass="form_label"><h:outputLabel value="Pessoa Responsável"/></p:column>
+									<p:column>
+										<h:panelGroup id="responsavelWrap" layout="block" style="float:left;">
+											<p:autoComplete styleClass="cpfAutocomplete" size="14" id="attr_responsavelColeta" value="#{coletaMB.filters['responsavelColeta']}" immediate="false" style="width:180px;"
+											completeMethod="#{searchPessoaMB.autoComplete}" minQueryLength="14" converter="pessoaFisicaConverter" forceSelection="true" scrollHeight="200"
+											var="pessoaFisica" itemLabel="#{pessoaFisica.cpf}-#{pessoaFisica.nome}" itemValue="#{pessoaFisica}" > 
+												<p:ajax event="itemSelect" listener="#{planoMonitoramentoMB.handleSelectResponsavelColeta}" update="attr_responsavelColeta"/>
+											</p:autoComplete>
+										</h:panelGroup>
+									</p:column>
+									<p:column><p:message for="responsavelWrap"/></p:column>
+								</p:row>
+							</p:panelGrid>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+			
+</ui:composition>

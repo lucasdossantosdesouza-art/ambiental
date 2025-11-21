@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="documSolicitaProcesso" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c94dc5d3-bea3-4c8c-bad7-febd908f782e">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="336"/>
+	<subDataset name="dataset1" uuid="a1a5cb5d-b237-4f8f-8963-617928df039d"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Sistemas\\Siriema\\trunk\\www\\florestal\\Reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pkProcesso" class="java.lang.String"/>
+	<parameter name="REPORT_PATH" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\workspace\\dev\\siriema\\siriema-legado-web\\src\\main\\webapp\\jsp\\florestal\\Reports"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT  TOP (1) emp.pkEmpreendimento AS pk, emp.nome AS Empreendimento, emp.fkTipoEmpreendimento,
+                dbo.f_processo.numero AS numeroProcesso, dbo.f_tipoprocesso.nome AS [Tipo Processo], dbo.f_tipoprocesso.pkTipoProcesso,
+                dbo.f_tipoprocesso.descricao AS [Descricao Processo], ISNULL(pf.nome, pf.razaosocial) AS cliente, ISNULL(pf.cnpj, pf.cpf) AS cpfcnpj, pf.rg, pf.orgaoemissor,
+                erg.nome AS estadoemissor, m.nome + '(' + e.uf + ')' AS municipio, pf.cidade + '(' + pf.provincia + ')' AS cidade, pf.pkpessoa, pf.email, pf.tipo, CASE WHEN pf.tipo = 0 OR
+                                                                                                                                                                             pf.tipo = 2 THEN 'RequeridoPF' WHEN pf.tipo = 1 THEN 'RequeridoPJ' END AS campoDocRequeridoPFouPJ, dbo.f_tipoempreendimento.nome AS tipoEmpreendimento,
+  dbo.f_imovel.nome AS imovel,  municipioEmpreendimento.nome + '(' + estadoEmpreendimento.uf + ')' AS municipioEmpreendimentoEstado,
+dataFormacao
+FROM     dbo.f_pessoa AS pf INNER JOIN
+  dbo.f_pessoaprocesso AS pp ON pf.pkpessoa = pp.fkPessoa INNER JOIN
+  dbo.f_papel AS pa ON pa.pkPapel = pp.fkPapel INNER JOIN
+  dbo.f_processo ON dbo.f_processo.pkProcesso = pp.fkProcesso INNER JOIN
+  dbo.f_empreendimento AS emp ON dbo.f_processo.fkEmpreendimento = emp.pkEmpreendimento INNER JOIN
+  dbo.f_tipoprocesso ON dbo.f_processo.fkTipoProcesso = dbo.f_tipoprocesso.pkTipoProcesso INNER JOIN
+  dbo.f_tipoempreendimento ON emp.fkTipoEmpreendimento = dbo.f_tipoempreendimento.pkTipoEmpreendimento LEFT OUTER JOIN
+  dbo.f_empreendimentoimovel ON emp.pkEmpreendimento = dbo.f_empreendimentoimovel.fkEmpreendimento LEFT OUTER JOIN
+  dbo.f_imovel ON dbo.f_empreendimentoimovel.fkImovel = dbo.f_imovel.pkimovel LEFT OUTER JOIN
+  dbo.f_estado AS erg ON erg.pkestado = pf.fkestadoemissor FULL OUTER JOIN
+  dbo.f_municipio AS m ON m.pkmunicipio = pf.fkmunicipio FULL OUTER JOIN
+  dbo.f_estado AS e ON m.fkestado = e.pkestado  FULL OUTER JOIN
+  dbo.f_empreendimentomunicipio as empreendimentomunicipio ON empreendimentomunicipio.fkempreendimento = emp.pkEmpreendimento FULL OUTER JOIN
+  dbo.f_municipio AS municipioEmpreendimento ON municipioEmpreendimento.pkmunicipio = empreendimentomunicipio.fkmunicipio FULL OUTER JOIN
+  dbo.f_estado AS estadoEmpreendimento ON estadoEmpreendimento.pkestado = municipioEmpreendimento.fkestado
+WHERE  (dbo.f_processo.pkProcesso = $P{pkProcesso}) AND EXISTS
+                   (SELECT  pkPapel, nome, descricao, dependencia
+                    FROM     dbo.f_papel AS pa
+                    WHERE  (pkPapel = pp.fkPapel) AND (nome = 'REQUERENTE'))]]>
+	</queryString>
+	<field name="pk" class="java.lang.Integer"/>
+	<field name="Empreendimento" class="java.lang.String"/>
+	<field name="fkTipoEmpreendimento" class="java.lang.Integer"/>
+	<field name="numeroProcesso" class="java.lang.String"/>
+	<field name="Tipo Processo" class="java.lang.String"/>
+	<field name="pkTipoProcesso" class="java.lang.Integer"/>
+	<field name="Descricao Processo" class="java.lang.String"/>
+	<field name="cliente" class="java.lang.String"/>
+	<field name="cpfcnpj" class="java.lang.String"/>
+	<field name="rg" class="java.lang.String"/>
+	<field name="orgaoemissor" class="java.lang.String"/>
+	<field name="estadoemissor" class="java.lang.String"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="cidade" class="java.lang.String"/>
+	<field name="pkpessoa" class="java.lang.Integer"/>
+	<field name="email" class="java.lang.String"/>
+	<field name="tipo" class="java.lang.Integer"/>
+	<field name="campoDocRequeridoPFouPJ" class="java.lang.String"/>
+	<field name="tipoEmpreendimento" class="java.lang.String"/>
+	<field name="imovel" class="java.lang.String"/>
+	<field name="municipioEmpreendimentoEstado" class="java.lang.String"/>
+	<field name="dataFormacao" class="java.sql.Timestamp"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="699" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="09a0be1a-4ba8-4d1f-ae16-365d9d5ce49f" key="staticText-4" mode="Transparent" x="155" y="35" width="367" height="33" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="14" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Certificado de Formalização de Processo]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="88be6365-13d1-47a4-9012-f0f522474f90" key="line-3" mode="Opaque" x="0" y="106" width="522" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="d8834b9a-f1dc-4bc2-82de-f4f89ef92f86" key="staticText-9" mode="Opaque" x="1" y="187" width="518" height="14" forecolor="#000000" backcolor="#CBDABA"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[    DADOS DO REQUERENTE]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="eecfc9e2-afa0-4bc3-a8cd-788b83058a1f" key="textField-35" mode="Opaque" x="196" y="221" width="75" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{rg}.equals("")|$F{rg}.equals(null))?"":"RG: "+$F{rg}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="b94baaa7-7d4c-4fd3-926b-380d03032502" key="textField-36" mode="Opaque" x="273" y="221" width="87" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{orgaoemissor}.equals("")|$F{orgaoemissor}.equals(null))?"":"Órgão Emissor: "+$F{orgaoemissor}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="dcf51c8e-a6e2-410e-95c4-557f5bfd9261" key="textField-37" mode="Opaque" x="364" y="221" width="159" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{rg}.equals("")|$F{rg}.equals(null))?"":"Estado Emissor: "+$F{estadoemissor}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="fff04819-939c-4b0b-b944-e120b6364df7" key="textField-38" mode="Opaque" x="1" y="237" width="511" height="14" forecolor="#000000" backcolor="#F1FBF1"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{municipio}!=null?"Município: "+$F{municipio}:"Cidade: "+$F{cidade})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="1895fe15-a81e-4b6c-8da1-0056c31025dc" key="staticText-8" mode="Opaque" x="1" y="268" width="518" height="14" forecolor="#000000" backcolor="#CBDABA"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[   DADOS DO EMPREENDIMENTO]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="50ca0fa2-f47a-4423-820d-88e2a3ab0bfd" key="textField-20" mode="Opaque" x="1" y="302" width="511" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Empreendimento: "+$F{Empreendimento}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="64cec027-db54-49a3-9a30-e51d7779491f" key="staticText-8" mode="Opaque" x="0" y="117" width="518" height="14" forecolor="#000000" backcolor="#CBDABA"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[   DADOS DO PROCESSO]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="95b8f028-ba0b-40c6-b786-73370b6c6ff8" key="textField-20" mode="Opaque" x="219" y="70" width="266" height="18" forecolor="#000000" backcolor="#F1FBF1"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="14" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Processo Número: "+$F{numeroProcesso}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="c93d4586-225e-4706-8b01-d98d83f6d8b8" key="textField-23" mode="Opaque" x="1" y="136" width="511" height="14" forecolor="#000000" backcolor="#F1FBF1"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Tipo do Processo: "+$F{Tipo Processo}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement uuid="5d00d3c2-4df1-4b7a-a421-f2513313c7e4" key="textField-20" mode="Opaque" x="1" y="151" width="46" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Atividade:"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="9db12ece-04f0-4c89-bcd6-2e8d7c3ef915" key="line-3" mode="Opaque" x="1" y="333" width="522" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<image>
+				<reportElement uuid="8ed9ff45-4265-4eae-a330-ecdb5978fd61" x="13" y="14" width="129" height="74"/>
+				<imageExpression><![CDATA[$P{REPORT_PATH} + File.separator + "imgs"+File.separator +"logo.png"]]></imageExpression>
+			</image>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="6f0e93d2-849b-40cb-a879-e17181d21012" key="textField-6" mode="Opaque" x="1" y="221" width="195" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{tipo}.equals(0)?"CPF / Passaporte: ":"CNPJ / Identificação Estrangeira: ")+$F{cpfcnpj}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="d38b6295-1074-4be3-8b79-d35182064e97" x="43" y="153" width="469" height="29"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tipoEmpreendimento}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="5079c395-a72b-4538-928f-8909a678a951" key="textField-20" mode="Opaque" x="1" y="207" width="511" height="14" forecolor="#000000" backcolor="#F1FBF1"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Nome: "+$F{cliente}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="30aa2f1d-dafc-4bab-b494-ef8037c63cd3" key="textField-20" mode="Opaque" x="1" y="288" width="511" height="14" forecolor="#000000" backcolor="#F1FBF1"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Imóvel: "+$F{imovel}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement uuid="30aa2f1d-dafc-4bab-b494-ef8037c63cd3" key="textField-20" mode="Opaque" x="1" y="316" width="511" height="14" forecolor="#000000" backcolor="#F1FBF1"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None">
+					<font fontName="Arial" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Município: "+$F{municipioEmpreendimentoEstado}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c916999d-2875-46bc-ae0e-57bdeb6806c1" x="1" y="350" width="518" height="45"/>
+				<textElement>
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Certificamos para os devidos fins que o Processo Eletrônico "+$F{numeroProcesso}+", foi Formalizado através do SISTEMA IMASUL DE REGISTROS E INFORMAÇÕES ESTRATÉGICAS DO MEIO AMBIENTE - AMBIENTAL, em "+new SimpleDateFormat("dd/MM/yyyy 'às' HH:mm").format($F{dataFormacao})+" hs."]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement uuid="e7ad72d4-5b82-4e2d-8ecd-b3710de14302" mode="Opaque" x="165" y="442" width="200" height="67"/>
+				<jr:barbecue xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" type="Code128A" drawText="false" checksumRequired="false" barWidth="5" barHeight="280">
+					<jr:codeExpression><![CDATA[$F{numeroProcesso}]]></jr:codeExpression>
+				</jr:barbecue>
+			</componentElement>
+			<textField>
+				<reportElement uuid="f3580744-da2e-4cae-8939-d5b28559ef02" x="173" y="509" width="176" height="20"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{numeroProcesso}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="11c7eb92-eab3-4f00-be75-ff1b63f34e3e" x="47" y="416" width="438" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ÓRGÃO AMBIENTAL]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="41" splitType="Stretch">
+			<textField>
+				<reportElement uuid="181f2e71-9d83-4aea-9fbb-fa72e69d4e3d" x="1" y="12" width="517" height="29"/>
+				<textElement/>
+				<textFieldExpression><![CDATA["Certificado impresso em "+new SimpleDateFormat("dd/MM/yyyy 'às' HH:mm").format(new Date())+" hs, com base nos registros atuais do Sistema AMBIENTAL."]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

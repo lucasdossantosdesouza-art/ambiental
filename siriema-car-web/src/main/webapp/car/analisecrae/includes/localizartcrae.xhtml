@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:h="http://java.sun.com/jsf/html">
+
+    <p:panel styleClass="box-panel" id="localizarTCRAEPanel" rendered="#{not tcraeCarMB.isSearch}">
+        <p:fieldset>
+            <p:panelGrid>
+                <p:row >
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Número do CAR" for="attr_numeroCar"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText size="30" maxlength="12" value="#{tcraeCarMB.filters['car.numero']}" id="attr_numeroCar"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Número do Termo de Compromisso ou TCRAE" for="attr_tcrae"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText size="30" maxlength="8" value="#{tcraeCarMB.filters['tcrae.numeroRelatorio']}" id="attr_tcrae"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Nome do Partícipe" for="attr_participe"/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText title="Nome do Partícipe" size="70" maxlength="255" id="attr_participe"
+                                     value="#{tcraeCarMB.filters['participe.pessoa.nomePessoa']}"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Tipo de Identificação do Partícipe" for="attr_identificacaoParticipe"/>
+                    </p:column>
+                    <p:column>
+                        <p:selectOneRadio id="attr_identificacaoParticipe" value="#{tcraeCarMB.filters['tipoIdentificacao']}"
+                                          title="Tipo de Identificação do Partícipe" styleClass="form_radio">
+                            <f:selectItem itemLabel="CPF" itemValue="CPF"/>
+                            <f:selectItem itemLabel="CNPJ" itemValue="CNPJ" />
+                            <p:ajax update="identificacaoPessoa" />
+                        </p:selectOneRadio>
+                        &nbsp;
+                        <p:outputPanel id="identificacaoPessoa">
+                            <p:inputMask rendered="#{tcraeCarMB.filters['tipoIdentificacao'] == 'CPF'}" title="Digite o número do CPF da Pessoa"
+                                         size="30" value="#{tcraeCarMB.filters['participe.pessoa.numeroIdentificacao']}" mask="999.999.999-99"/>
+                            <p:inputMask rendered="#{tcraeCarMB.filters['tipoIdentificacao'] == 'CNPJ'}" title="Digite o número do Passaporte da Pessoa"
+                                         size="30" value="#{tcraeCarMB.filters['participe.pessoa.numeroIdentificacao']}" mask="99.999.999/9999-99"/>
+                        </p:outputPanel>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="Situação" for="attr_pickListLocalizarTCRAE"/>
+                    </p:column>
+                    <p:column>
+                        <p:pickList id="attr_pickListLocalizarTCRAE" value="#{tcraeCarMB.situacoesDualList}" style="margin:0;" immediate="true"
+                                    converter="situacaoTcraeCarConverter" var="situacoes" itemLabel="#{situacoes.valor}" itemValue="#{situacoes}">
+                            <p:ajax event="transfer" listener="#{tcraeCarMB.onTransferSituacoes}" />
+                        </p:pickList>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </p:panel>
+    <p:panel styleClass="box-panel" rendered="#{tcraeCarMB.isSearch}">
+        <ui:include src="datatabletcrae.xhtml"/>
+    </p:panel>
+</ui:composition>

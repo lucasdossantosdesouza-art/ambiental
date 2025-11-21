@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <h:panelGroup layout="block">
+
+        <p:fieldset id="#{secId}_fs" legend="#{legend}">
+
+            <!-- Mensagens de validação (só fazem sentido em modo edição) -->
+            <p:message for="#{secId}_largura" display="icon"
+                       rendered="#{not (empty readOnly ? false : readOnly)} ? false : true"/>
+
+            <!-- Tabela sempre visível (leitura e edição) -->
+            <p:dataTable id="#{secId}_tabela"
+                         styleClass="tbl-#{secId}"
+                         widgetVar="#{secId}_tbl"
+                         value="#{bean.getListaShapesPorGrupo(grupo)}"
+                         var="shape" rowKey="shape.id"
+                         emptyMessage="Nenhum shape anexado.">
+
+                <p:column headerText="Tipo de Área">
+                    #{shape.classe.valor}
+                </p:column>
+
+                <p:column headerText="Largura (m)" rendered="#{bean.exibeColunaLargura(grupo)}">
+                    <h:outputText value="#{shape.largura}" rendered="#{shape.largura != null and shape.largura > 0}"/>
+                </p:column>
+
+                <p:column headerText="Shapes">
+                    <!-- Download sempre permitido -->
+                    <p:commandButton
+                            id="#{secId}_btnDownload"
+                            icon="pi pi-download" value="Baixar"
+                            ajax="false"
+
+                            immediate="true"
+                            actionListener="#{bean.baixarShapeAction}">
+                        <f:attribute name="shapeId" value="#{shape.id}"/>
+                    </p:commandButton>
+
+
+                </p:column>
+            </p:dataTable>
+        </p:fieldset>
+    </h:panelGroup>
+
+
+</ui:composition>

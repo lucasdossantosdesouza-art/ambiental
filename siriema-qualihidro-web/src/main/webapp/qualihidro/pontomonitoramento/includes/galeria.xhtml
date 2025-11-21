@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:confirmDialog width="300" id="confirmExclusao" widgetVar="widgetExclusao" header="Confirmar Exclusão"
+		appendTo="@(body)" severity="alert"  >
+		<f:facet name="message">
+			Deseja realmente excluir a imagem selecionada?
+			<p>O arquivo será excluído permanentemente.</p>
+		</f:facet>
+		<p:commandButton value="Sim" icon="pos-5-10" update=":principal:tabView:dataGridUploadedWrapper" process="@this"
+			action="#{pontoMonitoramentoMB.removeUploadedImage}"
+			oncomplete="widgetExclusao.hide()" />
+		<p:commandButton value="Não" icon="pos-7-9" type="push" immediate="true"
+			onclick="widgetExclusao.hide()" />
+	</p:confirmDialog>
+
+	<p:fieldset>
+		<p:panelGrid styleClass="panel-clear" columns="1" columnClasses="no-padding">
+
+			<p:commandButton value="Anexar Arquivos" oncomplete="arquivoDialog.show()" type="push" immediate="true"/>
+			
+					<p:outputPanel id="dataGridUploadedWrapper">
+						<p:dataGrid id="dataGridUploaded" value="#{pontoMonitoramentoMB.pontoMonitoramentoImagens}" var="imagem"
+							emptyMessage="Nenhuma imagem encontrada." 
+					        rows="9" paginator="true" 
+					        paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"  
+					        styleClass="datagrid-imagens"> 
+					        
+							<p:panel>
+								<h:panelGroup layout="block" style="float:left;"><p:graphicImage value="#{imagem.arquivo}" height="120px" width="120px" /></h:panelGroup>
+		        				<h:panelGroup layout="block" style="float:left;margin:3em 0 0 3em;" >
+					        				<h:outputText value="#{imagem.dataInclusao}" style="font-size:0.9em;float:left;">
+					        					<f:convertDateTime pattern="dd/MM/yyyy"/>  
+					        				</h:outputText> 
+								<br/>
+					                
+								<p:commandButton update=":principal:tabView:showImagePanel" process="@this" icon="ui-icon pos-11-8"
+									oncomplete="showImage.show()" title="Visualizar imagem." immediate="true" style="float:left;">  
+									<f:setPropertyActionListener value="#{imagem}" target="#{pontoMonitoramentoMB.imagemSelecionada}"/>  
+								</p:commandButton> 
+								
+								<p:commandButton update=":principal:tabView:dataGridUploadedWrapper" process=":principal:tabView:dataGridUploadedWrapper" 
+									icon="ui-icon pos-7-9" oncomplete="widgetExclusao.show();"
+								    title="Remover imagem" style="float:left;">
+									<f:setPropertyActionListener value="#{imagem}" target="#{pontoMonitoramentoMB.imagemSelecionada}"/> 
+								</p:commandButton>
+
+				                </h:panelGroup>
+							</p:panel>
+					         
+					    </p:dataGrid>
+
+					    <p:dialog widgetVar="showImage">  
+				            <p:graphicImage id="showImagePanel" value="#{pontoMonitoramentoMB.imagemSelecionada.arquivo}"/>  
+					    </p:dialog>
+					    
+				    </p:outputPanel>
+
+		</p:panelGrid>
+		
+		<p:dialog widgetVar="arquivoDialog" width="750" height="300">
+				<p:panelGrid>
+				
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Data das imagens" /></p:column>
+						<p:column>
+							<p:calendar id="attr_dataInclusao" value="#{pontoMonitoramentoMB.dataInclusao}"
+								pattern="dd/MM/yyyy" yearRange="c-100:c" maxdate="today" mode="popup" navigator="true" locale="pt" styleClass="mask_calendar"
+								converterMessage="Data das imagens - A data informada não é válida.">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</p:calendar>
+							<sgi:requiredField/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						
+						<p:column colspan="2">
+						<p:fileUpload label="Selecionar Arquivos" multiple="true" auto="true"
+							fileUploadListener="#{pontoMonitoramentoMB.uploadImagens}"
+							update=":principal:tabView:dataGridUploadedWrapper" oncomplete="arquivoDialog.hide()" process=":principal:tabView:attr_dataInclusao"/>
+						
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:dialog>
+	</p:fieldset>
+
+
+</ui:composition>

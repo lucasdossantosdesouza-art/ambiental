@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_BOLETO',false,'VIEW')}" />
+	</ui:define>
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{boletoMB}" value="#{boletoMB.model.id}" showDetail="false" showDelete="false" />
+				<p:menuButton value="Outras ações" rendered="true"  >
+     				<p:menuitem id="parcelar" value="Parcelar" icon="button-newpost" type="push" action="#{boletoMB.viewNewParcelado}"/>
+     				<p:menuitem id="editarProcessoVinculado" value="Editar Processo Vinculado" icon="button-edit" type="push" action="#{boletoMB.viewEditarProcessoVinculado}"/>
+     				<p:menuitem id="cancelar" value="Cancelar" icon="button-delete" type="push" action="#{boletoMB.viewCancelar}"/>
+     				<p:menuitem id="restituir" value="Restituir" icon="button-edit" type="push" action="#{boletoMB.viewRestituir}"/>
+     				<p:menuitem id="darBaixa" value="Dar Baixa" icon="button-edit" type="push" action="#{boletoMB.viewDarBaixa}"/>
+				</p:menuButton>
+				<p:separator />
+				<p:commandButton value="Atualizar" icon="icon-atualizar" type="push" action="#{boletoMB.refreshDefault()}" />
+				<p:separator />
+				<p:commandButton value="Pesquisar" icon="icon-localizar" type="push"
+					styleClass="#{boletoMB.filters.isEmpty() ? '' : 'activated'}"
+					action="#{boletoMB.viewFilter}" />
+					
+				<p:commandButton value="Imprimir" icon="icon-imprimir" type="push"  ajax="false" onclick="this.form.target='_blank';"
+					action="#{boletoMB.imprimirBoleto}" />
+				<p:menuButton value="Relatórios"  rendered="true">
+					<p:menuitem id="analitico"    value="Analítico" icon="icon-localizar" type="push" action="#{boletoMB.viewListagemArrecadacao}"/>
+					<p:menuitem id="sintetico"    value="Sintético" icon="icon-localizar" type="push" action="#{boletoMB.viewListagemBoletos}"/>
+					<p:menuitem id="boletoLegado" value="Boleto Legado" icon="icon-localizar" type="push" action="#{boletoMB.viewListagemArrecadacaoDiaria}"/>
+				</p:menuButton>
+					
+					
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Boleto</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{boletoMB.lazyList}" var="boleto" styleClass="scroll left" 
+			selectionMode="single" selection="#{boletoMB.model}" rowKey="#{boleto.id}" 
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			lazy="true" first="#{preferenciaMB.first}" 
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+			sortBy="#{empty preferenciaMB.sortBy ? 'valorReal' : preferenciaMB.sortBy}"
+ 			sortOrder="#{empty preferenciaMB.sortOrder ? 'ASCENDING' : preferenciaMB.sortOrder}"
+ 			emptyMessage="Nenhum registro encontrado." >
+			
+			<p:ajax event="sort" listener="#{preferenciaMB.onSortEvent}"/>
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}"/>
+	 		
+	 		<p:column headerText="Código" sortBy="#{boleto.id}" >
+				<h:outputText value="#{boleto.id}"/>
+			</p:column>
+			
+			<p:column headerText="Situação" sortBy="#{boleto.situacaoBoleto}" >
+				<h:outputText value="#{boleto.situacaoBoleto}" />
+			</p:column>
+			
+			<p:column sortBy="#{boleto.dataEmissao}" styleClass="center">
+				<f:facet name="header">
+ 					<h:outputText value="Data de Emissão"/>
+ 				</f:facet>
+				<h:outputText value="#{boleto.dataEmissao}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column sortBy="#{boleto.dataVencimento}" styleClass="center">
+				<f:facet name="header">
+ 					<h:outputText value="Data de Vencimento"/>
+ 				</f:facet>
+				<h:outputText value="#{boleto.dataVencimento}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="Valor Real" sortBy="#{boleto.valorReal}" >
+				<h:outputText value="#{boleto.valorReal}"/>
+			</p:column>
+			
+			<p:column headerText="Requerente" sortBy="#{boleto.pessoa.nomePessoa}" >
+				<h:outputText value="#{boleto.pessoa.nomePessoa}"/>
+			</p:column>
+			
+			<p:column headerText="Técnico" sortBy="#{boleto.tecnico.nome}" >
+				<h:outputText value="#{boleto.tecnico.nome}"/>
+			</p:column>
+			
+			<p:column headerText="Número Processo" sortBy="#{boleto.numeroProcesso}" >
+				<h:outputText value="#{boleto.numeroProcesso}"/>
+			</p:column>
+			
+			<f:facet name="footer">
+				Total de #{boletoMB.lazyList.rowCount} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

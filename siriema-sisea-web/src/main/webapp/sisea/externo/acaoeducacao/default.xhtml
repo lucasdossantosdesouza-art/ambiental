@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('EXT_CADASTROS_SISEA',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{acaoEducacaoMB}" value="#{acaoEducacaoMB.model.titulo}" valueNew="Nova"/>
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push" action="#{acaoEducacaoMB.viewLocalizar}"/>
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+	
+	<ui:define name="titulo">Ações de Educação Ambiental</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget" value="#{acaoEducacaoMB.listExterno}" var="acaoEducacao" styleClass="scroll left" 
+			selectionMode="single" selection="#{acaoEducacaoMB.model}" rowKey="#{acaoEducacao.id}" 
+			paginator="true" paginatorPosition="bottom" pageLinks="5" rows="10" rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+ 			emptyMessage="Nenhum registro encontrado." >
+			
+			<p:column styleClass="toggler">
+           		<p:rowToggler />  
+       		</p:column>
+       		
+			<p:column headerText="Título" sortBy="#{acaoEducacao.titulo}" >
+				<h:outputText value="#{acaoEducacao.titulo}"/>
+			</p:column>
+			
+			<p:column headerText="Data Cadastro" sortBy="#{acaoEducacao.dataCadastro}">
+				<h:outputText value="#{acaoEducacao.dataCadastro}">
+					<f:convertDateTime pattern="dd/MM/yyyy"/>
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="Tipo de Ação" sortBy="#{acaoEducacao.tipo.valor}" >
+				<h:outputText value="#{acaoEducacao.tipo.valor}" />
+			</p:column>
+
+			<p:column headerText="Proponente" sortBy="#{acaoEducacao.proponente.nomePessoa}" >
+				<h:outputText value="#{acaoEducacao.proponente.nomePessoa}" />
+			</p:column>
+			
+			<p:column headerText="Área de Abrangência" sortBy="#{acaoEducacao.areaAbrangencia.valor}" >
+				<h:outputText value="#{acaoEducacao.areaAbrangencia.valor}" />
+			</p:column>
+			
+			<p:column headerText="Situação" sortBy="#{acaoEducacao.situacao.valor}" >
+				<h:outputText value="#{acaoEducacao.situacao.valor}" />
+			</p:column>
+			
+			<p:rowExpansion>  
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Temática"/></p:column>
+						<p:column>
+							<p:dataList value="#{acaoEducacao.acaoEducacaoTematicas}" var="tematicas" itemType="disc">  
+								<h:outputText value="#{tematicas.tematicaAcao.nome}" />
+							</p:dataList>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Motivação"/></p:column>
+						<p:column>
+							<p:dataList value="#{acaoEducacao.acaoEducacaoMotivacoes}" var="motivacoes" itemType="disc">  
+								<h:outputText value="#{motivacoes.motivacaoAcao.nome}" />
+							</p:dataList>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label"><h:outputLabel value="Público Alvo"/></p:column>
+						<p:column>
+							<p:dataList value="#{acaoEducacao.acaoEducacaoPublicos}" var="publicosAlvo" itemType="disc">  
+								<h:outputText value="#{publicosAlvo.publicoAcao.nome}" />
+							</p:dataList>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+        	</p:rowExpansion>
+			
+			<f:facet name="footer">
+				Total de #{acaoEducacaoMB.list.size()} registros.
+			</f:facet>
+
+		</p:dataTable>
+	</ui:define>
+			
+</ui:composition>
+	

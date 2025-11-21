@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_SERVICO',false,'ANALISAR_PROCESSO')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton id="deferirSolicitacao" value="Deferir" icon="icon-gravar"
+                                 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){dlg_confirmadeferirSolicitacao.show()}"/>
+
+                <p:commandButton id="indeferirSolicitacao" value="Indeferir" icon="icon-recusar"
+                                 oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){dlg_confirmaindeferirSolicitacao.show()}"/>
+
+                <p:commandButton id="cancelarResponder" value="Cancelar" icon="icon-cancelar"
+                                 action="#{solicitacaoServicoInternoMB.cancelarAnaliseSolicitacaoServico}" process="@this"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Analisar Solicitação - #{solicitacaoServicoInternoMB.solicitacaoWrapper.numero}</ui:define>
+
+    <ui:define name="corpo">
+
+        <p:fieldset legend="Dados Gerais">
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Número do Protocolo"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.numero}"/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Área de Interesse"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{empty solicitacaoServicoInternoMB.solicitacaoWrapper.categoriaTipoProcessoDescricao ? '---' : solicitacaoServicoInternoMB.solicitacaoWrapper.categoriaTipoProcessoDescricao }"/>
+                    </p:column>
+
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Tipo Solicitação"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{empty solicitacaoServicoInternoMB.solicitacaoWrapper.tipoSolicitacao.valor? '---' : solicitacaoServicoInternoMB.solicitacaoWrapper.tipoSolicitacao.valor}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Número do CAR"/></p:column>
+                    <p:column>
+                        <h:outputText
+                                value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.carOrigem}"/>
+                        <p:spacer width="15" />
+                        <p:commandButton value="Detalhes" icon="ui-icon-document" immediate="true"
+                                         onclick="doPopup('/car/imovel/simpleDetail.xhtml?id=#{solicitacaoServicoInternoMB.idCar}&amp;mostraAnexoSimpleDetail=#{bean.model.tipoSolicitacao.id}',800,500,1)"/>
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{solicitacaoServicoInternoMB.solicitacaoEhreferenteATcrae()}">
+                    <p:column styleClass="detail_label"><h:outputLabel value="Número do CAR Beneficiário" /></p:column>
+                    <p:column>
+                        <h:outputText
+                                value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.carDestino}"/>
+                    </p:column>
+                </p:row>
+
+                    <p:row>
+                        <p:column styleClass="detail_label"><h:outputLabel value="Solicitante"/></p:column>
+                        <p:column>
+                        <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.nomeUsuarioSolicitante}"/>
+                    </p:column>
+                    </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Descrição da Solicitação"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.descricaoSolicitacao}"/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Data de Criação" /></p:column>
+                    <p:column>
+                        <h:outputText  value="#{empty solicitacaoServicoInternoMB.solicitacaoWrapper.dataCriacao ? '---' : solicitacaoServicoInternoMB.solicitacaoWrapper.dataCriacao }" >
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Situação"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.situacaoSolicitacao}" />
+                    </p:column>
+                </p:row>
+
+                <p:row rendered="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.condicaoAnaliseSicar != null}">
+                    <p:column styleClass="detail_label">
+                        <h:outputLabel value="Fator Motivador do Cancelamento" />
+                    </p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_condicaoAnalise" value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.detalhesSolicitacaoWrapper.detalhesSolicitacaoCARWrapper.condicaoAnaliseSicar}" title="Fator Motivador do Cancelamento" required="true"
+                                         requiredMessage="Fator Motivador Cancelamento - Preenchimento obrigatório." converter="condicaoAnaliseSicarConverter" >
+                            <f:selectItem itemLabel="Selecione ..." itemValue=""/>
+                            <f:selectItems value="#{solicitacaoServicoInternoMB.grupoCancelados}" var="condicaoAnalise" itemLabel="#{condicaoAnalise.descricao}" itemValue="#{condicaoAnalise}"/>
+                        </h:selectOneMenu><sgi:requiredField/>
+                    </p:column>
+                </p:row>
+
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Etapa Atual"/></p:column>
+                    <p:column>
+                        <h:outputText value="#{empty solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.nomeEtapa? '---' : solicitacaoServicoInternoMB.solicitacaoWrapper.tramitacaoSolicitacaoWrapper.nomeEtapa }"  />
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+
+        <p:fieldset legend="Documentos Anexados">
+            <p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget" emptyMessage="Nenhum registro encontrado."
+                         value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.documentos}" var="documento">
+                <p:columnGroup type="header">
+
+                    <p:row>
+                        <p:column headerText="Descrição do Documento"  />
+                        <p:column headerText="Visualizar" style="width: 111px;" />
+                        <p:column headerText="Baixar" style="width: 100px;" />
+                    </p:row>
+
+                </p:columnGroup>
+
+                <p:column headerText="Documento">
+                    <h:outputText value="#{documento.descricao}" />
+                </p:column>
+
+                <p:column headerText="Visualizar" styleClass="remover">
+                    <p:commandLink styleClass="ui-icon icon-visualizar2" immediate="true" update=":principal:dialogViewDocumento"
+                                   oncomplete="widgetViewDocumento.show();">
+                        <f:setPropertyActionListener target="#{solicitacaoServicoInternoMB.caminhoArquivoVisualizador}" value="#{documento.arquivo}"/>
+                    </p:commandLink>
+                </p:column >
+
+
+                <p:column headerText="Baixar" styleClass="remover">
+
+                    <p:commandLink styleClass="ui-icon icon_download" ajax="false" immediate="true" update="tableDocumentos">
+                        <p:fileDownload  value="#{fileDownloadUtil.downloadFile(documento.arquivo)}" />
+                    </p:commandLink>
+                </p:column >
+            </p:dataTable>
+        </p:fieldset>
+
+        <ui:include src="/solicitacao/externo/dialogs/dialogviewdocumento.xhtml" >
+            <ui:param name="bean" value="#{solicitacaoServicoInternoMB}" />
+        </ui:include>
+
+        <p:fieldset legend="Inserir Documento de Resposta">
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="detail_label"><h:outputLabel value="Documento" /></p:column>
+                    <p:column>
+                        <h:panelGroup id="panelUpload" >
+                            <sgi:autoFileUpload prependId="uploadArquivoDocumento"
+                                                listener="#{solicitacaoServicoInternoMB.uploadArquivoResposta}"
+                                                value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.arquivoResposta}"
+                                                allowTypes="/\.(doc?x|xls?x|pdf|gif|jpe?g|png)$/i"
+                                                invalidTypeMessage="O formato do arquivo deve ser DOC, DOCX, XLS, XLSX, PDF, GIF, JPEG ou PNG."/>
+                        </h:panelGroup>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+
+        <p:fieldset legend="Observações do Deferimento/Indeferimento">
+            <p:panelGrid columns="2" style="width:auto;" columnClasses="no-padding">
+                <p:inputTextarea id="attr_parecer" required="true"
+                                 requiredMessage="O texto da resposta é obrigatório."
+                                 value="#{solicitacaoServicoInternoMB.solicitacaoWrapper.descricaoResposta}"
+                                 rows="6" cols="100" maxlength="4000"/>
+                <sgi:requiredField/>
+            </p:panelGrid>
+        </p:fieldset>
+
+        <p:confirmDialog id="dlgdeferir" widgetVar="dlg_confirmadeferirSolicitacao" header="Confirmação Deferimento da Solicitação de Serviço." modal="true" >
+            <f:facet name="message">
+                Tem certeza que deseja DEFERIR a solicitação? Atenção, essa ação não poderá ser desfeita.
+            </f:facet>
+            <p:commandButton id="buttondeferirSim" value="Sim" immediate="true" action="#{solicitacaoServicoInternoMB.deferirSolicitacao}"
+                             oncomplete="dlg_confirmadeferirSolicitacao.hide()" />
+            <p:commandButton id="buttondeferirNao" value="Não" immediate="true"
+                             oncomplete="dlg_confirmadeferirSolicitacao.hide()" />
+        </p:confirmDialog>
+
+        <p:confirmDialog id="dlgindeferir" widgetVar="dlg_confirmaindeferirSolicitacao" header="Confirmação Indeferimento da Solicitação de Serviço." modal="true" >
+            <f:facet name="message">
+                Tem certeza que deseja INDEFERIR a solicitação? Atenção, essa ação não poderá ser desfeita.
+            </f:facet>
+            <p:commandButton id="buttonindeferirSim" value="Sim" immediate="true" action="#{solicitacaoServicoInternoMB.indeferirSolicitacao}"
+                             oncomplete="dlg_confirmaindeferirSolicitacao.hide()" />
+            <p:commandButton id="buttonindeferirNao" value="Não" immediate="true"
+                             oncomplete="dlg_confirmaindeferirSolicitacao.hide()" />
+        </p:confirmDialog>
+
+    </ui:define>
+</ui:composition>

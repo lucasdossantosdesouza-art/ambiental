@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+ 	<p:commandButton id="modalDialogButton2" onclick="widgetPessoa2.show();" type="button" icon="pos-11-8"/>
+ 	
+ 	<p:dialog id="dialogPessoa2" header="Busca de Pessoa" widgetVar="widgetPessoa2"
+ 		modal="true" height="200" width="500">
+ 		
+		<p:remoteCommand name="selectPessoa2" update="attr_pessoaNome2">
+			<f:setPropertyActionListener value="#{searchPessoaMB.autoCompleteSelected}" target="#{bemApreendidoMB.pessoaAutuada}"/>
+			<f:setPropertyActionListener value="#{null}" target="#{searchPessoaMB.autoCompleteSelected}"/>
+		</p:remoteCommand>
+ 		
+ 		<p:messages for="dialogPessoa2" id="componentMessages2" globalOnly="false" autoUpdate="true"/>
+ 		
+ 		<p:fieldset styleClass="modal-ui-fieldset">
+			<p:panelGrid>
+	
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação"/></p:column>
+					<p:column>
+						<h:selectOneMenu id="attr_tipoIdentificacaoPessoa2" value="#{searchPessoaMB.tipoIdentificacaoPessoa}" title="Selecione o tipo de identificação da pessoa" hideNoSelectionOption="true" converter="tipoIdentificacaoPessoaConverter" >
+							<f:selectItems value="#{searchPessoaMB.getIdentificacaoPessoaFromString('CPF, PASSAPORTE, CNPJ, IDENTIFICACAO_ESTRANGEIRA')}" var="tipoIdentificacaoPessoa" itemLabel="#{tipoIdentificacaoPessoa.valor}" itemValue="#{tipoIdentificacaoPessoa}"/>
+							<p:ajax event="change" update="searchPessoaPanel2" process="attr_tipoIdentificacaoPessoa2" />
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column colspan="2" styleClass="subpanel">
+						<p:panelGrid id="searchPessoaPanel2">
+							<p:row rendered="#{searchPessoaMB.tipoIdentificacaoPessoa == 'CPF'}">
+								<p:column styleClass="form_label"><h:outputLabel value="CPF"/></p:column>
+								<p:column>
+									<p:autoComplete id="attr_numeroIdentificacao2" styleClass="cpfAutocomplete" size="20" maxlength="14" style="width:180px;" scrollHeight="200"
+										var="pessoaFisica" value="#{searchPessoaMB.pessoaFisica}" immediate="false"
+										completeMethod="#{searchPessoaMB.autoComplete}" minQueryLength="14" forceSelection="true"
+										itemLabel="#{pessoaFisica.cpf}-#{pessoaFisica.nome}" itemValue="#{pessoaFisica}" converter="pessoaFisicaConverter">
+										<p:ajax event="itemSelect"
+											listener="#{searchPessoaMB.handleSelectPessoaFisica}"
+											update="attr_pessoaNome2"
+											oncomplete="widgetPessoa2.hide(); selectPessoa2();" />
+									</p:autoComplete><sgi:requiredField />
+								</p:column>
+							</p:row>
+				
+							<p:row rendered="#{searchPessoaMB.tipoIdentificacaoPessoa == 'PASSAPORTE'}">
+								<p:column styleClass="form_label"><h:outputLabel value="Passaporte"/></p:column>
+								<p:column>
+									<p:autoComplete size="14" id="attr_numeroIdentificacaoPassaporte2" value="#{searchPessoaMB.pessoaFisica}" immediate="false" style="width:180px;"
+									completeMethod="#{searchPessoaMB.findAllByPassaporte}" minQueryLength="9" converter="pessoaFisicaConverter" forceSelection="true" scrollHeight="200"
+									var="pessoaFisica" itemLabel="#{pessoaFisica.passaporte}-#{pessoaFisica.nome}" itemValue="#{pessoaFisica}">
+										<p:ajax event="itemSelect"
+											listener="#{searchPessoaMB.handleSelectPessoaFisica}"
+											update="attr_pessoaNome2"
+											oncomplete="widgetPessoa2.hide(); selectPessoa2();" />
+									</p:autoComplete><sgi:requiredField/> 
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{searchPessoaMB.tipoIdentificacaoPessoa == 'CNPJ'}">
+								<p:column styleClass="form_label"><h:outputLabel value="CNPJ"/></p:column>
+								<p:column>
+									<p:autoComplete id="attr_numeroIdentificacaoCnpj2" styleClass="cnpjAutocomplete" size="20" maxlength="18" style="width:180px;" scrollHeight="200"
+										var="pessoaJuridica" value="#{searchPessoaMB.pessoaJuridica}" immediate="false"
+										completeMethod="#{pessoaJuridicaMB.autoComplete}" minQueryLength="18" forceSelection="true"
+										itemLabel="#{pessoaJuridica.cnpj}-#{pessoaJuridica.razaoSocial}" itemValue="#{pessoaJuridica}" converter="pessoaJuridicaConverter">
+										<p:ajax event="itemSelect"
+											listener="#{searchPessoaMB.handleSelectPessoaJuridica}"
+											update="attr_pessoaNome2"
+											oncomplete="widgetPessoa2.hide(); selectPessoa2();" />
+									</p:autoComplete>
+									<sgi:requiredField />
+								</p:column>
+							</p:row>
+							
+							<p:row rendered="#{searchPessoaMB.tipoIdentificacaoPessoa == 'IDENTIFICACAO_ESTRANGEIRA'}">
+								<p:column styleClass="form_label"><h:outputLabel value="Identificação Estrangeira"/></p:column>
+								<p:column>
+									<p:autoComplete size="14" id="attr_numeroIdentificacaoEstrangeira2" value="#{searchPessoaMB.pessoaJuridica}" immediate="false" style="width:180px;"
+									completeMethod="#{searchPessoaMB.findAllByIdentificacaoEstrangeira}" minQueryLength="9" converter="pessoaJuridicaConverter" forceSelection="true" scrollHeight="200"
+									var="pessoaJuridica" itemLabel="#{pessoaJuridica.identificacaoEstrangeira}-#{pessoaJuridica.razaoSocial}" itemValue="#{pessoaJuridica}">
+										<p:ajax event="itemSelect"
+											listener="#{searchPessoaMB.handleSelectPessoaJuridica}"
+											update="attr_pessoaNome2"
+											oncomplete="widgetPessoa2.hide(); selectPessoa2();" />
+									</p:autoComplete><sgi:requiredField/> 
+								</p:column>
+							</p:row>
+						</p:panelGrid>
+					</p:column>
+				</p:row>
+				
+			</p:panelGrid>
+		</p:fieldset>
+		
+	</p:dialog>
+
+	<h:outputText id="attr_pessoaNome2" value="#{bemApreendidoMB.pessoaAutuada.nomePessoa}" styleClass="form_output"/>
+</ui:composition>

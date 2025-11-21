@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView"
+			listener="#{securityMB.check('MOD_NOTIFICACAOFISCAL',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:crudBar bean="#{notificacaoFiscalMB}"
+					value="#{notificacaoFiscalMB.model.numero}" showDelete="false" />
+
+				<p:commandButton value="Excluir" id="excluirButton"
+					icon="icon-excluir" update="confirmExclusao"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'DELETE')}"
+					action="#{notificacaoFiscalMB.validarExclusao}"
+					oncomplete="if(datatableWidget.selection != 'null' &amp;&amp; datatableWidget.selection != ''){if (args &amp;&amp; !args.warning) widgetExclusao.show()}else{facesMessage(null,'Favor selecionar um item para essa operação.','WARN')}" />
+
+				<p:commandButton value="Localizar" icon="icon-localizar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule(securityMB.codigo,false,'VIEW')}"
+					action="#{notificacaoFiscalMB.viewFilter}" />
+
+				<p:separator rendered="#{not notificacaoFiscalMB.filters.isEmpty()}" />
+				<p:commandButton value="Limpar Filtro" icon="icon-excluir"
+					update="datatable, toolbar"
+					actionListener="#{notificacaoFiscalMB.clearFilters}"
+					rendered="#{not notificacaoFiscalMB.filters.isEmpty()}" />
+
+				<p:commandButton value="Imprimir" icon="icon-imprimir"
+					update="datatable"
+					oncomplete="if (args &amp;&amp; !args.error &amp;&amp; !args.warning){ $('#principal').prop('target','_blank'); $('#impressaoNotificacao')[0].onclick(); }"
+					action="#{notificacaoFiscalMB.validarImpressaoNotificacao}" />
+
+				<p:commandLink id="impressaoNotificacao"
+					action="#{notificacaoFiscalMB.imprimirNotificacao}" process="@none"
+					ajax="false" target="_blank" />
+
+				<p:commandButton value="Enviar Email" icon="icon-email" update="datatable"
+								 action="#{notificacaoFiscalMB.enviarEmailNotificacao}"/>
+
+
+			</p:toolbarGroup>
+			<p:toolbarGroup align="right">
+				<sgi:toolBar />
+			</p:toolbarGroup>
+		</p:toolbar>
+
+		<p:confirmDialog id="confirmExclusao" widgetVar="widgetExclusao"
+			header="Confirmar Exclusão" severity="alert">
+			<f:facet name="message">
+				Deseja realmente excluir o registro selecionado?
+				<p:separator style="visibility:hidden" />#{notificacaoFiscalMB.model.numero}
+			</f:facet>
+			<p:commandButton value="Sim" icon="pos-5-10"
+				update=":principal:#{datatable.targetId}"
+				action="#{notificacaoFiscalMB.delete}"
+				oncomplete="widgetExclusao.hide()" />
+			<p:commandButton value="Não" icon="pos-7-9" type="push"
+				immediate="true" onclick="widgetExclusao.hide()" />
+		</p:confirmDialog>
+	</ui:define>
+
+	<ui:define name="titulo">Notificações</ui:define>
+
+	<ui:define name="corpo">
+		<p:dataTable id="datatable" widgetVar="datatableWidget"
+			value="#{notificacaoFiscalMB.lazyList}" var="notificacaoFiscal"
+			styleClass="scroll left custonTable" selectionMode="single"
+			selection="#{notificacaoFiscalMB.model}"
+			rowKey="#{notificacaoFiscal.id}" lazy="true" paginator="true"
+			paginatorPosition="bottom" pageLinks="5" rows="10"
+			rowsPerPageTemplate="10,25,50,100"
+			paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+			first="#{preferenciaMB.first}"
+			emptyMessage="Nenhum registro encontrado."
+			sortBy="#{empty preferenciaMB.sortBy ? 'numero' : preferenciaMB.sortBy}"
+			sortOrder="#{empty preferenciaMB.sortOrder ? 'DESCENDING' : preferenciaMB.sortOrder}">
+
+			<p:ajax event="page" listener="#{preferenciaMB.onPageEvent}" />
+
+			<p:column styleClass="toggler">
+				<p:rowToggler />
+			</p:column>
+
+			<p:column headerText="Número" sortBy="#{notificacaoFiscal.numero}">
+				<h:outputText value="#{notificacaoFiscal.numero}" />
+			</p:column>
+
+			<p:column headerText="Data de Emissão" style="text-align: center"
+				sortBy="#{notificacaoFiscal.dataHoraEmissao}">
+				<h:outputText value="#{notificacaoFiscal.dataHoraEmissao}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+
+			<p:column headerText="CPF/CNJP" style="text-align: center"
+				sortBy="#{notificacaoFiscal.laudoConstatacao.fiscalizacao.pessoaFiscalizada.numeroIdentificacao}">
+				<h:outputText
+					value="#{notificacaoFiscal.laudoConstatacao.fiscalizacao.pessoaFiscalizada.numeroIdentificacao}" />
+			</p:column>
+
+			<p:column headerText="Pessoa Autuada"
+				sortBy="#{autoInfracao.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomePessoa}">
+				<h:outputText
+					value="#{notificacaoFiscal.laudoConstatacao.fiscalizacao.pessoaFiscalizada.nomePessoa}" />
+			</p:column>
+
+			<p:column headerText="Situação"
+				sortBy="#{notificacaoFiscal.situacao.valor}" styleClass="center">
+				<h:outputText value="#{notificacaoFiscal.situacao.valor}" />
+			</p:column>
+
+			<p:column headerText="Encaminhado por email" sortBy="#{notificacaoFiscal.dataDeDisponibilizacaoPorEmail}" width="70">
+				<h:graphicImage rendered="#{notificacaoFiscal.dataDeDisponibilizacaoPorEmail != null}"
+								alt="Foi enviado por email."
+								title="#{notificacaoFiscal.dadosDoEnvioDoEmail}"
+								value="#{request.contextPath}/resources/img/icon_email_monocromatico.png"
+								style="margin-left: 20px; margin-right: 20px;"/>
+			</p:column>
+
+			<p:rowExpansion>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label">
+							<h:outputLabel value="Técnicos Responsáveis:" />
+						</p:column>
+						<p:column>
+							<p:dataList id="dataList"
+								value="#{notificacaoFiscalMB.getTecnicosResponsaveis(notificacaoFiscal)}"
+								var="notificacaoTecnico" styleClass="scroll left"
+								emptyMessage="Nenhum registro encontrado.">
+
+								<h:outputText value="#{notificacaoTecnico.tecnico.nome}" />
+							</p:dataList>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:rowExpansion>
+
+			<f:facet name="footer">
+				 Total de #{notificacaoFiscalMB.lazyList.rowCount} registros.
+			</f:facet>
+		</p:dataTable>
+	</ui:define>
+
+</ui:composition>

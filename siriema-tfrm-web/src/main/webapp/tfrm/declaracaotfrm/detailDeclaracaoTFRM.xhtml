@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_DECLARACAOTFRM',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{declaracaoTFRMMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Detalhes da Declaração da TFRM</ui:define>
+
+	<ui:define name="corpo" >
+		<p:panel styleClass="box-panel">
+	
+			<p:fieldset>
+				<p:panelGrid>
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Contribuinte" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.model.contribuinte.nomeCompleto}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Mês de Referência" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.mesAnoReferencia}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Situação" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.model.situacao.valor}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Pagamento" /></p:column>
+						<p:column>
+							<h:outputText value="--" rendered="#{empty declaracaoTFRMMB.model.paga}" />
+							<h:outputText value="Não Paga" rendered="#{declaracaoTFRMMB.model.paga == 'false'}" />
+							<h:outputText value="Paga" rendered="#{declaracaoTFRMMB.model.paga == 'true'}" />
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="UFERMS (R$)" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.model.uferms.valor}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="detail_label" ><h:outputLabel value="Valor da TFRM* (R$)" /></p:column>
+						<p:column>
+							<h:outputText value="#{declaracaoTFRMMB.model.valorTFRM}">
+								<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2"/>
+							</h:outputText>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column colspan="2">
+							<h:panelGroup styleClass="tooltip" layout="block">
+								*Valor da TFRM sem Multa Moratória, Juros e Atualização Monetária.
+							</h:panelGroup>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:fieldset legend="Extrações">
+				<p:panelGrid id="panelGridExtracoes">					
+					<p:row>
+						<p:column colspan="3">
+							<p:outputPanel id="panelDataTableExtracoes">
+								<p:dataTable id="datatableExtracoes" widgetVar="datatableWidget" value="#{declaracaoTFRMMB.extracoes}" var="extracao" 
+									styleClass="scroll left" rowKey="#{extracao.id}" emptyMessage="Nenhum registro encontrado." >
+								
+									<p:column headerText="Minério" styleClass="center">
+										<h:outputText value="#{extracao.minerio.nome}"/>
+										<f:facet name="footer">
+											Total
+										</f:facet>
+									</p:column>
+									
+									<p:column headerText="Para dentro do Estado (t)" styleClass="center">
+										<h:outputText value="#{extracao.quantidadeDentroEstado}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+										</h:outputText>
+										<f:facet name="footer">
+											<h:outputText value="#{declaracaoTFRMMB.model.getTotalDentroEstado()}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+											</h:outputText>
+										</f:facet>
+									</p:column>
+									
+									<p:column headerText="Para fora do Estado (t)" styleClass="center">
+										<h:outputText value="#{extracao.quantidadeForaEstado}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+										</h:outputText>
+										<f:facet name="footer">
+											<h:outputText value="#{declaracaoTFRMMB.model.getTotalForaEstado()}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+											</h:outputText>
+										</f:facet>
+									</p:column>
+									
+									<p:column headerText="Total Extraído (t)" styleClass="center">
+										<h:outputText value="#{declaracaoTFRMMB.getTotalExtraidoMinerio(extracao)}">
+											<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+										</h:outputText>
+										<f:facet name="footer">
+											<h:outputText value="#{declaracaoTFRMMB.getQuantidadeTotalExtraida()}">
+												<f:convertNumber locale="pt_BR" minFractionDigits="0" maxFractionDigits="3" />
+											</h:outputText>
+										</f:facet>
+									</p:column>									
+								</p:dataTable>
+							</p:outputPanel>
+						</p:column>
+					</p:row>
+					
+				</p:panelGrid>
+			</p:fieldset>
+			
+			<p:fieldset legend="DAEMS emitidos">
+				<p:panelGrid>
+					<p:row>
+						<p:column>
+							<p:dataTable value="#{declaracaoTFRMMB.model.declaracaoTFRMDAEMs}" var="dd" styleClass="scroll left" 
+				 				emptyMessage="Nenhum registro encontrado.">
+				 				
+				 				<p:column styleClass="toggler">  
+            						<p:rowToggler />  
+        						</p:column>
+				 			
+				 				<p:column headerText="Número Documento" style="text-align:center;">
+									<h:outputText value="#{dd.daems.numeroDocumento}" />
+								</p:column>
+								
+								<p:column headerText="Situação" style="text-align:center;">
+									<h:outputText value="#{dd.daems.valido == true ? 'Válido' : 'Inválido'}" />
+								</p:column>
+								
+								<p:column headerText="Valor Total (R$)" style="text-align:center;">
+									<h:outputText value="#{dd.daems.valorTotal}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+								</p:column>
+								
+								<p:column headerText="Valor Pago (R$)" style="text-align:center;">
+									<h:outputText value="#{dd.daems.valorPagamento}">
+										<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+								</p:column>
+								
+								<p:column headerText="Data Pagamento" style="text-align:center;">
+									<h:outputText value="#{dd.daems.dataPagamentoRealizado}">
+										<f:convertDateTime pattern="dd/MM/yyyy" />
+									</h:outputText>
+								</p:column>
+							
+								<p:rowExpansion>
+									<p:panelGrid>	
+									
+										<p:row>
+											<p:column styleClass="detail_label" ><h:outputLabel value="Valor Principal (R$)" /></p:column>
+											<p:column>
+												<h:outputText value="#{dd.daems.valorPrincipal}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											</p:column>
+										</p:row>					
+										
+										<p:row>
+											<p:column styleClass="detail_label" ><h:outputLabel value="Multa Moratória (R$)" /></p:column>
+											<p:column>
+												<h:outputText value="#{dd.daems.multa}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											</p:column>
+										</p:row>
+										
+										<p:row>
+											<p:column styleClass="detail_label" ><h:outputLabel value="Juros de Mora (R$)" /></p:column>
+											<p:column>
+												<h:outputText value="#{dd.daems.juros}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											</p:column>
+										</p:row>
+										
+										<p:row>
+											<p:column styleClass="detail_label" ><h:outputLabel value="Atualização Monetária (R$)" /></p:column>
+											<p:column>
+												<h:outputText value="#{dd.daems.atualizacaoMonetaria}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											</p:column>
+										</p:row>
+										
+										<p:row>
+											<p:column styleClass="detail_label" ><h:outputLabel value="Valor Total (R$)" /></p:column>
+											<p:column>
+												<h:outputText value="#{dd.daems.valorTotal}">
+													<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+												</h:outputText>
+											</p:column>
+										</p:row>
+										
+									</p:panelGrid>
+								</p:rowExpansion>
+								
+							</p:dataTable>
+						</p:column>
+					</p:row>
+				</p:panelGrid>
+			</p:fieldset>
+			
+				
+		</p:panel>
+		
+			
+	</ui:define>
+			
+</ui:composition>
+	

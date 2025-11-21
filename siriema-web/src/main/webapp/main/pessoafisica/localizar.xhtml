@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<script>
+		$(document).ready(function() {
+			var radio = $('input:radio[name="attr_tipoIdentificacaoPessoa"]');
+			var valor = radio.filter(':checked').val();
+			if(valor != "PASSAPORTE" &amp;&amp; valor != "CPF"){
+				radio.attr('checked', null);
+				radio.filter('[value=CPF]').click();
+			}
+		});
+		function limpaInputIdentificacaoPessoa(){
+			$('span[id="identificacaoPessoa"] input').val('');
+		}
+	</script>
+	
+	<p:panel id="localizarPessoaPanel" styleClass="localizar_panel" widgetVar="widgetLocalizar" toggleable="true" collapsed="true">
+	<p:fieldset legend="Localizar Pessoa Física">
+		<p:panelGrid>
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Tipo de Identificação" /></p:column>
+				<p:column>
+				<p:selectOneRadio id="attr_tipoIdentificacaoPessoa" value="#{pessoaFisicaMB.tipoIdentificacaoPessoa}" title="Tipo de Identificação" styleClass="form_radio"
+						converter="tipoIdentificacaoPessoaConverter" >
+						<f:selectItems value="#{tipoIdentificacaoPessoaMB.findAllIdentificacao('pessoaFisica')}" var="tipoIdentificacaoPessoa" itemLabel="#{tipoIdentificacaoPessoa.valor}" itemValue="#{tipoIdentificacaoPessoa}"/>
+						<p:ajax event="change" process="@this" update="identificacaoPessoa" oncomplete="limpaInputIdentificacaoPessoa()"  />
+					</p:selectOneRadio>
+					&nbsp;
+					<p:outputPanel id="identificacaoPessoa">
+						<p:inputText value="#{pessoaFisicaMB.filters['cpf']}"
+							rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'CPF'}"
+							styleClass="cpf" size="30" title="Digite o número do CPF da Pessoa"/>
+						<p:inputText value="#{pessoaFisicaMB.filters['passaporte']}"
+							rendered="#{pessoaFisicaMB.tipoIdentificacaoPessoa == 'PASSAPORTE'}"
+							size="30" title="Digite o número do Passaporte da Pessoa"/>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+				
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Nome" /></p:column>
+				<p:column>
+					<p:inputText value="#{pessoaFisicaMB.filters['nome:LIKE']}" size="80" maxlength="255"/>
+				</p:column>
+			</p:row>
+				
+			<p:row>
+				<p:column colspan="2">
+					<p:commandButton id="btnLocalizarPF" value="Localizar" action="#{pessoaFisicaMB.lazySearch}"/>
+					<p:commandButton value="Limpar" actionListener="#{pessoaFisicaMB.clearFilters}" action="#{pessoaFisicaMB.viewDefaultRedirect}" />
+					
+					<p:defaultCommand target="btnLocalizarPF" />
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+		</p:fieldset>
+	</p:panel>
+
+</ui:composition>

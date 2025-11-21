@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<p:panelGrid>
+
+			<p:row rendered="#{licencaMB.model.situacao eq 'EMITIDA'}"> 
+				<p:column styleClass="form_label"><h:outputLabel value="Data de Expedição" /></p:column>
+				<p:column>
+					<p:calendar id="attr_dataExpedicao" value="#{licencaMB.newDataExpedicao}"
+						pattern="dd/MM/yyyy" yearRange="c-1:c+1" mode="popup" navigator="true" locale="pt"
+						converterMessage="Data de Expedição - A data informada não é válida."
+						required="true" requiredMessage="Data de Expedição - Preenchimento obrigatório." >
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</p:calendar><sgi:requiredField />
+				</p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Validade" /></p:column>
+				<p:column>
+					<h:panelGroup layout="block" styleClass="form_column">
+						<h:outputText value="Data de Validade" styleClass="small" /><br/>
+						<p:calendar id="attr_dataValidade" value="#{licencaMB.newDataValidade}"
+							pattern="dd/MM/yyyy" yearRange="c:c+30" mode="popup" navigator="true" locale="pt" mindate="today"
+							converterMessage="Data de Validade - A data informada não é válida.">
+							<f:convertDateTime pattern="dd/MM/yyyy"/>
+						</p:calendar>
+					</h:panelGroup>
+
+					<h:panelGroup layout="block" styleClass="form_column" style="margin-top:18px;">
+						<h:outputLabel value="ou" />
+					</h:panelGroup>
+				
+					<h:panelGroup layout="block" styleClass="form_column">
+						<h:outputText value="Prazo (anos)" styleClass="small" /><br/>
+						<p:inputText id="attr_anoValidade" value="#{licencaMB.newAnoValidade}" styleClass="mask_number"
+							size="20" maxlength="4" title="Quantidade de anos válidos da licença."
+							validatorMessage="Prazo (anos) - O valor informado não é válido.">
+							<f:validateLongRange minimum="1" />
+						</p:inputText>
+					</h:panelGroup>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Relatório" /></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_relatorio" value="#{licencaMB.model.relatorio}"
+						converter="relatorioConverter" title="Relatório" style="width:380px;"
+						required="true" requiredMessage="Relatório - Preenchimento obrigatório." hideNoSelectionOption="true" >
+						<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+						<f:selectItems value="#{licencaMB.relatoriosProcesso}" var="relatorio" itemLabel="#{relatorio.name}" itemValue="#{relatorio}" />
+					</h:selectOneMenu><sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="Observação" /></p:column>
+				<p:column>
+					<p:inputTextarea id="attr_observacao" value="#{licencaMB.model.observacoes}"
+							maxlength="600" cols="50" title="Observações da licença." converter="emptyAsNull" />
+				</p:column>
+			</p:row>
+		</p:panelGrid>
+	</p:fieldset>
+
+</ui:composition>
+	

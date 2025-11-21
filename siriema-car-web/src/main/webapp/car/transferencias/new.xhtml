@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_MINHASSOLICITACOESTRANSFERENCIASCOTAS_EXT',false,'VIEW')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbar">
+            <p:toolbarGroup align="left">
+                <p:commandButton id="btnSolicitacao" value="Salvar" icon="icon-gravar" action="#{transferenciaCotasMB.salvarSolicitacaoTransferencia()}"/>
+                <p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar"
+                                 immediate="true" action="#{transferenciaCotasMB.cancel}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Minhas Solicitações de Transferência de Cotas</ui:define>
+
+    <ui:define name="corpo">
+        <p:fieldset>
+            <p:panelGrid id="panelTransferenciaCotas">
+                <p:row>
+                    <p:column styleClass="form_label" style="width:40%">
+                        <h:outputLabel value="Cotas de Pessoa Física ou Jurídica" />
+                        <h:outputLabel id="tooltipTransferencia" >
+                            <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                        </h:outputLabel>
+                        <p:tooltip for="tooltipTransferencia" value="Selecione este campo caso deseje solicitar Cotas de
+                                    Reserva Legal para uma pessoa Física ou Jurídica. Neste caso,
+                                    informe o número do Termo de Transferência da pessoa transmitente das Cotas."
+                                   showEffect="fade" hideEffect="fade"
+                                   style="width:300px; background-color : #FFFFCC" />
+                    </p:column>
+                    <p:column colspan="2">
+                        <p:selectBooleanCheckbox value="#{transferenciaCotasMB.checkCotasPessoaFisicaOuJuridica}" rendered="true">
+                            <p:ajax update="panelTransferenciaCotas"/>
+                        </p:selectBooleanCheckbox>
+
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label">
+                        <h:outputLabel value="#{transferenciaCotasMB.checkCotasPessoaFisicaOuJuridica eq false ?
+                         'Número do TCRAE': 'Número do Termo de Transferência'} "/>
+                    </p:column>
+                    <p:column>
+                        <p:inputText id="attr_carCompensacao" value="#{transferenciaCotasMB.numeroTcraeOuTermo}"
+                                     size="50" maxlength="7" style="width: 165px;"
+                                     required="true" requiredMessage="#{transferenciaCotasMB.checkCotasPessoaFisicaOuJuridica eq false ?
+                                      'Número do TCRAE - Preenchimento obrigatório.' : 'Número do Termo de Transferência - Preenchimento obrigatório.'}"/>
+                        <sgi:requiredField/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Bioma"/></p:column>
+                    <p:column>
+                        <h:selectOneMenu id="attr_bioma" value="#{transferenciaCotasMB.bioma}" title="Selecione um Bioma" style="width: 165px;"
+                                         converter="biomaConverter" required="true" requiredMessage="Bioma - Preenchimento obrigatório." >
+                            <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                            <f:selectItems value="#{transferenciaCotasMB.listBiomas}" var="bioma" itemLabel="#{bioma.nome}" itemValue="#{bioma}"/>
+                        </h:selectOneMenu><sgi:requiredField/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label" ><h:outputLabel value="Quantidade de Cotas"/></p:column>
+                    <p:column>
+                        <h:inputText id="attr_quantidadecotas" value="#{transferenciaCotasMB.model.saldo}" required="true" style="width: 165px;"
+                                     requiredMessage="Quantidade de Cotas - Preenchimento obrigatório.">
+                            <f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+                        </h:inputText>
+                        <sgi:requiredField/>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+    </ui:define>
+</ui:composition>

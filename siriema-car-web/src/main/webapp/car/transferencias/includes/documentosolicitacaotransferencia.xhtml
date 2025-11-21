@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:of="http://omnifaces.org/functions"
+        xmlns:c="http://java.sun.com/jsp/jstl/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <h:panelGroup styleClass="infobox" layout="block">
+    Atenção! A Solicitação de Transferência de Cotas de Reserva Ambiental Estadual só será disponibilizado
+    após o CAR detentor do TCRAE aceitar sua proposta de transferência.
+    </h:panelGroup>
+    <p:panelGrid>
+
+    <p:row>
+        <p:column styleClass="form_label"  colspan="2">
+                                    <span>
+                                        <h:outputLabel value="Solicitação de Transferência de Cotas de Reserva Ambiental Estadual"/>
+                                        <h:outputLabel id="transferenciaMeusPedidosDownload">
+                                            <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                                        </h:outputLabel>
+                                    </span>
+            <p:tooltip for="transferenciaMeusPedidosDownload"
+                       value="Faça o download da Solicitação de Transferência de Cotas de Reserva Ambiental
+                                           Estadual, recolha as assinaturas (com reconhecimento em cartório) e anexe o documento
+                                           digitalizado no campo &quot;Solicitação de Transferência de Cotas de Reserva Ambiental Estadual.&quot;"
+                       showEffect="fade" hideEffect="fade"
+                       style="width:300px; background-color : #FFFFCC" />
+
+        </p:column>
+        <p:column styleClass="form_label">
+            <p:commandButton
+                    id="baixarBtn"
+                    type="push"
+                    value="Baixar"
+                    disabled="#{!transferenciaCotasMB.podeBaixarSolicitacaoTransferencia}"
+                    oncomplete="if (args &amp;&amp; !args.validationFailed &amp;&amp;!args.error)
+                                        { $('#principal').prop('target','_blank');$('#imprimirSolicitacaoTransferenciaCotasId')[0].onclick(); }"/>
+        </p:column>
+    </p:row>
+
+    <p:row>
+        <p:column styleClass="form_label" colspan="2">
+                                <span>
+                                    <h:outputLabel value="Solicitação de Transferência de Cotas de Reserva Ambiental Estadual Assinada"/>
+                                    <h:outputLabel id="solicitacaoUploadteste" >
+                                        <p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+                                    </h:outputLabel>
+                                </span>
+            <p:tooltip for="solicitacaoUploadteste" value="Anexe aqui a Solicitação de Transferência de Cotas de
+                                            Reserva Ambiental Estadual Assinada. O documento digitalizado deve estar em formato PDF ou Imagem."
+                       showEffect="fade" hideEffect="fade"
+                       style="width:300px; background-color : #FFFFCC" />
+
+        </p:column>
+        <p:column styleClass="form_label" rendered="#{!transferenciaCotasMB.validaSePodeAlterarSolicitacaoTransferencia()}">
+            <sgi:autoFileUpload
+                    prependId="solicitacaoTransferencia"
+                    listener="#{transferenciaCotasMB.uploadSolicitacaoTransferenciaCotas}"
+                    value="#{transferenciaCotasMB.model.caminhoSolicitacao}"
+                    allowTypes="/\.(pdf|gif|jpe?g|png)$/i"
+                    invalidTypeMessage="O formato do arquivo deve ser PDF, GIF, JPEG ou PNG."
+                    style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+                <h:outputText styleClass="ui-icon ui-button-icon-left pos-15-4" />
+                <h:outputText styleClass="ui-button-text" value="Baixar" />
+            </sgi:autoFileUpload>
+        </p:column>
+        <p:column rendered="#{transferenciaCotasMB.validaSePodeAlterarSolicitacaoTransferencia()}">
+            <p:commandLink oncomplete="solicitacaoTransferenciaViewer.show()"
+                           style="font-size:0.9em" styleClass="ui-button ui-state-default ui-corner-all ui-button-text-icon-left">
+                <h:outputText styleClass="ui-icon ui-button-icon-left pos-11-8" />
+                <h:outputText styleClass="ui-button-text" value="Visualizar" />
+            </p:commandLink>
+
+            <p:dialog id="solicitacaoDialog" header="Visualizar Documento" widgetVar="solicitacaoTransferenciaViewer"
+                      modal="true" height="600" width="800" appendTo="@(body)" resizable="false" closeOnEscape="true">
+                <c:choose>
+                    <c:when test="#{of:matches(transferenciaCotasMB.model.caminhoSolicitacao, '(?i).*\\.pdf$')}">
+                        <p:media value="#{transferenciaCotasMB.model.caminhoSolicitacao}" height="570" width="760" style="border:0">
+                            O seu navegador não consegue exibir arquivos em formato PDF,
+                            <h:outputLink value="#{transferenciaCotasMB.model.caminhoSolicitacao}">clique aqui</h:outputLink>
+                            para fazer o download sem visualizá-lo.
+                        </p:media>
+                    </c:when>
+                    <c:otherwise>
+                        <p:graphicImage value="#{transferenciaCotasMB.model.caminhoSolicitacao}" />
+                    </c:otherwise>
+                </c:choose>
+            </p:dialog>
+        </p:column>
+    </p:row>
+    </p:panelGrid>
+</ui:composition>

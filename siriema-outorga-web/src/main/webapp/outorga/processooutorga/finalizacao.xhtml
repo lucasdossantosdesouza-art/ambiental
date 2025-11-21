@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_PROCESSOOUTORGA',false,'INSERT')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+					<p:commandButton rendered="#{not processoOutorgaMB.model.situacaoPagamentoProcesso.valor eq 'Isento'}" value="Imprimir Boleto" id="boletoButton" icon="icon-imprimir"
+						onclick="$('#principal').prop('target', '_blank');" ajax="false"
+						actionListener="#{processoOutorgaMB.imprimirBoleto}">
+						<f:param name="cid" value="#{processoOutorgaMB.conversation.id}"></f:param>
+					</p:commandButton>
+					<p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar" 
+						immediate="true" action="#{processoOutorgaMB.cancel}"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">
+		Solicitação do Processo de Outorga
+	</ui:define>
+			
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+			<p:fieldset rendered="#{processoOutorgaMB.model.situacaoPagamentoProcesso.valor != 'Isento'}">
+				<p:commandLink styleClass="impressaoBoleto" action="#{processoOutorgaMB.imprimirBoleto()}" process="@none" ajax="false" target="_blank" />
+				<p>
+				Foi gerado um Boleto para pagamento das custas processuais do seu Processo de Outorga de Águas, o prazo para pagamento é de 30 dias consecutivos e 
+				seu Pré-Processo depende da identificação deste pagamento para ser formalizado junto ao ÓRGÃO AMBIENTAL. Caso este pagamento não seja realizado,
+				seu Pré-Processo será automaticamente cancelado pelo sistema. Caso deseje visualizar o seu Boleto agora clique na opção <b><p:commandLink  value="Imprimir Boleto" target="_blank" onclick="$('#principal').prop('target','_blank'); $('.impressaoBoleto')[0].onclick();"/></b>.
+				</p>
+				
+				<p>Você pode visualizar e imprimir o seu Boleto a qualquer momento através da opção Imprimir Boleto na tela de listagem de Processo de Outorga.</p>
+			</p:fieldset>
+			<p:fieldset rendered="#{processoOutorgaMB.model.situacaoPagamentoProcesso.valor eq 'Isento'}">
+				<p>
+				A solicitação do seu Processo de Outorga de Águas foi finalizada e o mesmo já será disponibilizado para análise por parte do ÓRGÃO AMBIENTAL.
+				</p>
+			</p:fieldset>
+		</p:panel>
+	</ui:define>
+	
+</ui:composition>
+	

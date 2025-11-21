@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+                xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+    <ui:define name="security">
+        <f:event type="preRenderView" listener="#{securityMB.check('MOD_OFICIO_MP',false,'ANALISAR_OFICIO_MP')}"/>
+    </ui:define>
+
+    <ui:define name="menu">
+        <p:toolbar id="toolbarMenuDiligencia">
+            <p:toolbarGroup align="left">
+
+                <p:toolbarGroup align="left">
+
+                    <p:commandButton
+                            value="Salvar" type="push" icon="icon-gravar"
+                            process="@all"
+                            action="#{diligenciaOficioMinisterioPublicoInternoMB.saveDiligencia}"
+                    />
+
+                </p:toolbarGroup>
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Fechar" id="fecharButton" type="push" icon="icon-cancelar"
+                                     immediate="true" action="#{diligenciaOficioMinisterioPublicoInternoMB.fechar}"/>
+                </p:toolbarGroup>
+
+            </p:toolbarGroup>
+        </p:toolbar>
+    </ui:define>
+
+    <ui:define name="titulo">Diligência Ofício - #{oficioMinisterioPublicoInternoMB.model.numero}</ui:define>
+
+    <ui:define name="corpo">
+        <p:fieldset legend="Novo" style="margin: 5px">
+            <p:panelGrid id="painelDadosOficio">
+                <p:row>
+                    <p:column>
+                        <p:panelGrid>
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Númeração" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numero}" styleClass="form_output"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Número do Ofício do MP" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.numeroOficio}"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Situação" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.situacaoOficio.valor}"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Resumo" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.descricao}"/>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="detail_label"><h:outputLabel value="Data" /></p:column>
+                                <p:column>
+                                    <h:outputText value="#{oficioMinisterioPublicoInternoMB.model.dataCriacao}">
+                                        <f:convertDateTime pattern="dd'/'MM'/'yyyy" locale="pt_BR"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="form_label">
+                                    <h:outputLabel value="Descrição"/>
+                                </p:column>
+                                <p:column>
+                                    <p:inputTextarea id="attr_descricao" required="true" requiredMessage="Preenchimento da Descrição é obrigatório. "
+                                                     value="#{diligenciaOficioMinisterioPublicoInternoMB.model.descricaoDeSolicitacao}" rows="10" style="margin:0px; width:423px;"
+                                                     cols="50"/><sgi:requiredField />
+
+                                </p:column>
+                            </p:row>
+
+                            <p:row>
+                                <p:column styleClass="form_label"><h:outputLabel value="Tipo:"/></p:column>
+                                <p:column>
+                                <h:selectOneMenu id="tipoDiligencia" required="true" title="Tipo" requiredMessage="Preenchimento do Tipo é obrigatório."
+                                        value="#{diligenciaOficioMinisterioPublicoInternoMB.model.tipoDiligencia}" converter="tipoDiligenciaConverter">
+                                    <f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+                                    <f:selectItems value="#{diligenciaOficioMinisterioPublicoInternoMB.tiposDiligencia}"
+                                                   var="tipo" itemLabel="#{tipo.valor}" itemValue="#{tipo}"/>
+                                    <p:ajax event="change" process="@this"/>
+                                </h:selectOneMenu>
+                                <sgi:requiredField />
+                            </p:column>
+                            </p:row>
+
+                        </p:panelGrid>
+                    </p:column>
+                </p:row>
+            </p:panelGrid>
+        </p:fieldset>
+
+        <p:fieldset legend="Anexar Documentos" style="margin:0px;">
+            <p:panelGrid>
+                <p:row>
+                    <p:column styleClass="form_label"><h:outputLabel value="Título do Documento"/></p:column>
+                    <p:column>
+                        <p:inputText id="attr_nome_doc" value="#{diligenciaOficioMinisterioPublicoInternoMB.diligenciaDocumentoWrapper.descricaoDocumento}"
+                                     size="50" maxlength="100" title="Título do Documento."/><sgi:requiredField/>
+                    </p:column>
+                </p:row>
+                <p:row>
+                    <p:column styleClass="form_label"><p:spacer/></p:column>
+                    <p:column>
+                            <h:panelGroup id="panelUpload" >
+                                <sgi:autoFileUpload prependId="uploadArquivoDocumento"
+                                                    listener="#{diligenciaOficioMinisterioPublicoInternoMB.uploadDocumentoDiligencia}"
+                                                    value="#{diligenciaOficioMinisterioPublicoInternoMB.diligenciaDocumentoWrapper.arquivo}"
+                                                    allowTypes="/\.(doc?x|xls?x|pdf|gif|jpe?g|png)$/i"
+                                                    invalidTypeMessage="O formato do arquivo deve ser DOC, DOCX, XLS, XLSX, PDF, GIF, JPEG ou PNG." />
+                            </h:panelGroup>
+                    </p:column>
+                </p:row>
+
+                <p:row >
+                    <p:column/>
+                    <p:column>
+                        <p:row>
+                        <p:commandButton value="Adicionar" id="anexarDocumento" widgetVar="btnAnexarDocumentoDiligencia"
+                                         actionListener="#{diligenciaOficioMinisterioPublicoInternoMB.anexarDocumentoDiligencia}"  styleClass="button_detail"
+                                         process="@this :principal:panelUpload :principal:attr_nome_doc"
+                                         update="@this :principal:panelTableDocumentos :principal:tableDocumentos :principal:panelUpload :principal:attr_nome_doc" />
+                        </p:row>
+                        <p:spacer height="10px"/>
+
+                    </p:column>
+                </p:row>
+           </p:panelGrid>
+
+
+
+            <p:outputLabel id="panelTableDocumentos">
+            <p:dataTable id="tableDocumentos" widgetVar="tableDocumentosWidget"
+                         emptyMessage="Nenhum registro encontrado."
+                         value="#{diligenciaOficioMinisterioPublicoInternoMB.model.documentos}" var="documento">
+
+
+                        <p:column headerText="Descrição do Documento" style="width: 111px">
+                            <h:outputText value="#{documento.descricaoDocumento}"/>
+                        </p:column>
+
+                        <p:column headerText="Visualizar" styleClass="remover">
+                            <p:commandLink styleClass="ui-icon icon-visualizar2" update=":principal:dialogViewDocumento"
+                                           process="@this"
+                                           oncomplete="widgetViewDocumento.show();">
+                                <f:setPropertyActionListener
+                                        target="#{diligenciaOficioMinisterioPublicoInternoMB.caminhoArquivoVisualizador}"
+                                        value="#{documento.arquivo}"/>
+                            </p:commandLink>
+                        </p:column>
+
+                        <p:column headerText="Remover" styleClass="remover">
+                            <p:commandLink id="recusarDoc" styleClass="ui-icon icon-recusar2" global="false"
+                                           rendered="#{diligenciaOficioMinisterioPublicoInternoMB.esteDocumentoPodeSerExcluido(documento)}"
+                                           immediate="true" type="push" update="tableDocumentos" ajax="false"
+                                           actionListener="#{diligenciaOficioMinisterioPublicoInternoMB.removerDocumentoDiligencia(documento)}"/>
+                        </p:column>
+
+
+            </p:dataTable>
+            </p:outputLabel>
+
+            <ui:include src="includes/dialogviewdocumento.xhtml">
+                <ui:param name="bean" value="#{diligenciaOficioMinisterioPublicoInternoMB}"/>
+            </ui:include>
+
+            <ui:include src="includes/dialoggaleriadocumento.xhtml">
+                <ui:param name="bean" value="#{diligenciaOficioMinisterioPublicoInternoMB}"/>
+            </ui:include>
+        </p:fieldset>
+    </ui:define>
+
+</ui:composition>

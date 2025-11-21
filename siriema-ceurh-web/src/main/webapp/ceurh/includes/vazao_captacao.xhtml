@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<script type="text/javascript">
+		function toggleMesesCaptacao(checkGroup){
+			var status = $("#buttonSelecaoMeses span.ui-icon").hasClass("ui-icon-check");
+			
+			if(status){
+				checkedMesesCaptacao(checkGroup);
+			} else {
+				unCheckedMesesCaptacao(checkGroup);
+			}
+		}
+	
+		function checkedMesesCaptacao(checkGroup){
+			$("[name*='"+checkGroup+"']").each(
+		         function(){
+		           var check = $(this).prop("checked");
+		           $(this).prop("checked", true);               
+		         }
+		    );
+			
+			$("#"+checkGroup+" div.ui-chkbox-box").removeClass("ui-state-active").addClass("ui-state-active");
+			$("#"+checkGroup+" span.ui-chkbox-icon").removeClass("ui-icon").removeClass("ui-icon-check").addClass("ui-icon").addClass("ui-icon-check");
+			$("#buttonSelecaoMeses span.ui-icon").removeClass("ui-icon-closethick").removeClass("ui-icon-check").addClass("ui-icon-closethick");
+		}
+		
+		function unCheckedMesesCaptacao(checkGroup){
+			$("[name*='"+checkGroup+"']").each(
+		         function(){
+		           var check = $(this).prop("checked");
+		           $(this).prop("checked", false);               
+		         }
+		    );
+			
+			$("#"+checkGroup+" div.ui-chkbox-box").removeClass("ui-state-active");
+			$("#"+checkGroup+" span.ui-chkbox-icon").removeClass("ui-icon").removeClass("ui-icon-check");
+			$("#buttonSelecaoMeses span.ui-icon").removeClass("ui-icon-closethick").removeClass("ui-icon-check").addClass("ui-icon-check");
+		}
+		function mudaBotao(){
+			$("#buttonSelecaoMeses span.ui-icon").removeClass("ui-icon-closethick").removeClass("ui-icon-check").addClass("ui-icon-closethick");
+		}
+	</script>
+
+	<p:fieldset legend="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+														? 'Regime de Lançamento' : 'Regime de Captação'}">
+		<p:fieldset styleClass="gray-panel">
+			<p:panelGrid id="painelVazaoCaptacao" >
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+													? 'Vazão Máxima de Lançamento' : 'Vazão de Captação Máxima Instantânea'}" />
+						<h:outputLabel id="dicaArmazenamentoAgua">  
+							<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+						</h:outputLabel>  
+						<p:tooltip for="dicaArmazenamentoAgua" value="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+													? 'Vazão Máxima de lançamento do efluente tratado no corpo hídrico.' : 'Vazão de Captação Máxima Instantânea no corpo hídrico.'}" 
+								showEffect="fade" hideEffect="fade" 
+								style="width:300px; background-color : #FFFFCC" />
+					</p:column>
+					<p:column>
+						<p:inputText value="#{declaracaoUsoMB.configuracaoVazaoCaptacao.capacidade}" styleClass="mask_number"
+							size="20" maxlength="20" title="Vazão Máxima Instantânea" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</p:inputText><sgi:requiredField/>
+						&nbsp;
+						<h:selectOneMenu value="#{declaracaoUsoMB.configuracaoVazaoCaptacao.unidadeVazaoCaptacao}" 
+							title="Unidade de medida referente a Vazão de Captação Máxima Instantânea para a Declaração de Uso." hideNoSelectionOption="true"
+							converter="unidadeVazaoConverter" >
+							<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{unidadeVazaoMB.list}" var="unidadeVazao" itemLabel="#{unidadeVazao.valor}" itemValue="#{unidadeVazao}"/>
+						</h:selectOneMenu><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}">
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Vazão Média de Lançamento" />
+						<h:outputLabel id="dicaVazaoMedia">  
+							<p:graphicImage value="/resources/img/icon_question.svg" cache="true" style="margin:0 4px;"/>
+						</h:outputLabel>  
+						<p:tooltip for="dicaVazaoMedia" value="Vazão Média de lançamento do efluente tratado no corpo hídrico." 
+								showEffect="fade" hideEffect="fade" 
+								style="width:300px; background-color : #FFFFCC" />
+					</p:column>
+					<p:column>
+						<p:inputText value="#{declaracaoUsoMB.configuracaoVazaoCaptacao.vazaoMedia}" styleClass="mask_number"
+							size="20" maxlength="20" title="Vazão Média de Lançamento" >
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column styleClass="form_label"><h:outputLabel value="Horas por Dia" /></p:column>
+					<p:column>				
+						<p:spinner id="configuracaoVazaoCaptacaoHorasDia" value="#{declaracaoUsoMB.configuracaoVazaoCaptacao.horasDia}" min="0" max="24" size="1">
+							<f:ajax render="configuracaoVazaoCaptacaoMinutosDia" event="blur" execute="@this" listener="#{declaracaoUsoMB.horaMaximaDia()}"/>
+						</p:spinner>
+						<p:spacer width="4"/>
+						<h:outputLabel value="Horas" />
+						<p:spinner id="configuracaoVazaoCaptacaoMinutosDia" value="#{declaracaoUsoMB.configuracaoVazaoCaptacao.minutosDia}" min="0" max="59" size="1">
+							<f:ajax render="configuracaoVazaoCaptacaoMinutosDia" event="blur" execute="@this" listener="#{declaracaoUsoMB.horaMaximaDia()}" update="configuracaoVazaoCaptacaoMinutosDia"/>
+						</p:spinner>
+						<p:spacer width="4"/>
+						<h:outputLabel value="Minutos" />
+						<sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Dias por Mês " />
+					</p:column>
+					<p:column>
+						<p:inputText value="#{declaracaoUsoMB.configuracaoVazaoCaptacao.diaMes}" styleClass="mask_number"
+							size="1" maxlength="20" validatorMessage="Dias por Mês - O valor informado não é valido.">
+							<f:convertNumber locale="pt_BR" integerOnly="true"/>
+							<f:validateLongRange minimum="1" maximum="30"/>
+						</p:inputText><sgi:requiredField/>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column >
+						<h:outputLabel styleClass="form_label" value="Meses"/>
+					</p:column>
+					<p:column styleClass="panel-wrapper">
+					    <h:panelGroup layout="block" style="float:left">
+						    <p:panelGrid >
+									<p:row>
+										<p:column>
+											<p:selectManyCheckbox id="mesesVazaoCaptacao" styleClass="check" value="#{declaracaoUsoMB.listMesesAno}" 
+												layout="grid" columns="4" converter="mesesAnoConverter">
+						            			<f:selectItems value="#{mesesAnoMB.list}" var="mes" itemLabel="#{mes.valor}" itemValue="#{mes}" />
+						        			</p:selectManyCheckbox>
+										</p:column>
+										<p:column>
+											<sgi:requiredField/>
+										</p:column>
+									</p:row>
+							</p:panelGrid>
+	        			</h:panelGroup>
+					    <h:panelGroup layout="block" style="float:left; margin-top: 40px; margin-left: 15px;">
+							<p:commandButton id="buttonSelecaoMeses" icon="ui-icon-check" 
+								onclick="toggleMesesCaptacao('mesesVazaoCaptacao');" immediate="true" global="false" />
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				
+				<p:row >
+					<p:column>
+						<h:outputLabel styleClass="form_label" value="Anos " />
+					</p:column>
+					<p:column >
+						<h:panelGroup id="panelSlider" layout="block" style="float:left;">
+							<p:panelGrid >
+								<p:row>
+									<p:column>
+										<h:outputLabel id="rangeAnos" rendered="#{not declaracaoUsoMB.todosAnos}" 
+											value="De #{declaracaoUsoMB.configuracaoVazaoCaptacao.anoInicio} até #{declaracaoUsoMB.configuracaoVazaoCaptacao.anoFim}." />
+										<p:spacer rendered="#{declaracaoUsoMB.todosAnos}" height="10px"/>
+										<p:slider for="txtMin,txtMax" minValue="#{declaracaoUsoMB.minAno}" maxValue="#{declaracaoUsoMB.maxAno}" 
+											display="rangeAnos" style="width:400px;" range="true" disabled="#{declaracaoUsoMB.todosAnos}" displayTemplate="De {min} até {max}." />
+										<h:inputHidden id="txtMin" value="#{declaracaoUsoMB.configuracaoVazaoCaptacao.anoInicio}" />
+										<h:inputHidden id="txtMax" value="#{declaracaoUsoMB.configuracaoVazaoCaptacao.anoFim}" />
+									</p:column>
+									<p:column >
+										<sgi:requiredField style="margin-top: 10px;"/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</h:panelGroup>
+						<h:panelGroup layout="block" style="float:left; margin-top: 7px; margin-left: 20px">
+							<p:panelGrid>
+								<p:row >
+									<p:column style="vertical-align: center;">
+										<p:selectBooleanCheckbox value="#{declaracaoUsoMB.todosAnos}" >
+											<p:ajax event="change" update="panelSlider" global="false"/>
+										</p:selectBooleanCheckbox>
+									</p:column>
+									<p:column style="vertical-align: center; padding-left: 0px !important;">
+										<h:outputLabel value="Todos os Anos." style="margin-right: 3px"/>
+									</p:column>
+								</p:row>
+							</p:panelGrid>
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+				
+				<p:row>
+					<p:column />
+					<p:column>
+						<p:commandButton value="Cancelar" rendered="#{declaracaoUsoMB.atualizandoConfiguracaoVazaoCaptacao}"
+							styleClass="button_detail" style="font-size:inherit;" update="painelVazaoCaptacao"
+							title="Cancela a Edição." process="@this" immediate="true" actionListener="#{declaracaoUsoMB.cancelarConfiguracaoVazaoCaptacao}" />
+						
+						<p:spacer width="8" rendered="#{declaracaoUsoMB.atualizandoConfiguracaoVazaoCaptacao}"/>
+					
+						<p:commandButton value="#{declaracaoUsoMB.atualizandoConfiguracaoVazaoCaptacao ? 'Atualizar' : 'Adicionar'}" 
+							id="adicionarConfiguracaoVazaoCaptacao" widgetVar="btnConfiguracaoVazaoCaptacao"
+							actionListener="#{declaracaoUsoMB.addConfiguracaoVazaoCaptacao}" styleClass="button_detail" style="font-size:inherit;"
+							process="painelVazaoCaptacao" update="painelVazaoCaptacao, dataTableVazaoCaptacao"/>	
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+		</p:fieldset>
+		
+		<p:spacer height="5px"/>
+		
+		<p:outputPanel>
+			<p:dataTable id="dataTableVazaoCaptacao" value="#{declaracaoUsoMB.listConfiguracaoVazaoCaptacao}" var="configuracao" 
+				styleClass="scroll left" emptyMessage="Nenhum registro encontrado.">
+	     		
+	     		<p:column styleClass="toggler">  
+	            	<p:rowToggler />  
+	        	</p:column>
+	     				
+				<p:column headerText="Ano(s)" >
+					   <h:outputText value="#{declaracaoUsoMB.intervaloAnosByConfiguracaoVazaoCaptacao(configuracao)}" />
+				</p:column>
+				
+				<p:column headerText="Meses do Ano" >
+					<h:outputText value="#{declaracaoUsoMB.mesesAnoByConfiguracaoVazaoCaptacao(configuracao)}" />
+				</p:column>
+
+				<p:column headerText="Opções" styleClass="center" style="width:90px;">
+					<p:commandButton icon="pos-5-8" title="Editar" type="push" process="@this"
+						actionListener="#{declaracaoUsoMB.atualizarConfiguracaoVazaoCaptacao(configuracao)}"
+						update=":principal:painelVazaoCaptacao" oncomplete="mudaBotao()"/>
+					
+					<p:commandButton icon="pos-6-9" title="remover" immediate="true" 
+							 actionListener="#{declaracaoUsoMB.deleteConfiguracaoVazaoCaptacao(configuracao)}" 
+							 update="dataTableVazaoCaptacao"/>
+				</p:column>
+				
+				<p:rowExpansion>
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label">
+								<h:outputLabel
+									value="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES' 
+													? 'Vazão de Lançamento' : 'Vazão por Captação'}" />
+
+							</p:column>
+							<p:column>
+								<h:outputText value="#{configuracao.unidadeCapacidade}" />
+							</p:column>
+						</p:row>
+						<p:row rendered="#{declaracaoUsoMB.model.tipoPontoInterferencia == 'LANCAMENTOTRANSPORTEEDISPOSICAOFINALDEEFLUENTES'}"> 
+							<p:column styleClass="detail_label">
+								<h:outputLabel value="Vazão Média de Lançamento" />
+							</p:column>
+							<p:column>
+								<h:outputText value="#{configuracao.unidadeVazaoMedia}" />
+							</p:column>
+						</p:row>
+
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Horas por Dia" /></p:column>
+							<p:column>
+								<h:outputText value="#{configuracao.horasDia} h #{configuracao.minutosDia} m" />
+							</p:column>
+						</p:row>
+						
+						<p:row>
+							<p:column styleClass="detail_label" ><h:outputLabel value="Dias por Mês" /></p:column>
+							<p:column>
+								<h:outputText value="#{configuracao.diaMes}" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:rowExpansion>
+			</p:dataTable>
+		</p:outputPanel>
+	</p:fieldset>
+	
+</ui:composition>

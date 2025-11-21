@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_ANALISE',false,'JUSTIFICAR')}"/>
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+
+				<p:commandButton value="Salvar" icon="icon-gravar" type="push"
+					rendered="#{securityMB.hasUserPermissionInModule('MOD_ANALISE',false,'JUSTIFICAR')}" 
+					action="#{analiseMB.justificar}" />
+					
+				<sgi:saveBar bean="#{analiseMB}" showSave="false" />	
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Justificar Análise</ui:define>
+
+	<ui:define name="corpo">
+		<p:panel styleClass="box-panel">
+
+			<p:fieldset>
+				<p:panelGrid>
+	
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Nº da Amostra" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.coletaParametroMonitoramento.amostra.numero}" styleClass="form_output"/>
+						</p:column>
+					</p:row>
+					
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Parâmetro de Monitoramento" /></p:column>
+						<p:column>
+							<h:outputText value="#{analiseMB.model.coletaParametroMonitoramento.parametroMonitoramento.nomeExpressoComo}" styleClass="form_output" escape="false"/>
+						</p:column>
+						
+					</p:row>
+	
+					<p:row>
+						<p:column styleClass="form_label"><h:outputLabel value="Justificativa" /></p:column>
+						<p:column>
+							<p:inputTextarea id="attr_justificativa" value="#{analiseMB.model.justificativa}" autoResize="false" 
+								maxlength="0" title="Justificativa" rows="15" cols="70" 
+								required="true" requiredMessage="Justificativa - Preenchimento obrigatório" /><sgi:requiredField/>
+						</p:column>
+					</p:row>
+	
+				</p:panelGrid>
+			</p:fieldset>
+
+		</p:panel>		
+	</ui:define>
+
+</ui:composition>

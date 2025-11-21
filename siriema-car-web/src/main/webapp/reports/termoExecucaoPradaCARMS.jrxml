@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report_certificadoInscricaoCARMS" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ce7a44c8-bdb2-4c95-a3fb-3f88569b5680">
+	<property name="ireport.zoom" value="1.331000000000087"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="107"/>
+	<parameter name="id" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="IMAGE_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["../../../../../siriema-web/src/main/webapp/resources/img/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SERVER_NAME" class="java.lang.String"/>
+	<parameter name="MSG_PENDENCIA_PRADA_APP" class="java.lang.String">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<parameter name="MSG_PENDENCIA_PRADA_RL" class="java.lang.String"/>
+	<parameter name="MSG_PENDENCIA_COMPENSACAO" class="java.lang.String"/>
+	<parameter name="MSG_EXCEDENTE_VEGETACAO_NATIVA" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/jcafure/Documentos/GIT/siriema/siriema-car-web/src/main/webapp/reports/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="deficitRL" class="java.lang.String"/>
+	<parameter name="appRecuperar" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[(SELECT value FROM x_sys_cfg AS sys
+ LEFT JOIN x_mod_cfg AS mod ON sys.pk_x_sys_cfg = mod.fk_x_sys_cfg
+ WHERE name = 'NOME.SECRETARIA')]]>
+	</queryString>
+	<field name="value" class="java.lang.String"/>
+	<title>
+		<band height="150">
+			<textField>
+				<reportElement uuid="aeb8d0a2-5f24-4a57-b67f-519a325c1f5b" x="101" y="2" width="349" height="77"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n" + $F{value}+ "\n" + "ÓRGÃO AMBIENTAL"]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="c927aff2-633b-4a1c-910d-02014f0e8548" x="455" y="0" width="100" height="77"/>
+				<box leftPadding="0"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_logo.jpg"]]></imageExpression>
+			</image>
+			<image>
+				<reportElement uuid="42ffcda5-8651-4d66-85b3-35241d383ddb" x="1" y="0" width="100" height="77"/>
+				<imageExpression><![CDATA[$P{IMAGE_DIR}+"/relatorio_brasao.jpg"]]></imageExpression>
+			</image>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="e597c739-f0d7-4135-8bda-5f9e1259aedf" mode="Transparent" x="0" y="79" width="554" height="18" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true" isItalic="false" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TERMO DE ADESÃO AO Programa Mais SUSTENTÁVEL E COMPROMISSO DE EXECUÇÃO DO PRADA"]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="8dff48c3-12ca-4f1b-a6b8-0346ae341396" x="2" y="99" width="553" height="51" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+				<box topPadding="5" leftPadding="5" bottomPadding="5" rightPadding="5">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Justified" markup="none">
+					<font size="8" isStrikeThrough="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["O ÓRGÃO AMBIENTAL entidade vinculada à " +$F{value}+ ", no uso das atribuições que lhe confere a Lei No 90/1980, e de acordo com a Lei Federal No 12651/2012, o Decreto Federal No 8.235/2014; o Decreto Estadual 13.977/2014 e suas alterações; a Resolução SEMAC No11/2014, e suas alterações, EXPEDE o presente TERMO DE ADESÃO E COMPROMISSO DE EXECUÇÃO DO PRADA."]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="22">
+			<subreport>
+				<reportElement uuid="29a2024c-72ad-4ab3-8f5e-d1d0b0a7b2af" positionType="Float" x="1" y="0" width="554" height="22"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subDadosProprietario.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="22">
+			<subreport>
+				<reportElement uuid="e69e8ca8-c5d3-4d84-8e5c-14f05eb4fb1a" isPrintRepeatedValues="false" x="1" y="0" width="553" height="22"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subPropriedade.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="19">
+			<subreport>
+				<reportElement uuid="09f359ad-6462-4607-a310-082cfc4582af" isPrintRepeatedValues="false" x="1" y="-1" width="552" height="20"/>
+				<subreportParameter name="appRecuperar">
+					<subreportParameterExpression><![CDATA[$P{appRecuperar}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="deficitRL">
+					<subreportParameterExpression><![CDATA[$P{deficitRL}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subPassivo.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="19">
+			<subreport isUsingCache="false" runToBottom="false">
+				<reportElement uuid="aed78b2d-abfc-4d7a-b31f-75b07bd2a854" x="1" y="-2" width="552" height="20"/>
+				<subreportParameter name="id">
+					<subreportParameterExpression><![CDATA[$P{id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subRegularizacaoPassivo.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20" splitType="Stretch">
+			<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
+			<subreport>
+				<reportElement uuid="16bdfe79-49e4-4126-8327-0697963c90c0" isPrintRepeatedValues="false" x="0" y="0" width="553" height="20"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subExecucaoDoPrada.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="cd069133-c44b-4573-814e-19caba4d8795" isPrintRepeatedValues="false" x="0" y="0" width="553" height="20"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subadesaoPRA.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="21">
+			<subreport>
+				<reportElement uuid="06e021eb-a97d-4002-a3da-a810283f07df" isPrintRepeatedValues="false" x="0" y="0" width="553" height="20"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subtermoDeCompromisso.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="11ed91fe-3b87-4476-9005-385510a086c8" mode="Transparent" x="0" y="0" width="553" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subtermoDeCompromisso2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="20">
+			<subreport>
+				<reportElement uuid="32ef47f7-d257-4618-91da-2248d06442ed" x="0" y="0" width="553" height="20"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["termoExecucaoPradaCARMS_subassinaturaDoProprietario.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="39">
+			<rectangle>
+				<reportElement uuid="5433c807-32e3-432b-9777-fdb3413f36b8" x="2" y="6" width="552" height="33"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</rectangle>
+			<elementGroup>
+				<elementGroup/>
+			</elementGroup>
+			<staticText>
+				<reportElement uuid="301e50b9-4ecb-4a0e-8ec0-17cf4f8fce50" x="2" y="11" width="553" height="28"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Center">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Governo do Estado
+Órgão Ambiental
+Rua Desembargador Leão Neto do Carmo, S/N - Quadra 03, Setor 03, Parque dos Poderes, CEP: 79031-902, Fone: (67)3318-5600/(67)3318-5700]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

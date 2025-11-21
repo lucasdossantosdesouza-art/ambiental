@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:fn="http://java.sun.com/jsp/jstl/functions"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+
+	
+	<p:outputPanel id="addBoletoOutput">
+		<p:fieldset>
+			<p:panelGrid id="panelBoleto">
+				<p:row>
+					<p:column styleClass="form_label">
+						<h:outputLabel value="Buscar boleto por número" />
+					</p:column>
+
+					<p:column>
+						<p:inplace style="font-weight:bold;" id="inplaceBoleto"
+							label="#{autoInfracaoMB.novoBoleto == null ? 'Clique aqui para procurar um boleto...' : autoInfracaoMB.getNomePessoa()}"
+							effect="none" editor="true" saveLabel="Modificar" cancelLabel="Cancelar"  >
+							<p:ajax event="cancel" process="@this" listener="#{autoInfracaoMB.limpaBuscaBoleto}"/>
+							<h:panelGroup styleClass="form_column">
+								<p:inputText id="attr_searchBoleto" styleClass="buscar-boleto" size="8"
+									maxlength="8" value="#{autoInfracaoMB.numeroBoleto}" 
+									valueChangeListener="#{autoInfracaoMB.searchBoleto}" />
+							</h:panelGroup>
+						</p:inplace>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column />
+					<p:column>
+						<p:commandButton value="Adicionar"  id="buttonAddBoleto" widgetVar="btnAdicionarBoleto"
+							action="#{autoInfracaoMB.addBoleto}"
+							styleClass="button_detail"
+							process=":principal:tabView:addBoletoOutput @this"
+							update=":principal:tabView:boletosPanel :principal:tabView:addBoletoOutput" />
+					</p:column>
+				</p:row>
+
+			</p:panelGrid>
+			<p:remoteCommand name="buscarBoleto" actionListener="#{autoInfracaoMB.searchBoleto}"
+				process="@this, :principal:tabView:panelBoleto"
+				update=":principal:tabView:panelBoleto" />
+		</p:fieldset>
+	</p:outputPanel>
+
+	<p:outputPanel id="boletosPanel">
+		<p:fieldset>
+			<p:panelGrid id="panelSearchCondicionante">
+				<p:row>
+					<p:column style="padding-right: 0px !important;">
+						<h:panelGroup layout="block" styleClass="form_column" style="float: right; margin-right: 0px;">
+							<p:commandButton icon="pos-11-7" id="searchCondicionante" style="float: right;" 
+								value="Imprimir" update=":principal:tabView:boletosPanel"
+								actionListener="#{autoInfracaoMB.imprimirBoletosSelecionados}" 
+								process="@none" ajax="false" onclick="$('#principal').prop('target','_blank');"/>
+						</h:panelGroup>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+
+			<p:dataTable var="aib" value="#{autoInfracaoMB.autoInfracaoBoletos}" selection="#{autoInfracaoMB.autoInfracaoBoletosSelected}"
+				styleClass="scroll left" emptyMessage="Nenhum registro encontrado." rowKey="#{aib.boleto.id}">
+
+				<p:column selectionMode="multiple" style="width:16px;text-align:center"/>
+				
+				<p:column styleClass="toggler">
+					<p:rowToggler />
+				</p:column>
+				
+				<p:column headerText="Número" styleClass="center" style="width: 50px;">
+					<h:outputText value="#{aib.boleto.id}"/>
+				</p:column>
+				
+				<p:column headerText="Infrator" styleClass="center">
+					<h:outputText value="#{aib.boleto.pessoa.nomeCompleto}"/>
+				</p:column>
+				
+				<p:column headerText="Data do vencimento" styleClass="center" style="width: 80px;">
+					<h:outputText value="#{aib.boleto.dataVencimento}">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Data do Pagamento" styleClass="center" style="width: 80px;">
+					<h:outputText value="#{autoInfracaoMB.getDataPagamentoBoleto(aib.boleto)}">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+								
+				<p:column headerText="Situação" styleClass="center" style="width: 75px;">
+					<h:outputText value="#{aib.boleto.situacaoBoleto.valor}" style="#{autoInfracaoMB.getStyleSituacao(aib.boleto.situacaoBoleto)}" />
+				</p:column>
+				
+				<p:column headerText="Valor (R$)" styleClass="center" style="width: 90px;">
+					<h:outputText value="#{aib.boleto.valorReal}" >
+						<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Opções" styleClass="center" style="width: 98px;">
+					<p:commandButton icon="pos-11-7" action="#{autoInfracaoMB.imprimirBoleto(aib.boleto)}"
+						process="@none" ajax="false" onclick="$('#principal').prop('target','_blank');" immediate="true"/>
+					<p:spacer width="3"></p:spacer>
+					<p:commandButton icon="pos-6-9" action="#{autoInfracaoMB.removerAutoInfracaoBoleto(aib)}"
+						process=":principal:tabView:boletosPanel" update=":principal:tabView:boletosPanel"/>
+					<p:spacer width="3"></p:spacer>		
+									
+					<p:commandButton icon="pos-1-9" process=":principal:tabView:boletosPanel" actionListener="#{autoInfracaoMB.changeBoletoCancelar(aib.boleto)}" update="confirmCancelamentoBoleto"
+						oncomplete="widgetconfirmCancelamentoBoleto.show()"/>
+					
+					<p:confirmDialog id="confirmCancelamentoBoleto" widgetVar="widgetconfirmCancelamentoBoleto" header="Confirmar Cancelamento" severity="alert" >
+						<f:facet name="message">
+						    Deseja CANCELAR o Boleto #{autoInfracaoMB.boletoCancelar.id}?
+						</f:facet>
+						
+						<p:commandButton value="Sim" icon="pos-5-10" action="#{autoInfracaoMB.cancelarBoletoAutoInfracao(aib.boleto)}" type="push"
+								oncomplete="confirmCancelamentoBoleto.hide()" ajax="false" update="confirmCancelamentoBoleto"/>
+								
+						<p:commandButton value="Não" icon="pos-7-9" type="push" onclick="confirmCancelamentoBoleto.hide()" ajax="false" update="confirmCancelamentoBoleto"/>
+					</p:confirmDialog>	
+						
+				</p:column>
+				<p:rowExpansion>  
+					<p:panelGrid>
+						<p:row>
+							<p:column styleClass="detail_label"><h:outputLabel value="Data da Emissão"/></p:column>
+							<p:column>
+								<h:outputText value="#{aib.boleto.dataEmissao}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+	        	</p:rowExpansion>	
+	        	<f:facet name="footer">
+				Valor Total Emitido: R$ <h:outputText value="#{autoInfracaoMB.getTotalEmitido()}" styleClass="form_output" >
+									 	<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+									</h:outputText>
+									<p:spacer width="30"></p:spacer>
+									
+									
+				 Valor Total Pago: R$ <h:outputText value="#{autoInfracaoMB.getTotalPago()}" style="#{autoInfracaoMB.getStyleColorValorFooter(autoInfracaoMB.total_pago)}"  styleClass="form_output"  >
+							          	<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							         </h:outputText>
+									<p:spacer width="30"></p:spacer>
+									
+			
+									
+				Valor Devido: R$ <h:outputText value="#{autoInfracaoMB.getTotalDevido()}" style="#{autoInfracaoMB.getStyleColorValorFooter(autoInfracaoMB.total_devido)}"  styleClass="form_output"  >
+									<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+							    </h:outputText>
+							
+				</f:facet>
+			</p:dataTable>
+		</p:fieldset>
+	</p:outputPanel>
+</ui:composition>

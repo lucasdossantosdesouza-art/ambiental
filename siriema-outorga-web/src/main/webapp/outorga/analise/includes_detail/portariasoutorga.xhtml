@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+   <p:fieldset>
+   		<p:outputPanel id="detailDocumentacaoTable" >
+			<p:dataTable var="portaria" value="#{bean.listPortariasOutorgaByProcessoOutorga}"
+				emptyMessage="Nenhum documento adicionado." rowIndexVar="status" id="tablePortariaOutorga">
+
+				<p:column headerText="Número #{bean.isPortaria() ? 'Portaria' : ''}">
+					<h:outputText value="#{empty portaria.numero ? '---' : portaria.numero}"/>
+				</p:column>
+
+				<p:column headerText="Data Emissão">
+					<h:outputText value="#{portaria.dataEmissao}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="Data Validade" rendered="#{bean.isPortaria()}">
+					<h:outputText value="#{portaria.dataValidade}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="Situação">
+					<h:outputText value="#{portaria.situacao.valor}" />
+				</p:column>
+
+				<p:column headerText="Tipo de Portaria" rendered="#{bean.isPortaria()}">
+					<h:outputText value="#{portaria.tipo.valor}" />
+				</p:column>
+
+				<p:column headerText="Tipo de Relatório">
+					<h:outputText value="#{portaria.tipoRelatorioOutorga.valor}" />
+				</p:column>
+
+				<p:column headerText="Opções" rendered="#{bean.isTecnico() or (!bean.isTecnico() and bean.hasEtapaAtualCAT())}" styleClass="center" style="width:100px;">
+					<h:outputText value="---" rendered="#{portaria.situacao == 'CANCELADA'}"/>
+
+					<p:commandButton icon="ui-icon-cancel" actionListener="#{analiseOutorgaMB.cancelarPortariaOutorga(portaria)}"
+						title="Cancelar Portaria" update="tablePortariaOutorga"
+						rendered="#{bean.isTecnico() and portaria.situacao == 'EMITIDA' and securityMB.hasUserPermissionInModule(securityMB.codigo,false,'CANCELARPORTARIAOUTORGA') and bean.isPortaria()}">
+				        <p:confirm header="Confirmação" message="Deseja realmente cancelar a Portaria?" icon="ui-icon-alert" />
+				    </p:commandButton>
+
+					<p:commandButton icon="pos-11-8" styleClass="ui-priority-primary" rendered="#{bean.isTecnico() and portaria.situacao == 'RASCUNHO'}"
+						update="panelDadosProcesso, breadcrumb, toolbar" process="panelPortaria" ajax="false">
+	  								<p:fileDownload value="#{bean.verRascunhoPortariaOutorgaDetalhes(portaria)}"/>
+  					</p:commandButton>
+
+  					<p:commandLink styleClass="emitirPortariaOutorga#{status}" action="#{bean.verPortariaOutorgaDetalhes(portaria)}"
+  						 process="@none" ajax="false" target="_blank" />
+
+  					<p:commandButton icon="ui-icon-arrowthickstop-1-s" styleClass="ui-priority-primary" type="push" rendered="#{bean.isRenderedEmitirPortariaOutorga(portaria)
+  						and !bean.isRenderedDownloadPortariaDigitalizada(portaria)}"
+						oncomplete="if (args&amp;&amp;!args.error&amp;&amp;!args.warning){$('#principal').prop('target','_blank'); $('.emitirPortariaOutorga#{status}')
+						[0].onclick();}"  title = "Baixar portaria em PDF."/>
+
+					<p:commandButton ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" icon="ui-icon-arrowthickstop-1-s" rendered="#{bean.isRenderedDownloadPortariaDigitalizada(portaria)}"
+									 title="Baixar portaria digitalizada em PDF.">
+						<p:fileDownload value="#{bean.downloadArquivoPortariaDigitalizada(portaria)}" />
+					</p:commandButton>
+
+					<p:commandButton rendered="false" icon="pos-11-8"
+						action="#{analiseOutorgaMB.verRTFPortariaOutorgaDetalhes(portaria)}" process="@none" title = "Imprimir portaria em RTF."
+						ajax="false" target="_blank" />
+
+				    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+				        <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+				        <p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+				    </p:confirmDialog>
+				</p:column>
+			</p:dataTable>
+		</p:outputPanel>
+	 </p:fieldset>
+</ui:composition>

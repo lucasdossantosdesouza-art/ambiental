@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+	
+	<p:fieldset>
+		<h:panelGroup styleClass="greenbox" layout="block" rendered="#{(analiseCarMB.model.imovel.areaTotalDiferenteAnteriorMarco == null || analiseCarMB.model.imovel.areaTotalDiferenteAnteriorMarco == true)}">
+					Esse Imóvel declarou possuir uma área total diferente em 22/07/2008.
+		</h:panelGroup>
+		<p:panelGrid id="painelDadosImovel">		
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Nome do Imóvel" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.nome}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Município da Sede" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.municipio.nome}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Roteiro de Acesso Detalhado" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.roteiroAcesso}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="Zona de Localização"/></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.tipo.valor}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="NIRF(Número de Inscrição na Receita Federal)" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.nirf != null? analiseCarMB.imovel.nirf: '---'}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco}">
+				<p:column styleClass="detail_label"><h:outputLabel value="A Área Total Levantada do Imóvel era diferente em 22 de Julho de 2008?" /></p:column>
+				<p:column style="width:30%">
+					<h:outputText value="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco ? 'Sim' : 'Não'}" rendered="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco != null}" />
+					<h:outputText value="---" rendered="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco == null}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco}">
+				<p:column styleClass="detail_label" ><h:outputLabel value="Área Total do Imóvel em 22 de Julho de 2008 (ha) " /></p:column>
+				<p:column rendered="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco}">
+					<h:outputText value="#{analiseCarMB.imovel.areaTotalAnteriorMarco}">
+						<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+					</h:outputText>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{not analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco}">
+				<p:column styleClass="detail_label"><h:outputLabel value="A Área Total Levantada do Imóvel era diferente em 22 de Julho de 2008?" /></p:column>
+				<p:column >
+					<h:outputText value="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco ? 'Sim' : 'Não'}" rendered="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco != null}" />
+					<h:outputText value="---" rendered="#{analiseCarMB.imovel.areaTotalDiferenteAnteriorMarco == null}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label">
+					<h:outputLabel value="O Imóvel é destinado a abastecimento público, geração de energia ou tratamento de esgoto?" />
+				</p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.destinacaoServicoPublico ? 'Sim':'Não'}" rendered="#{analiseCarMB.imovel.destinacaoServicoPublico != null}" />
+					<h:outputText value="---" rendered="#{analiseCarMB.imovel.destinacaoServicoPublico == null}" />
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column styleClass="detail_label"><h:outputLabel value="O Imóvel é utilizado como assentamento de reforma agrária?" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.loteReformaAgraria ? 'Sim':'Não'}" rendered="#{analiseCarMB.imovel.loteReformaAgraria != null}" />
+					<h:outputText value="---" rendered="#{analiseCarMB.imovel.loteReformaAgraria == null}" />
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.imovel.loteReformaAgraria}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Órgão do assentamento"/></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.orgaoAssentamento.nome}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.imovel.loteReformaAgraria}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Nome do assentamento" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.nomeAssentamento}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.imovel.loteReformaAgraria}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Data de criação do assentamento" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.dataCriacaoAssentamento}">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+			</p:row>
+	
+			<p:row rendered="#{analiseCarMB.imovel.loteReformaAgraria}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Número de Lotes" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.numeroLotesAssentamento}"/>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{analiseCarMB.imovel.loteReformaAgraria}">
+				<p:column styleClass="detail_label"><h:outputLabel value="Código de Projeto do Assentamento" /></p:column>
+				<p:column>
+					<h:outputText value="#{analiseCarMB.imovel.codigoProjetoAssentamento}"/>
+				</p:column>
+			</p:row>
+
+		</p:panelGrid>
+	</p:fieldset>
+	
+</ui:composition>
+	

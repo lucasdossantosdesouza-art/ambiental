@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="/externo.xhtml"
+				xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				xmlns:f="http://java.sun.com/jsf/core"
+				xmlns:c="http://java.sun.com/jsp/jstl/core"
+				xmlns:p="http://primefaces.org/ui"
+				xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('SYS_SOLICITACAO_SERVICO_EXT',false,'VIEW')}"/>
+	</ui:define>
+
+	<ui:define name="menu" >
+		<p:toolbar id="toolbar" >
+			<p:toolbarGroup align="left" >
+				<p:commandButton value="Fechar" icon="icon-cancelar" immediate="true"
+								 action="#{solicitacaoServicoExternoMB.fechar}" widgetVar="fechar"/>
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+
+	<ui:define name="titulo">Detalhes da Solicitacao de Serviço - #{solicitacaoServicoExternoMB.model.numero}</ui:define>
+
+	<ui:define name="corpo" >
+
+		<p:tabView id="tabViewDetail" widgetVar="varTabViewDetail" styleClass="box-panel" onTabShow="scrollToTop();">
+			<p:tab id="tabGerais" title="Dados Gerais">
+				<ui:include src="#{solicitacaoServicoExternoMB.sourcePageTipoSolicitacaoDadosGerais}">
+					<ui:param name="bean" value="#{solicitacaoServicoExternoMB}" />
+				</ui:include>
+			</p:tab>
+
+			<p:tab id="tabAnexos" title="Anexos" >
+				<ui:include src="#{solicitacaoServicoExternoMB.sourcePageTipoSolicitacaoAnexos}">
+					<ui:param name="bean" value="#{solicitacaoServicoExternoMB}" />
+				</ui:include>
+			</p:tab>
+
+			<p:tab id="tabTramitacoes" title="Tramitações">
+				<ui:include src="#{solicitacaoServicoExternoMB.sourcePageTipoSolicitacaoTramitacoes}">
+					<ui:param name="bean" value="#{solicitacaoServicoExternoMB}" />
+				</ui:include>
+			</p:tab>
+
+		</p:tabView>
+		<ui:include src="/solicitacao/externo/dialogs/dialogviewdocumento.xhtml">
+			<ui:param name="bean" value="#{solicitacaoServicoExternoMB}"/>
+		</ui:include>
+
+		<ui:include src="/solicitacao/externo/dialogs/dialoggaleriadocumento.xhtml">
+			<ui:param name="bean" value="#{solicitacaoServicoExternoMB}"/>
+		</ui:include>
+	</ui:define>
+
+</ui:composition>

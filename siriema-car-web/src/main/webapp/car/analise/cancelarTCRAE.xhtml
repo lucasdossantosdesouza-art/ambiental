@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition template="default.xhtml"
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:a4j="http://richfaces.org/a4j"
+	xmlns:rich="http://richfaces.org/rich"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<ui:define name="security">
+		<f:event type="preRenderView" listener="#{securityMB.check('MOD_CAR',false,'VIEW')}" />
+	</ui:define>
+
+	<ui:define name="menu">
+		<p:toolbar id="toolbar">
+			<p:toolbarGroup align="left">
+				<sgi:saveBar bean="#{analiseCarMB}" showSave="false" />
+			</p:toolbarGroup>
+		</p:toolbar>
+	</ui:define>
+
+	<ui:define name="titulo">Cancelar Transações</ui:define>
+
+	<ui:define name="corpo">
+		<p:fieldset>
+			<p:outputPanel id="cancelarTCRAEPanel">
+				<p:dataTable id="cancelarTCRAETable" value="#{analiseCarMB.compensacoesTCRAEAguardandoAprovacaoAprovadasByCarOrigem}"
+					var="movimentacaoDoacaoTCRAE" styleClass="scroll left" emptyMessage="Nenhum registro encontrado">
+	
+					<p:column headerText="Car Beneficiado" styleClass="center"
+						style="width:45px;">
+						<h:outputText value="#{movimentacaoDoacaoTCRAE.carDestino.numero}" />
+					</p:column>
+					
+					<p:column headerText="Duração" styleClass="center" style="width:45px;">
+						<h:outputText value="#{movimentacaoDoacaoTCRAE.duracao == null ? movimentacaoDoacaoTCRAE.tipoTemporariedadeTCRAE.valor
+
+						 : movimentacaoDoacaoTCRAE.duracao}" />
+						<h:outputLabel value= "#{movimentacaoDoacaoTCRAE.duracao == null ?  null : ' anos'  }" />
+					</p:column>
+					
+					<p:column headerText="Bioma" styleClass="center"
+						style="width:45px;">
+						<h:outputText value="#{movimentacaoDoacaoTCRAE.bioma.nome}" />
+					</p:column>
+					
+					<p:column headerText="Situação da Movimentação" styleClass="center"
+						style="width:45px;">
+						<h:outputText value="#{movimentacaoDoacaoTCRAE.situacaoMovimentoCompensacao.valor == null ? '---' : movimentacaoDoacaoTCRAE.situacaoMovimentoCompensacao.valor}" />
+					</p:column>
+	
+					<p:column headerText="Tamanho da Área(ha)" styleClass="center"
+						style="width:45px;">
+						<h:outputText value="#{movimentacaoDoacaoTCRAE.valor}">
+							<f:convertNumber locale="pt_BR" minFractionDigits="4" maxFractionDigits="4" />
+						</h:outputText>
+					</p:column>
+	
+					<p:column headerText="Opções" styleClass="remover">
+						<p:commandButton icon="ui-icon-cancel" title="Cancelar Compensação" update=":principal:cancelarTCRAEPanel :principal:panelCancelarCompensancao"
+							actionListener="${analiseCarMB.setMovimentacaoCompensacaoCancelar(movimentacaoDoacaoTCRAE)}"
+							oncomplete="if(args&amp;&amp;!args.error&amp;&amp;!args.warning){PF('widgetCancelarCompensancao').show();}" >
+					    </p:commandButton>
+					</p:column>
+				</p:dataTable>
+			</p:outputPanel>
+		</p:fieldset>
+		
+		<p:dialog widgetVar="widgetCancelarCompensancao" id="dialogCancelarCompensancao" header="Cancelar Transações"
+			resizable="false" closeOnEscape="true" modal="true">
+	  		
+	  		<p:messages for="dialogCancelarCompensancao" globalOnly="false" autoUpdate="true" closable="true" />
+	  		
+	  		<p:fieldset>
+	  			<p:panelGrid id="panelCancelarCompensancao">
+					<p:row>
+						<p:column styleClass="form_label" ><h:outputLabel value="Razão Cancelamento"/></p:column>
+						<p:column>
+							<h:selectOneMenu id="attr_RazaoCancelamento" value="#{analiseCarMB.razaoCancelamentoCompensacao}" title="Razão Cancelamento"
+								converter="razaoCancelamentoCompensacaoConverter" style="width: 350px !important;">
+								<f:selectItem itemLabel="Selecione ..." itemValue="" noSelectionOption="true" />
+								<f:selectItems value="#{razaoCancelamentoCompensacaoMB.list}" var="razao" itemLabel="#{razao.valor}" itemValue="#{razao}"/>
+							</h:selectOneMenu><sgi:requiredField />
+						</p:column>
+					</p:row>
+
+	  				<p:row>
+	  					<p:column style="width: 110px;"/>
+	  					<p:column style="text-align: right;">
+	  						<p:commandButton id="btCancelarCompensancao" value="Confirmar" styleClass="ui-priority-primary" type="push"
+	  							action="#{analiseCarMB.cancelarCompensacaoTCRAE()}" update=":principal:cancelarTCRAEPanel"
+	  							oncomplete="PF('widgetCancelarCompensancao').hide();" />
+
+	  						<p:spacer width="10px" />
+
+	  						<p:commandButton value="Cancelar" styleClass="ui-priority-primary" type="button" onclick="PF('widgetCancelarCompensancao').hide();"/>
+	  					</p:column>
+	  				</p:row>
+	  			</p:panelGrid>
+	  		</p:fieldset>
+	  	</p:dialog>
+	</ui:define>
+
+</ui:composition>

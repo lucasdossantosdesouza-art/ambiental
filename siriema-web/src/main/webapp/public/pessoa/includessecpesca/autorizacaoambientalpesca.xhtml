@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:sgi="http://java.sun.com/jsf/composite/sgi">
+
+	<p:fieldset>
+		<p:panelGrid>
+		
+			<p:row>
+				<p:column colspan="2">
+					<h:outputLink target="_blank" value="http://www.imasul.ms.gov.br/index.php?inside=1&amp;tp=3&amp;comp=&amp;show=5349">
+						<h:outputText value="#{secpesca.labelNormativoAutorizacao}"/>
+					</h:outputLink>
+				</p:column>
+			</p:row>
+	
+			<p:row>
+				<p:column colspan="2">	
+					<p:selectBooleanCheckbox value="#{autorizacaoAmbientalPescaMB.checkCienteNormativo}" 
+						itemLabel="#{secpesca.labelCienteNormativo}"
+						required="true" requiredMessage="#{secpesca.requiredMessageCheckboxCiente}">
+					</p:selectBooleanCheckbox>
+					<sgi:requiredField/>
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+	</p:fieldset>
+	
+	<p:fieldset legend="#{secpesca.legendFieldSet}">
+		<p:panelGrid id="panelModalidadeMunicipio">
+
+
+			<p:row>
+				<p:column colspan="2">	
+					<p:selectBooleanCheckbox value="#{autorizacaoAmbientalPescaMB.checkCienteIdosoAposentado}" 
+						itemLabel="Eu sou aposentado / idoso" rendered="true"
+						disabled="#{autorizacaoAmbientalPescaMB.isIdoso()}" requiredMessage="#{secpesca.requiredMessageCheckboxCiente}" >
+						<p:ajax update="panelModalidadeMunicipio"/>
+					</p:selectBooleanCheckbox>
+				</p:column>
+			</p:row>
+			
+			<p:row rendered="#{!autorizacaoAmbientalPescaMB.checkCienteIdosoAposentado}">
+				<p:column styleClass="form_label"><h:outputLabel value="#{secpesca.labelModalidade}"/></p:column>
+				<p:column>
+					<h:selectOneMenu id="attr_modalidadePeriodo" value="#{autorizacaoAmbientalPescaMB.model.modalidadePeriodo}" title="#{secpesca.labelModalidade}"
+						required="true" requiredMessage="#{secpesca.labelModalidade} - #{secpesca.labelObrigatorio}">
+						<f:selectItem itemLabel="#{secpesca.labelSelectModalidade}" itemValue="" />
+						<f:selectItems value="#{modalidadePeriodoMB.list}" var="modalidadePeriodo" itemLabel="#{modalidadePeriodo.modalidade.nome} - #{modalidadePeriodo.periodoModalidadePesca.valor}" itemValue="#{modalidadePeriodo}"/>
+						<p:ajax event="change" update="outputUfermsValor" listener="#{autorizacaoAmbientalPescaMB.setValorAutorizacao}" />
+					</h:selectOneMenu><sgi:requiredField/>
+					
+					<p:spacer width="15px"/>
+					
+					<p:outputPanel id="outputUfermsValor">
+						<h:outputText value="#{autorizacaoAmbientalPescaMB.model.modalidadePeriodo.quantidadeUFERMS} UFERMS -" rendered="#{autorizacaoAmbientalPescaMB.model.valorAutorizacao > 0}"/>
+						<h:outputText value="#{secpesca.labelDescricaoValorAutorizacao}" rendered="#{autorizacaoAmbientalPescaMB.model.valorAutorizacao > 0}"/>
+						<h:outputText value="#{autorizacaoAmbientalPescaMB.model.valorAutorizacao}" rendered="#{autorizacaoAmbientalPescaMB.model.valorAutorizacao > 0}"> 
+							<f:convertNumber locale="pt_BR" minFractionDigits="2" maxFractionDigits="2" />
+						</h:outputText>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column colspan="2" style="text-align: center" ><h:outputLabel value="#{secpesca.labelMensagemMunicipio}"/></p:column>
+			</p:row>
+
+			<p:row>
+				<p:column styleClass="form_label"><h:outputLabel value="#{secpesca.labelMunicipio}"/></p:column>
+				<p:column>
+					<p:outputPanel id="outputMunicipio">
+					<h:selectOneMenu id="attr_municipio" value="#{autorizacaoAmbientalPescaMB.municipioAutorizacaoPesca.municipio}" title="#{secpesca.labelMunicipio}"
+						requiredMessage="#{secpesca.labelMunicipio} - #{secpesca.labelObrigatorio}">
+						<f:selectItem itemLabel="#{secpesca.labelSelectMunicipio}" itemValue="" />
+						<f:selectItems value="#{municipioMB.getListaMunicipiosByEstado('RO')}" var="municipio" itemLabel="#{municipio.nome}" itemValue="#{municipio}"/>
+					</h:selectOneMenu><sgi:requiredField/>
+					</p:outputPanel>
+				</p:column>
+			</p:row>
+			
+			<p:row>
+				<p:column></p:column>
+				<p:column>
+					<p:commandButton value="#{secpesca.labelAdicionar}" id="adicionar"
+					action="#{autorizacaoAmbientalPescaMB.addMunicipioAutorizacaoPesca}"
+					process="panelModalidadeMunicipio"
+					update="panelModalidadeMunicipio, datatable" />
+				</p:column>
+			</p:row>
+			
+		</p:panelGrid>
+		
+		<p:dataTable id="datatable"
+			value="#{autorizacaoAmbientalPescaMB.listaMunicipioAutorizacaoPescas}" var="municipioAutorizacaoPesca"
+			styleClass="scroll left" emptyMessage="#{secpesca.emptyMessageDataTable}">
+			
+			<p:column headerText="#{secpesca.labelMunicipio}">
+				<h:outputText value="#{municipioAutorizacaoPesca.municipio.nome}" />
+			</p:column>
+
+			<p:column styleClass="remover">
+				<p:commandLink
+					update="datatable"
+					styleClass="ui-icon pos-3-13"
+					process="@this"
+					actionListener="#{autorizacaoAmbientalPescaMB.deleteMunicipioAutorizacaoPesca(municipioAutorizacaoPesca)}" />
+			</p:column>
+		</p:dataTable>
+	</p:fieldset>
+
+</ui:composition>

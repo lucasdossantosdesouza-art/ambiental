@@ -1,0 +1,594 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="AA_SupressaoVegetal" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="550" leftMargin="25" rightMargin="20" topMargin="25" bottomMargin="20" isFloatColumnFooter="true" uuid="49392d1d-ab84-4dc1-9208-a3b5293a554c">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="REPORT_PATH" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/desenvolvimento/Dev/Projetos/siriema/siriema-relatorios-service/src/main/resources/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pkDeclaracaoAtividadeIsentas" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA[$P{REPORT_PATH}+File.separator]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usuarioImpressao" class="java.lang.String"/>
+	<parameter name="SERVER_NAME" class="java.lang.String">
+		<defaultValueExpression><![CDATA["http://localhost:8080/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pkLicenca" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[45]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT     TOP (1) CAST(dbo.f_declaracaoAtividadeIsentas.numero AS varchar) + '/' + CAST(YEAR(dbo.f_declaracaoAtividadeIsentas.dataDeclaracao) AS varchar)
+                      AS numeroLicenca, dbo.f_atividadeIsentas.nome AS atividade, dbo.f_atividadeIsentas.codigo, dbo.f_declaracaoAtividadeIsentas.dataDeclaracao, dbo.f_declaracaoAtividadeIsentas.pkDeclaracaoAtividadeIsentas, dbo.f_declaracaoAtividadeIsentas.codigoSeguranca as codigoSeguranca,
+                      dbo.f_pessoa.nome, dbo.f_pessoa.cnpj, dbo.f_pessoa.razaosocial, dbo.f_pessoa.telefone, dbo.f_pessoa.telefonealternativo1, dbo.f_pessoa.telefonealternativo2, dbo.f_pessoa.complemento,
+                      dbo.f_pessoa.cep, dbo.f_pessoa.cidade, dbo.f_pessoa.cpf,
+                      dbo.f_pessoa.rg, dbo.f_pessoa.inscricaoestadual, dbo.f_municipio.nome AS municipio, dbo.f_estado.uf, dbo.f_pessoa.endereco
+FROM         dbo.f_atividadeIsentas INNER JOIN
+                      dbo.f_declaracaoAtividadeIsentas ON dbo.f_atividadeIsentas.pkatividadeIsentas = dbo.f_declaracaoAtividadeIsentas.fkAtividadeIsentas INNER JOIN
+                      dbo.f_pessoa ON dbo.f_declaracaoAtividadeIsentas.fkPessoa = dbo.f_pessoa.pkpessoa INNER JOIN
+                      dbo.f_municipio ON dbo.f_pessoa.fkmunicipio = dbo.f_municipio.pkmunicipio INNER JOIN
+                      dbo.f_estado ON dbo.f_municipio.fkestado = dbo.f_estado.pkestado
+WHERE     (dbo.f_declaracaoAtividadeIsentas.pkDeclaracaoAtividadeIsentas=$P{pkDeclaracaoAtividadeIsentas})]]>
+	</queryString>
+	<field name="numeroLicenca" class="java.lang.String"/>
+	<field name="atividade" class="java.lang.String"/>
+	<field name="codigo" class="java.lang.String"/>
+	<field name="dataDeclaracao" class="java.sql.Timestamp"/>
+	<field name="pkDeclaracaoAtividadeIsentas" class="java.lang.Integer"/>
+	<field name="codigoSeguranca" class="java.lang.String"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="cnpj" class="java.lang.String"/>
+	<field name="razaosocial" class="java.lang.String"/>
+	<field name="telefone" class="java.lang.String"/>
+	<field name="telefonealternativo1" class="java.lang.String"/>
+	<field name="telefonealternativo2" class="java.lang.String"/>
+	<field name="complemento" class="java.lang.String"/>
+	<field name="cep" class="java.lang.String"/>
+	<field name="cidade" class="java.lang.String"/>
+	<field name="cpf" class="java.lang.String"/>
+	<field name="rg" class="java.lang.String"/>
+	<field name="inscricaoestadual" class="java.lang.String"/>
+	<field name="municipio" class="java.lang.String"/>
+	<field name="uf" class="java.lang.String"/>
+	<field name="endereco" class="java.lang.String"/>
+	<variable name="CURRENT_DATE" class="java.lang.String">
+		<variableExpression><![CDATA[new Date().toLocaleString()]]></variableExpression>
+		<initialValueExpression><![CDATA[new Date().toLocaleString()]]></initialValueExpression>
+	</variable>
+	<variable name="totalSerraria" class="java.lang.Double"/>
+	<variable name="totalPalanquesMouroes" class="java.lang.Double"/>
+	<variable name="totalPostesLascas" class="java.lang.Double"/>
+	<variable name="totalEsticadoresFirmes" class="java.lang.Double"/>
+	<variable name="totalLenha" class="java.lang.Double"/>
+	<variable name="TotalGeral" class="java.lang.Double"/>
+	<group name="PAGINA_1" minHeightToStartNewPage="1" keepTogether="true">
+		<groupHeader>
+			<band height="267" splitType="Prevent">
+				<line>
+					<reportElement uuid="34fb1dbc-2de2-4e80-908d-bb3efc7b4e41" key="line-18" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="77" width="1" height="189" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="e7161d97-09c4-4ed5-bb84-2b0f4eca2901" key="line-19" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="550" y="77" width="1" height="190" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<elementGroup>
+					<elementGroup/>
+				</elementGroup>
+				<elementGroup/>
+				<line>
+					<reportElement uuid="b881e62d-cb7d-47d2-9c2f-3ace53a54b25" key="line-2" positionType="Float" mode="Opaque" x="0" y="70" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="a0d5584c-8392-4381-9272-95662a0a7f42" x="2" y="78" width="549" height="16"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[  IDENTIFICAÇÃO DO REQUERENTE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="a1b9c3ab-09f8-4208-a600-feeb65735eef" x="0" y="94" width="549" height="15"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   RAZÃO SOCIAL (PESSOA JURÍDICA) OU NOME (PESSOA FÍSICA)]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="2a98ed21-1cc6-41ab-8cb4-9b09bc0842c4" key="line-2" positionType="Float" mode="Opaque" x="1" y="93" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="10a23c50-f37d-47b9-af18-67ac2a6e8f52" x="4" y="110" width="549" height="15"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+($F{nome} != null ? $F{nome} : $F{razaosocial})]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="bc5ad232-61bc-476c-9ea5-23b4fc6b40e8" key="line-2" positionType="Float" mode="Opaque" x="1" y="124" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="225b29d8-b104-4f5e-9566-aac53156f83e" x="2" y="125" width="242" height="15"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   CNPJ/MF ou CPF/MF]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="aa5cfd11-e4ef-47ce-a39e-653a38436b87" x="2" y="140" width="242" height="15"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+($F{cpf} != null ? $F{cpf} : $F{cnpj})]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="3c8a84f2-86eb-402e-900a-4a85311f9f7b" key="line-2" positionType="Float" mode="Opaque" x="1" y="155" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="7e3517ff-4bb7-4260-9ba2-945e924db3d4" positionType="Float" x="244" y="125" width="1" height="30"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="4302d6d1-1802-49f5-802d-ff6f05bb7e8b" x="245" y="125" width="305" height="15"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   INSCRIÇÃO ESTADUAL - PESSOA JURÍDICA OU R.G - PESSOA FÍSICA]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="064f6f7c-0b1b-432e-a96f-97f05143b3db" x="245" y="140" width="305" height="15"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+($F{rg} != null ? $F{rg} : ($F{inscricaoestadual}!= null ? $F{inscricaoestadual} : ""))]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="79c43966-5f45-47cf-b65c-8f4b429791c6" x="2" y="156" width="286" height="15"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   ENDEREÇO DO REQUERENTE]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="65ca8b5e-a879-4cc9-86a6-209a359504e6" x="2" y="171" width="543" height="15"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+$F{endereco}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="2288e193-f08e-48d4-ab94-01a468cccc0f" key="line-2" positionType="Float" mode="Opaque" x="0" y="186" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="c4c614df-2fe1-4f14-86e8-0d3fc491f224" x="2" y="187" width="263" height="15"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   MUNICÍPIO]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="eb10d28f-3b24-445d-9475-211ee2b84fcd" x="266" y="202" width="39" height="15"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+$F{uf}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="7200f58e-d9ab-43f2-aa7d-e11c5f98f249" x="2" y="202" width="263" height="15"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+$F{municipio}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="a9d7fa44-9fb8-4b5c-a947-3100b246f9f2" x="266" y="187" width="39" height="15"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   UF]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="1c1e80f3-0aa8-4fb8-afe6-f17ef5b9d937" positionType="Float" x="265" y="187" width="1" height="30"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="37d260ff-992a-4e0a-91be-720904b516bd" positionType="Float" x="305" y="186" width="1" height="30"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="f2a72ad0-5cad-4118-aa2f-273b80c32183" x="306" y="187" width="99" height="15"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   CEP]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="b34ca87c-67a0-483a-94bd-a8b70ccf6e0f" x="406" y="187" width="143" height="15"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   TELEFONE PARA CONTATO]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="78e4bba2-b99c-4856-b728-70683b2637ca" x="306" y="202" width="99" height="15"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+$F{cep}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="0e7421fd-5c93-47b1-b2d6-51f43025aeb2" positionType="Float" x="405" y="187" width="1" height="30"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="cf340208-cedc-4397-93e2-b7c7f594650a" x="406" y="202" width="143" height="15"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+($F{telefone} != null ? $F{telefone} : $F{telefonealternativo1})]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="3cdbfcf5-f2e8-40f2-899e-37d24f4dd951" key="line-2" positionType="Float" mode="Opaque" x="1" y="217" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="f2659ce9-1ced-4d15-afa4-e60ee9743cc9" x="2" y="219" width="548" height="17"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[   ATIVIDADE PRETENDIDA / CÓDIGO:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement uuid="043ffa09-fa82-4b42-91b7-98ce2cb9c652" positionType="Float" x="4" y="235" width="543" height="30"/>
+					<textElement textAlignment="Justified">
+						<font fontName="Arial" size="9" pdfFontName="Times-Roman" isPdfEmbedded="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["   "+$F{atividade} +" / " +$F{codigo}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="4063c505-fadc-4064-8ee6-fdfc33bca777" key="line-2" positionType="Float" mode="Opaque" x="0" y="266" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="18d3493b-311d-4349-a709-d06b51581da5" key="line-41" mode="Opaque" x="73" y="0" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="a6e11179-77fa-4f73-81d9-2d581f44f8e5" key="staticText-1" mode="Transparent" x="89" y="37" width="380" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="12" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[DECLARAÇÃO AMBIENTAL ELETRÔNICA Nº. ]]></text>
+				</staticText>
+				<image scaleImage="FillFrame" hAlign="Center" vAlign="Top" isUsingCache="true" evaluationTime="Report">
+					<reportElement uuid="04fe38ea-f47b-45e5-8c31-e16083a302d3" key="image-1" mode="Opaque" x="4" y="14" width="66" height="43" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.0" lineStyle="Solid"/>
+					</graphicElement>
+					<imageExpression><![CDATA[$P{REPORT_PATH} + File.separator + "img"+File.separator +"logo.png"]]></imageExpression>
+				</image>
+				<line>
+					<reportElement uuid="9b427223-a1f0-4c0a-a6e1-38f5bab9f524" key="line-17" mode="Opaque" x="0" y="0" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="c7f9daac-1f47-417e-ad92-4be86842587e" x="414" y="40" width="78" height="15"/>
+					<textElement textAlignment="Justified">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{numeroLicenca}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="166b4dcf-d876-4475-b5e4-d1a2b632dfbe" key="line-41" mode="Opaque" x="0" y="0" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="8c55d4a0-7c64-453c-a668-1472a03f6e61" key="line-41" mode="Opaque" x="550" y="0" width="1" height="70" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="24911aa1-e5ea-4694-b704-4a63ddcac93b" key="line-2" positionType="Float" mode="Opaque" x="0" y="77" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<subreport>
+					<reportElement uuid="eb13f774-2248-4e7f-a9b8-286a26cb2b4e" positionType="Float" x="77" y="1" width="469" height="36"/>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "templates/relatorios/atividadeisenta/declaracao/Cabecalho_GRFSub.jasper"]]></subreportExpression>
+				</subreport>
+				<textField>
+					<reportElement uuid="10c109ed-cb87-4899-bfbe-f4f03a2f5875" x="288" y="58" width="100" height="12"/>
+					<textElement>
+						<font size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{codigoSeguranca}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="a0d5584c-8392-4381-9272-95662a0a7f42" x="184" y="57" width="104" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[CÓDIGO DE SEGURANÇA:]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="228">
+				<staticText>
+					<reportElement uuid="de890660-3459-40c7-9c9d-fcae04e948a2" x="4" y="3" width="544" height="0"/>
+					<textElement/>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField pattern="&apos;Local e Data de Emissão: Campo Grande, &apos;dd&apos; de &apos;MMMMM&apos; de &apos;yyyy" isBlankWhenNull="true">
+					<reportElement uuid="1e848848-edb3-4710-a119-cada85efde78" x="3" y="-46" width="548" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{dataDeclaracao}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="9ff70092-11b5-4fda-934d-1b8af2aeb3e4" key="line-19" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="-48" width="1" height="276" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="2df50400-f14b-4524-84ab-c67b162a7c40" key="line-2" mode="Opaque" x="0" y="-30" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="30a863e7-040f-4657-b657-fa420abd0be9" key="line-19" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="550" y="-46" width="1" height="274" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="044117dc-0504-48a4-9168-c616afb522ee" positionType="Float" x="13" y="-19" width="522" height="39"/>
+					<textElement textAlignment="Justified" rotation="None" markup="none">
+						<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[- Esta declaração não exime o empreendedor do cumprimento da legislação ambiental e o sujeita à fiscalização e anulação da presente declaração, caso sejam constatadas irregularidades, bem como à autuação e imposição de sanções administrativas cabíveis.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="fa396bbf-598f-4b3b-ac22-030bff99387b" positionType="Float" x="13" y="81" width="522" height="27"/>
+					<textElement textAlignment="Justified" markup="none">
+						<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[- O titular de atividade isenta do licenciamento ambiental estadual deverá providenciar a destinação ambientalmente correta dos resíduos gerados em seu empreendimento.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="a15160a7-57b8-4776-ad54-c33712650c01" positionType="Float" x="13" y="30" width="522" height="40"/>
+					<textElement textAlignment="Justified" rotation="None" markup="none">
+						<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[- O titular da atividade deve cumprir com a legislação específica nos casos em que a atividade proposta estiver inserida em unidade de conservação, área de preservação permanente (APP) ou qualquer outro tipo de área legalmente protegida.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="b991a674-cf0a-4b89-94dd-ec7619920edd" positionType="Float" x="13" y="120" width="522" height="47"/>
+					<textElement textAlignment="Justified" markup="none">
+						<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[- Será comum entre o proprietário/possuidor das áreas e aquele que executou diretamente a intervenção, a responsabilidade por eventuais danos ambientais decorrentes das intervenções realizadas com vistas à implantação ou operação da atividade isenta do licenciamento ambiental estadual.]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="30a863e7-040f-4657-b657-fa420abd0be9" key="line-19" mode="Opaque" x="550" y="0" width="1" height="45" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement uuid="9ff70092-11b5-4fda-934d-1b8af2aeb3e4" key="line-19" mode="Opaque" x="0" y="0" width="1" height="45" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement uuid="b991a674-cf0a-4b89-94dd-ec7619920edd" positionType="Float" x="13" y="178" width="522" height="37"/>
+					<textElement textAlignment="Justified" markup="none">
+						<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold" isPdfEmbedded="true"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[- Esta declaração não se aplica aos seguintes municípios Amambai, Campo Grande, Corumbá, Costa Rica, Dourados, Itaquiraí, Luguna Carapã, Maracaju, Naviraí, Nova Andradina, Paranaiba, Ponta Porã, Ribas do Rio Pardo, Três Lagoas e Sidrolândia.]]></text>
+				</staticText>
+			</band>
+			<band height="45" splitType="Stretch">
+				<line>
+					<reportElement uuid="9ff70092-11b5-4fda-934d-1b8af2aeb3e4" key="line-19" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="1" height="45" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<subreport>
+					<reportElement uuid="8d1d57e8-bb9a-42b8-84e7-31e6df7918a5" positionType="Float" x="4" y="24" width="544" height="20"/>
+					<subreportParameter name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="usuarioImpressao">
+						<subreportParameterExpression><![CDATA[$P{usuarioImpressao}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="codigoSeguranca">
+						<subreportParameterExpression><![CDATA[$F{codigoSeguranca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pkDeclaracaoAtividadeIsentas">
+						<subreportParameterExpression><![CDATA[$F{pkDeclaracaoAtividadeIsentas}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pkLicenca">
+						<subreportParameterExpression><![CDATA[$P{pkLicenca}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="SERVER_NAME">
+						<subreportParameterExpression><![CDATA[$P{SERVER_NAME}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="REPORT_PATH">
+						<subreportParameterExpression><![CDATA[$P{REPORT_PATH}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "templates/relatorios/atividadeisenta/declaracao/RodapeLicenca_GRFSub_subQRcode.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement uuid="306f24b8-1c6f-4ce5-a3d1-bd9973179918" key="staticText-97" positionType="Float" mode="Transparent" x="86" y="7" width="368" height="11" isPrintWhenDetailOverflows="true" forecolor="#000000" backcolor="#FFFFFF"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None">
+						<font fontName="Arial" size="9" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica-Bold" pdfEncoding="CP1252" isPdfEmbedded="false"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[ÓRGÃO AMBIENTAL]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="9ff70092-11b5-4fda-934d-1b8af2aeb3e4" key="line-19" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="550" y="0" width="1" height="45" forecolor="#000000" backcolor="#FFFFFF"/>
+					<graphicElement fill="Solid">
+						<pen lineWidth="1.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="100" splitType="Stretch">
+			<line>
+				<reportElement uuid="2dde0dcd-f6df-47df-a619-8041d14bdc5b" key="line-180" mode="Opaque" x="0" y="53" width="550" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="a41a80dc-d1fa-4a53-b369-ba405e797b05" key="line-19" positionType="FixRelativeToBottom" stretchType="RelativeToTallestObject" mode="Opaque" x="550" y="0" width="1" height="52" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="87af1e2f-9103-4383-b27e-e2d34a0ecc7e" key="line-19" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="0" width="1" height="53" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="931d0fe6-b3f4-4e93-901b-16e3ec2c805f" positionType="Float" x="13" y="0" width="523" height="39"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="12" isBold="true" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["De acordo com a Resolução SEMADE 09/2015, DECLARAMOS que a atividade de código \""+$F{codigo}+"\" é isenta de Licenciamento Ambiental Estadual. "]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="20" splitType="Stretch">
+			<line>
+				<reportElement uuid="9ff70092-11b5-4fda-934d-1b8af2aeb3e4" key="line-19" positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="-1" width="1" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="f4955288-931d-42d9-974f-f6533f5a2877" key="line-180" mode="Opaque" x="-1" y="19" width="551" height="1" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField evaluationTime="Report">
+				<reportElement uuid="7f5a1865-129f-4254-a911-13ee374e1b92" x="265" y="0" width="34" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="1f142da5-c011-4aa0-813e-beb671639102" x="249" y="0" width="16" height="19" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+"/"]]></textFieldExpression>
+			</textField>
+			<line direction="BottomUp">
+				<reportElement uuid="30a863e7-040f-4657-b657-fa420abd0be9" key="line-19" positionType="Float" mode="Opaque" x="550" y="0" width="1" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid">
+					<pen lineWidth="1.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="20" splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>
